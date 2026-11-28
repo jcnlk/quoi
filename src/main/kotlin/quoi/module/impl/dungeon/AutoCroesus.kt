@@ -1,5 +1,8 @@
 package quoi.module.impl.dungeon
 
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import net.fabricmc.fabric.api.client.screen.v1.Screens
 import net.minecraft.client.gui.components.Button
@@ -10,9 +13,13 @@ import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.item.Items
+import quoi.QuoiMod
 import quoi.api.commands.internal.GreedyString
+import quoi.api.events.ChatEvent
 import quoi.api.events.TickEvent
 import quoi.api.events.WorldEvent
+import quoi.api.events.core.asyncScope
+import quoi.api.events.core.await
 import quoi.api.events.core.on
 import quoi.api.input.Keybinds
 import quoi.api.input.Keyboard
@@ -126,7 +133,8 @@ object AutoCroesus : Module(
     private val log = mutableListOf<String>()
     private val failedRuns = mutableSetOf<Int>()
     private val rerolledRuns = mutableSetOf<Int>()
-    private var keyChest: Pair<Int, Int>? = null
+    private var pendingClaim: Job? = null
+    private var keyChest: Pair<Run, ChestData>? = null
     private var canKismet = true
     private var pendingStart: Any? = null
     private var task: ContainerTask? = null
@@ -163,7 +171,11 @@ object AutoCroesus : Module(
             modMessage("&cAuto Croesus stopped.")
         }
 
-        on<WorldEvent.Change> { reset() }
+        QuoiMod.on<WorldEvent.Change> {
+            pendingClaim?.cancel()
+            pendingClaim = null
+            reset()
+        }
     }
 
     override fun onDisable() {
@@ -228,7 +240,8 @@ object AutoCroesus : Module(
     }
 
     private fun canStartFrom(screen: ContainerScreen?): Boolean =
-        enabled && !claiming && pendingStart == null && (screen == null || active && mc.gui.screen() === screen)
+        enabled && !claiming && pendingStart == null && pendingClaim?.isActive != true &&
+            (screen == null || active && mc.gui.screen() === screen)
 
     private fun startWithPriceUpdate(screen: ContainerScreen? = null) {
         if (!canStartFrom(screen)) return
@@ -269,11 +282,15 @@ object AutoCroesus : Module(
             pickup(slot { cycle.run!!.slot })
             awaitContainer(runChestRegex, waitForItems = true)
             check("Next run") { cycle.chooseChest() }
-            pickup(slot { cycle.chestSlot })
+            pickup(slot { cycle.chest!!.slot })
             awaitContainer(rewardChestRegex, waitForItems = true)
             check("Next run") { cycle.chooseAction() }
             pickup(slot { cycle.finalSlot })
-            onFinished { result -> onCycleFinished(cycle, result) }
+            onFinished { result ->
+                val chest = cycle.chest
+                if (result == ContainerTaskResult.Success && !cycle.kismet && chest != null) confirmClaim(cycle, chest)
+                else onCycleFinished(cycle, result)
+            }
         }
         task = next
         next.run()
@@ -302,16 +319,34 @@ object AutoCroesus : Module(
         }
     }
 
+    private fun confirmClaim(cycle: Cycle, chest: ChestData) {
+        val run = checkNotNull(cycle.run)
+        val rewardHeader = "${chest.name.uppercase()} CHEST REWARDS"
+        pendingClaim = QuoiMod.asyncScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            val rewards = QuoiMod.await<ChatEvent.Packet>(acceptCancelled = true, timeout = 40) {
+                if (unformatted.lineSequence().none { it.trim() == rewardHeader }) return@await false
+                logChest(run, chest)
+                true
+            }
+            val result = if (rewards != null) ContainerTaskResult.Success
+            else ContainerTaskResult.Failure("Did not receive chest rewards.")
+            onCycleFinished(cycle, result)
+        }
+    }
+
     private fun slot(index: () -> Int) = item { it === player.containerMenu.slots.getOrNull(index())?.item }.menu
 
-    private class Run(val slot: Int, val index: Int, val floor: String)
+    private class Run(val slot: Int, val index: Int, val floor: String) {
+        var score = 0
+        var loot: LoggedRun? = null
+    }
 
     private class Cycle {
         var run: Run? = null
-        var chestSlot = -1
         var finalSlot = -1
         var kismet = false
         var keyMissing = false
+        var chest: ChestData? = null
 
         fun selectRun(): Boolean {
             run = findRun()
@@ -324,9 +359,9 @@ object AutoCroesus : Module(
 
         fun chooseChest(): Boolean {
             val run = run ?: return false
-            keyChest?.takeIf { it.first == run.index }?.let { (_, slot) ->
+            keyChest?.takeIf { it.first === run }?.let { (_, second) ->
                 keyChest = null
-                chestSlot = slot
+                chest = second
                 return true
             }
 
@@ -343,22 +378,22 @@ object AutoCroesus : Module(
             if (bedrock != null && shouldKismet(run, bedrock)) {
                 failedRuns.remove(run.index)
                 kismet = true
-                chestSlot = bedrock.slot
+                chest = bedrock
                 return true
             }
 
             val best = sorted.first() // the Wood chest is free, so every run has a chest worth claiming
+            run.score = scoreFromChestCount(data.size)
+            chest = best
             modMessage("Claiming the ${best.name} Chest (${formatCoins(best.profit)} profit).")
             val second =
                 sorted.getOrNull(1)?.takeIf { useChestKeys && it.profit >= chestKeyMinProfit.coinsFromMillions() }
             if (second != null) {
                 modMessage("Using a Dungeon Chest Key on the ${second.name} Chest (${formatCoins(second.profit)} profit).")
-                keyChest = run.index to second.slot
+                keyChest = run to second
             }
 
             log.add("loot ${run.floor}: ${data.joinToString { "${it.name}:${it.profit}" }}")
-            logRunLoot(run.floor, data.size, listOfNotNull(best, second))
-            chestSlot = best.slot
             return true
         }
 
@@ -504,7 +539,7 @@ object AutoCroesus : Module(
         val key = keyChest
         for (slot in autoCroesusChestSlots) {
             val index = slot + (page - 1) * 54
-            if (if (key != null) index != key.first else index in failedRuns) continue
+            if (if (key != null) index != key.first.index else index in failedRuns) continue
             val stack = menu.slots.getOrNull(slot)?.item ?: return null
             if (stack.item != Items.PLAYER_HEAD) continue
             val lore = stack.getCleanLore()
@@ -519,27 +554,21 @@ object AutoCroesus : Module(
                 failedRuns.add(index)
                 continue
             }
-            return Run(slot, index, floor)
+            return key?.first ?: Run(slot, index, floor)
         }
         return null
     }
 
-    private fun logRunLoot(floor: String, chestCount: Int, claimedChests: List<ChestData>) {
-        if (claimedChests.isEmpty()) return
-        val items = mutableMapOf<String, Int>()
-        claimedChests.forEach { chest ->
-            chest.items.forEach { item ->
-                items[item.id] = (items[item.id] ?: 0) + item.amount
-            }
-        }
-        runLoot.add(
-            LoggedRun(
-                floor = floor,
-                score = scoreFromChestCount(chestCount),
-                chestCost = claimedChests.sumOf { it.cost },
-                items = items,
-            )
-        )
+    private fun logChest(run: Run, chest: ChestData) {
+        val index = run.loot?.let { loot -> runLoot.indexOfLast { it === loot } } ?: -1
+        val previous = runLoot.getOrNull(index)
+        val items = previous?.items?.toMutableMap() ?: mutableMapOf()
+        chest.items.forEach { items[it.id] = (items[it.id] ?: 0) + it.amount }
+
+        val loot = previous?.copy(chestCost = previous.chestCost + chest.cost, items = items)
+            ?: LoggedRun(run.floor, run.score, chest.cost, items)
+        if (index == -1) runLoot.add(loot) else runLoot[index] = loot
+        run.loot = loot
     }
 
     private fun scoreFromChestCount(chestCount: Int): Int = when (chestCount) {
