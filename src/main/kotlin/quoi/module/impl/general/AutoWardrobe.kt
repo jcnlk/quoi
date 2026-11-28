@@ -4,7 +4,6 @@ import quoi.api.input.Keybinds
 import quoi.module.Module
 import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.module.settings.impl.KeybindComponent
-import quoi.utils.ChatUtils.modMessage
 import quoi.utils.skyblock.player.container.ContainerSettings
 import quoi.utils.skyblock.player.container.task.containerTask
 import quoi.utils.skyblock.player.container.task.presets.equipWardrobe
@@ -32,8 +31,7 @@ object AutoWardrobe : Module(
     private fun onWardrobeKey(slot: Int) {
         if (!enabled || mc.gui.screen() != null) return
         containerTask(name = "Wardrobe $slot", settings = containerSettings) {
-            equipWardrobe(slot, toggle = !disableUnequip)
-            onComplete { modMessage("&aWardrobe slot &f$slot &equipped.") }
+            equipWardrobe(slot, toggle = !disableUnequip, announce = true)
         }.run()
     }
 }
