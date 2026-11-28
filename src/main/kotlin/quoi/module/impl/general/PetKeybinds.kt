@@ -107,6 +107,7 @@ object PetKeybinds : Module(
 
         petCommand.sub("addfromuuidname") { source: String, uuid: String, name: GreedyString ->
             if (uuid in petMap) return@sub modMessage("§cThis pet is already in the list!")
+            if (petMap.size >= petKeys.size) return@sub modMessage("§cThe pet list is full. Remove a pet before adding another.")
 
             petMap[uuid] = name.string
             Config.save()
