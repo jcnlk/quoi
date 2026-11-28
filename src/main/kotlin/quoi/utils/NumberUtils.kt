@@ -88,7 +88,8 @@ fun String.parseShortNumberOrNull(): Double? {
     val multiplier = shortMultipliers[text.last().lowercaseChar()]
     val number = if (multiplier != null) text.dropLast(1) else text
     if (number.isEmpty() || number.any { it.isLetter() }) return null
-    return number.toDoubleOrNull()?.let { it * (multiplier ?: 1.0) }
+    val value = number.toDoubleOrNull() ?: return null
+    return (value * (multiplier ?: 1.0)).takeIf { it.isFinite() }
 }
 
 private val romanSymbols = listOf(

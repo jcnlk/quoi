@@ -45,4 +45,14 @@ class NumberFormattingTest {
     fun `rejects invalid short numbers`(input: String) {
         assertNull(input.parseShortNumberOrNull())
     }
+
+    @Test
+    fun `rejects overflow while parsing digits`() {
+        assertNull("9".repeat(309).parseShortNumberOrNull())
+    }
+
+    @Test
+    fun `rejects overflow after applying a suffix`() {
+        assertNull(("1" + "0".repeat(306) + "k").parseShortNumberOrNull())
+    }
 }
