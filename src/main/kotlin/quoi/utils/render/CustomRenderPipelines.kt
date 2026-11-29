@@ -60,7 +60,8 @@ object CustomRenderPipelines {
     *///?}
 
     // Follow vanilla's depth convention, which became reversed Z in 26.2.
-    private val testedDepth = DepthStencilState(DepthStencilState.DEFAULT.depthTest(), false)
+    // Write depth so translucent terrain drawn later doesn't blend over the overlay
+    private val testedDepth = DepthStencilState.DEFAULT
 
     //$ pipeline_start TRIANGLE_STRIP
     val TRIANGLE_STRIP: RenderPipeline = RenderPipelines.register(

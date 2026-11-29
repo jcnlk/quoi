@@ -2,6 +2,8 @@ package quoi.utils.render
 
 import com.mojang.blaze3d.pipeline.RenderPipeline
 import net.minecraft.client.renderer.rendertype.LayeringTransform
+//? if <26.3
+import net.minecraft.client.renderer.rendertype.OutputTarget
 import net.minecraft.client.renderer.rendertype.RenderSetup
 import net.minecraft.client.renderer.rendertype.RenderType
 import net.minecraft.resources.Identifier
@@ -47,7 +49,9 @@ object CustomRenderLayer {
         //? if >=26.4 {
         /*val builder = if (pipeline === CustomRenderPipelines.TRIANGLE_STRIP) {
             RenderSetup.builder { stage ->
-                RenderPipelines.debugPrimitive(RenderPipelines.DebugPrimitiveParameters(DebugPrimitiveRenderPipelineVariant.QUADS, stage))
+                // Keep our depth-writing pipeline when OIT is off
+                if (stage == null) pipeline
+                else RenderPipelines.debugPrimitive(RenderPipelines.DebugPrimitiveParameters(DebugPrimitiveRenderPipelineVariant.QUADS, stage))
             }
         } else RenderSetup.builder(pipeline)
         *///?} else {
@@ -63,6 +67,9 @@ object CustomRenderLayer {
         //? if >=26.3 && <26.4
         //setOitPipelines(RenderPipelines.OIT_DEBUG_QUADS)
         setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
+        // Lets improved transparency sort it against translucent terrain
+        //? if <26.3
+        setOutputTarget(OutputTarget.ITEM_ENTITY_TARGET)
         sortOnUpload()
     }
     val TRIANGLE_STRIP_ESP: RenderType = create("quoi_debug_quads_esp", CustomRenderPipelines.TRIANGLE_STRIP_ESP) {
