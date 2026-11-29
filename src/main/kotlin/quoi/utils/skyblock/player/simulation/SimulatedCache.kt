@@ -37,8 +37,10 @@ class SimulatedCache(val simulatedPlayer: SimulatedPlayer) {
     }
 
     fun getSnapshotAt(ticks: Int, partialTicks: Double): SimulatedSnapshot {
+        require(partialTicks in 0.0..1.0) { "partialTicks must be between 0.0 and 1.0" }
+
         val snapshot = getSnapshotAt(ticks)
-        if (partialTicks <= 0.0) return snapshot
+        if (partialTicks == 0.0) return snapshot
 
         val nextSnapshot = getSnapshotAt(ticks + 1)
 
