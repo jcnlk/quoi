@@ -19,6 +19,11 @@ class NumericSettingTest {
         setting.set(input)
 
         assertEquals(expected, setting.value, 1e-9)
+
+        setting.reset()
+        setting.read(JsonParser.parseString(input.toString()))
+
+        assertEquals(expected, setting.value, 1e-9)
     }
 
     @Test
@@ -43,18 +48,37 @@ class NumericSettingTest {
     fun `slider JSON loading preserves numeric types`() {
         val intSetting = SliderComponent("Int", default = 1)
         val longSetting = SliderComponent("Long", default = 1L, min = 0L, max = Long.MAX_VALUE)
-        val floatSetting = SliderComponent("Float", default = 1f)
-        val doubleSetting = SliderComponent("Double", default = 1.0)
+        val floatSetting = SliderComponent("Float", default = 1f, increment = 0.25)
+        val doubleSetting = SliderComponent("Double", default = 1.0, increment = 0.25)
 
         intSetting.read(JsonParser.parseString("7"))
-        longSetting.read(JsonParser.parseString("3000000000"))
+        longSetting.read(JsonParser.parseString("9007199254740993"))
         floatSetting.read(JsonParser.parseString("1.25"))
         doubleSetting.read(JsonParser.parseString("1.25"))
 
         assertEquals(7, intSetting.value)
-        assertEquals(3_000_000_000L, longSetting.value)
+        assertEquals(9_007_199_254_740_993L, longSetting.value)
         assertEquals(1.25f, floatSetting.value)
         assertEquals(1.25, doubleSetting.value)
+    }
+
+    @Test
+    fun `slider JSON loading preserves an off-step default`() {
+        val setting = SliderComponent("Timeout", default = 670L, min = 200L, max = 1000L, increment = 50L)
+        setting.set(500L)
+
+        setting.read(JsonParser.parseString("670.0"))
+
+        assertEquals(670L, setting.value)
+    }
+
+    @Test
+    fun `hidden slider JSON loading preserves saved HUD coordinates`() {
+        val setting = SliderComponent("x", 0f, 0f, 100f).hide()
+
+        setting.read(JsonParser.parseString("-5.25"))
+
+        assertEquals(-5.25f, setting.value)
     }
 
     @Test
