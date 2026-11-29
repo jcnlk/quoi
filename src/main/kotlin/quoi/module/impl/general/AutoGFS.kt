@@ -134,6 +134,7 @@ object AutoGFS : Module( // untested
     override fun onDisable() = reset()
 
     private fun reset() {
+        tickCount = 0
         emptySacks.clear()
         lightningRefilled = false
         pendingPoisonArea = null
