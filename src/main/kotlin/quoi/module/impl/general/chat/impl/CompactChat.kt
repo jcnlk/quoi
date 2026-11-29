@@ -1,6 +1,10 @@
 package quoi.module.impl.general.chat.impl
 
+import net.minecraft.util.Util
+import quoi.QuoiMod
 import quoi.api.events.ChatEvent
+import quoi.api.events.ServerEvent
+import quoi.api.events.TickEvent
 import quoi.api.events.core.Priority
 import quoi.api.events.core.on
 import quoi.module.impl.general.chat.Chat
@@ -24,37 +28,44 @@ object CompactChat : ToggleableGroup(
         unit = "s"
     )
 
-    val chatList = mutableMapOf<String, Pair<Int, Long>>()
+    private val compactWindowMillis get() = compactTime * 1000L
+
+    val chatList = linkedMapOf<String, Pair<Int, Long>>()
 
     init {
+        QuoiMod.on<TickEvent.End>(Priority.LOWEST) {
+            if (chatList.isEmpty()) return@on
+
+            val cutoff = Util.getMillis() - compactWindowMillis
+            val entries = chatList.values.iterator()
+            while (entries.hasNext() && entries.next().second <= cutoff) {
+                entries.remove()
+            }
+        }
+
+        QuoiMod.on<ServerEvent.Disconnect> { chatList.clear() }
+
         on<ChatEvent.Receive>(Priority.LOWEST) {
-            if (id != 0) return@on // don't compact messages with ids
+            if (id != 0) return@on
 
             val msg = this.message.trim()
-            if (msg.isEmpty()) return@on
-
             if (msg.all { it == '-' || it == '=' || it == '▬' }) return@on
 
-            val data = chatList[msg]
-            val lastTime = data?.second
+            val now = Util.getMillis()
+            val previous = chatList[msg]?.takeIf { now - it.second < compactWindowMillis }
+            chatList.putLast(msg, Pair((previous?.first ?: 0) + 1, now))
+            if (previous == null) return@on
+
+            cancel()
             val id = msg.hashCode()
 
-            if (lastTime != null && System.currentTimeMillis() - lastTime < compactTime * 1000) {
-                chatList[msg] = Pair(data.first + 1, System.currentTimeMillis())
-                this.cancel()
-
-                Scheduler.scheduleTask {
-                    val count = chatList[msg]?.first ?: return@scheduleTask
-                    val scrollBefore =
-                        mc.gui.hud.chat.chatScrollbarPos // without this scroll resets every time message gets compacted. visual bug: scroll bar changes colour for a split second. I can't be asked fixing it
-                    ChatUtils.removeLines(id, msg)
-                    mc.gui.hud.chat.add(text.copy().append(literal(" &7($count)")), id)
-                    mc.gui.hud.chat.chatScrollbarPos = scrollBefore
-                }
-
-                return@on
+            Scheduler.scheduleTask {
+                val count = chatList[msg]?.first ?: return@scheduleTask
+                val scrollBefore = mc.gui.hud.chat.chatScrollbarPos
+                ChatUtils.removeLines(id, msg)
+                mc.gui.hud.chat.add(text.copy().append(literal(" &7($count)")), id)
+                mc.gui.hud.chat.chatScrollbarPos = scrollBefore
             }
-            chatList[msg] = Pair(1, System.currentTimeMillis())
         }
     }
 }
