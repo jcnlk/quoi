@@ -65,7 +65,7 @@ class MultiSelectComponent<T>(
 
     override fun read(element: JsonElement) {
         if (!element.isJsonArray) return
-        val names = element.asJsonArray.mapNotNull { it.asString }.toSet()
+        val names = element.asJsonArray.mapNotNull { (it as? JsonPrimitive)?.asString }.toSet()
         selected.clear()
         selected.addAll(options.filter { nameOf(it) in names })
     }
