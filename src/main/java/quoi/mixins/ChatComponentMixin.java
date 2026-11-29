@@ -15,8 +15,10 @@ import net.minecraft.client.multiplayer.chat.GuiMessageSource;
 import net.minecraft.client.multiplayer.chat.GuiMessageTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MessageSignature;
+import net.minecraft.util.ArrayListDeque;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -40,9 +42,11 @@ import quoi.module.impl.general.chat.impl.KeepChatHistory;
 public abstract class ChatComponentMixin implements IChatComponent {
     @Shadow
     @Final
+    @Mutable
     private List<GuiMessage.Line> trimmedMessages;
     @Shadow
     @Final
+    @Mutable
     private List<GuiMessage> allMessages;
 
     @Shadow
@@ -50,6 +54,18 @@ public abstract class ChatComponentMixin implements IChatComponent {
 
     @Unique
     private int nextId;
+
+    // ArrayList shifts the whole history on every addFirst, which gets slow with an unlimited history.
+    @Inject(method = "<init>", at = @At("TAIL"))
+    private void useDequeHistory(CallbackInfo ci) {
+        ArrayListDeque<GuiMessage> messages = new ArrayListDeque<>();
+        messages.addAll(allMessages);
+        allMessages = messages;
+
+        ArrayListDeque<GuiMessage.Line> lines = new ArrayListDeque<>();
+        lines.addAll(trimmedMessages);
+        trimmedMessages = lines;
+    }
 
     @Override
     public void quoi$add(Component message, int id) {

@@ -12,6 +12,8 @@ import quoi.api.colour.Colour
 import quoi.mixininterfaces.IChatComponent
 import quoi.mixininterfaces.IGuiMessage
 import quoi.utils.StringUtils.noControlCodes
+import java.util.Collections
+import java.util.IdentityHashMap
 import kotlin.math.floor
 
 object ChatUtils {
@@ -62,20 +64,15 @@ object ChatUtils {
     }
 
     fun removeLines(cb: (GuiMessage) -> Boolean): Boolean {
-        var removedLine = false
-        val messageList = mc.gui.hud.chat.allMessages.listIterator()
+        val chat = mc.gui.hud.chat
+        // GuiMessage is a record, so compare by identity.
+        val removed = Collections.newSetFromMap(IdentityHashMap<GuiMessage, Boolean>())
+        chat.allMessages.removeIf { msg -> cb(msg).also { if (it) removed.add(msg) } }
+        if (removed.isEmpty()) return false
 
-        while (messageList.hasNext()) {
-            val msg = messageList.next()
-            if (!cb(msg)) continue
-
-            messageList.remove()
-            removedLine = true
-        }
-
-        if (removedLine) mc.gui.hud.chat.refreshTrimmedMessages()
-
-        return removedLine
+        // refreshTrimmedMessages would rewrap the whole history.
+        chat.trimmedMessages.removeIf { it.parent() in removed }
+        return true
     }
 
     fun editLines(id: Int, replaceWith: Component): Boolean {
