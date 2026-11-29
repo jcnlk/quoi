@@ -1,5 +1,6 @@
 package quoi.module.impl.general.chat.impl
 
+import net.minecraft.network.chat.Component
 import net.minecraft.util.Util
 import quoi.QuoiMod
 import quoi.api.events.ChatEvent
@@ -10,7 +11,6 @@ import quoi.api.events.core.on
 import quoi.module.impl.general.chat.Chat
 import quoi.module.settings.group.ToggleableGroup
 import quoi.utils.ChatUtils
-import quoi.utils.ChatUtils.add
 import quoi.utils.ChatUtils.literal
 import quoi.utils.Scheduler
 
@@ -30,7 +30,10 @@ object CompactChat : ToggleableGroup(
 
     private val compactWindowMillis get() = compactTime * 1000L
 
-    val chatList = linkedMapOf<String, Pair<Int, Long>>()
+    internal class RecentMessage(val count: Int, val lastTime: Long, var line: Component)
+
+    internal val chatList = linkedMapOf<String, RecentMessage>()
+    private val insertingLine = ScopedValue.newInstance<Component>()
 
     init {
         QuoiMod.on<TickEvent.End>(Priority.LOWEST) {
@@ -38,7 +41,7 @@ object CompactChat : ToggleableGroup(
 
             val cutoff = Util.getMillis() - compactWindowMillis
             val entries = chatList.values.iterator()
-            while (entries.hasNext() && entries.next().second <= cutoff) {
+            while (entries.hasNext() && entries.next().lastTime <= cutoff) {
                 entries.remove()
             }
         }
@@ -46,24 +49,24 @@ object CompactChat : ToggleableGroup(
         QuoiMod.on<ServerEvent.Disconnect> { chatList.clear() }
 
         on<ChatEvent.Receive>(Priority.LOWEST) {
-            if (id != 0) return@on
+            if (id != 0 || (insertingLine.isBound && text === insertingLine.get())) return@on
 
             val msg = this.message.trim()
             if (msg.all { it == '-' || it == '=' || it == '▬' }) return@on
 
             val now = Util.getMillis()
-            val previous = chatList[msg]?.takeIf { now - it.second < compactWindowMillis }
-            chatList.putLast(msg, Pair((previous?.first ?: 0) + 1, now))
+            val previous = chatList[msg]?.takeIf { now - it.lastTime < compactWindowMillis }
+            val entry = RecentMessage((previous?.count ?: 0) + 1, now, previous?.line ?: text)
+            chatList.putLast(msg, entry)
             if (previous == null) return@on
 
             cancel()
-            val id = msg.hashCode()
-
             Scheduler.scheduleTask {
-                val count = chatList[msg]?.first ?: return@scheduleTask
+                if (chatList[msg] !== entry) return@scheduleTask
                 val scrollBefore = mc.gui.hud.chat.chatScrollbarPos
-                ChatUtils.removeLines(id, msg)
-                mc.gui.hud.chat.add(text.copy().append(literal(" &7($count)")), id)
+                ChatUtils.removeLines { it.content() === entry.line }
+                entry.line = text.copy().append(literal(" &7(${entry.count})"))
+                ScopedValue.where(insertingLine, entry.line).run { mc.gui.hud.chat.addClientSystemMessage(entry.line) }
                 mc.gui.hud.chat.chatScrollbarPos = scrollBefore
             }
         }
