@@ -12,6 +12,7 @@ import quoi.utils.round
 import quoi.utils.ui.elements.rangeSlider
 import com.google.gson.JsonArray
 import com.google.gson.JsonElement
+import com.google.gson.JsonPrimitive
 import quoi.utils.clean
 import kotlin.math.floor
 import kotlin.math.round
@@ -76,8 +77,16 @@ class RangeSliderComponent<E>(
     }
 
     override fun read(element: JsonElement) {
-        val arr = element.asJsonArray
-        value = cast(arr[0].asNumber) to cast(arr[1].asNumber)
+        val arr = element as? JsonArray ?: return
+        if (arr.size() < 2) return
+
+        val first = (arr[0] as? JsonPrimitive)?.asString?.toBigDecimalOrNull() ?: return
+        val second = (arr[1] as? JsonPrimitive)?.asString?.toBigDecimalOrNull() ?: return
+        val lower = min.toString().toBigDecimal()
+        val upper = max.toString().toBigDecimal()
+        val low = minOf(first, second).coerceIn(lower, upper)
+        val high = maxOf(first, second).coerceIn(lower, upper)
+        value = cast(low) to cast(high)
     }
 
     override fun ElementScope<*>.draw(asSub: Boolean): ElementScope<*> = column(size(Copying), gap = 2.px) {

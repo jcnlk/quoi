@@ -5,6 +5,7 @@ import com.google.gson.JsonPrimitive
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
+import org.junit.jupiter.params.provider.ValueSource
 import quoi.module.settings.impl.RangeSliderComponent
 import quoi.module.settings.impl.SliderComponent
 import kotlin.test.assertEquals
@@ -127,5 +128,35 @@ class NumericSettingTest {
         assertEquals(0.25f to 0.75f, floatSetting.value)
         assertEquals(0.25 to 0.75, doubleSetting.value)
         assertEquals(JsonParser.parseString("[0.25,0.75]"), doubleSetting.write())
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["[]", "[4]", "[null,12]", "[10,\"NaN\"]", "[true,12]", "null", "{}"])
+    fun `range JSON loading keeps the current value for malformed input`(input: String) {
+        val setting = RangeSliderComponent("Range", default = 10 to 12, min = 1, max = 20)
+        setting.set(3, 7)
+
+        setting.read(JsonParser.parseString(input))
+
+        assertEquals(3 to 7, setting.value)
+    }
+
+    @ParameterizedTest
+    @CsvSource("8, 2, 2, 8", "0, 12, 1, 12", "25, -5, 1, 20")
+    fun `range JSON loading sorts and clamps endpoints`(first: Int, second: Int, low: Int, high: Int) {
+        val setting = RangeSliderComponent("Range", default = 10 to 12, min = 1, max = 20)
+
+        setting.read(JsonParser.parseString("[$first,$second]"))
+
+        assertEquals(low to high, setting.value)
+    }
+
+    @Test
+    fun `range JSON loading clamps large numbers before converting to Long`() {
+        val setting = RangeSliderComponent("Range", default = 0L to 1L, min = 0L, max = Long.MAX_VALUE)
+
+        setting.read(JsonParser.parseString("[9223372036854775808,9223372036854775806]"))
+
+        assertEquals(Long.MAX_VALUE - 1 to Long.MAX_VALUE, setting.value)
     }
 }
