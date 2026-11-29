@@ -28,6 +28,7 @@ import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import quoi.api.events.ChatEvent;
 import quoi.mixininterfaces.IChatComponent;
 import quoi.mixininterfaces.IGuiMessage;
@@ -211,6 +212,20 @@ public abstract class ChatComponentMixin implements IChatComponent {
     private void keepChatHistory(boolean clearRecentChat, CallbackInfo ci) {
         if (clearRecentChat && KeepChatHistory.keepChat()) {
             ci.cancel();
+        } else {
+            stopChatSearch();
+        }
+    }
+
+    @Inject(method = "storeState", at = @At("HEAD"))
+    private void onStoreState(CallbackInfoReturnable<?> cir) {
+        stopChatSearch();
+    }
+
+    @Unique
+    private void stopChatSearch() {
+        if (Minecraft.getInstance().gui.screen() instanceof ISearchMode searchScreen) {
+            searchScreen.quoi$stopSearch();
         }
     }
 }

@@ -82,10 +82,10 @@ public class ChatScreenMixin extends Screen implements ISearchMode {
 
     @Inject(
             method = "removed",
-            at = @At("TAIL")
+            at = @At("HEAD")
     )
     private void onRemoved(CallbackInfo ci) {
-        if (isSearchActive) toggleSearch(false);
+        quoi$stopSearch();
     }
 
     @Unique
@@ -150,6 +150,11 @@ public class ChatScreenMixin extends Screen implements ISearchMode {
     @Override
     public boolean quoi$isSearchActive() {
         return isSearchActive;
+    }
+
+    @Override
+    public void quoi$stopSearch() {
+        if (isSearchActive) toggleSearch(false);
     }
 
     @Override
