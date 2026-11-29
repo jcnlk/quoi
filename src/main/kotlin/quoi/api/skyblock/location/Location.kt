@@ -114,6 +114,8 @@ object Location : EventListener {
             previousServer = null
             inSkyblock = false
             onHypixel = false
+            onP3Sim = false
+            onAlpha = false
         }
     }
 }
