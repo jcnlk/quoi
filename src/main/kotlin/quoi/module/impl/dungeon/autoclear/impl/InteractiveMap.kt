@@ -46,6 +46,11 @@ object InteractiveMap : Module(
     )
     private val closeOn by segmented("Close on", "Release", listOf("Release", "Repress"))
     val faceDoorOnArrival by switch("Face door on arrival", desc = "Faces the targeted door after arriving.")
+    val pathStats by switch(
+        "Path stats in chat",
+        false,
+        desc = "Prints how long each Etherwarp path took to calculate and to travel."
+    )
 
     private val openKey: KeybindComponent = register(keybind("Open key"))
         .onPress {

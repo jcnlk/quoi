@@ -2,8 +2,6 @@ package quoi.api.pathfinding
 
 import net.minecraft.core.BlockPos
 import net.minecraft.world.phys.Vec3
-import quoi.api.skyblock.dungeon.odonscanning.tiles.OdonDoor
-import quoi.api.skyblock.dungeon.odonscanning.tiles.OdonRoom
 
 open class PathNode(
     val x: Double,
@@ -32,15 +30,3 @@ class TeleportPathNode(
     val yaw: Float,
     val pitch: Float
 ) : PathNode(x, y, z, pos, g, h, parent)
-
-class RoomNode(
-    val room: OdonRoom,
-    val doorFromParent: OdonDoor?,
-    val g: Int,
-    val h: Int,
-    val parent: RoomNode?
-) : Comparable<RoomNode> {
-    val f: Int get() = g + h
-
-    override fun compareTo(other: RoomNode): Int = this.f.compareTo(other.f)
-}

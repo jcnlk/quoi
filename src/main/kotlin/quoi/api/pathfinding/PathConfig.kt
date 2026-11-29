@@ -1,5 +1,6 @@
 package quoi.api.pathfinding
 
+import quoi.module.impl.dungeon.autoclear.impl.InteractiveMap
 import quoi.module.impl.render.clickgui.impl.PathSettings
 
 data class PathConfig(
@@ -8,5 +9,5 @@ data class PathConfig(
     val hWeight: Double = PathSettings.hWeight,
     val threads: Int = PathSettings.threads,
     val timeout: Long = PathSettings.timeout,
-    val feedback: Boolean = true
+    val feedback: Boolean = InteractiveMap.pathStats
 )

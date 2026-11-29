@@ -52,16 +52,28 @@ object ClearExecutor : EventListener {
     private var pendingCompletion: (() -> Unit)? = null
     private var ticksWithoutProgress = 0
 
+    // chat stats of the current etherPath, null if disabled
+    private var travel: Travel? = null
+
+    private class Travel(val requested: Long, val calculated: Long, val teleports: Int) {
+        @Volatile
+        var arrived = 0L
+    }
+
     internal val hasFailureHandler: Boolean
         get() = onFailure != null
 
     init {
         on<PacketEvent.Received, ClientboundPlayerPositionPacket> {
-            if (syncDelay == 1) syncDelay = 2
+            if (syncDelay == 1) {
+                syncDelay = 2
+                travel?.arrived = System.nanoTime()
+            }
         }
 
         on<TickEvent.Server> {
             if (syncDelay < 2) return@on
+            travel?.let { if (it.arrived != 0L) reportArrival(it) }
             if (syncDelay++ > 9) {
                 syncDelay = 0
                 onFailure = null
@@ -131,6 +143,7 @@ object ClearExecutor : EventListener {
         this.owner = owner
         this.onFailure = onFailure
         val from = player.position()
+        val requested = System.nanoTime()
         pathJob = scope.launch {
             try {
                 val path = EtherwarpPathfinder.findDungeonPath(from = from, to = to, config = config)
@@ -141,6 +154,7 @@ object ClearExecutor : EventListener {
                         if (onFailure != null) fail("No Etherwarp path was found.")
                     } else {
                         clearPath(path.map { it.toEther() }, owner, onComplete)
+                        if (config.feedback) travel = Travel(requested, System.nanoTime(), path.size)
                     }
                 }.join()
             } catch (e: CancellationException) {
@@ -182,9 +196,11 @@ object ClearExecutor : EventListener {
         onFailure = null
         pendingCompletion = null
         ticksWithoutProgress = 0
+        travel = null
     }
 
     fun fail(message: String): Boolean {
+        travel?.let { reportStop(it) }
         val callback = onFailure
         cancel()
         callback?.invoke(message)
@@ -214,6 +230,23 @@ object ClearExecutor : EventListener {
             }
         }
     }
+
+    private fun reportArrival(run: Travel) {
+        travel = null
+        val travel = run.arrived - run.calculated
+        modMessage(
+            "&aArrived &8| &7total &f${ms(run.arrived - run.requested)} &8| &7calc &f${ms(run.calculated - run.requested)} " +
+                "&8| &7travel &f${ms(travel)} &8| &f${ms(travel / run.teleports)} &7per TP"
+        )
+    }
+
+    private fun reportStop(run: Travel) {
+        travel = null
+        val done = run.teleports - (nodes?.size ?: 0)
+        modMessage("&cTravel stopped &8| &7at TP &f$done/${run.teleports} &8| &7after &f${ms(System.nanoTime() - run.calculated)}")
+    }
+
+    private fun ms(nanos: Long): String = EtherwarpPathfinder.formatMillis(nanos)
 
     private fun doInteract() {
         pendingInteract?.let {

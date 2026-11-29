@@ -183,7 +183,7 @@ fun pathToRoom(room: OdonRoom, tile: RoomTile? = null, type: Int) {
 private fun pathToMapTarget(goal: BlockPos, target: String, onArrival: (() -> Unit)? = null) {
     ClearExecutor.etherPath(
         to = goal,
-        config = PathConfig(feedback = false),
+        config = PathConfig(feedback = InteractiveMap.pathStats),
         onAlreadyThere = {
             Notifications.info(
                 InteractiveMap.name,

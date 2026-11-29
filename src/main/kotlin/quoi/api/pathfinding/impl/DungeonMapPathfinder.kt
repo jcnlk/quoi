@@ -1,18 +1,16 @@
 package quoi.api.pathfinding.impl
 
 import net.minecraft.core.BlockPos
-import quoi.api.pathfinding.RoomNode
 import quoi.api.skyblock.dungeon.odonscanning.ScanUtils
 import quoi.api.skyblock.dungeon.odonscanning.tiles.OdonDoor
 import quoi.api.skyblock.dungeon.odonscanning.tiles.OdonRoom
 import java.util.IdentityHashMap
-import java.util.PriorityQueue
-import kotlin.math.abs
 
 // ty rice skyblock addons
 
 /**
- * A* pathfinder for navigating between rooms on the dungeon map
+ * Pathfinder for navigating between rooms on the dungeon map
+ * Breadth-first, so it finds the path through the fewest rooms.
  */
 object DungeonMapPathfinder {
 
@@ -25,40 +23,24 @@ object DungeonMapPathfinder {
     )
 
     /**
-     * Finds a sequence of [OdonRoom]s and [OdonDoor]s from [start] to [goal]3
+     * Finds a sequence of [OdonRoom]s and [OdonDoor]s from [start] to [goal]
      * @param ignoreLocked if `true` treats locked (wither/blood) doors as passable
      */
     fun findPath(start: OdonRoom, goal: OdonRoom, ignoreLocked: Boolean = false): List<RoomPath>? {
+        val parents = search(start, ignoreLocked, stopAt = goal)
+        if (goal !in parents) return null
 
-        val openSet = PriorityQueue<RoomNode>()
-        val nodeMap = IdentityHashMap<OdonRoom, Int>()
-
-        openSet.add(RoomNode(start, null, 0, getHeuristic(start, goal), null))
-        nodeMap[start] = 0
-
-        while (openSet.isNotEmpty()) {
-            val current = openSet.poll()
-
-            val best = nodeMap[current.room]
-            if (best != null && current.g > best) continue
-
-            if (current.room === goal) {
-                return reconstructPath(current)
-            }
-
-            current.room.forEachNeighbour(ignoreLocked) { room, door ->
-                val gCost = current.g + 1
-                val neighbourBest = nodeMap[room]
-
-                if (neighbourBest == null || gCost < neighbourBest) {
-                    nodeMap[room] = gCost
-                    val hCost = getHeuristic(room, goal)
-                    openSet.add(RoomNode(room, door, gCost, hCost, current))
-                }
-            }
+        val path = ArrayList<RoomPath>()
+        var room = goal
+        var nextDoor: OdonDoor? = null
+        while (true) {
+            path.add(RoomPath(room, nextDoor))
+            val (parent, door) = parents[room] ?: break
+            nextDoor = door
+            room = parent
         }
-
-        return null
+        path.reverse()
+        return path
     }
 
     /**
@@ -82,12 +64,40 @@ object DungeonMapPathfinder {
         return BlockPos(door.pos.x + dx * 2, 68, door.pos.z + dz * 2)
     }
 
+    /**
+     * Maps every reached room to the room and door it was entered from, null for [start]
+     * Stops early at [stopAt].
+     */
+    private fun search(
+        start: OdonRoom,
+        ignoreLocked: Boolean,
+        stopAt: OdonRoom? = null,
+    ): IdentityHashMap<OdonRoom, Pair<OdonRoom, OdonDoor>?> {
+        val parents = IdentityHashMap<OdonRoom, Pair<OdonRoom, OdonDoor>?>()
+        parents[start] = null
+        if (start === stopAt) return parents
+        val queue = ArrayDeque<OdonRoom>()
+        queue.add(start)
+        while (queue.isNotEmpty()) {
+            val current = queue.removeFirst()
+            current.forEachNeighbour(ignoreLocked) { room, door ->
+                if (room !in parents) {
+                    parents[room] = current to door
+                    if (room === stopAt) return parents
+                    queue.add(room)
+                }
+            }
+        }
+        return parents
+    }
+
     // returns
     // door grid index
     // parent grid index (room from which you can et to the door)
     // distance to door (how many rooms/doors away)
-    private fun stupid(start: OdonRoom, door: OdonDoor, inoreLocked: Boolean): Triple<Int, Int, Int>? {
-        val i = ScanUtils.grid.indexOf(door)
+    private fun stupid(start: OdonRoom, door: OdonDoor, ignoreLocked: Boolean): Triple<Int, Int, Int>? {
+        val grid = ScanUtils.grid
+        val i = grid.indexOf(door)
         if (i == -1) return null
 
         val doorX = i % 11
@@ -99,12 +109,23 @@ object DungeonMapPathfinder {
         val i1 = if (horizontal) (doorZ * 11 + (doorX - 1)) else ((doorZ - 1) * 11 + doorX)
         val i2 = if (horizontal) (doorZ * 11 + (doorX + 1)) else ((doorZ + 1) * 11 + doorX)
 
-        val room1 = ScanUtils.grid.getOrNull(i1) as? OdonRoom
-        val room2 = ScanUtils.grid.getOrNull(i2) as? OdonRoom
+        val room1 = grid.getOrNull(i1) as? OdonRoom
+        val room2 = grid.getOrNull(i2) as? OdonRoom
 
-        // how many rooms away
-        val dist1 = if (room1 === start) 0 else room1?.let { findPath(start, it, inoreLocked)?.size } ?: Int.MAX_VALUE
-        val dist2 = if (room2 === start) 0 else room2?.let { findPath(start, it, inoreLocked)?.size } ?: Int.MAX_VALUE
+        // same as findPath size, 0 for the start room
+        val parents = search(start, ignoreLocked)
+        fun roomsTo(room: OdonRoom?): Int {
+            if (room == null || room !in parents) return Int.MAX_VALUE
+            if (room === start) return 0
+            var count = 1
+            var current = room
+            while (true) {
+                current = parents[current]?.first ?: return count
+                count++
+            }
+        }
+        val dist1 = roomsTo(room1)
+        val dist2 = roomsTo(room2)
 
         if (dist1 == Int.MAX_VALUE && dist2 == Int.MAX_VALUE) return null
 
@@ -113,7 +134,6 @@ object DungeonMapPathfinder {
 
     private inline fun OdonRoom.forEachNeighbour(ignoreLocked: Boolean, block: (OdonRoom, OdonDoor) -> Unit) {
         val grid = ScanUtils.grid
-
         for (z in 0..10 step 2) {
             for (x in 0..10 step 2) {
                 if (grid[z * 11 + x] === this) { // belogns to this room
@@ -139,26 +159,6 @@ object DungeonMapPathfinder {
                 }
             }
         }
-    }
-
-    private fun getHeuristic(current: OdonRoom, goal: OdonRoom): Int {
-        val from = current.textPlacement
-        val to = goal.textPlacement
-        return (abs(from.x - to.x) + abs(from.z - to.z)) / 20
-    }
-
-    private fun reconstructPath(node: RoomNode): List<RoomPath> {
-        val path = mutableListOf<RoomPath>()
-        var current: RoomNode? = node
-        var nextDoor: OdonDoor? = null
-
-        while (current != null) {
-            path.add(0, RoomPath(current.room, nextDoor))
-            nextDoor = current.doorFromParent
-            current = current.parent
-        }
-
-        return path
     }
 }
 
