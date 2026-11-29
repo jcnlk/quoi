@@ -46,9 +46,11 @@ object Config : EventListener {
                 val jsonElement = JsonParser.parseString(this)
                 val jsonArray = if (jsonElement.isJsonArray) jsonElement.asJsonArray else return
 
-                for (modules in jsonArray) {
-                    val moduleObj = modules?.asJsonObject ?: continue
-                    val module = ModuleManager.getModuleByName(moduleObj.get("name").asString) ?: continue
+                for (entry in jsonArray) {
+                    val moduleObj = entry as? JsonObject ?: continue
+                    val name = (moduleObj.get("name") as? JsonPrimitive)
+                        ?.takeIf { it.isString }?.asString ?: continue
+                    val module = ModuleManager.getModuleByName(name) ?: continue
                     val enabled = (moduleObj.get("enabled") as? JsonPrimitive)
                         ?.asString?.lowercase()?.toBooleanStrictOrNull() ?: module.enabled
                     if (enabled != module.enabled) module.toggle()
