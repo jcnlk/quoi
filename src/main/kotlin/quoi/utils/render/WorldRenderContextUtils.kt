@@ -5,6 +5,10 @@ import kotlin.math.max
 import kotlin.math.pow
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext
 import net.minecraft.client.gui.Font
+//? if <26.3 {
+import net.minecraft.client.renderer.feature.TextFeatureRenderer
+import org.joml.Matrix4f
+//?}
 import net.minecraft.network.chat.Component
 import net.minecraft.util.LightCoordsUtil
 import net.minecraft.world.phys.AABB
@@ -196,13 +200,28 @@ fun LevelRenderContext.drawText(
         matrix.translate(pos.add(cameraPos).toVector3f()).rotate(camera().rotation()).scale(this, -this, this)
     }
 
+    val x = -mc.font.width(text) / 2f
+    val displayMode = if (depth) Font.DisplayMode.NORMAL else Font.DisplayMode.SEE_THROUGH
+    //? if <26.3 {
+    if (!depth) {
+        // Translucent terrain would otherwise blend over see-through text
+        submitNodeCollector().submitAlwaysOnTop(
+            TextFeatureRenderer.Submit(
+                Matrix4f(matrix), x, 0f, text.visualOrderText, shadow, displayMode,
+                LightCoordsUtil.FULL_BRIGHT, -1, colour.rgb, 0
+            )
+        )
+        stack.popPose()
+        return
+    }
+    //?}
     submitNodeCollector().submitText(
         stack,
-        -mc.font.width(text) / 2f,
+        x,
         0f,
         text.visualOrderText,
         shadow,
-        if (depth) Font.DisplayMode.NORMAL else Font.DisplayMode.SEE_THROUGH,
+        displayMode,
         LightCoordsUtil.FULL_BRIGHT,
         -1,
         colour.rgb,
