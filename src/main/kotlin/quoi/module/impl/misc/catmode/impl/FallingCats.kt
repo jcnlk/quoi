@@ -13,7 +13,7 @@ import kotlin.random.Random
 
 object FallingCats : ToggleableGroup(CatMode, "Falling cats", desc = "THEY'RE EVERYWHERE") {
     private val darken by switch("Darken", desc = "Makes the kittens darker so they don't distract you.")
-    private val catTexture by selector("Type", CatImage.Trans, desc = "Texture used for the falling cats.")
+    private val catTexture by selector("Type", CatImage.Flushed, desc = "Texture used for the falling cats.")
     private val catSize by slider("Size", 15, 10, 50, 1, desc = "Size of the falling cats.", unit = "px")
     private val catSpeed by slider("Speed", 1.0f, 0.5f, 3.0f, 0.1f, desc = "Speed of the falling cats.")
 
@@ -30,7 +30,7 @@ object FallingCats : ToggleableGroup(CatMode, "Falling cats", desc = "THEY'RE EV
 
     @Suppress("unused")
     private enum class CatImage {
-        Trans, Flushed, Bread, Cut, Toast;
+        Flushed, Bread, Cut, Toast;
 
         val path = Identifier.parse("quoi:ui/fallingkittens/${name.lowercase()}.png")
     }
