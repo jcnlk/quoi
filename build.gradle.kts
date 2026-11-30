@@ -75,6 +75,8 @@ dependencies {
 }
 
 loom {
+    mods.register("quoi") { sourceSet("main") }
+
     runs {
         named("client") {
             generateRunConfig.set(true)

@@ -1,8 +1,10 @@
 package quoi
 
+import io.github.classgraph.ClassGraph
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlinx.coroutines.CoroutineScope
 import net.fabricmc.api.ClientModInitializer
+import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.client.Minecraft
 import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
@@ -24,8 +26,19 @@ object QuoiMod : ClientModInitializer, EventListener {
     val logger: Logger = LogManager.getLogger("quoi")
 
     override fun onInitializeClient() {
-        ModuleManager.initialise()
-        AnnotationLoader.load()
+        val mod = FabricLoader.getInstance().getModContainer(MOD_ID)
+            .orElseThrow { IllegalStateException("Fabric could not find the $MOD_ID mod container") }
+        ClassGraph()
+            .enableClasspathEntries(mod.rootPaths.map { it.toUri() })
+            .disableNestedJarScanning()
+            .enableClassInfo()
+            .enableAnnotationInfo()
+            .acceptPackages("quoi")
+            .scan()
+            .use { scan ->
+                ModuleManager.initialise(scan)
+                AnnotationLoader.load(scan)
+            }
 
         once<GameEvent.Load> {
             HudManager.init()
