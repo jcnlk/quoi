@@ -49,6 +49,7 @@ object NoGemstoneDesync : Module(
             .setValue(BlockStateProperties.SOUTH, true)
             .setValue(BlockStateProperties.WEST, true)
 
-    private fun isStainedGlass(state: BlockState): Boolean =
+    @JvmStatic
+    fun isStainedGlass(state: BlockState): Boolean =
         state.block is StainedGlassBlock || state.block is StainedGlassPaneBlock
 }
