@@ -1,4 +1,4 @@
-# Accepted commit types shared by GitHub and Forgejo clones.
+# Accepted commit types for this repository.
 #
 # Format: <type>:<changelog section title>
 #

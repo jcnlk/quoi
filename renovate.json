@@ -47,7 +47,7 @@
       "enabled": false
     },
     {
-      "description": "Group routine workflow updates across GitHub and Forgejo",
+      "description": "Group routine GitHub Actions updates",
       "matchManagers": ["github-actions"],
       "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest"],
       "groupName": "CI actions"
@@ -120,20 +120,6 @@
       "matchPackageNames": ["com.terraformersmc:modmenu"],
       "matchFileNames": ["versions/26.4/gradle.properties"],
       "allowedVersions": "/^22\\./"
-    },
-    {
-      "description": "Preserve Forgejo runner compatibility",
-      "matchManagers": ["github-actions"],
-      "matchFileNames": [".forgejo/workflows/**"],
-      "matchPackageNames": ["actions/setup-java"],
-      "allowedVersions": "/^v?5\\./"
-    },
-    {
-      "description": "Forgejo artifact uploads require the v4 protocol",
-      "matchManagers": ["github-actions"],
-      "matchFileNames": [".forgejo/workflows/**"],
-      "matchPackageNames": ["forgejo/upload-artifact"],
-      "allowedVersions": "/^v?4(?:\\.|$)/"
     },
     {
       "description": "The Renovate validator currently requires Node 24",
