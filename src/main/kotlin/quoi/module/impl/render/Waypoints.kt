@@ -13,6 +13,7 @@ import quoi.api.events.RenderEvent
 import quoi.api.events.WorldEvent
 import quoi.api.events.core.on
 import quoi.module.Module
+import quoi.module.settings.Setting.Companion.json
 import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.utils.ChatUtils.modMessage
 import quoi.utils.StringUtils.toFixed
@@ -24,7 +25,7 @@ object Waypoints : Module(
     desc = "Creates temporary waypoints from coordinates in chat."
 ) {
     private val fromParty by switch("Party chat").asParent()
-    private val partyClearOnArrive by switch("Clear on arrive").childOf(::fromParty)
+    private val partyClearOnArrive by switch("Clear on arrive").json("Party chat Clear on arrive").childOf(::fromParty)
     private val partyDuration by slider(
         "Duration",
         120,
@@ -33,8 +34,9 @@ object Waypoints : Module(
         1,
         unit = "s",
         desc = "How long party waypoints remain visible. 0 keeps them permanently."
-    ).childOf(::fromParty)
-    private val partyColour by colourPicker("Colour", Colour.RGB(85, 125, 255, 0.67f), true).childOf(::fromParty)
+    ).json("Party chat Duration").childOf(::fromParty)
+    private val partyColour by colourPicker("Colour", Colour.RGB(85, 125, 255, 0.67f), true)
+        .json("Party chat Colour").childOf(::fromParty)
 
     private val fromAll by switch("All chat").asParent()
     private val allClearOnArrive by switch("Clear on arrive").childOf(::fromAll)
