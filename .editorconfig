@@ -21,6 +21,17 @@ ij_java_continuation_indent_size = 8
 [*.{kt,kts}]
 ij_kotlin_code_style_defaults = KOTLIN_OFFICIAL
 ij_kotlin_continuation_indent_size = 4
+# Match IntelliJ's formatter and skip ktlint rules the codebase doesn't follow.
+ktlint_code_style = intellij_idea
+# Allow Stonecutter comment prefixes without a space.
+ktlint_standard_comment-spacing = disabled
+ktlint_standard_trailing-comma-on-call-site = disabled
+ktlint_standard_trailing-comma-on-declaration-site = disabled
+ktlint_standard_no-wildcard-imports = disabled
+ktlint_standard_filename = disabled
+ktlint_standard_multiline-if-else = disabled
+ktlint_standard_function-expression-body = disabled
+ktlint_standard_blank-line-between-when-conditions = disabled
 
 [*.{json,md,xml,yaml,yml}]
 indent_size = 2
