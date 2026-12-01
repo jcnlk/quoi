@@ -13,6 +13,7 @@ import quoi.module.settings.group.SettingGroup
 import quoi.module.settings.impl.SelectorComponent
 import quoi.utils.equalsOneOf
 import quoi.utils.render.drawStyledBox
+import quoi.utils.render.drawStyledBoxes
 
 /**
  * A [SettingGroup] for rendering esp boxes
@@ -117,17 +118,37 @@ class HighlightSettings(
         overrideColour: Colour? = null,
         overrideFillColour: Colour? = null,
     ) {
+        val style = style
         if (style.equalsOneOf("Glow", "Overlay")) return
 
-        val box = if (aabbOffset) aabb.inflate(sizeOffset.value, 0.0, sizeOffset.value) else aabb
-
-        val c = overrideColour ?: if (_outline != null && customCol.value) _outline.value else colour
-        val fc = overrideFillColour ?: if (_fill != null && fillCustomCol.value) _fill.value else fillColour.withAlpha(
-            _fill?.value?.alpha ?: 1f
-        ) // idk maybe make fill colour alpha slider when custom is true but disabled
-
+        val box = offsetBox(aabb)
+        val c = overrideColour ?: resolveOutline(colour)
+        val fc = overrideFillColour ?: resolveFill(fillColour)
         ctx.drawStyledBox(style, box, c, fc, thickness, depth)
     }
+
+    internal fun <T> drawAll(ctx: LevelRenderContext, boxes: Collection<T>, boxFor: (T) -> AABB) {
+        val style = style
+        if (boxes.isEmpty() || style.equalsOneOf("Glow", "Overlay")) return
+
+        if (_outline?.rainbow == true || _fill?.rainbow == true) {
+            for (box in boxes) draw(ctx, boxFor(box))
+            return
+        }
+
+        val c = resolveOutline(Colour.WHITE)
+        val fc = resolveFill(Colour.WHITE.withAlpha(67))
+        ctx.drawStyledBoxes(style, boxes, c, fc, thickness, depth) { offsetBox(boxFor(it)) }
+    }
+
+    private fun offsetBox(aabb: AABB): AABB =
+        if (aabbOffset) aabb.inflate(sizeOffset.value, 0.0, sizeOffset.value) else aabb
+
+    private fun resolveOutline(fallback: Colour): Colour =
+        if (_outline != null && customCol.value) _outline.value else fallback
+
+    private fun resolveFill(fallback: Colour): Colour =
+        if (_fill != null && fillCustomCol.value) _fill.value else fallback.withAlpha(_fill?.value?.alpha ?: 1f)
 
     /**
      * Applies Glow or Overlay to an entity

@@ -253,9 +253,7 @@ object MineshaftESP : Module(
             }
 
             if (fossilEsp) {
-                fossilBlocks.forEach { pos ->
-                    fossilHighlight.draw(ctx, pos.aabb)
-                }
+                fossilHighlight.drawAll(ctx, fossilBlocks) { it.aabb }
             }
 
             if (mobEsp) {

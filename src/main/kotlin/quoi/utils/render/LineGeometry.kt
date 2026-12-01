@@ -23,11 +23,12 @@ internal class LineGeometry(
         start: Vec3,
         end: Vec3,
         colour: Colour,
-        thickness: Float
+        thickness: Float,
+        cameraRelative: Boolean = false
     ) {
         if (thickness <= 0f || windowHeight <= 0.0) return
-        var a = start.subtract(cameraPos)
-        var b = end.subtract(cameraPos)
+        var a = if (cameraRelative) start else start.subtract(cameraPos)
+        var b = if (cameraRelative) end else end.subtract(cameraPos)
         var startDepth = a.dot(forward)
         var endDepth = b.dot(forward)
         val near = 0.05
