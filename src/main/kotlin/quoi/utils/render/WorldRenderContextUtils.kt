@@ -189,7 +189,8 @@ fun LevelRenderContext.drawText(
     colour: Colour = Colour.TRANSPARENT,
     shadow: Boolean = true,
     scale: Float = 0.5f,
-    depth: Boolean = false
+    depth: Boolean = false,
+    centerOn: Component = text
 ) {
     val stack = poseStack()
 
@@ -200,7 +201,7 @@ fun LevelRenderContext.drawText(
         matrix.translate(pos.add(cameraPos).toVector3f()).rotate(camera().rotation()).scale(this, -this, this)
     }
 
-    val x = -mc.font.width(text) / 2f
+    val x = -mc.font.width(centerOn) / 2f
     val displayMode = if (depth) Font.DisplayMode.NORMAL else Font.DisplayMode.SEE_THROUGH
     //? if <26.3 {
     if (!depth) {

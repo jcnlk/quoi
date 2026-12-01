@@ -1,7 +1,6 @@
 package quoi.module.impl.render
 
 import net.minecraft.network.chat.Component
-import net.minecraft.network.chat.MutableComponent
 import net.minecraft.world.phys.Vec3
 import quoi.api.colour.Colour
 import quoi.api.events.RenderEvent
@@ -13,7 +12,6 @@ import quoi.module.settings.Setting.Companion.json
 import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.utils.ChatUtils.literal
 import quoi.utils.EntityUtils.colourFromDistance
-import quoi.utils.EntityUtils.distanceToCamera
 import quoi.utils.EntityUtils.playerEntitiesNoSelf
 import quoi.utils.EntityUtils.renderPos
 import quoi.utils.EntityUtils.renderX
@@ -64,6 +62,7 @@ object NameTags : Module(
         on<RenderEvent.World> {
             if (!shouldCancelTag) return@on
             val pos = player.renderPos
+            val cameraPos = mc.gameRenderer.mainCamera().position()
             val inDungeon = inDungeons
             playerEntitiesNoSelf.forEach { entity ->
                 val name = entity.displayName?.let { displayName ->
@@ -80,23 +79,22 @@ object NameTags : Module(
                 val renderY = entity.renderY
                 val renderZ = entity.renderZ
                 val dist = pos.distanceToSqr(renderX, renderY, renderZ)
-                if (distanceText) { // fixme
-                    val distance = entity.distanceToCamera
-                    (name as MutableComponent)
-                        .append(
-                            literal(" ${distance.toFixed(1)}")
-                                .withColor((if (customCol) distanceColour else colourFromDistance(distance)).rgb)
-                        )
-                }
+                val label = if (distanceText) {
+                    val distance = sqrt(cameraPos.distanceToSqr(renderX, renderY + entity.eyeHeight, renderZ))
+                    name.copy().append(
+                        literal(" ${distance.toFixed(1)}")
+                            .withColor((if (customCol) distanceColour else colourFromDistance(distance)).rgb)
+                    )
+                } else name
                 val scale = (0.5 + sqrt(dist) / 10.0).toFloat()
 
                 ctx.drawText(
-                    name,
+                    label,
                     Vec3(renderX, renderY + (2.2 + heightOffset), renderZ),
                     customTagBgColour,
                     customTagShadow,
                     scale,
-                    false
+                    centerOn = name
                 )
             }
         }
