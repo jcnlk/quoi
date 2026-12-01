@@ -6,10 +6,11 @@ on:
     paths: &build-paths
       - ".editorconfig"
       - ".editorconfig-checker.json"
+      - ".githooks/**"
       - ".github/workflows/build.yml"
       - "config/detekt/**"
       - "gradle/**"
-      - "scripts/check-formatting.sh"
+      - "scripts/**"
       - "src/**"
       - "versions/**"
       - "build.gradle.kts"
@@ -30,6 +31,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check Out Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check Formatting
+        run: bash scripts/check-formatting.sh -format github-actions
+
+      - name: Lint Shell Scripts
+        run: shellcheck scripts/*.sh .githooks/commit-msg
+
+      - name: Lint Kotlin on Added Lines
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          base=${PR_BASE_SHA:-$PUSH_BEFORE_SHA}
+          if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+            base=$(git rev-parse HEAD~1)
+          fi
+          bash scripts/check-kotlin-style.sh "$(git merge-base "$base" HEAD)"
+
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -39,9 +68,6 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-
-      - name: Check Formatting
-        run: bash scripts/check-formatting.sh -format github-actions
 
       - name: Set Up Java 25
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
