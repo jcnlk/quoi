@@ -516,7 +516,7 @@ object AutoCroesus : Module(
             nameTag.position(),
             1.0
         ) { it.uuid.version() == 2 && it.position() == nameTag.position() }.singleOrNull() ?: return false
-        AuraManager.interactEntity(croesus, AuraAction.INTERACT_AT)
+        AuraManager.interactEntity(croesus, AuraAction.INTERACT)
         return true
     }
 
