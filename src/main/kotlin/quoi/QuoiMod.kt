@@ -1,10 +1,8 @@
 package quoi
 
-import io.github.classgraph.ClassGraph
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlinx.coroutines.CoroutineScope
 import net.fabricmc.api.ClientModInitializer
-import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.client.Minecraft
 import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
@@ -26,24 +24,19 @@ object QuoiMod : ClientModInitializer, EventListener {
     val logger: Logger = LogManager.getLogger("quoi")
 
     override fun onInitializeClient() {
-        val mod = FabricLoader.getInstance().getModContainer(MOD_ID)
-            .orElseThrow { IllegalStateException("Fabric could not find the $MOD_ID mod container") }
-        ClassGraph()
-            .enableClasspathEntries(mod.rootPaths.map { it.toUri() })
-            .disableNestedJarScanning()
-            .enableClassInfo()
-            .enableAnnotationInfo()
-            .acceptPackages("quoi")
-            .scan()
-            .use { scan ->
-                ModuleManager.initialise(scan)
-                AnnotationLoader.load(scan)
-            }
+        ModuleManager.initialise(discoveryEntries("modules"))
+        AnnotationLoader.load(discoveryEntries("initializers"))
 
         once<GameEvent.Load> {
             HudManager.init()
         }
         QuoiCommand.init()
         Config.load()
+    }
+
+    private fun discoveryEntries(name: String): List<String> {
+        val path = "/META-INF/quoi/$name"
+        return checkNotNull(javaClass.getResourceAsStream(path)) { "Missing discovery index: $path" }
+            .bufferedReader().use { it.readLines() }
     }
 }

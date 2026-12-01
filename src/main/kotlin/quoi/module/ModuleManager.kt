@@ -1,6 +1,5 @@
 package quoi.module
 
-import io.github.classgraph.ScanResult
 import quoi.QuoiMod.logger
 import quoi.api.events.GuiEvent
 import quoi.api.events.KeyEvent
@@ -13,14 +12,12 @@ import quoi.module.settings.impl.KeybindComponent
 object ModuleManager : EventListener {
     val modules = mutableListOf<Module>()
 
-    fun initialise(scan: ScanResult) {
+    fun initialise(classNames: List<String>) {
         val classLoader = Module::class.java.classLoader
-        scan.getAllSubclasses(Module::class.java.name)
-            .filter { !it.isAbstract && it.name.startsWith("quoi.module.impl.") }
-            .forEach { classInfo ->
-                val clazz = Class.forName(classInfo.name, true, classLoader).asSubclass(Module::class.java)
-                modules += clazz.getField("INSTANCE").get(null) as Module
-            }
+        classNames.forEach { className ->
+            val clazz = Class.forName(className, true, classLoader).asSubclass(Module::class.java)
+            modules += clazz.getField("INSTANCE").get(null) as Module
+        }
 
         modules.forEach { module ->
             module.keybinding.let {

@@ -1,10 +1,50 @@
+import io.github.classgraph.ClassGraph
 import org.gradle.jvm.tasks.Jar
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
+buildscript {
+    repositories {
+        mavenCentral()
+    }
+    dependencies {
+        classpath("io.github.classgraph:classgraph:${providers.gradleProperty("classgraph_version").get()}")
+    }
+}
+
 plugins {
     id("net.fabricmc.fabric-loom")
     kotlin("jvm")
+}
+
+@CacheableTask
+abstract class GenerateDiscoveryIndex : DefaultTask() {
+    @get:Classpath
+    abstract val classDirectories: ConfigurableFileCollection
+
+    @get:OutputDirectory
+    abstract val outputDirectory: DirectoryProperty
+
+    @TaskAction
+    fun generate() {
+        val indexDirectory = outputDirectory.dir("META-INF/quoi").get().asFile
+        indexDirectory.mkdirs()
+
+        ClassGraph()
+            .enableClasspathEntries(classDirectories.files.filter { it.isDirectory }.map { it.toURI() })
+            .disableNestedJarScanning()
+            .enableClassInfo()
+            .enableAnnotationInfo()
+            .acceptPackages("quoi")
+            .scan()
+            .use { scan ->
+                val modules = scan.getAllSubclasses("quoi.module.Module")
+                    .filter { !it.isAbstract && it.name.startsWith("quoi.module.impl.") }
+                val initializers = scan.getClassesWithAnnotation("quoi.annotations.Init")
+                indexDirectory.resolve("modules").writeText(modules.names.joinToString("\n"))
+                indexDirectory.resolve("initializers").writeText(initializers.names.joinToString("\n"))
+            }
+    }
 }
 
 val mcVersion = findProperty("minecraft_version")?.toString() ?: sc.current.version
@@ -13,6 +53,13 @@ val archivesBaseName = providers.gradleProperty("archives_base_name").get()
 val usesSharedSources = sc.current.isActive
 
 sourceSets.named("main") {
+    val classes = output.classesDirs
+    val generateDiscoveryIndex = tasks.register<GenerateDiscoveryIndex>("generateDiscoveryIndex") {
+        classDirectories.from(classes)
+        outputDirectory.set(layout.buildDirectory.dir("generated/discovery-index"))
+    }
+    output.dir(generateDiscoveryIndex)
+
     java.exclude(
         when {
             sc.current.parsed < "26.3" -> listOf(
@@ -65,13 +112,6 @@ dependencies {
     testImplementation(kotlin("test-junit5"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-
-    property("classgraph_version").let {
-        implementation("io.github.classgraph:classgraph:$it")
-        listOf("classgraph", "classgraph-classpath", "classgraph-vfs", "classgraph-base").forEach { artifact ->
-            include("io.github.classgraph:$artifact:$it")
-        }
-    }
 }
 
 loom {
