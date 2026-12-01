@@ -5,6 +5,7 @@ import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.Vec3
+import quoi.QuoiMod.logger
 import quoi.QuoiMod.mc
 import quoi.api.commands.internal.BaseCommand
 import quoi.api.commands.internal.GreedyString
@@ -26,6 +27,9 @@ import quoi.api.skyblock.location.Location.currentArea
 import quoi.api.skyblock.location.Location.currentServer
 import quoi.api.skyblock.location.Location.inSkyblock
 import quoi.api.skyblock.location.Location.subarea
+import quoi.config.Config
+import quoi.config.ConfigProfiles
+import quoi.config.configProfiles
 import quoi.module.impl.general.chat.impl.CompactChat
 import quoi.module.impl.render.clickgui.ClickGui.clickGui
 import quoi.utils.ChatUtils.command
@@ -202,6 +206,26 @@ object QuoiCommand : EventListener {
 
         with(command) {
             "hud" { open(HudManager.editor()) }.description("Opens Hud editor.")
+
+            val config = "config" { showConfigs() }.description("Manages global Quoi configs.")
+            config.sub("list") { showConfigs() }.description("Lists global configs.")
+            config.sub("create") { name: String ->
+                updateConfig { "Created and loaded config '${Config.createProfile(name)}'." }
+            }.description("Copies the current config and makes the copy active.")
+            config.sub("load") { name: String ->
+                updateConfig { "Loaded config '${Config.switchTo(name)}'." }
+            }.description("Loads a saved config.")
+                .suggests { configProfiles.names() }
+            config.sub("delete") { name: String ->
+                updateConfig {
+                    val previous = configProfiles.active
+                    val deleted = Config.deleteProfile(name)
+                    val active = configProfiles.active
+                    if (previous != active) "Deleted config '$deleted'. Loaded '${active.name}'."
+                    else "Deleted config '$deleted'."
+                }
+            }.description("Deletes a saved config.")
+                .suggests { configProfiles.names() - ConfigProfiles.DEFAULT }
         }
 
         command.sub("findlobby") { area: String, criteria: String, value: String ->
@@ -278,6 +302,23 @@ object QuoiCommand : EventListener {
                 }
             }
         }.description("Prevents afk kick.").suggests("delay", "40")
+    }
+
+    private fun showConfigs() = with(configProfiles) {
+        modMessage("Configs &f${names().joinToString()}\nActive &a${active.name}")
+    }
+
+    private fun updateConfig(action: () -> String) {
+        mc.schedule {
+            // report config errors in chat
+            @Suppress("TooGenericExceptionCaught")
+            try {
+                modMessage("&a${action()}")
+            } catch (error: Exception) {
+                logger.error("Could not update global config.", error)
+                modMessage("&c${error.message ?: "Could not update global config."}")
+            }
+        }
     }
 
     fun init() {

@@ -344,7 +344,11 @@ object ClickGui : Module(
 
     fun reopen() {
         mc.gui.setScreen(null)
-        clickGui = clickGui()
+        resetLayout()
         open(clickGui)
+    }
+
+    internal fun resetLayout() {
+        clickGui = clickGui()
     }
 }

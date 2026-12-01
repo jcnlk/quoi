@@ -27,6 +27,7 @@ import quoi.api.skyblock.SkyblockPrices
 import quoi.api.skyblock.SkyblockPrices.BazaarPriceType
 import quoi.api.skyblock.location.Island
 import quoi.config.configList
+import quoi.config.configPath
 import quoi.module.Module
 import quoi.module.impl.dungeon.autocroesus.*
 import quoi.module.settings.Setting.Companion.json
@@ -121,7 +122,8 @@ object AutoCroesus : Module(
         placeholder = "Add item id...", defaults = defaultAutoCroesusWorthless
     ).normalises { it.uppercase() }
 
-    private val runLoot by configList<LoggedRun>("autocroesus_loot.json")
+    // keep loot history shared across configs
+    private val runLoot by configList<LoggedRun>("autocroesus_loot.json", directory = configPath)
 
     private val croesusRegex =
         Regex("""^(?:\(\d/\d\) )?Croesus$""") // https://github.com/Noamm9/NoammAddons/blob/771d2702200bcdabf2bdc7d5256ec327b6d5a2c7/src/main/kotlin/com/github/noamm9/features/impl/dungeon/ChestProfit.kt#L46

@@ -1,6 +1,5 @@
 package quoi.api.customtriggers
 
-import java.io.File
 import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket
 import net.minecraft.network.protocol.game.ClientboundSoundPacket
 import quoi.QuoiMod.logger
@@ -12,22 +11,28 @@ import quoi.api.events.*
 import quoi.api.events.core.EventListener
 import quoi.api.events.core.on
 import quoi.api.skyblock.location.Location
+import quoi.config.ConfigChange
 import quoi.config.ConfigMap
 import quoi.config.ConfigSystem
-import quoi.config.configPath
+import quoi.config.configProfiles
+import quoi.config.profileConfigPath
 import quoi.config.typedEntries
 import quoi.module.impl.misc.CustomTriggers
 import quoi.utils.ChatUtils.modMessage
 import quoi.utils.StringUtils.noControlCodes
 import quoi.utils.inGame
+import java.io.File
 
 /**
  * Connects game events to [TriggerEngine] and manages saved rules and editor previews.
  */
 object TriggerManager : EventListener {
-    private val store = TriggerStore(File(configPath, "custom_triggers.json"), ConfigSystem.gson) { message, error ->
-        logger.warn(message, error)
-    }
+    private var store = createStore(profileConfigPath)
+
+    private fun createStore(directory: File, strict: Boolean = false) =
+        TriggerStore(File(directory, "custom_triggers.json"), ConfigSystem.gson, strict) { message, error ->
+            logger.warn(message, error)
+        }
     val triggers: ConfigMap<String, MutableList<TriggerRule>> get() = store.triggers
     val triggerEntries by lazy { typedEntries<Trigger>().sortedBy { it.first } }
     val conditionEntries by lazy { typedEntries<TriggerCondition>().sortedBy { it.first } }
@@ -77,6 +82,11 @@ object TriggerManager : EventListener {
         if (initialized) return
         initialized = true
         if (triggers.isEmpty()) triggers["General"] = mutableListOf()
+        configProfiles.registerReload { directory ->
+            val previous = store
+            val target = createStore(directory, strict = true)
+            ConfigChange(apply = { store = target }, rollback = { store = previous })
+        }
 
         on<TickEvent.End> {
             if (editing) previewEngine.tick()

@@ -15,7 +15,12 @@ import java.nio.file.Files
  * Loads and saves grouped [TriggerRule]s.
  * Unsupported entries are preserved as JSON when saving valid rules.
  */
-class TriggerStore(private val file: File, private val gson: Gson, private val warn: (String, Exception?) -> Unit) {
+class TriggerStore(
+    private val file: File,
+    private val gson: Gson,
+    private val strict: Boolean = false,
+    private val warn: (String, Exception?) -> Unit
+) {
     private val groups = linkedMapOf<String, MutableList<TriggerRule>>()
     private val unsupported = linkedMapOf<String, MutableList<JsonElement>>()
     var saveError: String? = null
@@ -74,6 +79,7 @@ class TriggerStore(private val file: File, private val gson: Gson, private val w
                 }
             }
         } catch (error: Exception) {
+            if (strict) throw error
             // Preserve the original before any future save can replace malformed JSON.
             val backup = File(file.parentFile, "${file.name}.invalid-${System.currentTimeMillis()}")
             Files.copy(file.toPath(), backup.toPath())

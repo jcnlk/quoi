@@ -13,6 +13,7 @@ Download the JAR for your Minecraft version from [Releases](https://github.com/j
 - `/quoi` - Opens the Click GUI.
 - `/quoi help` - Lists the available `/quoi` subcommands.
 - `/quoi hud` - Opens the HUD editor.
+- `/quoi config <list|create|load|delete> [name]` - Manages global configs in game. `create` copies and activates the current config. Deleting the active config loads `default`.
 - `/quoi fps` - Prints current FPS.
 - `/quoi ping` - Prints current and average ping.
 - `/quoi tps` - Prints current and average TPS.

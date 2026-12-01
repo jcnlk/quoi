@@ -28,6 +28,7 @@ import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.Dungeon.currentRoom
 import quoi.api.skyblock.dungeon.Dungeon.inClear
 import quoi.config.configPath
+import quoi.config.configProfiles
 import quoi.config.typeName
 import quoi.module.impl.dungeon.autoclear.impl.AutoRoutes
 import quoi.module.impl.dungeon.autoclear.impl.AutoRoutes.breakerRing
@@ -208,6 +209,7 @@ object AutoRoutesCommand : EventListener {
             val file = File(configPath, "$name.json")
             if (!file.exists()) return@sub modMessage("&cFile not found!")
             modMessage("Converting..")
+            val config = configProfiles.active
             asyncScope.launch {
                 // route files come from users and can fail in many ways, report any failure in chat
                 @Suppress("TooGenericExceptionCaught")
@@ -218,6 +220,10 @@ object AutoRoutesCommand : EventListener {
                         else -> error("Unknown route format: $from")
                     }
                     mc.execute {
+                        if (config !== configProfiles.active) {
+                            modMessage("&cThe global config changed. Run the route conversion again.")
+                            return@execute
+                        }
                         routeNodes.putAll(converted.mapValues { (name, nodes) ->
                             (routeNodes[name].orEmpty() + nodes).toMutableList()
                         })

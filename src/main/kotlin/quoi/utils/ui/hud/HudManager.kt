@@ -126,6 +126,12 @@ object HudManager : EventListener {
         }
     }
 
+    internal fun reloadLayout() {
+        container?.close()
+        container = null
+        reinit()
+    }
+
     var hudSettings: Popup? = null
 
     fun editor(fromMain: Boolean = false) = aboba("Quoi! hud editor") {

@@ -26,6 +26,9 @@ import kotlin.reflect.full.findAnnotation
 // https://github.com/Noamm9/CatgirlAddons/blob/main/src/main/kotlin/catgirlroutes/utils/ConfigSystem.kt
 val configPath = File("config/quoi!")
 
+@PublishedApi
+internal val profileConfigPath get() = configProfiles.active.settingsDirectory
+
 object ConfigSystem {
     @PublishedApi
     internal val failedLoads = mutableSetOf<File>()
@@ -41,9 +44,13 @@ object ConfigSystem {
         .setPrettyPrinting()
         .create()
 
+    inline fun <reified T : Any> load(file: File, noinline default: () -> T): T =
+        load(file, object : TypeToken<T>() {}.type, default)
+
     // a malformed config falls back to defaults instead of crashing the game
+    @PublishedApi
     @Suppress("TooGenericExceptionCaught")
-    inline fun <reified T : Any> load(file: File, default: () -> T): T {
+    internal fun <T : Any> load(file: File, type: Type, default: () -> T): T {
         val key = file.absoluteFile.normalize()
         if (!file.exists()) {
             file.parentFile.mkdirs()
@@ -53,8 +60,7 @@ object ConfigSystem {
             return initial
         }
         return try {
-            val loaded = file.reader().use { gson.fromJson<T>(it, object : TypeToken<T>() {}.type) }
-                ?: throw JsonParseException("Config is empty or null.")
+            val loaded = read<T>(file, type)
             failedLoads.remove(key)
             loaded
         } catch (error: Exception) {
@@ -66,6 +72,9 @@ object ConfigSystem {
             default()
         }
     }
+
+    internal fun <T : Any> read(file: File, type: Type): T = file.reader().use { gson.fromJson<T>(it, type) }
+        ?: throw JsonParseException("Config ${file.name} is empty or null.")
 
     fun save(file: File, data: Any) = runCatching {
         check(file.absoluteFile.normalize() !in failedLoads) {
@@ -113,18 +122,18 @@ class ConfigList<E>(
     override fun clear() = modify { list.clear() }
 }
 
-inline fun <reified T : Any> configList(name: String): ReadOnlyProperty<Any?, ConfigList<T>> {
-    val file = File(configPath, name)
-    val loaded = ConfigSystem.load<MutableList<T>>(file) { mutableListOf() }
-
-    val wrapper = ConfigList(loaded, {
-        ConfigSystem.save(file, loaded)
-    }, {
-        val new = ConfigSystem.load<MutableList<T>>(file) { loaded.toMutableList() }
-        loaded.clear()
-        loaded.addAll(new)
-    })
-
+inline fun <reified T : Any> configList(name: String, directory: File? = null): ReadOnlyProperty<Any?, ConfigList<T>> {
+    val config = CollectionConfig(
+        name,
+        directory,
+        object : TypeToken<MutableList<T>>() {}.type,
+        { mutableListOf<T>() },
+        { it.toMutableList() }
+    ) { replacement ->
+        clear()
+        addAll(replacement)
+    }
+    val wrapper = ConfigList(config.data, config::save, config::reload)
     return ReadOnlyProperty { _, _ -> wrapper }
 }
 
@@ -178,20 +187,60 @@ class ConfigMap<K, V>(
 }
 
 inline fun <reified K : Any, reified V : Any> configMap(name: String): ReadOnlyProperty<Any?, ConfigMap<K, V>> {
-    val file = File(configPath, name)
-    val loaded = ConfigSystem.load<MutableMap<K, V>>(file) { mutableMapOf() }
-
-    val wrapper = ConfigMap(loaded, {
-        ConfigSystem.save(file, loaded)
-    }, {
-        val new = ConfigSystem.load<MutableMap<K, V>>(file) { loaded.toMutableMap() }
-        loaded.clear()
-        loaded.putAll(new)
-    })
-
+    val config = CollectionConfig(
+        name,
+        null,
+        object : TypeToken<MutableMap<K, V>>() {}.type,
+        { mutableMapOf<K, V>() },
+        { it.toMutableMap() }
+    ) { replacement ->
+        clear()
+        putAll(replacement)
+    }
+    val wrapper = ConfigMap(config.data, config::save, config::reload)
     return ReadOnlyProperty { _, _ -> wrapper }
 }
 
+@PublishedApi
+internal class CollectionConfig<T : Any>(
+    name: String,
+    directory: File?,
+    private val type: Type,
+    empty: () -> T,
+    private val copy: (T) -> T,
+    private val replace: T.(T) -> Unit
+) {
+    private var file = File(directory ?: profileConfigPath, name)
+    val data = ConfigSystem.load(file, type, empty)
+
+    init {
+        if (directory == null) configProfiles.registerReload { targetDirectory ->
+            val target = File(targetDirectory, name)
+            val replacement = if (target.exists()) ConfigSystem.read<T>(target, type) else empty()
+            val previousFile = file
+            val previousData = copy(data)
+            ConfigChange(
+                apply = {
+                    data.replace(replacement)
+                    file = target
+                    ConfigSystem.failedLoads.remove(target.absoluteFile.normalize())
+                },
+                rollback = {
+                    data.replace(previousData)
+                    file = previousFile
+                }
+            )
+        }
+    }
+
+    fun save() {
+        ConfigSystem.save(file, data)
+    }
+
+    fun reload() {
+        data.replace(ConfigSystem.load(file, type) { copy(data) })
+    }
+}
 
 interface TypeNamed
 
