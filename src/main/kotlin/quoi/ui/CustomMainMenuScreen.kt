@@ -231,7 +231,8 @@ class CustomMainMenuScreen(
 
         override fun onPress(input: InputWithModifiers) = action(input)
 
-        // Preserve the original menu cursor.
-        override fun handleCursor(guiGraphics: GuiGraphicsExtractor) {}
+        override fun handleCursor(guiGraphics: GuiGraphicsExtractor) {
+            // Preserve the original menu cursor.
+        }
     }
 }

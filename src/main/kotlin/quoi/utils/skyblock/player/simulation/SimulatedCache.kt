@@ -108,7 +108,7 @@ class SimulatedCache(val simulatedPlayer: SimulatedPlayer) {
 
         val totalSteps = ((tickRange.endInclusive - tickRange.start) / step).toInt()
 
-        (0..totalSteps).forEach { i ->
+        for (i in 0..totalSteps) {
             val tick = tickRange.start + i * step
             if (tick <= tickRange.endInclusive + 1e-9) {
                 val snapshot = getSnapshotAt(tick)

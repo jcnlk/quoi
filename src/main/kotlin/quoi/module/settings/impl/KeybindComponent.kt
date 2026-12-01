@@ -242,7 +242,7 @@ class Keybinding(var key: Int, val modifiers: MutableSet<Int> = mutableSetOf()) 
         modifiers.clear()
     }
 
-    override fun hashCode(): Int = Objects.hash(key, modifiers)
+    override fun hashCode(): Int = Objects.hash(key, modifiers, onPress, onRelease)
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
         if (javaClass != other?.javaClass) return false

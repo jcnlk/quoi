@@ -68,13 +68,16 @@ class AutoMixinDiscovery : IMixinConfigPlugin {
     override fun getMixins() = mixins.toMutableList()
     override fun getRefMapperConfig() = null
     override fun shouldApplyMixin(targetClassName: String?, mixinClassName: String?) = true
-    override fun acceptTargets(myTargets: MutableSet<String>?, otherTargets: MutableSet<String>?) {}
+    override fun acceptTargets(myTargets: MutableSet<String>?, otherTargets: MutableSet<String>?) {
+        // no target filtering needed
+    }
     override fun preApply(
         targetClassName: String?,
         targetClass: ClassNode?,
         mixinClassName: String?,
         info: IMixinInfo?
     ) {
+        // no class transformation needed
     }
 
     override fun postApply(
@@ -83,5 +86,6 @@ class AutoMixinDiscovery : IMixinConfigPlugin {
         mixinClassName: String?,
         info: IMixinInfo?
     ) {
+        // no class transformation needed
     }
 }

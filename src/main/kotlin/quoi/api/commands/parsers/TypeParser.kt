@@ -16,7 +16,7 @@ object TypeParser {
             Boolean::class.java, java.lang.Boolean::class.java -> BoolArgumentType.bool()
             String::class.java -> StringArgumentType.string()
             GreedyString::class.java -> StringArgumentType.greedyString()
-            else -> throw Exception("no good type $type")
+            else -> throw IllegalArgumentException("no good type $type")
         }
     }
 
@@ -28,7 +28,7 @@ object TypeParser {
             Boolean::class.java, java.lang.Boolean::class.java -> BoolArgumentType.getBool(context, name)
             String::class.java -> StringArgumentType.getString(context, name)
             GreedyString::class.java -> GreedyString(StringArgumentType.getString(context, name))
-            else -> throw Exception("no good type $type")
+            else -> throw IllegalArgumentException("no good type $type")
         }
     }
 }

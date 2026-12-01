@@ -16,6 +16,7 @@ import quoi.module.settings.Saving
 import quoi.module.settings.UIComponent
 import quoi.utils.ThemeManager.theme
 import quoi.utils.ui.cursor
+import java.util.Objects
 
 /**
  * A setting that lets the user rearrange a fixed set of entries.
@@ -123,7 +124,10 @@ class OrderComponent<T>(
         setOrder(names.mapNotNull { name -> defaults.find { nameOf(it).equals(name, ignoreCase = true) } })
     }
 
-    override fun hashCode(): Int = entries.hashCode()
+    override val valueState: Any?
+        get() = entries.hashCode()
+
+    override fun hashCode(): Int = Objects.hash(name, defaults)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

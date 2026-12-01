@@ -95,7 +95,7 @@ object ClickGui : Module(
         }
 
         for (category in Category.entries) {
-            val data = Data.categoryData[category] ?: throw Exception("no good")
+            val data = Data.categoryData[category] ?: error("no good")
 
             column(at(x = data.x.px, y = data.y.px)) panel@{
                 dropShadow(

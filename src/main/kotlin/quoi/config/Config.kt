@@ -9,6 +9,7 @@ import quoi.api.events.core.once
 import quoi.module.ModuleManager
 import quoi.module.settings.Saving
 import java.io.File
+import java.io.IOException
 
 /**
  * This class handles loading and saving Modules and their settings.
@@ -24,7 +25,7 @@ object Config : EventListener {
         try {
             parentFile?.mkdirs()
             createNewFile()
-        } catch (e: Exception) {
+        } catch (e: IOException) {
             println("Error initializing module config\n${e.message}")
             logger.error("Error initializing module config", e)
         }
@@ -36,6 +37,8 @@ object Config : EventListener {
 
     fun load() {
         loaded = false
+        // a malformed config shouldn't crash the game
+        @Suppress("TooGenericExceptionCaught")
         try {
             with(configFile.bufferedReader().use { it.readText() }) {
                 if (isEmpty()) {
@@ -84,6 +87,8 @@ object Config : EventListener {
 
     fun save() {
         if (!loaded) return
+        // report any save failure instead of crashing the game
+        @Suppress("TooGenericExceptionCaught")
         try {
             // reason doing this is better is that
             // using like a custom serializer leaves 'null' in settings that don't save

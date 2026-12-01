@@ -101,6 +101,8 @@ class ContainerTask(
     internal fun finish(result: ContainerTaskResult) {
         if (this.result != null) return
         this.result = result
+        // a failing callback shouldn't prevent completing the task
+        @Suppress("TooGenericExceptionCaught")
         try {
             val error = when (result) {
                 is ContainerTaskResult.Failure -> result.message
@@ -114,6 +116,8 @@ class ContainerTask(
         } catch (e: Exception) {
             logger.error("Container task completion failed", e)
         } finally {
+            // a failing callback shouldn't prevent completing the task
+            @Suppress("TooGenericExceptionCaught")
             try {
                 onFinished?.invoke(result)
             } catch (e: Exception) {

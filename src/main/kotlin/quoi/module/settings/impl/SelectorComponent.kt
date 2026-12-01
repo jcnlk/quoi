@@ -20,6 +20,7 @@ import quoi.utils.ui.cursor
 import quoi.utils.ui.elements.selector
 import quoi.utils.ui.popupX
 import quoi.utils.ui.popupY
+import java.util.Objects
 
 class SelectorComponent<T>(
     name: String,
@@ -70,7 +71,10 @@ class SelectorComponent<T>(
         }
     }
 
-    override fun hashCode(): Int = index
+    override val valueState: Any?
+        get() = index
+
+    override fun hashCode(): Int = Objects.hash(name, options)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

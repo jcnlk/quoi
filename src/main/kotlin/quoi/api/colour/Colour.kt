@@ -131,6 +131,7 @@ interface Colour {
             result = 31 * result + saturation.hashCode()
             result = 31 * result + brightness.hashCode()
             result = 31 * result + alpha.hashCode()
+            result = 31 * result + rgb
             return result
         }
     }

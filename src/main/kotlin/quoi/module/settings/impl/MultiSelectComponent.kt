@@ -21,6 +21,7 @@ import quoi.utils.ui.cursor
 import quoi.utils.ui.elements.selector
 import quoi.utils.ui.popupX
 import quoi.utils.ui.popupY
+import java.util.Objects
 
 class MultiSelectComponent<T>(
     name: String,
@@ -75,7 +76,10 @@ class MultiSelectComponent<T>(
         selected.addAll(options.filter { nameOf(it) in defaultNames })
     }
 
-    override fun hashCode(): Int = selected.hashCode()
+    override val valueState: Any?
+        get() = selected.hashCode()
+
+    override fun hashCode(): Int = Objects.hash(name, options)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

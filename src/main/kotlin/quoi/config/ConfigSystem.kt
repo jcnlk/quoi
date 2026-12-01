@@ -41,6 +41,8 @@ object ConfigSystem {
         .setPrettyPrinting()
         .create()
 
+    // a malformed config falls back to defaults instead of crashing the game
+    @Suppress("TooGenericExceptionCaught")
     inline fun <reified T : Any> load(file: File, default: () -> T): T {
         val key = file.absoluteFile.normalize()
         if (!file.exists()) {

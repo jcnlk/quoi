@@ -17,6 +17,7 @@ import quoi.module.settings.UIComponent
 import quoi.utils.Scheduler.scheduleTask
 import quoi.utils.ThemeManager.theme
 import quoi.utils.ui.cursor
+import java.util.Objects
 
 class SegmentedComponent<T>(
     name: String,
@@ -67,7 +68,10 @@ class SegmentedComponent<T>(
         }
     }
 
-    override fun hashCode(): Int = index
+    override val valueState: Any?
+        get() = index
+
+    override fun hashCode(): Int = Objects.hash(name, options)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true

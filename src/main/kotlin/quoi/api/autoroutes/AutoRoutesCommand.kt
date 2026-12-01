@@ -209,6 +209,8 @@ object AutoRoutesCommand : EventListener {
             if (!file.exists()) return@sub modMessage("&cFile not found!")
             modMessage("Converting..")
             asyncScope.launch {
+                // route files come from users and can fail in many ways, report any failure in chat
+                @Suppress("TooGenericExceptionCaught")
                 try {
                     val converted = when (from) {
                         "legacy" -> LegacyConverter.convert(file)

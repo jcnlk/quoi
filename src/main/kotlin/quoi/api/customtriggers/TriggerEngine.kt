@@ -179,6 +179,8 @@ class TriggerEngine(
     }
 
     private inline fun safely(trigger: TriggerRule, block: () -> Unit) {
+        // a failing trigger gets disabled instead of crashing the game
+        @Suppress("TooGenericExceptionCaught")
         try {
             block()
         } catch (error: Exception) {

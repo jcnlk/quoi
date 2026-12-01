@@ -148,6 +148,8 @@ object ContainerManager : EventListener {
             inventoryScreen = null
             restoreMovementIfAllowed()
         }
+        // any action failure ends the task with a failure result
+        @Suppress("TooGenericExceptionCaught")
         try {
             checkNotNull(player) { "Player is unavailable" }
             wait(task.settings.startDelay.sample())

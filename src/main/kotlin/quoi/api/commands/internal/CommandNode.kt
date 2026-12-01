@@ -68,6 +68,8 @@ abstract class CommandNode<T : CommandNode<T>>(val name: String) {
         return true
     }
 
+    // a failing command shouldn't crash the game
+    @Suppress("TooGenericExceptionCaught")
     protected fun executeSafe(ctx: CommandContext<FabricClientCommandSource>, cb: () -> Unit): Int {
         if (!checkRequirement(ctx.source)) return 0
         return try {

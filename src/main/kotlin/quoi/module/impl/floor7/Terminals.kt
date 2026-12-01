@@ -74,16 +74,18 @@ object Terminals : Module(
             val entities = if (triggerHit != null) listOfNotNull(triggerHit.entity as? ArmorStand)
             else EntityUtils.getEntities<ArmorStand>(player.boundingBox.inflate(distance))
 
-            for (entity in entities) {
-                val name = entity.displayName?.string ?: continue
+            // click only the first terminal that passes every check
+            val (entity, hitVec) = entities.firstNotNullOfOrNull candidate@{ entity ->
+                val name = entity.displayName?.string ?: return@candidate null
 
-                if (!name.contains("Inactive Terminal")) continue
-                if (entity.isRemoved || !entity.isAlive) continue
-                if (eyePos.y < entity.y) continue // hypixel declines term opening when ur y-lvl is below term y-lvl
+                if (!name.contains("Inactive Terminal")) return@candidate null
+                if (entity.isRemoved || !entity.isAlive) return@candidate null
+                // hypixel declines term opening when ur y-lvl is below term y-lvl
+                if (eyePos.y < entity.y) return@candidate null
 
                 val entityCenter = entity.position().add(0.0, entity.bbHeight / 2.0, 0.0)
 
-                if (eyePos.distanceToSqr(entityCenter) > distance * distance) continue
+                if (eyePos.distanceToSqr(entityCenter) > distance * distance) return@candidate null
                 if (triggerHit == null && !isWithinFov(
                         eyePos,
                         entityCenter,
@@ -91,29 +93,33 @@ object Terminals : Module(
                         minFovDot,
                         fullCircleFov
                     )
-                ) continue
+                ) {
+                    return@candidate null
+                }
 
-                val hitVec = if (triggerHit != null) triggerHit.location else {
+                val hitVec = if (triggerHit != null) {
+                    triggerHit.location
+                } else {
                     val hitResult = entity.boundingBox.inflate(0.1).clip(eyePos, entityCenter)
 
-                    if (hitResult.isEmpty) continue
+                    if (hitResult.isEmpty) return@candidate null
 
                     hitResult.get()
                 }
+                entity to hitVec
+            } ?: return@on
 
-                val packet = ServerboundInteractPacket(
-                    entity.id,
-                    InteractionHand.MAIN_HAND,
-                    hitVec.subtract(entity.position()),
-                    player.isShiftKeyDown
-                )
+            val packet = ServerboundInteractPacket(
+                entity.id,
+                InteractionHand.MAIN_HAND,
+                hitVec.subtract(entity.position()),
+                player.isShiftKeyDown
+            )
 
-                connection.send(packet) // TODO: replace with aura manager
-                player.swing(InteractionHand.MAIN_HAND)
+            connection.send(packet) // TODO: replace with aura manager
+            player.swing(InteractionHand.MAIN_HAND)
 
-                lastClick = System.currentTimeMillis()
-                break
-            }
+            lastClick = System.currentTimeMillis()
         }
 
         on<SkyblockPlayerEvent.Leap> {

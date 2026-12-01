@@ -72,6 +72,8 @@ object PuzzleSolvers : Module(
         return true
     }
 
+    // missing or invalid puzzle data falls back instead of crashing the game
+    @Suppress("TooGenericExceptionCaught")
     inline fun <reified T> loadSolution(file: String, fallback: T): T {
         val path = "/assets/quoi/puzzles/$file"
         return try {

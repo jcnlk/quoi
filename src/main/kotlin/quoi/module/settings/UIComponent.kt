@@ -43,6 +43,14 @@ abstract class UIComponent<T>(
     val valueUpdated = ValueUpdated()
 
     /**
+     * Changes whenever [value] changes, used to update the rendered component
+     *
+     * Components that use themselves as [value] override this, since their [hashCode] has to match [equals]
+     */
+    protected open val valueState: Any?
+        get() = value.hashCode()
+
+    /**
      * Hides the component from the [ClickGui]
      */
     open fun hide() = apply {
@@ -170,7 +178,7 @@ abstract class UIComponent<T>(
             }
         }
 
-        rendering.watch({ value.hashCode() }) {
+        rendering.watch({ valueState }) {
             onValueChanged.invoke(oldValue, value)
             oldValue = value
             rendering.ui.eventManager.postToAll(valueUpdated, element)

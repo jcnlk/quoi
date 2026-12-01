@@ -26,7 +26,7 @@ class ArgumentParser(lambda: Function<*>) {
             this.executor = { args -> lambda.call(*args) }
         } else {
             @OptIn(ExperimentalReflectionOnLambdas::class)
-            val reflected = lambda.reflect() ?: throw Exception("no good reflection")
+            val reflected = lambda.reflect() ?: error("no good reflection")
 
             arguments = reflected.parameters.map { it.toArgument() }
 

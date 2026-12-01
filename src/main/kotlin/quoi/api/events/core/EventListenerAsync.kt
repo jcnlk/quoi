@@ -138,6 +138,8 @@ suspend inline fun <reified T : Event> EventListener.await(
         lateinit var eventSub: Subscription<T>
         eventSub = on<T>(priority, acceptCancelled, register = false) {
             if (settled.get()) return@on
+            // forward any predicate failure to the waiting coroutine
+            @Suppress("TooGenericExceptionCaught")
             try {
                 if (predicate(this) && settled.compareAndSet(false, true)) {
                     eventSub.unregister()

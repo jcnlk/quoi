@@ -51,7 +51,7 @@ class SliderComponent<E>(
             is Float -> n.toFloat() as E
             is Long -> n.toLong() as E
             is Double -> n as E
-            else -> throw Exception("no good number setting")
+            else -> error("no good number setting")
         }
     }
 

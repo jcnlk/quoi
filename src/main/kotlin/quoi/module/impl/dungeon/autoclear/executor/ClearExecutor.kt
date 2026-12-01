@@ -145,6 +145,8 @@ object ClearExecutor : EventListener {
         val from = player.position()
         val requested = System.nanoTime()
         pathJob = scope.launch {
+            // report any path failure to the player instead of ending the worker
+            @Suppress("TooGenericExceptionCaught")
             try {
                 val path = EtherwarpPathfinder.findDungeonPath(from = from, to = to, config = config)
                 ensureActive()

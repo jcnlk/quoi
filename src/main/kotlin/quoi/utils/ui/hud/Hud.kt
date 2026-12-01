@@ -60,6 +60,8 @@ open class Hud(
      * Runs [builder], a failing hud stays empty instead of breaking the other huds.
      */
     fun build(scope: Scope) {
+        // a failing hud shouldn't break the other huds
+        @Suppress("TooGenericExceptionCaught")
         try {
             builder(scope)
         } catch (e: Exception) {

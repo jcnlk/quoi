@@ -69,6 +69,8 @@ object BoulderSolver : SettingGroup(PuzzleSolvers, "Boulder") {
     private var walking = false
 
     init {
+        // missing or invalid solutions disable the solver instead of crashing the game
+        @Suppress("TooGenericExceptionCaught")
         try {
             val text = isr?.readText()
             solutions = gson.fromJson(text, object : TypeToken<Map<String, List<List<Int>>>>() {}.type)

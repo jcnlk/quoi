@@ -36,6 +36,8 @@ object EventManager {
 
             event.subscription = sub
 
+            // one failing listener shouldn't stop the others or crash the game
+            @Suppress("TooGenericExceptionCaught")
             try {
                 @Suppress("UNCHECKED_CAST")
                 (sub.callback as T.() -> Unit).invoke(event)

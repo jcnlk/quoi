@@ -142,5 +142,5 @@ fun ElementScope<*>.popupY(gap: Float = 0f, corner: Boolean = false): Constraint
 
 fun settingFromK0(property: KProperty0<*>): UIComponent<*> {
     property.isAccessible = true
-    return property.getDelegate() as? UIComponent<*> ?: throw Exception("no good")
+    return property.getDelegate() as? UIComponent<*> ?: error("no good")
 }
