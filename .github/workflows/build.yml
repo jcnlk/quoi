@@ -7,6 +7,7 @@ on:
       - ".editorconfig"
       - ".editorconfig-checker.json"
       - ".githooks/**"
+      - ".github/problem-matchers/**"
       - ".github/workflows/build.yml"
       - "config/detekt/**"
       - "gradle/**"
@@ -53,6 +54,7 @@ jobs:
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PUSH_BEFORE_SHA: ${{ github.event.before }}
         run: |
+          echo "::add-matcher::.github/problem-matchers/ktlint.json"
           base=${PR_BASE_SHA:-$PUSH_BEFORE_SHA}
           if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
             base=$(git rev-parse HEAD~1)
@@ -82,7 +84,9 @@ jobs:
           cache-read-only: ${{ github.event_name != 'push' }}
 
       - name: Build All Minecraft Targets
-        run: ./gradlew :detekt buildAll --build-cache --configuration-cache --stacktrace
+        run: |
+          echo "::add-matcher::.github/problem-matchers/detekt.json"
+          ./gradlew :detekt buildAll --build-cache --configuration-cache --stacktrace
 
       - name: Upload Minecraft 26.2 JAR
         if: ${{ success() && github.ref == 'refs/heads/multiversion' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
