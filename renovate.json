@@ -31,6 +31,22 @@
       "datasourceTemplate": "npm",
       "depNameTemplate": "renovate",
       "versioningTemplate": "npm"
+    },
+    {
+      "description": "Lint tools pinned to a GitHub release tag and the SHA-256 of a release file",
+      "customType": "regex",
+      "managerFilePatterns": ["/^scripts/lint-tools\\.sh$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>github-release-attachments) depName=(?<depName>\\S+)\\r?\\n[a-z_]+_version=\"(?<currentValue>[^\"]+)\"\\r?\\n[a-z_]+_sha256=\"(?<currentDigest>[a-f0-9]{64})\""
+      ]
+    },
+    {
+      "description": "editorconfig-checker refuses to run when this version differs from the installed one",
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.editorconfig-checker\\.json$/"],
+      "matchStrings": ["\"Version\": \"(?<currentValue>v[^\"]+)\""],
+      "datasourceTemplate": "github-release-attachments",
+      "depNameTemplate": "editorconfig-checker/editorconfig-checker"
     }
   ],
   "packageRules": [
