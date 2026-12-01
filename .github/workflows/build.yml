@@ -46,7 +46,7 @@ jobs:
         run: bash scripts/check-formatting.sh -format github-actions
 
       - name: Lint Shell Scripts
-        run: shellcheck scripts/*.sh .githooks/commit-msg
+        run: shellcheck scripts/*.sh .githooks/commit-msg .githooks/pre-push
 
       - name: Lint Kotlin on Added Lines
         env:

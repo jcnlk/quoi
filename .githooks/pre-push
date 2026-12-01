@@ -1,0 +1,36 @@
+#!/bin/sh
+# Run the CI lint checks before pushing.
+#
+# Enable once per clone:  git config core.hooksPath .githooks
+# To bypass once:         git push --no-verify
+#
+# The checks read the working tree, not the pushed commits.
+# ktlint needs Java on PATH. Tools are cached, see scripts/lint-tools.sh.
+
+# Skip pushes that only delete remote branches or tags.
+pushes_commits=false
+while read -r _local_ref local_sha _remote_ref _remote_sha; do
+    case $local_sha in
+        *[!0]*) pushes_commits=true ;;
+    esac
+done
+[ "$pushes_commits" = true ] || exit 0
+
+# Hooks run from the repo root.
+status=0
+
+echo 'pre-push: checking formatting' >&2
+bash scripts/check-formatting.sh || status=1
+
+if git rev-parse --verify --quiet origin/multiversion > /dev/null; then
+    echo 'pre-push: checking Kotlin style on added lines' >&2
+    bash scripts/check-kotlin-style.sh || status=1
+else
+    echo 'pre-push: origin/multiversion not found, skipping the Kotlin style check' >&2
+fi
+
+if [ "$status" -ne 0 ]; then
+    printf '\n  push rejected: fix the lint errors above\n' >&2
+    printf '  To bypass once (you almost never should): git push --no-verify\n\n' >&2
+fi
+exit "$status"
