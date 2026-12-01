@@ -45,6 +45,10 @@ object Dojo : Module(
         if (!message.contains("OBJECTIVES")) prev
         else DojoType.fromString(message.uppercase())
     }
+
+    override fun onDisable() {
+        Control.onDisable()
+    }
 }
 
 /**
