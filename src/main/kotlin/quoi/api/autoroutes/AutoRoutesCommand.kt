@@ -4,6 +4,7 @@ import kotlinx.coroutines.launch
 import net.minecraft.core.BlockPos
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket
 import net.minecraft.world.phys.Vec3
+import quoi.QuoiMod.logger
 import quoi.QuoiMod.mc
 import quoi.api.autoroutes.RouteRegistry.nodeEntries
 import quoi.api.autoroutes.RouteRegistry.nodeTypes
@@ -229,7 +230,7 @@ object AutoRoutesCommand : EventListener {
                             hoverText = "Click to copy"
                         )
                     )
-                    e.printStackTrace()
+                    logger.error("Failed to convert $from routes", e)
                 }
             }
         }.description("Converts configs. Must have auto_routes.json or rsa.json in the config folder.")

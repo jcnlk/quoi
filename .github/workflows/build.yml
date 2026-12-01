@@ -7,6 +7,7 @@ on:
       - ".editorconfig"
       - ".editorconfig-checker.json"
       - ".github/workflows/build.yml"
+      - "config/detekt/**"
       - "gradle/**"
       - "scripts/check-formatting.sh"
       - "src/**"
@@ -55,7 +56,7 @@ jobs:
           cache-read-only: ${{ github.event_name != 'push' }}
 
       - name: Build All Minecraft Targets
-        run: ./gradlew buildAll --build-cache --configuration-cache --stacktrace
+        run: ./gradlew :detekt buildAll --build-cache --configuration-cache --stacktrace
 
       - name: Upload Minecraft 26.2 JAR
         if: ${{ success() && github.ref == 'refs/heads/multiversion' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}

@@ -41,7 +41,6 @@ object EventManager {
                 (sub.callback as T.() -> Unit).invoke(event)
             } catch (e: Exception) {
                 logger.error("Err in ${sub.listener::class.simpleName} ${event::class.simpleName}", e)
-                e.printStackTrace()
             }
         }
 

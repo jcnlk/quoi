@@ -6,6 +6,7 @@ import net.minecraft.network.chat.ClickEvent
 import net.minecraft.network.chat.HoverEvent
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.network.chat.Style
+import quoi.QuoiMod.logger
 import quoi.utils.ChatUtils.literal
 import quoi.utils.ChatUtils.modMessage
 import quoi.utils.StringUtils.trim
@@ -73,7 +74,7 @@ abstract class CommandNode<T : CommandNode<T>>(val name: String) {
             cb()
             1
         } catch (e: Exception) {
-            e.printStackTrace()
+            logger.error("Failed to execute command /${path()}", e)
             0
         }
     }

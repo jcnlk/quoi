@@ -1,8 +1,20 @@
 plugins {
     id("dev.kikugie.stonecutter")
+    kotlin("jvm") apply false
+    id("dev.detekt") version "2.0.0-alpha.7"
 }
 
 stonecutter active "26.2" /* [SC] DO NOT EDIT */
+
+repositories {
+    mavenCentral()
+}
+
+detekt {
+    source.setFrom(files("src/main/kotlin", "src/test/kotlin"))
+    config.setFrom(files("config/detekt/detekt.yml"))
+    buildUponDefaultConfig.set(false)
+}
 
 tasks.register<Delete>("clean") {
     group = "build"
