@@ -1,0 +1,39 @@
+name: Commit messages
+
+on:
+  pull_request:
+    branches: [multiversion]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: commit-messages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check Out Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check Conventional Commit Messages
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          status=0
+          msg_file=$(mktemp)
+          for commit in $(git rev-list --no-merges "$BASE_SHA..$HEAD_SHA"); do
+            git log -1 --format=%B "$commit" > "$msg_file"
+            if ! sh .githooks/commit-msg "$msg_file"; then
+              echo "::error::Commit $commit has an invalid message"
+              status=1
+            fi
+          done
+          exit "$status"
