@@ -279,6 +279,8 @@ Download the JAR for your Minecraft version from [Releases](https://github.com/j
 
 - **Ability Alert**
   - Alerts when your mining ability is ready.
+- **Auto Excavator**
+  - Loads Suspicious Scrap and a chisel, then digs automatically in the Fossil Excavator.
 - **Commission Display**
   - Shows commissions in a HUD with completion titles and highlights.
 - **Crystal Hollows Map**
