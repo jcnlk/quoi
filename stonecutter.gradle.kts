@@ -13,7 +13,7 @@ repositories {
 detekt {
     source.setFrom(files("src/main/kotlin", "src/test/kotlin"))
     config.setFrom(files("config/detekt/detekt.yml"))
-    buildUponDefaultConfig.set(false)
+    buildUponDefaultConfig.set(true)
 }
 
 tasks.register<Delete>("clean") {

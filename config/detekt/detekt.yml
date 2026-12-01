@@ -1,25 +1,27 @@
+# Builds on Detekt's default config (buildUponDefaultConfig in stonecutter.gradle.kts).
+#
+# Bug-oriented rule sets use Detekt's default rules.
+# Style-oriented rule sets are off, ktlint covers formatting.
+# Many potential-bugs rules need type resolution and don't run here.
+
 config:
   validation: true
 
-empty-blocks:
-  active: true
-  EmptyCatchBlock:
-    active: true
-  EmptyFinallyBlock:
-    active: true
+comments:
+  active: false
 
-exceptions:
-  active: true
-  PrintStackTrace:
-    active: true
-  SwallowedException:
-    active: true
+complexity:
+  active: false
+
+naming:
+  active: false
+
+style:
+  active: false
 
 potential-bugs:
-  active: true
-  EqualsAlwaysReturnsTrueOrFalse:
+  # equals() and hashCode() must use the same properties, or hash-based collections misbehave.
+  EqualsWithHashCodeUseSameFields:
     active: true
-  EqualsWithHashCodeExist:
-    active: true
-  InvalidRange:
+  UnconditionalJumpStatementInLoop:
     active: true
