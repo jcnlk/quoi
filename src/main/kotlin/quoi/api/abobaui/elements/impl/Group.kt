@@ -17,10 +17,22 @@ open class RefreshableGroup(
     private val builder: ElementScope<RefreshableGroup>.() -> Unit
 ) : Group(constraints) {
 
+    // callbacks from the builder expire on refresh even though the group stays attached
+    private var contentScope: ContentScope? = null
+
+    private inner class ContentScope : ElementScope<RefreshableGroup>(this@RefreshableGroup) {
+        private val attachment = operationAttachment
+
+        override fun isCurrent() = contentScope === this && attachment == operationAttachment
+    }
+
     fun refresh() {
-        removeAll()
-        val scope = ElementScope(this)
+        val scope = ContentScope()
+        contentScope = scope
+        if (children.isNullOrEmpty()) ui.removeRetiredOperations() else removeAll()
+        if (!scope.isCurrent()) return
         scope.builder()
+        if (!scope.isCurrent()) return
 
         if (ui.initialised) {
             children?.forEach { it.init() }

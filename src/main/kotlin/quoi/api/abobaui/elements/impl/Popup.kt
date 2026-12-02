@@ -35,7 +35,7 @@ class Popup(
             alphaAnimation.animate(length, Animation.Style.EaseInQuint)
             val anim = scaleAnimation.animate(length, Animation.Style.EaseInQuint)
 
-            element.ui.addOperation {
+            operation {
                 val finished = anim == null || anim.finished
                 if (finished) element.ui.main.removeElement(element)
                 finished

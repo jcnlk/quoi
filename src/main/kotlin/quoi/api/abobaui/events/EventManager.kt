@@ -10,14 +10,32 @@ class EventManager(private val ui: AbobaUI) {
     var mouseDown: Boolean = false
 
     private var hoveredElement: Element? = null
+    private var losingFocus: Element? = null
 
     var focused: Element? = null
         set(value) {
             if (field == value) return
-            field?.acceptFocused(Focus.Lost)
-            value?.acceptFocused(Focus.Gained)
-            field = value
+            val previous = field
+            // focus loss can detach the element and call this setter again
+            if (previous != null && previous !== losingFocus) {
+                val notification = losingFocus
+                losingFocus = previous
+                try {
+                    previous.acceptFocused(Focus.Lost)
+                } finally {
+                    losingFocus = notification
+                }
+            }
+            val next = value?.takeIf(Element::isAttached)
+            next?.acceptFocused(Focus.Gained)
+            field = next?.takeIf(Element::isAttached)
         }
+
+    internal fun onElementsDetached() {
+        if (hoveredElement?.isAttached() == false) hoveredElement = null
+        if (focused?.isAttached() == false) focused = null
+        ui.recalculateMouse = true
+    }
 
     fun onMouseMove(x: Float, y: Float) {
         if (mouseX == x && mouseY == y) return

@@ -58,6 +58,9 @@ abstract class Element(
     private var transforms: ArrayList<Transform>? = null
     private var shadows: ArrayList<Element>? = null
 
+    internal var operationAttachment = 0
+        private set
+
     var scaleX = 1f
     var scaleY = 1f
 
@@ -265,19 +268,35 @@ abstract class Element(
     }
 
     fun removeElement(element: Element?) {
-        if (element == null || children.isNullOrEmpty()) return
-        children!!.remove(element)
-        element.parent = null
-        ui.eventManager.postToAll(Lifetime.Uninitialised, element)
+        if (element == null || (children?.remove(element) != true && shadows?.remove(element) != true)) return
+        detach(listOf(element))
     }
 
     fun removeAll() {
-        if (children.isNullOrEmpty()) return
-        children?.removeIf { element ->
-            element.parent = null
-            ui.eventManager.postToAll(Lifetime.Uninitialised, element)
-            true
+        val children = children ?: return
+        if (children.isEmpty()) return
+        val removed = children.toList()
+        children.clear()
+        detach(removed)
+    }
+
+    internal fun isAttached() = ::ui.isInitialized && generateSequence(this) { it.parent }.last() === ui.main
+
+    private fun detach(elements: List<Element>) {
+        elements.forEach {
+            it.parent = null
+            it.invalidateOperations()
         }
+        ui.removeRetiredOperations()
+        ui.eventManager.onElementsDetached()
+        elements.forEach { if (!it.isAttached()) ui.eventManager.postToAll(Lifetime.Uninitialised, it) }
+    }
+
+    private fun invalidateOperations() {
+        pressed = false
+        operationAttachment++
+        children?.forEach { it.invalidateOperations() }
+        shadows?.forEach { it.invalidateOperations() }
     }
 
     open fun getDefaultPositions(): Pair<Constraint.Position, Constraint.Position> = Pair(Centre, Centre)

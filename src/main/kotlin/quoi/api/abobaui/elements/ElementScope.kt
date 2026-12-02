@@ -155,7 +155,9 @@ open class ElementScope<E : Element>(val element: E) {
         element.init()
     }
 
-    fun operation(operation: Operation) = element.ui.addOperation(operation)
+    fun operation(operation: Operation) = ui.addOperation(operation, this)
+
+    internal open fun isCurrent() = true
 
     fun transform(transform: Transform) = element.addTransform(transform)
 }

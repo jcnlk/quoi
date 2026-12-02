@@ -43,7 +43,13 @@ class AbobaUI(val title: String) {
             mc.keyboardHandler.clipboard = value ?: ""
         }
 
-    private var operations = arrayListOf<Operation>()
+    private class RegisteredOperation(val operation: Operation, val scope: ElementScope<*>?) {
+        private val attachment = scope?.element?.operationAttachment ?: 0
+
+        fun isCurrent() = scope == null || (attachment == scope.element.operationAttachment && scope.isCurrent())
+    }
+
+    private val operations = arrayListOf<RegisteredOperation>()
 
     fun init(width: Int, height: Int) {
         main.constraints.width = width.px
@@ -62,7 +68,10 @@ class AbobaUI(val title: String) {
     }
 
     fun prepareFrame() {
-        operations.toList().forEach { if (it.run()) operations.remove(it) }
+        operations.toList().forEach {
+            // an earlier operation can retire entries that are still in this frame's snapshot
+            if (it.isCurrent() && it.operation.run()) operations.remove(it)
+        }
         if (layoutDirty) {
             layoutDirty = false
             main.prepareLayout()
@@ -105,8 +114,17 @@ class AbobaUI(val title: String) {
         eventManager.focused = null
     }
 
-    fun addOperation(operation: Operation) {
-        if (!operation.run()) operations.add(operation)
+    fun addOperation(operation: Operation) = addOperation(operation, null)
+
+    internal fun addOperation(operation: Operation, scope: ElementScope<*>?) {
+        if (scope != null && (!scope.element.isAttached() || !scope.isCurrent())) return
+        val entry = RegisteredOperation(operation, scope)
+        // the first run can detach the element or refresh the group before it returns
+        if (!operation.run() && entry.isCurrent()) operations.add(entry)
+    }
+
+    internal fun removeRetiredOperations() {
+        operations.removeIf { !it.isCurrent() }
     }
 
     class Instance(
