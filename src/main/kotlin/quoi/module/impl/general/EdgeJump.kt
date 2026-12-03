@@ -1,7 +1,7 @@
 package quoi.module.impl.general
 
 import net.minecraft.core.BlockPos
-import net.minecraft.util.Mth
+import net.minecraft.world.level.BlockCollisions
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.HitResult
@@ -14,47 +14,22 @@ import quoi.api.events.core.on
 import quoi.api.input.Keybinds
 import quoi.config.configList
 import quoi.module.Module
-import quoi.module.settings.UIComponent.Companion.childOf
-import quoi.module.settings.UIComponent.Companion.visibleIf
+import quoi.module.settings.group.SettingGroup.Companion.childOf
 import quoi.utils.ChatUtils.modMessage
 import quoi.utils.aabb
-import quoi.utils.render.drawStyledBox
 
 object EdgeJump : Module(
     "Edge Jump",
     desc = "Automatically jumps at the edge of toggled blocks."
 ) {
     private val highlightBlocks by switch("Highlight blocks", true, desc = "Highlights blocks set for edge jump.")
-    private val blockStyle by selector(
-        "Block style",
-        "Filled box",
-        arrayListOf("Box", "Filled box", "Filled"),
-        desc = "Render style for set edge jump blocks."
-    ).childOf(::highlightBlocks)
-    private val blockColour by colourPicker(
-        "Outline",
-        Colour.CYAN.withAlpha(180),
-        allowAlpha = true,
-        desc = "Outline colour for edge jump blocks."
-    ).childOf(::highlightBlocks).visibleIf { blockStyle.selected != "Filled" }
-    private val blockFillColour by colourPicker(
-        "Fill",
-        Colour.CYAN.withAlpha(45),
-        allowAlpha = true,
-        desc = "Fill colour for edge jump blocks."
-    ).childOf(::highlightBlocks).visibleIf { blockStyle.selected != "Box" }
-    private val blockThickness by slider(
-        "Outline thickness",
-        3f,
-        1f,
-        8f,
-        1f,
-        desc = "Outline thickness for highlighted blocks."
-    ).childOf(::highlightBlocks).visibleIf { blockStyle.selected != "Filled" }
-    private val blockDepth by switch(
-        "Block depth check",
-        true,
-        desc = "Renders block highlights with depth check."
+    private val blockHighlight = highlight(
+        name = "Block style",
+        desc = "Render style for selected edge jump blocks.",
+        colour = Colour.CYAN.withAlpha(180),
+        fillColour = Colour.CYAN.withAlpha(45),
+        glow = false,
+        defaultStyle = "Filled box",
     ).childOf(::highlightBlocks)
 
     private val edgeJumpBlocks by configList<BlockPos>("edgejump_blocks.json")
@@ -85,9 +60,7 @@ object EdgeJump : Module(
 
         on<RenderEvent.World> {
             if (!highlightBlocks) return@on
-            for (pos in edgeJumpBlocks) {
-                ctx.drawStyledBox(blockStyle.selected, pos.aabb, blockColour, blockFillColour, blockThickness, blockDepth)
-            }
+            blockHighlight.drawAll(ctx, edgeJumpBlocks) { it.aabb }
         }
 
         on<KeyEvent.Input> {
@@ -103,10 +76,19 @@ object EdgeJump : Module(
             }
 
             val bb = player.boundingBox
-            // Nothing below the hitbox (shrunk a hair so a block touching the side does not count).
-            val below = bb.move(0.0, -0.5, 0.0).inflate(-0.001, 0.0, -0.001)
-            if (!level.noCollision(player, below)) {
-                updateSupportedBlocks(bb, below)
+            // Use a thin slice below the feet so lower steps and side contacts do not count as support.
+            val feet = AABB(
+                bb.minX + 0.001,
+                bb.minY - 1e-6,
+                bb.minZ + 0.001,
+                bb.maxX - 0.001,
+                bb.minY,
+                bb.maxZ - 0.001,
+            )
+            val support = BlockCollisions(level, player, feet, false) { pos, _ -> pos.immutable() }
+            if (support.hasNext()) {
+                lastSupportedBlocks.clear()
+                support.forEachRemaining { lastSupportedBlocks.add(it) }
                 return@on
             }
 
@@ -118,30 +100,16 @@ object EdgeJump : Module(
             }
 
             if (lastSupportedBlocks.any { it in edgeJumpBlocks }) {
-                input.jump = true
                 lastSupportedBlocks.clear()
+                if (level.noCollision(player, feet.setMinY(bb.minY - 0.5))) {
+                    input.jump = true
+                }
             }
         }
     }
 
     override fun onDisable() {
         lastSupportedBlocks.clear()
-    }
-
-    private fun updateSupportedBlocks(bb: AABB, below: AABB) {
-        lastSupportedBlocks.clear()
-        val minX = Mth.floor(below.minX)
-        val maxX = Mth.floor(below.maxX)
-        val minY = Mth.floor(below.minY)
-        val maxY = Mth.floor(bb.minY + 0.001)
-        val minZ = Mth.floor(below.minZ)
-        val maxZ = Mth.floor(below.maxZ)
-
-        for (pos in BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
-            if (!level.getBlockState(pos).getCollisionShape(level, pos).isEmpty) {
-                lastSupportedBlocks.add(pos.immutable())
-            }
-        }
     }
 
     private fun toggleLookedBlock() {
