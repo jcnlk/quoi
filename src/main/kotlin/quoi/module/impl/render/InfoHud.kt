@@ -1,7 +1,5 @@
 package quoi.module.impl.render
 
-import java.time.LocalTime
-import java.time.format.DateTimeFormatter
 import quoi.api.ServerInfo.averagePing
 import quoi.api.ServerInfo.averageTps
 import quoi.api.ServerInfo.currentPing
@@ -27,10 +25,13 @@ import quoi.utils.ui.elements.clock
 import quoi.utils.ui.hud.impl.TextHud
 import quoi.utils.ui.rendering.UIRenderer
 import quoi.utils.ui.textPair
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 
 object InfoHud : Module(
     name = "Info HUD",
     desc = "Shows useful information on the screen.",
+    area = null
 ) {
     private val nameColour by colourPicker("Name colour", Colour.RGB(50, 150, 220), desc = "Colour of the stat labels.")
     private val direction by selector("Direction", Direction.Horizontal)

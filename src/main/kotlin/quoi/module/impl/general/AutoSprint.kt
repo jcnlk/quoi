@@ -7,7 +7,8 @@ import quoi.module.Module
 
 object AutoSprint : Module(
     "Auto Sprint",
-    desc = "Automatically sprints."
+    desc = "Automatically sprints.",
+    area = null
 ) {
     private var wasUnderWater = false
 

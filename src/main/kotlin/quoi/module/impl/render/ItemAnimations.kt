@@ -32,7 +32,8 @@ import kotlin.math.pow
 // Kyleen
 object ItemAnimations : Module(
     "Item Animations",
-    desc = "Changes how the held item looks on screen"
+    desc = "Changes how the held item looks on screen",
+    area = null
 ) {
     private var x by slider("X", 0.0f, -1.0f, 1.0f, 0.1)
     private var y by slider("Y", 0.0f, -1.0f, 1.0f, 0.1)
