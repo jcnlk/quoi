@@ -5,7 +5,6 @@ import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
 import quoi.api.events.TickEvent
 import quoi.api.events.core.on
-import quoi.api.skyblock.location.Island
 import quoi.module.Module
 import quoi.module.settings.Setting.Companion.json
 import quoi.utils.ChatUtils.modMessage
@@ -18,8 +17,7 @@ import quoi.utils.skyblock.player.container.task.menu
 
 object AutoBookCombine : Module(
     "Auto Book Combine",
-    desc = "Automatically combines matching enchanted books in the Hypixel Anvil.",
-    area = Island.Skyblock
+    desc = "Automatically combines matching enchanted books in the Hypixel Anvil."
 ) {
     private val containerSettings = ContainerSettings(this, showProgress = false)
     private val resultDelay by slider(

@@ -7,15 +7,13 @@ import quoi.api.events.PetEvent
 import quoi.api.events.core.on
 import quoi.api.skyblock.SkyblockPlayer.InvincibilityType
 import quoi.api.skyblock.dungeon.Dungeon
-import quoi.api.skyblock.location.Island
 import quoi.module.Module
 import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.module.settings.group.SettingGroup.Companion.childOf
 import quoi.utils.skyblock.player.PlayerUtils
 
 object Titles : Module(
-    "Titles",
-    area = Island.Skyblock
+    "Titles"
 ) {
     private val autoPet by switch("Petrules", desc = "Show title upon petrule chat message")
     private val invincibilityProc by switch("Invincibility", desc = "Show title upon bonzo/spirit/phoenix proc")

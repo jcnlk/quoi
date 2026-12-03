@@ -29,7 +29,7 @@ object AutoWardrobe : Module(
     }
 
     private fun onWardrobeKey(slot: Int) {
-        if (!enabled || mc.gui.screen() != null) return
+        if (!active || mc.gui.screen() != null) return
         containerTask(name = "Wardrobe $slot", settings = containerSettings) {
             equipWardrobe(slot, toggle = !disableUnequip, announce = true)
         }.run()

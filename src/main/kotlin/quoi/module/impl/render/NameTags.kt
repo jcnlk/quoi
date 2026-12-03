@@ -108,5 +108,5 @@ object NameTags : Module(
         } ?: this
 
     @JvmStatic
-    val shouldCancelTag get() = this.enabled && customTag && (!dungeonsOnly || inDungeons)
+    val shouldCancelTag get() = active && customTag && (!dungeonsOnly || inDungeons)
 }

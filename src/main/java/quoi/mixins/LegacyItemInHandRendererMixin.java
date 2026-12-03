@@ -41,7 +41,7 @@ public abstract class LegacyItemInHandRendererMixin {
             require = 1
     )
     private float quoi$itemAnimationsSwing(LocalPlayer instance, float v, Operation<Float> original) {
-        if (!ItemAnimations.INSTANCE.getEnabled()) return original.call(instance, v);
+        if (!ItemAnimations.INSTANCE.getActive()) return original.call(instance, v);
         InteractionHand hand = instance.swingingArm != null ? instance.swingingArm : InteractionHand.MAIN_HAND;
         if (ItemAnimations.isMap(instance.getItemInHand(hand))) return original.call(instance, v);
 

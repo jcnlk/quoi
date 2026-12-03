@@ -214,7 +214,7 @@ object PlayerDisplay : Module(
 
     @JvmStatic
     fun modifyActionBar(text: Component): Component {
-        if (!this.enabled) return text
+        if (!active) return text
 
         val content = text.string
         val removed = BooleanArray(content.length)

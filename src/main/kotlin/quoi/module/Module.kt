@@ -5,6 +5,8 @@ import quoi.api.events.core.AreaBoundListener
 import quoi.api.events.core.removeAsyncScope
 import quoi.api.input.Keybinds
 import quoi.api.skyblock.location.Area
+import quoi.api.skyblock.location.Island
+import quoi.api.skyblock.location.Location
 import quoi.module.settings.Setting
 import quoi.module.settings.SettingsDSL
 import quoi.module.settings.impl.Keybinding
@@ -12,9 +14,13 @@ import quoi.utils.Shortcuts
 import quoi.utils.ui.hud.HudDSL
 import quoi.utils.ui.notifications.Notifications
 
+/**
+ * @param area where the module handles events. defaults to [Island.Skyblock],
+ * pass `null` for modules that must also run outside skyblock
+ */
 abstract class Module(
     val name: String,
-    override val area: Area? = null,
+    override val area: Area? = Island.Skyblock,
     override val subarea: String? = null,
     val key: Int = Keybinds.KEY_NONE,
     @Transient val desc: String = "",
@@ -27,6 +33,23 @@ abstract class Module(
 
     inline val active: Boolean
         get() = running && inEnvironment()
+
+    // subarea rarely changes but gets checked for every event, so cache the match per subarea string
+    @Transient
+    private var lastSubarea: String? = null
+
+    @Transient
+    private var subareaMatches: Boolean = false
+
+    override fun inSubarea(): Boolean {
+        val wanted = subarea ?: return true
+        val current = Location.subarea
+        if (current !== lastSubarea) {
+            subareaMatches = current?.contains(wanted, true) == true
+            lastSubarea = current
+        }
+        return subareaMatches
+    }
 
     @Transient
     val category: Category = getCategory(this::class.java) ?: Category.RENDER

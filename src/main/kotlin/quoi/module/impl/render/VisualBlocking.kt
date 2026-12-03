@@ -99,7 +99,7 @@ object VisualBlocking : Module(
 
     @JvmStatic
     fun isBlocking(stack: ItemStack): Boolean {
-        if (!enabled) return false
+        if (!active) return false
         val player = mc.player ?: return false
         if (mc.gui.screen() != null || !mc.options.keyUse.isDown || player.isSpectator || player.isSleeping ||
             player.isUsingItem || player.isAutoSpinAttack

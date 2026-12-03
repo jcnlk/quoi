@@ -82,7 +82,7 @@ object ItemAnimations : Module(
 
     private fun calcSwingSpeed() = 2.0.pow(swingSpeed)
 
-    private fun disableSwingRotation(): Boolean = enabled && noSwing
+    private fun disableSwingRotation(): Boolean = active && noSwing
 
     private fun getCurrentSwingDuration(): Int {
         if (ignoreEffects) return 6
@@ -94,10 +94,10 @@ object ItemAnimations : Module(
     }
 
     @JvmStatic
-    fun disableReequip(): Boolean = enabled && noReequipReset
+    fun disableReequip(): Boolean = active && noReequipReset
 
     @JvmStatic
-    fun disableHandMovement(): Boolean = enabled && noHandMovement
+    fun disableHandMovement(): Boolean = active && noHandMovement
 
     @JvmStatic
     fun disableReequip(arm: HumanoidArm): Boolean {
@@ -111,17 +111,17 @@ object ItemAnimations : Module(
 
     @JvmStatic
     fun disableSwingTranslation(arm: HumanoidArm): Boolean {
-        return enabled && inplaceSwing && !isMap(player.getItemHeldByArm(arm))
+        return active && inplaceSwing && !isMap(player.getItemHeldByArm(arm))
     }
 
     @JvmStatic
     fun disableSwingBob(): Boolean {
-        return enabled && (inplaceSwing || noSwing || swingSpeed != 0.0)
+        return active && (inplaceSwing || noSwing || swingSpeed != 0.0)
     }
 
     @JvmStatic
     fun applyTransformations(pose: PoseStack) {
-        if (!enabled) return
+        if (!active) return
 
         //$ pose_rotation XP pitch
         pose.mulPose(Axis.XP.rotationDegrees(pitch))
@@ -137,7 +137,7 @@ object ItemAnimations : Module(
 
     @JvmStatic
     fun applyFishingRodLineTransformations(hook: FishingHook, state: FishingHookRenderState) {
-        if (!enabled) return
+        if (!active) return
 
         val player = hook.playerOwner ?: return
         if (player != mc.player) return
@@ -169,7 +169,7 @@ object ItemAnimations : Module(
     @JvmStatic
     fun applyScale(pose: PoseStack, stack: ItemStack?, context: ItemDisplayContext?) {
         if (stack != null && isMap(stack)) return
-        val itemAnimationScale = if (enabled) 2.0.pow(scale).toFloat() else 1f
+        val itemAnimationScale = if (active) 2.0.pow(scale).toFloat() else 1f
         if (itemAnimationScale != 1f) pose.scale(itemAnimationScale, itemAnimationScale, itemAnimationScale)
     }
 
@@ -223,13 +223,13 @@ object ItemAnimations : Module(
 
     @JvmStatic
     fun getSwingDescription(current: LivingEntity.SwingDescription?): LivingEntity.SwingDescription? {
-        if (!enabled) return current
+        if (!active) return current
         return if (swinging || prevAttackAnim > 0f) swingDescription ?: current else current
     }
     *///?}
 
     private fun shouldApplyThirdPerson(playerId: Int): Boolean {
-        return enabled &&
+        return active &&
             (if (playerId == player.id) applyInThirdPerson else applyToOtherPlayers)
     }
 
@@ -245,7 +245,7 @@ object ItemAnimations : Module(
     @JvmStatic
     //~ if >=26.3 'fun onSwing()' -> 'fun onSwing(hand: InteractionHand, animation: SwingAnimation)'
     fun onSwing() {
-        if (!enabled) return
+        if (!active) return
         if (swinging && swingTimeTick >= 0 && (swingTimeTick * calcSwingSpeed()) < getCurrentSwingDuration() / 2) return
         swingTimeTick = -1
         swinging = true

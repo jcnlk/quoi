@@ -28,19 +28,19 @@ object CatMode : Module(
 
     @JvmStatic
     fun replaceSound(sound: Identifier): Identifier {
-        if (!enabled || !meowSound) return sound
+        if (!active || !meowSound) return sound
         return SoundEvents.CAT_AMBIENT_BABY.value().location()
     }
 
     @JvmStatic
     fun replaceText(text: String): String {
-        if (!enabled || !meowText) return text
+        if (!active || !meowText) return text
         return meowify(text)
     }
 
     @JvmStatic
     fun replaceText(text: FormattedCharSequence): FormattedCharSequence {
-        if (!enabled || !meowText) return text
+        if (!active || !meowText) return text
 
         val result = Component.empty()
         var style: Style? = null

@@ -14,7 +14,6 @@ import quoi.api.events.*
 import quoi.api.events.core.Event
 import quoi.api.events.core.on
 import quoi.api.events.core.trackedBy
-import quoi.api.skyblock.location.Island
 import quoi.module.Module
 import quoi.module.impl.misc.slayers.blaze.BlazeSlayer
 import quoi.module.impl.misc.slayers.enderman.BeaconESP
@@ -34,8 +33,7 @@ import quoi.utils.ui.textPair
 @Suppress("unnecessary_safe_call")
 object Slayers : Module(
     "Slayers",
-    desc = "Various slayer features.",
-    area = Island.Skyblock
+    desc = "Various slayer features."
 ) {
     private val slayers: Set<ISlayer> = setOf(BlazeSlayer, EndermanSlayer)
 

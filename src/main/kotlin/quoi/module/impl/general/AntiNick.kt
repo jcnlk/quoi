@@ -4,7 +4,6 @@ import com.mojang.authlib.properties.Property
 import quoi.api.events.TickEvent
 import quoi.api.events.WorldEvent
 import quoi.api.events.core.on
-import quoi.api.skyblock.location.Island
 import quoi.api.skyblock.location.Location.onP3Sim
 import quoi.module.Module
 import quoi.utils.ChatUtils.modMessage
@@ -15,8 +14,7 @@ import java.util.*
 
 object AntiNick : Module(
     "AntiNick",
-    desc = "Detects nicked players.",
-    area = Island.Skyblock
+    desc = "Detects nicked players."
 ) {
     private data class ProfileKey(val id: UUID, val name: String)
     private data class ProfileState(val textureProperty: Property?, val result: NickResult)

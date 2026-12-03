@@ -7,13 +7,11 @@ import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.Floor7
 import quoi.api.skyblock.dungeon.enums.Phase
-import quoi.api.skyblock.location.Island
 import quoi.module.Module
 import quoi.module.settings.UIComponent.Companion.visibleIf
 
 object HidePlayers : Module(
-    "Hide Players",
-    area = Island.Skyblock
+    "Hide Players"
 ) {
     private val hideAll by switch("Hide all", desc = "Hides all players, regardless of distance.")
     private val distance by slider(

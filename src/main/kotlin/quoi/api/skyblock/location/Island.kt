@@ -49,9 +49,10 @@ enum class Island(val displayName: String, val command: String? = null) : Area {
     CrystalHollows("Crystal Hollows", "ch"),
     Mineshaft("Mineshaft"),
     Mining("Mining") {
-        override fun inBase(): Boolean = Location.currentArea.isArea(
-            GoldMine, DeepCaverns, DwarvenMines, CrystalHollows, Mineshaft
-        )
+        override fun inBase(): Boolean = when (Location.currentArea) {
+            GoldMine, DeepCaverns, DwarvenMines, CrystalHollows, Mineshaft -> true
+            else -> false
+        }
     },
 
     // global
@@ -63,23 +64,20 @@ enum class Island(val displayName: String, val command: String? = null) : Area {
     SinglePlayer("Singleplayer"),
     Unknown("(Unknown)");
 
-    override fun inBase(): Boolean {
-        if (Location.currentArea == SinglePlayer) return true
-        if (this == Dungeon && (ClickGui.forceDungeons || Location.onP3Sim)) return true
-        return Location.currentArea == this
-    }
+    // singleplayer is not skyblock, so it must not pass any island check.
+    // use the force toggles in ClickGui to test island-bound features there
+    override fun inBase(): Boolean = Location.currentArea === this || (this === Dungeon && isDungeonForced())
 
     override fun inActive(): Boolean = true
 
-    fun isArea(area: Island): Boolean {
-        if (this == SinglePlayer) return true
-        if (area == Dungeon && (ClickGui.forceDungeons || Location.onP3Sim)) return true
-        return this == area
-    }
+    // islands have no active state, skip the extra inActive call
+    override fun inArea(): Boolean = inBase()
 
-    fun isArea(vararg areas: Island): Boolean {
-        return this == SinglePlayer || this in areas
-    }
+    fun isArea(area: Island): Boolean = this === area || (area === Dungeon && isDungeonForced())
+
+    fun isArea(vararg areas: Island): Boolean = this in areas
+
+    private fun isDungeonForced(): Boolean = Location.onP3Sim || ClickGui.forceDungeons
 }
 
 /**

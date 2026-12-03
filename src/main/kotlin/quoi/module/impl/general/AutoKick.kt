@@ -97,5 +97,5 @@ object AutoKick : Module(
         return shouldKick(name) && condition()
     }
 
-    private fun shouldKick(name: String) = enabled && name in pendingKicks
+    private fun shouldKick(name: String) = active && name in pendingKicks
 }

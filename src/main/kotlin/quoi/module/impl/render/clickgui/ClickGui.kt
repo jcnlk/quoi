@@ -56,6 +56,7 @@ import java.net.URI
 @OptIn(Internal::class)
 object ClickGui : Module(
     "Click GUI",
+    area = null,
     key = Keybinds.KEY_RIGHT_SHIFT
 ) {
     val forceSkyblock by switch("Force skyblock")

@@ -42,7 +42,7 @@ public abstract class ItemInHandRendererMixin {
             at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;swingAnimation:F")
     )
     private float quoi$itemAnimationsSwing(float original, float frameInterp, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state) {
-        if (!ItemAnimations.INSTANCE.getEnabled()) return original;
+        if (!ItemAnimations.INSTANCE.getActive()) return original;
         if (ItemAnimations.isMap(state.attackHand == InteractionHand.MAIN_HAND ? state.mainHandItem : state.offHandItem))
             return original;
 

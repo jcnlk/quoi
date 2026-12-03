@@ -200,7 +200,7 @@ object AutoHotbar : Module(
     }
 
     private fun load(presetName: String) {
-        if (!enabled || isSwapping || swapJob?.isActive == true) return
+        if (!active || isSwapping || swapJob?.isActive == true) return
         val preset = findPreset(presets, presetName, fuzzy = true)
             ?: return modMessage("&cPreset &e$presetName &cdoesn't exist.")
 
@@ -208,7 +208,7 @@ object AutoHotbar : Module(
     }
 
     private fun load(preset: HotbarPreset) {
-        if (!enabled || isSwapping || swapJob?.isActive == true) return
+        if (!active || isSwapping || swapJob?.isActive == true) return
         if (!requirementsMet(preset)) return
 
         swapJob = asyncScope.launch {

@@ -16,6 +16,7 @@ import java.io.File
 
 object CustomMainMenu : Module(
     "Custom Main Menu",
+    area = null,
     desc = "Replaces the vanilla main menu with a custom one."
 ) {
     private const val VANILLA_BACKGROUND = "Vanilla"

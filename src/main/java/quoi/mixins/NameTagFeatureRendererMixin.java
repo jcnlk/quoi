@@ -21,7 +21,7 @@ public class NameTagFeatureRendererMixin {
             index = 4
     )
     private static boolean quoi$modifyShadow(boolean shadow) {
-        return NameTags.INSTANCE.getEnabled() ? NameTags.getShadow() : shadow;
+        return NameTags.INSTANCE.getActive() ? NameTags.getShadow() : shadow;
     }
 
     @ModifyArg(
@@ -34,6 +34,6 @@ public class NameTagFeatureRendererMixin {
             index = 6
     )
     private static int quoi$modifyBackground(int backgroundColor) {
-        return NameTags.INSTANCE.getEnabled() && NameTags.getCustomBg() ? NameTags.getBgColour().getRgb() : backgroundColor;
+        return NameTags.INSTANCE.getActive() && NameTags.getCustomBg() ? NameTags.getBgColour().getRgb() : backgroundColor;
     }
 }

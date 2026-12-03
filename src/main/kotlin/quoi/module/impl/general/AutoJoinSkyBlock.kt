@@ -9,6 +9,7 @@ import quoi.utils.ChatUtils
 
 object AutoJoinSkyBlock : Module(
     "Auto Join SkyBlock",
+    area = null,
     desc = "Automatically joins SkyBlock after connecting to Hypixel."
 ) {
     private var armed = false

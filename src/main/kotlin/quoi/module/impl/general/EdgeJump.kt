@@ -40,7 +40,7 @@ object EdgeJump : Module(
         Keybinds.KEY_NONE,
         desc = "Adds or removes the block you are currently looking at."
     ).onPress {
-        if (!enabled || !inGame || mc.gui.screen() != null) return@onPress
+        if (!active || !inGame || mc.gui.screen() != null) return@onPress
         toggleLookedBlock()
     }
 

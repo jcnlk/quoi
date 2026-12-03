@@ -120,5 +120,5 @@ object RenderOptimiser : Module(
     }
 
     @JvmStatic
-    fun should(condition: Boolean): Boolean = this.enabled && condition // idkman
+    fun should(condition: Boolean): Boolean = active && condition // idkman
 }

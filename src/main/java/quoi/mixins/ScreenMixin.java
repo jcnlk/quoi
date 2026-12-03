@@ -88,7 +88,7 @@ public class ScreenMixin {
             require = 1
     )
     private void quoi$containerBackgroundOpacity(Args args) {
-        if (!((Object) this instanceof AbstractContainerScreen<?>) || !RenderOptimiser.INSTANCE.getEnabled()) return;
+        if (!((Object) this instanceof AbstractContainerScreen<?>) || !RenderOptimiser.INSTANCE.getActive()) return;
         float opacity = RenderOptimiser.getContainerBackgroundOpacity() / 100f;
         for (int i = 4; i <= 5; i++) {
             int colour = args.get(i);

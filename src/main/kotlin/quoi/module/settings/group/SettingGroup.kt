@@ -75,7 +75,8 @@ open class SettingGroup(
 
     override fun inSubarea(): Boolean = super.inSubarea() && parent.inSubarea()
 
-    override fun inEnvironment(): Boolean = super.inEnvironment() && parent.inEnvironment()
+    // checks only this group's own conditions here, parent.inEnvironment() covers the parent chain once
+    override fun inEnvironment(): Boolean = (area?.inArea() ?: true) && super.inSubarea() && parent.inEnvironment()
 
     override fun <K : Setting<T>, T> register(setting: K): K {
         if (setting.jsonName == setting.name) {

@@ -106,7 +106,7 @@ object AutoClicker : Module(
         val enabled = if (isLeft) leftClick else rightClick
         val keybind = if (isLeft) leftClickKeybind else rightClickKeybind
         val blocked = if (isLeft) leftBlockedUntilRelease else rightBlockedUntilRelease
-        return this.enabled && enabled && !blocked && keybind.isDown() && shouldClick(isLeft)
+        return active && enabled && !blocked && keybind.isDown() && shouldClick(isLeft)
     }
 
     private val lookingAtBreakable get() = breakBlocks && player.isLookingAtBreakable

@@ -20,7 +20,7 @@ object NickHider : Module(
     private val nameColour by colourPicker("Name colour", Colour.ORANGE, desc = "Colour of the displayed name.")
 
     private fun getUsername(): String? {
-        if (!enabled) return null
+        if (!active) return null
         return mc.player?.gameProfile?.name?.takeIf { customName != it }
     }
 

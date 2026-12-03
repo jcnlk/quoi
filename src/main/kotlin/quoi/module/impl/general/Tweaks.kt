@@ -13,6 +13,7 @@ import quoi.module.settings.UIComponent.Companion.childOf
 
 object Tweaks : Module(
     name = "Tweaks",
+    area = null,
     desc = "Various player tweaks."
 ) {
     @JvmStatic

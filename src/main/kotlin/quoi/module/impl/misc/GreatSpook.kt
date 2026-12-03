@@ -7,7 +7,6 @@ import net.minecraft.network.chat.Style
 import quoi.api.events.ChatEvent
 import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.Dungeon
-import quoi.api.skyblock.location.Island
 import quoi.module.Module
 import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.module.settings.UIComponent.Companion.visibleIf
@@ -18,7 +17,6 @@ import quoi.utils.skyblock.player.PlayerUtils
 
 object GreatSpook : Module(
     "Great Spook",
-    area = Island.Skyblock,
     desc = "Automatically solves Primal Fear challenges and shows a title when a Primal Fear spawns.",
 ) {
     private val autoMath by switch("Auto math", desc = "Automatically answers Quick Maths in all chat.")
