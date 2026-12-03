@@ -11,6 +11,7 @@ import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.odonscanning.tiles.OdonDoor
 import quoi.api.skyblock.location.Island
+import quoi.api.skyblock.location.invoke
 import quoi.module.Module
 import quoi.module.impl.dungeon.autoclear.executor.ClearExecutor
 import quoi.module.impl.dungeon.autoclear.getLockedDoor
@@ -21,7 +22,7 @@ import quoi.utils.skyblock.player.interact.AuraManager
 object AutoBloodRush : Module(
     "Auto Blood Rush",
     desc = "Travels to locked Wither and Blood doors and opens them automatically.", // TODO: change this
-    area = Island.Dungeon
+    area = Island.Dungeon(inClear = true)
 ) {
     private val mode by selector(
         "Mode",
@@ -53,7 +54,10 @@ object AutoBloodRush : Module(
 
     init {
         on<TickEvent.End> {
-            if (!Dungeon.hasStarted || !Dungeon.inClear || Dungeon.isDead || mc.gui.screen() != null && !InteractiveMap.mapOpen || mode.selected != "Doorcamp") {
+            if (!Dungeon.hasStarted || !Dungeon.inClear || Dungeon.isDead ||
+                (mc.gui.screen() != null && !InteractiveMap.mapOpen) ||
+                mode.selected != "Doorcamp"
+            ) {
                 reset()
                 return@on
             }
@@ -86,7 +90,12 @@ object AutoBloodRush : Module(
         reset()
     }
 
-    override fun shouldHandle(event: Event): Boolean = event is WorldEvent.Change || super.shouldHandle(event)
+    override fun shouldHandle(event: Event): Boolean = when (event) {
+        is WorldEvent.Change -> true
+        // Let the tick handler cancel an existing route when the clear phase ends.
+        is TickEvent.End -> targetDoor != null || super.shouldHandle(event)
+        else -> super.shouldHandle(event)
+    }
 
     private fun reset() {
         if (ClearExecutor.owner === this) ClearExecutor.cancel()
