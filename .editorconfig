@@ -23,8 +23,11 @@ ij_kotlin_code_style_defaults = KOTLIN_OFFICIAL
 ij_kotlin_continuation_indent_size = 4
 # Match IntelliJ's formatter and skip ktlint rules the codebase doesn't follow.
 ktlint_code_style = intellij_idea
-# Allow Stonecutter comment prefixes without a space.
+# Preserve Stonecutter directives, including *///?} and //~ before the target line.
 ktlint_standard_comment-spacing = disabled
+ktlint_standard_comment-wrapping = disabled
+ktlint_standard_block-comment-initial-star-alignment = disabled
+ktlint_standard_annotation-spacing = disabled
 ktlint_standard_trailing-comma-on-call-site = disabled
 ktlint_standard_trailing-comma-on-declaration-site = disabled
 ktlint_standard_no-wildcard-imports = disabled
