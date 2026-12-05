@@ -23,6 +23,7 @@ import quoi.utils.ChatUtils.modMessage
 import quoi.utils.StringUtils.noControlCodes
 import quoi.utils.inGame
 import java.io.File
+import kotlin.math.roundToInt
 
 /**
  * Connects game events to [TriggerEngine] and manages saved rules and editor previews.
@@ -42,9 +43,13 @@ object TriggerManager : EventListener {
     private val engine = TriggerEngine(
         triggers = { triggers.values.flatten() },
         isActive = { canRun },
+        failureCooldownTicks = { (CustomTriggers.failureCooldownSeconds * 20).roundToInt() },
         onError = { trigger, error ->
-            logger.error("Custom trigger '${trigger.name}' failed", error)
-            modMessage("&cCustom trigger '${trigger.name}' stopped: ${error.message}. Reopen the editor to retry.")
+            logger.error("Custom trigger '${trigger.name}' run failed", error)
+            modMessage("&cCustom trigger '${trigger.name}' run failed: ${error.message ?: "Unexpected error"}.")
+        },
+        onRunFailure = { trigger, message ->
+            modMessage("&cCustom trigger '${trigger.name}' run failed: $message.")
         },
         onRun = { trigger -> runs.getOrPut(trigger.id) { RunStats() }.record() }
     )
@@ -66,7 +71,10 @@ object TriggerManager : EventListener {
         isActive = { editing && canRunInWorld },
         onError = { _, error ->
             logger.error("Custom trigger preview failed", error)
-            modMessage("&cTrigger preview failed: ${error.message}")
+            modMessage("&cTrigger preview failed: ${error.message ?: "Unexpected error"}")
+        },
+        onRunFailure = { _, message ->
+            modMessage("&cTrigger preview failed: $message")
         }
     )
     private var initialized = false

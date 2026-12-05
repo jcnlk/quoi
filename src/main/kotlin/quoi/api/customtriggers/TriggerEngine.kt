@@ -4,6 +4,7 @@ import quoi.api.customtriggers.actions.TriggerAction
 import quoi.api.customtriggers.conditions.TriggerCondition
 import quoi.api.customtriggers.actions.DelayAction
 import quoi.api.customtriggers.actions.ContainerTaskAction
+import quoi.utils.DualTime
 import quoi.utils.skyblock.player.container.task.ContainerTask
 import quoi.utils.skyblock.player.container.task.ContainerTaskResult
 
@@ -22,9 +23,14 @@ class TriggerEngine(
     private val isActive: () -> Boolean = { true },
     private val onError: (TriggerRule, Exception) -> Unit = { _, _ -> },
     private val onRun: (TriggerRule) -> Unit = {},
+    private val onRunFailure: (TriggerRule, String) -> Unit = { _, _ -> },
+    private val submitTask: (ContainerTask) -> ContainerTask = ContainerTask::run,
+    private val failureCooldownTicks: () -> Int = { 0 },
+    private val currentTimeMillis: () -> Long = System::currentTimeMillis,
 ) {
-    private val failed = mutableSetOf<String>()
     private val pending = mutableListOf<PendingSequence>()
+    private val blockedUntil = mutableMapOf<String, DualTime>()
+    private var clientTick = 0L
     private var dispatching = false
     private var generation = 0L
 
@@ -42,12 +48,12 @@ class TriggerEngine(
     )
 
     /**
-     * Cancels pending tasks and clears sequences and failed rules so they can run again.
+     * Cancels pending tasks and clears failure cooldowns.
      * Also stops an action sequence if called during its execution.
      */
     fun reset() {
         generation++
-        failed.clear()
+        blockedUntil.clear()
         discard(pending.toList())
     }
 
@@ -55,7 +61,7 @@ class TriggerEngine(
         val started = generation
         triggers().forEach { trigger ->
             if (!isActive() || generation != started) return@forEach
-            if (!trigger.enabled || trigger.id in failed) return@forEach
+            if (!trigger.enabled || blockedUntil[trigger.id]?.let(::isCooldownActive) == true) return@forEach
             safely(trigger) {
                 if (trigger.validationError() != null) return@safely
                 val local = trigger.trigger.createContext(context) ?: return@safely
@@ -110,8 +116,8 @@ class TriggerEngine(
                 }
             } else if (action is ContainerTaskAction) {
                 checkPendingLimit()
-                val task = action.createTask(context).run()
-                // Let the task finish and release the container manager before continuing.
+                val task = submitTask(action.createTask(context))
+                // The manager releases the task before publishing its result.
                 pending.add(PendingSequence(trigger, actions, index + 1, context.snapshot(), task = task))
                 return
             } else execute(action, context)
@@ -123,12 +129,16 @@ class TriggerEngine(
      * Delays queued while resuming actions start counting on the next tick.
      */
     fun tick(server: Boolean = false) = guarded {
+        if (!server) {
+            clientTick++
+            blockedUntil.values.removeAll { !isCooldownActive(it) }
+        }
         val started = generation
         val current = triggers()
 
         // Cancel queued work if the rule was removed or its action order changed.
         fun valid(queued: PendingSequence): Boolean =
-            queued.trigger.enabled && queued.trigger.id !in failed &&
+            queued.trigger.enabled &&
                 current.any { it === queued.trigger } &&
                 queued.trigger.actions.size == queued.actions.size &&
                 queued.actions.indices.all { queued.trigger.actions[it] === queued.actions[it] }
@@ -146,8 +156,10 @@ class TriggerEngine(
                             resume(queued.trigger, queued.actions, queued.nextIndex, queued.context, started)
 
                         ContainerTaskResult.Cancelled -> Unit
-                        ContainerTaskResult.Busy -> error("A container action is already in progress")
-                        is ContainerTaskResult.Failure -> error(result.message)
+                        ContainerTaskResult.Busy ->
+                            reportTaskFailure(queued.trigger, "A container action is already in progress")
+
+                        is ContainerTaskResult.Failure -> reportTaskFailure(queued.trigger, result.message)
                     }
                 }
             }
@@ -179,16 +191,27 @@ class TriggerEngine(
     }
 
     private inline fun safely(trigger: TriggerRule, block: () -> Unit) {
-        // a failing trigger gets disabled instead of crashing the game
         @Suppress("TooGenericExceptionCaught")
         try {
             block()
         } catch (error: Exception) {
-            failed.add(trigger.id)
-            discard(pending.filter { it.trigger === trigger })
+            startFailureCooldown(trigger)
             onError(trigger, error)
         }
     }
+
+    private fun reportTaskFailure(trigger: TriggerRule, message: String) {
+        startFailureCooldown(trigger)
+        onRunFailure(trigger, message)
+    }
+
+    private fun startFailureCooldown(trigger: TriggerRule) {
+        val ticks = failureCooldownTicks()
+        if (ticks > 0) blockedUntil[trigger.id] = DualTime(clientTick, currentTimeMillis()).plusTicks(ticks.toLong())
+    }
+
+    private fun isCooldownActive(deadline: DualTime): Boolean =
+        clientTick < deadline.ticks || currentTimeMillis() < deadline.real
 
     private companion object {
         const val MAX_PENDING = 4096

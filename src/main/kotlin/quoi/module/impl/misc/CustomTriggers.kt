@@ -10,6 +10,16 @@ object CustomTriggers : Module(
     desc = "Run configurable actions in SkyBlock when events and conditions match.",
     tag = Tag.BETA
 ) {
+    internal val failureCooldownSeconds by slider(
+        "Failure cooldown",
+        10.0,
+        0.0,
+        60.0,
+        0.05,
+        unit = "s",
+        desc = "Time before a failed trigger can run again. Set to 0 to disable the cooldown."
+    )
+
     @Suppress("unused")
     private val editor by button("Open editor") { open(TriggerEditor().build()) }
 
