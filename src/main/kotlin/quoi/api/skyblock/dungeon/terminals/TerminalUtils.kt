@@ -5,6 +5,7 @@ import net.minecraft.network.protocol.game.ServerboundAttackPacket
 import net.minecraft.network.protocol.game.ServerboundContainerClosePacket
 import net.minecraft.network.protocol.game.ServerboundInteractPacket
 import net.minecraft.world.entity.decoration.ArmorStand
+import net.minecraft.world.inventory.ChestMenu
 import quoi.QuoiMod.mc
 import quoi.annotations.Init
 import quoi.api.events.*
@@ -51,7 +52,9 @@ object TerminalUtils : EventListener {
         reset()
         val title = open.title.noControlCodes
         val type = TerminalType.fromTitle(title) ?: return
-        val terminal = Terminal(type, title, open.menu.containerId)
+        val menu = open.menu as? ChestMenu ?: return
+        if (menu.rowCount * 9 != type.slotCount) return
+        val terminal = Terminal(type, title, menu.containerId)
         container = open
         current = terminal
         TerminalEvent.Open(terminal).post()
