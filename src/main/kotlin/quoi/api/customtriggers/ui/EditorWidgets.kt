@@ -1,5 +1,6 @@
 package quoi.api.customtriggers.ui
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes
 import quoi.api.abobaui.constraints.Constraint
 import quoi.api.abobaui.constraints.Constraints
 import quoi.api.abobaui.constraints.impl.positions.Centre
@@ -9,10 +10,9 @@ import quoi.api.abobaui.elements.Element
 import quoi.api.abobaui.elements.ElementScope
 import quoi.api.abobaui.elements.impl.Block
 import quoi.api.abobaui.elements.impl.Block.Companion.outline
+import quoi.api.abobaui.elements.impl.TextInput
 import quoi.api.colour.Colour
 import quoi.api.colour.withAlpha
-import quoi.api.abobaui.elements.impl.TextInput
-import quoi.api.input.CursorShape
 import quoi.api.input.Keybinds
 import quoi.utils.ThemeManager.theme
 import quoi.utils.ui.cursor
@@ -196,7 +196,7 @@ fun ElementScope<*>.button(
         if (style == ButtonStyle.DANGER) outline(theme.error.withAlpha(0.4f), 1.px)
         text(string = label, size = fontSize.px, colour = content)
         tonalHover()
-        cursor(CursorShape.HAND)
+        cursor(CursorTypes.POINTING_HAND)
         onClick {
             action()
             true
@@ -229,7 +229,7 @@ fun ElementScope<*>.iconButton(
         block(constrain(x, 0.px, 7.px, 14.px), colour = theme.onSurfaceVariant, radius = 2.radius())
     } else text(string = glyph, size = 15.px, colour = theme.onSurfaceVariant, pos = at(Centre, Centre))
     tonalHover()
-    cursor(CursorShape.HAND)
+    cursor(CursorTypes.POINTING_HAND)
     onClick {
         action()
         true

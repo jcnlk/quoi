@@ -5,6 +5,7 @@ import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonPrimitive
 import com.mojang.blaze3d.platform.InputConstants
+import com.mojang.blaze3d.platform.cursor.CursorTypes
 import quoi.api.abobaui.constraints.impl.positions.Centre
 import quoi.api.abobaui.constraints.impl.size.Bounding
 import quoi.api.abobaui.constraints.impl.size.Copying
@@ -14,7 +15,6 @@ import quoi.api.abobaui.elements.impl.Block.Companion.outline
 import quoi.api.abobaui.elements.impl.Text.Companion.string
 import quoi.api.animations.Animation
 import quoi.api.colour.Colour
-import quoi.api.input.CursorShape
 import quoi.api.input.Keybinds
 import quoi.api.input.Keyboard
 import quoi.api.input.Keyboard.modifierKeys
@@ -140,7 +140,7 @@ class KeybindComponent(name: String, override val default: Keybinding = Keybindi
             )
             outline(outlineCol, thickness = 2.px)
 //            tonalHover()
-            cursor(CursorShape.HAND)
+            cursor(CursorTypes.POINTING_HAND)
 
             text(
                 string = getKeyName(),

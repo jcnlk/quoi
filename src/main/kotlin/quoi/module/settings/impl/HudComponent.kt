@@ -2,6 +2,7 @@ package quoi.module.settings.impl
 
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
+import com.mojang.blaze3d.platform.cursor.CursorTypes
 import quoi.api.abobaui.constraints.impl.positions.Centre
 import quoi.api.abobaui.constraints.impl.size.AspectRatio
 import quoi.api.abobaui.constraints.impl.size.Copying
@@ -12,7 +13,6 @@ import quoi.api.abobaui.elements.impl.Block.Companion.outline
 import quoi.api.abobaui.elements.impl.Popup
 import quoi.api.animations.Animation
 import quoi.api.colour.Colour
-import quoi.api.input.CursorShape
 import quoi.module.settings.Saving
 import quoi.module.settings.UIComponent
 import quoi.utils.ThemeManager.theme
@@ -91,7 +91,7 @@ class HudComponent<T : Hud>(
                         colour = theme.onSurfaceVariant,
                         constraints = constrain(x = 0.px.alignOpposite, w = AspectRatio(1f), h = 20.px),
                     ) {
-                        cursor(CursorShape.HAND)
+                        cursor(CursorTypes.POINTING_HAND)
                         onClick(nonSpecific = true) {
                             open(HudManager.editor())
                             true
@@ -150,7 +150,7 @@ class HudComponent<T : Hud>(
                 colour = theme.onSurfaceVariant,
                 constraints = size(w = AspectRatio(1f), h = if (asSub) 16.px else 20.px),
             ) {
-                cursor(CursorShape.HAND)
+                cursor(CursorTypes.POINTING_HAND)
                 onClick(nonSpecific = true) {
                     open(HudManager.editor())
                     true
@@ -161,7 +161,7 @@ class HudComponent<T : Hud>(
                 colour = theme.onSurfaceVariant,
                 constraints = size(w = AspectRatio(1f), h = if (asSub) 16.px else 20.px),
             ) {
-                cursor(CursorShape.HAND)
+                cursor(CursorTypes.POINTING_HAND)
                 onClick(nonSpecific = true) {
                     popup?.closePopup()
                     popup = settings(at(popupX(gap = if (asSub) 10f else 35f), popupY()), value, { popup = null }) {

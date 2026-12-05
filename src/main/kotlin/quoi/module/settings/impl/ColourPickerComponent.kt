@@ -1,5 +1,9 @@
 package quoi.module.settings.impl
 
+import com.google.gson.JsonElement
+import com.google.gson.JsonObject
+import com.google.gson.JsonPrimitive
+import com.mojang.blaze3d.platform.cursor.CursorTypes
 import quoi.api.abobaui.constraints.impl.positions.Centre
 import quoi.api.abobaui.constraints.impl.size.AspectRatio
 import quoi.api.abobaui.constraints.impl.size.Copying
@@ -8,7 +12,6 @@ import quoi.api.abobaui.elements.ElementScope
 import quoi.api.abobaui.elements.impl.Block.Companion.outline
 import quoi.api.abobaui.elements.impl.Popup
 import quoi.api.colour.*
-import quoi.api.input.CursorShape
 import quoi.module.settings.Saving
 import quoi.module.settings.UIComponent
 import quoi.utils.ThemeManager.theme
@@ -16,9 +19,6 @@ import quoi.utils.ui.cursor
 import quoi.utils.ui.elements.colourPicker
 import quoi.utils.ui.popupX
 import quoi.utils.ui.popupY
-import com.google.gson.JsonElement
-import com.google.gson.JsonObject
-import com.google.gson.JsonPrimitive
 
 class ColourPickerComponent(
     name: String,
@@ -118,7 +118,7 @@ class ColourPickerComponent(
             5.radius()
         ) {
             outline(theme.primary, thickness = 2.px)
-            cursor(CursorShape.HAND)
+            cursor(CursorTypes.POINTING_HAND)
 
             onClick {
                 popup?.closePopup()

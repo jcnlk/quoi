@@ -1,6 +1,7 @@
 package quoi.api.customtriggers.ui
 
 import com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT
+import com.mojang.blaze3d.platform.cursor.CursorTypes
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import quoi.QuoiMod.mc
 import quoi.api.abobaui.constraints.impl.positions.Centre
@@ -27,7 +28,6 @@ import quoi.api.customtriggers.TriggerManager
 import quoi.api.customtriggers.TriggerManager.triggers
 import quoi.api.customtriggers.TriggerRule
 import quoi.api.customtriggers.conditions.TriggerCondition
-import quoi.api.input.CursorShape
 import quoi.api.input.Keybinds
 import quoi.config.Config
 import quoi.config.ConfigSystem
@@ -474,7 +474,7 @@ class TriggerEditor : NodeCanvas.Host {
                     sidebar.refresh()
                 }
             }
-            cursor(CursorShape.IBEAM)
+            cursor(CursorTypes.IBEAM)
         }
         sidebar =
             refreshableGroup(constrain(10.px, 124.px, Copying - 20.px, Copying - 124.px - 108.px)) { triggerList() }
@@ -571,7 +571,7 @@ class TriggerEditor : NodeCanvas.Host {
             )
         }
         tonalHover()
-        cursor(CursorShape.HAND)
+        cursor(CursorTypes.POINTING_HAND)
         onClick {
             if (!collapsed.add(group)) collapsed.remove(group)
             sidebar.refresh()
@@ -613,7 +613,7 @@ class TriggerEditor : NodeCanvas.Host {
                 ruleMenu(group, rule, element.x, element.y + element.height + 4f)
             }
             if (!active) tonalHover()
-            cursor(CursorShape.HAND)
+            cursor(CursorTypes.POINTING_HAND)
             onClick {
                 if (rule.id != selectedId) openRule(group, rule.id)
                 true
@@ -705,7 +705,7 @@ class TriggerEditor : NodeCanvas.Host {
                 colour = theme.onSurface, placeHolderColour = theme.onSurfaceVariant, caretColour = theme.primary
             ) {
                 maxWidth(Copying)
-                cursor(CursorShape.IBEAM)
+                cursor(CursorTypes.IBEAM)
                 escapeLeavesField()
                 onTextChanged {
                     if (it.string.length > 60) it.cancel()
@@ -721,7 +721,7 @@ class TriggerEditor : NodeCanvas.Host {
                 { status(rule).let { it.label to it.colour } },
                 { "   ·   $selectedGroup   ·   ${saveState().first}" }, 12.5f, size(Copying)
             ) {
-                cursor(CursorShape.HAND)
+                cursor(CursorTypes.POINTING_HAND)
                 onClick {
                     showOverview()
                     true
@@ -763,7 +763,7 @@ class TriggerEditor : NodeCanvas.Host {
                     constrain(8.px, 0.px, Copying - 16.px, Copying)
                 )
                 tonalHover()
-                cursor(CursorShape.HAND)
+                cursor(CursorTypes.POINTING_HAND)
                 onClick {
                     ui.unfocus()
                     runActions(rule)
@@ -855,7 +855,7 @@ class TriggerEditor : NodeCanvas.Host {
                         constrain(8.px, 0.px, Copying - 16.px, Copying)
                     )
                     tonalHover()
-                    cursor(CursorShape.HAND)
+                    cursor(CursorTypes.POINTING_HAND)
                     onClick {
                         ui.unfocus()
                         runActions(rule)
@@ -922,7 +922,7 @@ class TriggerEditor : NodeCanvas.Host {
         label({ error }, 13.5f, { theme.error }, constrain(28.px, 28.px, Copying - 40.px))
         if (onClick != null) {
             tonalHover()
-            cursor(CursorShape.HAND)
+            cursor(CursorTypes.POINTING_HAND)
             onClick {
                 onClick()
                 true
@@ -1149,7 +1149,7 @@ class TriggerEditor : NodeCanvas.Host {
                             }
                         }
                     }
-                    cursor(CursorShape.IBEAM)
+                    cursor(CursorTypes.IBEAM)
                 }
                 results = refreshableGroup(constrain(8.px, 86.px, Copying - 16.px, Copying - 94.px)) {
                     val list = scrollable(size(Copying, Copying)) {
@@ -1196,7 +1196,7 @@ class TriggerEditor : NodeCanvas.Host {
                                             constrain(28.px, 27.px, Copying - 40.px)
                                         )
                                         tonalHover()
-                                        cursor(CursorShape.HAND)
+                                        cursor(CursorTypes.POINTING_HAND)
                                         onClick {
                                             closeOverlay()
                                             onPick(factory() as Abobable)
@@ -1250,7 +1250,7 @@ class TriggerEditor : NodeCanvas.Host {
                                 pos = at(10.px, Centre)
                             )
                             tonalHover()
-                            cursor(CursorShape.HAND)
+                            cursor(CursorTypes.POINTING_HAND)
                             onClick {
                                 closeOverlay()
                                 action()
@@ -1335,7 +1335,7 @@ class TriggerEditor : NodeCanvas.Host {
                         }
                     }
                 }
-                cursor(CursorShape.IBEAM)
+                cursor(CursorTypes.IBEAM)
                 ui.focus(input.element)
             }
             paragraph({ error }, 12.5f, { theme.error }, size(Copying))

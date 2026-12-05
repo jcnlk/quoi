@@ -3,6 +3,7 @@ package quoi.module.settings.impl
 import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonPrimitive
+import com.mojang.blaze3d.platform.cursor.CursorTypes
 import quoi.api.abobaui.constraints.Constraints
 import quoi.api.abobaui.constraints.impl.positions.Centre
 import quoi.api.abobaui.constraints.impl.size.Bounding
@@ -18,7 +19,6 @@ import quoi.api.abobaui.elements.impl.Text.Companion.maxWidth
 import quoi.api.abobaui.elements.impl.TextInput.Companion.maxWidth as inputMaxWidth
 import quoi.api.abobaui.elements.impl.TextInput
 import quoi.api.animations.Animation
-import quoi.api.input.CursorShape
 import quoi.module.impl.render.clickgui.ClickGui.description
 import quoi.module.settings.Saving
 import quoi.module.settings.UIComponent
@@ -139,7 +139,7 @@ class StringListComponent<T : MutableCollection<String>>(
                     radius = 4.radius()
                 ) {
                     tonalHover()
-                    cursor(CursorShape.HAND)
+                    cursor(CursorTypes.POINTING_HAND)
 
                     text(
                         string = if (missing == defaults.size) "+ Defaults" else "+ $missing defaults",
@@ -220,7 +220,7 @@ class StringListComponent<T : MutableCollection<String>>(
                             radius = 3.radius()
                         ) {
                             tonalHover()
-                            cursor(CursorShape.HAND)
+                            cursor(CursorTypes.POINTING_HAND)
 
                             image(
                                 image = theme.closeImage,
@@ -279,7 +279,7 @@ class StringListComponent<T : MutableCollection<String>>(
                 radius = 5.radius()
             ) {
                 tonalHover()
-                cursor(CursorShape.HAND)
+                cursor(CursorTypes.POINTING_HAND)
 
                 text(
                     string = "+",

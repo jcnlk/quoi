@@ -11,7 +11,6 @@ import quoi.api.abobaui.elements.impl.Text.Companion.shadow
 import quoi.api.abobaui.elements.impl.Text.Companion.textSupplied
 import quoi.api.abobaui.elements.impl.TextInput
 import quoi.api.colour.Colour
-import quoi.api.input.CursorShape
 import quoi.api.input.Mouse
 import quoi.module.settings.UIComponent
 import quoi.utils.ui.rendering.Font
@@ -45,11 +44,11 @@ fun ElementScope<*>.cursor(shape: CursorType) {
     }
 
     onMouseExit {
-        Mouse.setCursor(CursorShape.NORMAL)
+        Mouse.setCursor(CursorType.DEFAULT)
     }
 
     onRemove {
-        Mouse.setCursor(CursorShape.NORMAL)
+        Mouse.setCursor(CursorType.DEFAULT)
     }
 }
 

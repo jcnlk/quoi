@@ -1,5 +1,6 @@
 package quoi.utils.ui.elements
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes
 import quoi.api.abobaui.constraints.Constraint
 import quoi.api.abobaui.constraints.Positions
 import quoi.api.abobaui.constraints.Sizes
@@ -11,7 +12,6 @@ import quoi.api.abobaui.elements.impl.Scrollable.Companion.scroll
 import quoi.api.abobaui.elements.impl.popup
 import quoi.api.colour.Colour
 import quoi.api.colour.colour
-import quoi.api.input.CursorShape
 import quoi.utils.ThemeManager.theme
 import quoi.utils.ui.cursor
 
@@ -43,7 +43,7 @@ inline fun <T> ElementScope<*>.selector(
         5.radius()
     ) {
         outline(outline, thickness)
-        cursor(CursorShape.HAND)
+        cursor(CursorTypes.POINTING_HAND)
         onClick { true }
 
         val height = size.height.calculateSize(element, false)

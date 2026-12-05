@@ -1,5 +1,6 @@
 package quoi.module.settings.impl
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes
 import quoi.api.abobaui.constraints.impl.measurements.Animatable
 import quoi.api.abobaui.constraints.impl.size.Copying
 import quoi.api.abobaui.dsl.*
@@ -7,10 +8,9 @@ import quoi.api.abobaui.elements.ElementScope
 import quoi.api.abobaui.elements.impl.Block.Companion.outline
 import quoi.api.animations.Animation
 import quoi.api.colour.Colour
-import quoi.api.input.CursorShape
-import quoi.utils.ThemeManager.theme
 import quoi.module.settings.UIComponent
 import quoi.utils.Scheduler.scheduleTask
+import quoi.utils.ThemeManager.theme
 import quoi.utils.ui.cursor
 
 
@@ -55,6 +55,6 @@ class ButtonComponent(
                 colour = theme.onSurfaceVariant
             )
 
-            cursor(CursorShape.HAND)
+            cursor(CursorTypes.POINTING_HAND)
         }
 }

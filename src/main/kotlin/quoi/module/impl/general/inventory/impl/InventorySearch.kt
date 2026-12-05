@@ -1,6 +1,6 @@
 package quoi.module.impl.general.inventory.impl
 
-import kotlin.math.pow
+import com.mojang.blaze3d.platform.cursor.CursorTypes
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import quoi.api.abobaui.dsl.alignOpposite
 import quoi.api.abobaui.dsl.at
@@ -26,7 +26,6 @@ import quoi.api.events.GuiEvent
 import quoi.api.events.TickEvent
 import quoi.api.events.core.Priority
 import quoi.api.events.core.on
-import quoi.api.input.CursorShape
 import quoi.module.impl.general.inventory.Inventory
 import quoi.module.settings.group.SettingGroup
 import quoi.module.settings.impl.HudComponent
@@ -37,6 +36,7 @@ import quoi.utils.ui.cursor
 import quoi.utils.ui.delegateClick
 import quoi.utils.ui.hud.Hud
 import quoi.utils.ui.inHudEditor
+import kotlin.math.pow
 
 object InventorySearch : SettingGroup(Inventory, HudComponent("Search Bar", Hud("Search Bar", Inventory, false))) {
     private val bgColour by colourPicker("Background colour", Colour.GREY.withAlpha(100), allowAlpha = true)
@@ -95,7 +95,7 @@ object InventorySearch : SettingGroup(Inventory, HudComponent("Search Bar", Hud(
             }
 
             if (!inHudEditor) {
-                cursor(CursorShape.IBEAM)
+                cursor(CursorTypes.IBEAM)
                 delegateClick(input)
             }
         }

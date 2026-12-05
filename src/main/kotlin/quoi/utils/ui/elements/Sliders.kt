@@ -1,5 +1,6 @@
 package quoi.utils.ui.elements
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes
 import quoi.api.abobaui.constraints.Positions
 import quoi.api.abobaui.constraints.Sizes
 import quoi.api.abobaui.constraints.impl.measurements.Animatable
@@ -11,7 +12,6 @@ import quoi.api.abobaui.elements.ElementScope
 import quoi.api.abobaui.elements.impl.Block.Companion.outline
 import quoi.api.animations.Animation
 import quoi.api.colour.*
-import quoi.api.input.CursorShape
 import quoi.api.input.Keybinds
 import quoi.utils.ThemeManager.theme
 import quoi.utils.clean
@@ -53,7 +53,7 @@ fun <T : Number> ElementScope<*>.slider(
     fun Float.coerce() = coerceIn(margin, 1f - margin)
 
     return block(constrain(pos.x, pos.y, size.width, size.height), theme.secondaryContainer, radius) {
-        cursor(CursorShape.HAND)
+        cursor(CursorTypes.POINTING_HAND)
 
         dropShadow(
             colour = Colour.BLACK.withAlpha(0.1f),
@@ -201,7 +201,7 @@ fun <T : Number> ElementScope<*>.rangeSlider(
     fun Float.coerce() = coerceIn(margin, 1f - margin)
 
     return block(constrain(pos.x, pos.y, size.width, size.height), theme.secondaryContainer, radius) {
-        cursor(CursorShape.HAND)
+        cursor(CursorTypes.POINTING_HAND)
 
         dropShadow(
             colour = Colour.BLACK.withAlpha(0.1f),

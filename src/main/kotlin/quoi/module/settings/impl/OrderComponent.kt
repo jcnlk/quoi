@@ -3,6 +3,7 @@ package quoi.module.settings.impl
 import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonPrimitive
+import com.mojang.blaze3d.platform.cursor.CursorTypes
 import quoi.api.abobaui.constraints.impl.positions.Centre
 import quoi.api.abobaui.constraints.impl.size.Copying
 import quoi.api.abobaui.dsl.*
@@ -11,7 +12,6 @@ import quoi.api.abobaui.elements.impl.Block.Companion.outline
 import quoi.api.abobaui.elements.impl.Text
 import quoi.api.abobaui.elements.impl.Text.Companion.string
 import quoi.api.colour.colour
-import quoi.api.input.CursorShape
 import quoi.module.settings.Saving
 import quoi.module.settings.UIComponent
 import quoi.utils.ThemeManager.theme
@@ -148,7 +148,7 @@ class OrderComponent<T>(
                     radius = if (asSub) 4.radius() else 5.radius()
                 ) {
                     outline(colour { if (slot == dragging) theme.primary.rgb else theme.outline.rgb }, thickness = 2.px)
-                    cursor(CursorShape.VRESIZE)
+                    cursor(CursorTypes.RESIZE_NS)
 
                     text(
                         string = "${slot + 1}.",

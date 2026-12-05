@@ -1,21 +1,21 @@
 package quoi.api.customtriggers
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes
 import quoi.api.abobaui.constraints.impl.positions.Centre
 import quoi.api.abobaui.constraints.impl.size.Bounding
 import quoi.api.abobaui.constraints.impl.size.Copying
 import quoi.api.abobaui.dsl.*
-import quoi.api.abobaui.elements.Layout
 import quoi.api.abobaui.elements.ElementScope
+import quoi.api.abobaui.elements.Layout
 import quoi.api.abobaui.elements.impl.Text.Companion.string
 import quoi.api.abobaui.elements.impl.Text.Companion.textSupplied
 import quoi.api.abobaui.elements.impl.TextInput.Companion.maxWidth
 import quoi.api.abobaui.elements.impl.TextInput.Companion.onTextChanged
-import quoi.api.input.CursorShape
+import quoi.api.customtriggers.ui.escapeLeavesField
+import quoi.api.customtriggers.ui.triggerDropdown
 import quoi.utils.StringUtils.toFixed
 import quoi.utils.ThemeManager.theme
 import quoi.utils.ui.cursor
-import quoi.api.customtriggers.ui.escapeLeavesField
-import quoi.api.customtriggers.ui.triggerDropdown
 import quoi.utils.ui.elements.slider
 import quoi.utils.ui.elements.switch
 import quoi.utils.ui.elements.themedInput
@@ -68,7 +68,7 @@ fun <T> ElementScope<*>.choiceField(
         ) {
             rotation(90f)
         }
-        cursor(CursorShape.HAND)
+        cursor(CursorTypes.POINTING_HAND)
         onClick {
             triggerDropdown(entries, displayString = display, onSelect = update)
             true

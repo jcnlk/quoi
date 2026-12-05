@@ -1,5 +1,6 @@
 package quoi.module.settings
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes
 import quoi.api.abobaui.constraints.Constraint
 import quoi.api.abobaui.constraints.impl.measurements.Animatable
 import quoi.api.abobaui.constraints.impl.size.Bounding
@@ -11,7 +12,6 @@ import quoi.api.abobaui.elements.Layout.Companion.divider
 import quoi.api.abobaui.elements.impl.layout.Column
 import quoi.api.abobaui.transforms.impl.Alpha
 import quoi.api.animations.Animation
-import quoi.api.input.CursorShape
 import quoi.utils.ThemeManager.theme
 import quoi.utils.ui.cursor
 import quoi.utils.ui.watch
@@ -28,7 +28,7 @@ internal fun ElementScope<*>.settingChevron(
     colour = theme.onSurfaceVariant,
     constraints = constrain(x = 5.px.alignOpposite, y = y, w = 16.px, h = 16.px),
 ) {
-    cursor(CursorShape.HAND)
+    cursor(CursorTypes.POINTING_HAND)
 
     val (from, to) = if (expanded()) 90f to 180f else 180f to 90f
     val rotation = rotation(from = from, to = to)

@@ -2,6 +2,7 @@ package quoi.api.customtriggers.ui
 
 import com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_MIDDLE
 import com.mojang.blaze3d.platform.cursor.CursorType
+import com.mojang.blaze3d.platform.cursor.CursorTypes.POINTING_HAND
 import quoi.api.abobaui.constraints.Constraints
 import quoi.api.abobaui.dsl.onClick
 import quoi.api.abobaui.dsl.onMouseExit
@@ -19,7 +20,6 @@ import quoi.api.customtriggers.TriggerRule
 import quoi.api.customtriggers.conditions.TriggerCondition
 import quoi.api.customtriggers.ui.FlowLayout.Companion.NODE_H
 import quoi.api.customtriggers.ui.FlowLayout.Companion.NODE_W
-import quoi.api.input.CursorShape
 import quoi.api.input.Mouse
 import quoi.config.TypeNamed
 import quoi.config.typeName
@@ -74,7 +74,7 @@ class NodeCanvas(constraints: Constraints, private val host: Host) : Element(con
     private var panStartY = 0f
     private var pressX = 0f
     private var pressY = 0f
-    private var cursor = CursorShape.NORMAL
+    private var cursor = CursorType.DEFAULT
     private var revealPending: Pair<String, Int>? = null
 
     // screen offset to keep the selected node clear of floating panels
@@ -327,7 +327,7 @@ class NodeCanvas(constraints: Constraints, private val host: Host) : Element(con
             zoomBy(view(rule), if (amount > 0) 1.12f else 1 / 1.12f, ui.mx, ui.my)
             true
         }
-        onMouseExit { setCursor(CursorShape.NORMAL) }
+        onMouseExit { setCursor(CursorType.DEFAULT) }
     }
 
     private fun startPan(view: View) {
@@ -391,7 +391,7 @@ class NodeCanvas(constraints: Constraints, private val host: Host) : Element(con
         if (rule == null) {
             drawGrid(View())
             drawCentred("No trigger selected", "Create one with \"New trigger\" on the left.")
-            setCursor(CursorShape.NORMAL)
+            setCursor(CursorType.DEFAULT)
             return
         }
         val view = view(rule)
@@ -418,9 +418,9 @@ class NodeCanvas(constraints: Constraints, private val host: Host) : Element(con
         val hoverAddCondition = free && hoverNode == null && layout.addCondition.contains(mx, my)
         setCursor(
             when {
-                !hovered -> CursorShape.NORMAL
-                hoverPlus != null || hoverNode != null || hoverAddAction || hoverAddCondition -> CursorShape.HAND
-                else -> CursorShape.NORMAL
+                !hovered -> CursorType.DEFAULT
+                hoverPlus != null || hoverNode != null || hoverAddAction || hoverAddCondition -> POINTING_HAND
+                else -> CursorType.DEFAULT
             }
         )
 

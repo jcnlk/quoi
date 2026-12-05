@@ -1,8 +1,6 @@
 package quoi.utils.ui.elements
 
-import java.awt.Color.HSBtoRGB
-import kotlin.math.round
-import kotlin.reflect.KMutableProperty0
+import com.mojang.blaze3d.platform.cursor.CursorTypes
 import quoi.api.abobaui.constraints.Constraint
 import quoi.api.abobaui.constraints.Positions
 import quoi.api.abobaui.constraints.impl.measurements.Animatable
@@ -24,7 +22,6 @@ import quoi.api.abobaui.elements.impl.popup
 import quoi.api.abobaui.elements.impl.refreshableGroup
 import quoi.api.animations.Animation
 import quoi.api.colour.*
-import quoi.api.input.CursorShape
 import quoi.module.impl.render.clickgui.impl.VisualsSettings.rainbowSpeed
 import quoi.utils.ThemeManager.theme
 import quoi.utils.ui.*
@@ -32,6 +29,9 @@ import quoi.utils.ui.data.Gradient
 import quoi.utils.ui.data.Radii
 import quoi.utils.ui.rendering.UIRenderer
 import quoi.utils.ui.rendering.UIRenderer.image
+import java.awt.Color.HSBtoRGB
+import kotlin.math.round
+import kotlin.reflect.KMutableProperty0
 
 fun ElementScope<*>.colourPicker(
     ref: KMutableProperty0<Colour.HSB>,
@@ -140,7 +140,7 @@ fun ElementScope<*>.colourPicker(
                     size = 22.5.px,
                     pos = at(x = 14.px.alignOpposite, y = Centre - thickness / 2.px)
                 ) {
-                    cursor(CursorShape.HAND)
+                    cursor(CursorTypes.POINTING_HAND)
                     onClick {
                         closePopup()
                     }
@@ -191,7 +191,7 @@ fun ElementScope<*>.colourPicker(
                             constraints = size(w.px, 18.px),
                             radius = 8.radius()
                         ) {
-                            cursor(CursorShape.HAND)
+                            cursor(CursorTypes.POINTING_HAND)
 
                             pointer(onlyX = true, w = w) {
                                 value.hue to 0f
@@ -214,7 +214,7 @@ fun ElementScope<*>.colourPicker(
                                 gradient = Gradient.LeftToRight,
                                 8.radius(),
                             ) {
-                                cursor(CursorShape.HAND)
+                                cursor(CursorTypes.POINTING_HAND)
 
                                 pointer(onlyX = true, w = w) {
                                     value.alpha to 0f
@@ -258,7 +258,7 @@ fun ElementScope<*>.colourPicker(
                             if (scope.element is TextInput) {
                                 @Suppress("UNCHECKED_CAST")
                                 delegateClick(scope as ElementScope<TextInput>)
-                                cursor(CursorShape.IBEAM)
+                                cursor(CursorTypes.IBEAM)
                             }
                         }
 
@@ -268,7 +268,7 @@ fun ElementScope<*>.colourPicker(
                             radius = radius(tl = 6, bl = 6)
                         ) {
                             outline(theme.outlineVariant, thickness = 2.px)
-                            cursor(CursorShape.HAND)
+                            cursor(CursorTypes.POINTING_HAND)
 
                             var popup: Popup? = null
 

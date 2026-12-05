@@ -1,5 +1,6 @@
 package quoi.utils.ui.elements
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes
 import quoi.api.abobaui.constraints.Constraint
 import quoi.api.abobaui.constraints.Positions
 import quoi.api.abobaui.constraints.impl.measurements.Animatable
@@ -10,7 +11,6 @@ import quoi.api.abobaui.elements.ElementScope
 import quoi.api.abobaui.elements.impl.Block.Companion.outline
 import quoi.api.animations.Animation
 import quoi.api.colour.Colour
-import quoi.api.input.CursorShape
 import quoi.utils.ThemeManager.theme
 import quoi.utils.ui.cursor
 import quoi.utils.ui.watch
@@ -74,7 +74,7 @@ inline fun ElementScope<*>.switch(
     ) {
         outline(outlineCol, thickness = (size * 0.0625.px).coerceAtLeast(2.px))
         tonalHover()
-        cursor(CursorShape.HAND)
+        cursor(CursorTypes.POINTING_HAND)
 
         block(
             constrain(

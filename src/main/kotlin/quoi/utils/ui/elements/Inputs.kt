@@ -1,5 +1,6 @@
 package quoi.utils.ui.elements
 
+import com.mojang.blaze3d.platform.cursor.CursorTypes
 import quoi.api.abobaui.constraints.Constraint
 import quoi.api.abobaui.constraints.Positions
 import quoi.api.abobaui.constraints.Sizes
@@ -22,7 +23,6 @@ import quoi.api.abobaui.elements.impl.popup
 import quoi.api.animations.Animation
 import quoi.api.colour.Colour
 import quoi.api.colour.withAlpha
-import quoi.api.input.CursorShape
 import quoi.utils.ThemeManager.theme
 import quoi.utils.ui.cursor
 import quoi.utils.ui.data.Radii
@@ -72,7 +72,7 @@ fun <T : Number> ElementScope<*>.numberInput(
         pos = pos,
         size = size
     ) {
-        cursor(CursorShape.IBEAM)
+        cursor(CursorTypes.IBEAM)
         if (maxWidth != null) maxWidth(maxWidth)
 
         onTextChanged { event ->
@@ -140,7 +140,7 @@ fun ElementScope<*>.hexInput(
     pos = pos,
     size = size
 ) {
-    cursor(CursorShape.IBEAM)
+    cursor(CursorTypes.IBEAM)
     val hexLength = if (allowAlpha) 8 else 6
 
     if (maxWidth != null) maxWidth(maxWidth)
@@ -204,7 +204,7 @@ fun ElementScope<*>.themedInput(
         tonalHover()
 
         input = content().apply {
-            cursor(CursorShape.IBEAM)
+            cursor(CursorTypes.IBEAM)
 
             onFocusChanged {
                 thickness.animate(0.25.seconds, style = Animation.Style.EaseInOutQuint)
@@ -257,7 +257,7 @@ fun ElementScope<*>.lengthInput(
                 }
             } else maxWidth(94.percent)
 
-            cursor(CursorShape.IBEAM)
+            cursor(CursorTypes.IBEAM)
 
             onTextChanged { event ->
                 var str = event.string
