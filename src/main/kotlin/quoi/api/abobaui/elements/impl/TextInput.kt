@@ -18,6 +18,7 @@ import quoi.utils.StringUtils.removeRangeSafe
 import quoi.utils.StringUtils.substringSafe
 import quoi.utils.ui.rendering.Font
 import quoi.utils.ui.rendering.UIRenderer
+import kotlin.math.abs
 
 class TextInput(
     string: String,
@@ -81,12 +82,12 @@ class TextInput(
 
             val x = x + caretX - offset
             if (selectionWidth != 0f) UIRenderer.rect(
-                x,
+                x + minOf(selectionWidth, 0f),
                 y,
-                selectionWidth,
+                abs(selectionWidth),
                 height,
                 caretColour.withAlpha(0.3f).rgb
-            ) // ctx.rect(x, y, selectionWidth.roundToInt(), height, SELECTION_COLOR)
+            )
 
             if (time - caretBlinkTime < 500) {
 //                ctx.drawLine(x, y.toFloat(), x, y.toFloat() + height, Colour.WHITE.rgb, 1f)
