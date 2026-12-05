@@ -90,6 +90,8 @@ stonecutter parameters {
         )
         replace("RenderSetup.builder(pipeline)", "RenderSetup.nonOitBuilder(pipeline)")
         replace("RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)", "RenderPipeline.builder(filledSnippet)")
+        // Fabric API level render context changes.
+        replace("LevelRenderContext", "LevelSubmitContext")
     }
 
     replacements.string(v26_4, "gui_extraction") {
