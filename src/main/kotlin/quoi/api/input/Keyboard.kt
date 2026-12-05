@@ -6,11 +6,11 @@ import quoi.QuoiMod.mc
 import org.lwjgl.glfw.GLFW
 
 object Keyboard {
-    val modifierCodes = intArrayOf(
+    val modifierKeys = intArrayOf(
         Keybinds.KEY_LEFT_CONTROL, Keybinds.KEY_RIGHT_CONTROL,
         Keybinds.KEY_LEFT_SHIFT, Keybinds.KEY_RIGHT_SHIFT,
         Keybinds.KEY_LEFT_ALT, Keybinds.KEY_RIGHT_ALT
-    )
+    ).map(::key).toTypedArray()
 
     interface ModState {
         val isCtrlDown: Boolean
@@ -39,6 +39,14 @@ object Keyboard {
         override val isCtrlDown get() = isLeftCtrlDown || isRightCtrlDown
         override val isShiftDown get() = isLeftShiftDown || isRightShiftDown
         override val isAltDown get() = isLeftAltDown || isRightAltDown
+    }
+
+    fun key(code: Int): InputConstants.Key = InputConstants.Type.KEYSYM.getOrCreate(code)
+
+    fun getKeyName(key: InputConstants.Key): String? = when {
+        key == InputConstants.UNKNOWN -> "None"
+        key.type == InputConstants.Type.MOUSE -> Mouse.getButtonName(key.value)
+        else -> getKeyName(key.value)
     }
 
     @JvmStatic
@@ -82,12 +90,14 @@ object Keyboard {
     }
 
     @JvmStatic
-    fun isKeyDown(key: InputConstants.Key): Boolean = when (key.type) {
-        //~ if >=26.3 'Mouse.isButtonDown' -> 'Mouse.isSDLButtonDown'
-        InputConstants.Type.MOUSE -> Mouse.isButtonDown(key.value)
-        InputConstants.Type.KEYSYM -> isKeyDown(key.value)
-        //? if <26.3
-        InputConstants.Type.SCANCODE -> false
+    fun isKeyDown(key: InputConstants.Key): Boolean {
+        if (key == InputConstants.UNKNOWN) return false
+        return when (key.type) {
+            InputConstants.Type.MOUSE -> Mouse.isButtonDown(key.value)
+            InputConstants.Type.KEYSYM -> isKeyDown(key.value)
+            //? if <26.3
+            InputConstants.Type.SCANCODE -> false
+        }
     }
 
     @JvmStatic

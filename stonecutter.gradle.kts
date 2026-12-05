@@ -155,17 +155,11 @@ stonecutter parameters {
         replace("level.addBreakingBlockEffect(pos, direction)", "level.addBreakingBlockEffects(pos, direction, false)")
         replace("packet.values.position", "packet.position.endPosition()")
         replace("player.drop(false)", "gameMode.dropItem(player, false)")
-        replace("click.button()", "quoi.api.input.Mouse.normalizeButton(click.button())")
-        replace("mouseButtonEvent.button()", "quoi.api.input.Mouse.normalizeButton(mouseButtonEvent.button())")
-        replace("input.button()", "quoi.api.input.Mouse.normalizeButton(input.button())")
     }
     replacements.string(sdl, "desktop_platform") {
         replace("import net.minecraft.util.Util", "import com.mojang.blaze3d.Blaze3D")
         replace("Util.getPlatform().openUri(", "Blaze3D.openUri(")
         replace("Util.getPlatform().openPath(", "Blaze3D.openPath(")
-    }
-    replacements.string(sdl, "system_cursor") {
-        replace("import org.lwjgl.glfw.GLFW", "import org.lwjgl.sdl.SDLMouse")
     }
     replacements.string(sdl, "name_tag_rendering") {
         replace(
@@ -197,14 +191,6 @@ stonecutter parameters {
         replace("com.mojang.blaze3d.pipeline.RenderPipeline", "com.mojang.renderpearl.api.pipeline.RenderPipeline")
     }
 
-    swaps["system_cursor"] = when {
-        !sdl -> "val \$1 by lazy { GLFW.glfwCreateStandardCursor(GLFW.GLFW_\$2_CURSOR) }"
-        else -> "val \$1 by lazy { SDLMouse.SDL_CreateSystemCursor(SDLMouse.SDL_SYSTEM_CURSOR_\$3) }"
-    }
-    swaps["input_key"] = when {
-        !sdl -> "val \$1: Int = InputConstants.getKey(\"\$2\").value"
-        else -> "const val \$1: Int = SDLScancode.SDL_SCANCODE_\$3"
-    }
     swaps["pose_rotation"] = when {
         !sdl -> "pose.mulPose(Axis.\$1.rotationDegrees(\$2))"
         else -> "pose.rotateDegrees(Axis.\$1, \$2)"

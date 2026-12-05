@@ -1,5 +1,6 @@
 package quoi.module.impl.mining.glacitetunnels
 
+import com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.Packet
@@ -101,7 +102,7 @@ object GlaciteTunnels : Module(
         }
 
         on<MouseEvent.Click> {
-            if (button != 0 || !state || mc.gui.screen() != null) return@on
+            if (button != MOUSE_BUTTON_LEFT || !state || mc.gui.screen() != null) return@on
             if (player.mainHandItem.skyblockId == "ROYAL_PIGEON") navigator.skipCurrentTarget()
         }
 

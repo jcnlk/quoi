@@ -10,6 +10,7 @@ import quoi.api.customtriggers.triggers.Trigger
 import quoi.api.events.*
 import quoi.api.events.core.EventListener
 import quoi.api.events.core.on
+import quoi.api.input.Keyboard
 import quoi.api.skyblock.location.Location
 import quoi.config.ConfigChange
 import quoi.config.ConfigMap
@@ -110,10 +111,10 @@ object TriggerManager : EventListener {
             if (context.cancelled) cancel()
         }
         on<KeyEvent.Press> {
-            if (canRun && mc.gui.screen() == null) engine.handle(TriggerContext.Key(key))
+            if (canRun && mc.gui.screen() == null) engine.handle(TriggerContext.Key(Keyboard.key(key)))
         }
         on<MouseEvent.Click> {
-            if (canRun && mc.gui.screen() == null && state) engine.handle(TriggerContext.Key(button - 100))
+            if (canRun && mc.gui.screen() == null && state) engine.handle(TriggerContext.Key(key))
         }
         on<PacketEvent.ReceivedPost> {
             if (!canRun) return@on

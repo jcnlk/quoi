@@ -1,5 +1,6 @@
 package quoi.module.impl.dungeon.autoclear.impl
 
+import com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT
 import net.minecraft.world.entity.ambient.Bat
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.EntityHitResult
@@ -14,8 +15,8 @@ import quoi.api.colour.withAlpha
 import quoi.api.events.*
 import quoi.api.events.core.EventDispatcher
 import quoi.api.events.core.on
-import quoi.api.skyblock.dungeon.odonscanning.ScanUtils
 import quoi.api.skyblock.dungeon.Dungeon
+import quoi.api.skyblock.dungeon.odonscanning.ScanUtils
 import quoi.api.skyblock.dungeon.odonscanning.tiles.OdonRoom
 import quoi.api.skyblock.dungeon.odonscanning.tiles.RoomType
 import quoi.api.skyblock.location.Island
@@ -147,7 +148,7 @@ object AutoRoutes : Module(
         }
 
         on<MouseEvent.Click> {
-            if (button != 0 || !state) return@on
+            if (button != MOUSE_BUTTON_LEFT || !state) return@on
             if (mimicNode != null && mc.hitResult is EntityHitResult) return@on
             if (skipNode()) cancel()
         }

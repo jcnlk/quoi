@@ -1,5 +1,6 @@
 package quoi.module.impl.floor7
 
+import com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT
 import net.minecraft.core.BlockPos
 import net.minecraft.network.protocol.game.ServerboundInteractPacket
 import net.minecraft.world.InteractionHand
@@ -265,7 +266,9 @@ object ArrowAlign : Module(
         }
 
         on<MouseEvent.Click> {
-            if (!solver || !blockWrongClicks || button != 1 || !state || player.isShiftKeyDown) return@on
+            if (!solver || !blockWrongClicks || button != MOUSE_BUTTON_RIGHT || !state || player.isShiftKeyDown) {
+                return@on
+            }
 
             val targetFrame = (mc.hitResult as? EntityHitResult)?.entity as? ItemFrame ?: return@on
             if (targetFrame.item.item != Items.ARROW) return@on

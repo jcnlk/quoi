@@ -1,7 +1,6 @@
 package quoi.utils.ui
 
-import kotlin.reflect.KProperty0
-import kotlin.reflect.jvm.isAccessible
+import com.mojang.blaze3d.platform.cursor.CursorType
 import quoi.QuoiMod.mc
 import quoi.api.abobaui.constraints.Constraint
 import quoi.api.abobaui.constraints.Positions
@@ -12,11 +11,13 @@ import quoi.api.abobaui.elements.impl.Text.Companion.shadow
 import quoi.api.abobaui.elements.impl.Text.Companion.textSupplied
 import quoi.api.abobaui.elements.impl.TextInput
 import quoi.api.colour.Colour
-import quoi.api.input.Mouse
 import quoi.api.input.CursorShape
+import quoi.api.input.Mouse
 import quoi.module.settings.UIComponent
 import quoi.utils.ui.rendering.Font
 import quoi.utils.ui.rendering.UIRenderer.minecraftFont
+import kotlin.reflect.KProperty0
+import kotlin.reflect.jvm.isAccessible
 
 inline val inHudEditor get() = mc.gui.screen()?.title?.string == "Quoi! hud editor"
 
@@ -38,7 +39,7 @@ inline fun ElementScope<*>.onHover(duration: Float, crossinline block: () -> Uni
     }
 }
 
-fun ElementScope<*>.cursor(shape: Long) {
+fun ElementScope<*>.cursor(shape: CursorType) {
     onMouseEnter {
         Mouse.setCursor(shape)
     }

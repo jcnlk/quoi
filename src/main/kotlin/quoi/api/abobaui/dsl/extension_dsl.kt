@@ -1,5 +1,6 @@
 package quoi.api.abobaui.dsl
 
+import com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT
 import quoi.api.abobaui.constraints.impl.measurements.Pixel
 import quoi.api.abobaui.elements.Element
 import quoi.api.abobaui.elements.ElementScope
@@ -15,7 +16,7 @@ import quoi.api.colour.red
 import quoi.api.colour.toHSB
 import quoi.utils.ThemeManager.theme
 
-inline fun ElementScope<*>.onDrag(button: Int = 0, crossinline block: () -> Boolean) {
+inline fun ElementScope<*>.onDrag(button: Int = MOUSE_BUTTON_LEFT, crossinline block: () -> Boolean) {
     var pressed = false
     onClick(button) {
         pressed = true
@@ -38,11 +39,7 @@ inline fun ElementScope<*>.onMouseDrag(crossinline block: (x: Float, y: Float) -
     }
 }
 
-fun ElementScope<*>.draggable(
-    button: Int = 0,
-    moves: Element = element,
-    coerce: Boolean = true,
-) {
+fun ElementScope<*>.draggable(button: Int = MOUSE_BUTTON_LEFT, moves: Element = element, coerce: Boolean = true) {
     var initialized = false
     val px: Pixel = 0.px
     val py: Pixel = 0.px

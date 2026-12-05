@@ -2,6 +2,7 @@ package quoi.api.events
 
 import quoi.api.events.core.CancellableEvent
 import quoi.api.events.core.Event
+import quoi.api.input.Mouse
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.world.inventory.ContainerInput
@@ -16,7 +17,9 @@ abstract class GuiEvent {
     class Removed(val screen: Screen) : Event()
 
     class Click(val screen: Screen, val mx: Double, val my: Double, val button: Int, val state: Boolean) :
-        CancellableEvent()
+        CancellableEvent() {
+        val key get() = Mouse.key(button)
+    }
 
     abstract class Key {
         class Press(val screen: Screen, val key: Int) : CancellableEvent()

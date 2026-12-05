@@ -16,6 +16,7 @@ import quoi.api.colour.withAlpha
 import quoi.api.events.GuiEvent
 import quoi.api.events.core.on
 import quoi.api.input.Keybinds
+import quoi.api.input.Keyboard
 import quoi.api.skyblock.dungeon.Dungeon.allTeammatesNoSelf
 import quoi.api.skyblock.dungeon.Dungeon.leapTeammates
 import quoi.api.skyblock.dungeon.enums.DungeonClass
@@ -173,9 +174,9 @@ object LeapMenu : Module(
         }
 
         onKeyPressed { (key) ->
-            val index = listOf(topLeft, topRight, botLeft, botRight).indexOfFirst { it.key == key }.takeIf { it != -1 }
-                ?: return@onKeyPressed false
-            if (index >= leapTeammates.size) return@onKeyPressed false
+            val input = Keyboard.key(key)
+            val index = listOf(topLeft, topRight, botLeft, botRight).indexOfFirst { it.key == input }
+            if (index !in leapTeammates.indices) return@onKeyPressed false
             val player = leapTeammates[index]
             if (player.isDead) {
                 modMessage("this player is ded")

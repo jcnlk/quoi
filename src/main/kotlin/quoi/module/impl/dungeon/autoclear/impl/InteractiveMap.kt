@@ -1,5 +1,7 @@
 package quoi.module.impl.dungeon.autoclear.impl
 
+import com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT
+import com.mojang.blaze3d.platform.InputConstants.UNKNOWN
 import net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket
 import quoi.api.abobaui.constraints.impl.positions.Centre
 import quoi.api.abobaui.constraints.impl.size.Bounding
@@ -12,7 +14,6 @@ import quoi.api.colour.Colour
 import quoi.api.colour.withAlpha
 import quoi.api.events.PacketEvent
 import quoi.api.events.core.on
-import quoi.api.input.Keybinds
 import quoi.api.skyblock.SkyblockPlayer
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.odonscanning.MapRenderer
@@ -103,7 +104,7 @@ object InteractiveMap : Module(
             if (!active || Dungeon.isDead) return@onClick false
             AutoRoutes.skipNode { Notifications.warning(name, it) }
         }
-        onClick(button = 1) {
+        onClick(MOUSE_BUTTON_RIGHT) {
             if (!active || Dungeon.isDead) return@onClick false
             val room = Dungeon.currentRoom
             if (room == null) Notifications.warning(name, "Your current room hasn't been detected yet.")
@@ -168,7 +169,7 @@ object InteractiveMap : Module(
                     group(constrain(w = Copying, h = hintSize)) {
                         textSupplied(
                             supplier = {
-                                if (lockedKey.value.key == Keybinds.KEY_NONE) "§7Locked door: Unbound"
+                                if (lockedKey.value.key == UNKNOWN) "§7Locked door: Unbound"
                                 else "§b${lockedKey.getKeyName()}§f: Closest locked door"
                             },
                             font = cfg.font,
@@ -181,7 +182,7 @@ object InteractiveMap : Module(
 
                         textSupplied(
                             supplier = {
-                                val closeHint = if (openKey.value.key == Keybinds.KEY_NONE) "Esc"
+                                val closeHint = if (openKey.value.key == UNKNOWN) "Esc"
                                 else "${if (closeOn.index == 0) "Release " else ""}${openKey.getKeyName()} / Esc"
                                 "§b$closeHint§f: Close map"
                             },

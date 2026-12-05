@@ -1,5 +1,7 @@
 package quoi.api.customtriggers.ui
 
+import com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_MIDDLE
+import com.mojang.blaze3d.platform.cursor.CursorType
 import quoi.api.abobaui.constraints.Constraints
 import quoi.api.abobaui.dsl.onClick
 import quoi.api.abobaui.dsl.onMouseExit
@@ -241,7 +243,7 @@ class NodeCanvas(constraints: Constraints, private val host: Host) : Element(con
         layout.nodes.indices.lastOrNull { layout.nodes[it].contains(mx, my) }
 
     fun ElementScope<NodeCanvas>.registerInput() {
-        onClick(0) {
+        onClick {
             val rule = host.rule ?: return@onClick false
             val view = view(rule)
             val layout = layout(rule)
@@ -292,7 +294,7 @@ class NodeCanvas(constraints: Constraints, private val host: Host) : Element(con
             }
             true
         }
-        onClick(2) {
+        onClick(MOUSE_BUTTON_MIDDLE) {
             val rule = host.rule ?: return@onClick false
             pressX = ui.mx
             pressY = ui.my
@@ -318,8 +320,8 @@ class NodeCanvas(constraints: Constraints, private val host: Host) : Element(con
             dropSlot = findDropSlot(layout, index)
             false
         }
-        onRelease(0) { finishDrag() }
-        onRelease(2) { panning = false }
+        onRelease { finishDrag() }
+        onRelease(MOUSE_BUTTON_MIDDLE) { panning = false }
         onScroll { (amount) ->
             val rule = host.rule ?: return@onScroll false
             zoomBy(view(rule), if (amount > 0) 1.12f else 1 / 1.12f, ui.mx, ui.my)
@@ -376,7 +378,7 @@ class NodeCanvas(constraints: Constraints, private val host: Host) : Element(con
         host.reordered()
     }
 
-    private fun setCursor(shape: Long) {
+    private fun setCursor(shape: CursorType) {
         if (cursor == shape) return
         cursor = shape
         Mouse.setCursor(shape)

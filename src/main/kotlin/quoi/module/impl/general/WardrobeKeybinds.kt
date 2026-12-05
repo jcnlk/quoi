@@ -1,9 +1,11 @@
 package quoi.module.impl.general
 
+import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import quoi.api.events.GuiEvent
 import quoi.api.events.core.on
 import quoi.api.input.Keybinds
+import quoi.api.input.Keyboard
 import quoi.module.Module
 import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.module.settings.impl.KeybindComponent
@@ -42,15 +44,15 @@ object WardrobeKeybinds : Module(
 
     init {
         on<GuiEvent.Click> {
-            if (state && screen is AbstractContainerScreen<*> && onClick(screen, button - 100)) cancel()
+            if (state && screen is AbstractContainerScreen<*> && onClick(screen, key)) cancel()
         }
 
         on<GuiEvent.Key.Press> {
-            if (screen is AbstractContainerScreen<*> && onClick(screen, this.key)) cancel()
+            if (screen is AbstractContainerScreen<*> && onClick(screen, Keyboard.key(key))) cancel()
         }
     }
 
-    private fun onClick(screen: AbstractContainerScreen<*>, keyCode: Int): Boolean {
+    private fun onClick(screen: AbstractContainerScreen<*>, input: InputConstants.Key): Boolean {
         val (current, total) = wardrobeRegex.find(screen.title.string)?.destructured?.let {
             (it.component1().toIntOrNull() ?: 1) to (it.component2().toIntOrNull() ?: 1)
         } ?: return false
@@ -61,7 +63,7 @@ object WardrobeKeybinds : Module(
                 .takeIf { it != -1 }
                 ?.plus(36)
 
-        val slot = when (keyCode) {
+        val slot = when (input) {
             nextPageKeybind.key ->
                 if (current < total) 53
                 else return false.also { modMessage("§cYou are already on the last page.") }
@@ -75,7 +77,7 @@ object WardrobeKeybinds : Module(
                     ?: return false.also { modMessage("§cCouldn't find equipped armor.") }
 
             else -> {
-                val wdIndex = wardrobeKeys.indexOfFirst { it.key == keyCode }.takeIf { it != -1 } ?: return false
+                val wdIndex = wardrobeKeys.indexOfFirst { it.key == input }.takeIf { it != -1 } ?: return false
                 val targetSlot = wdIndex + 36
 
                 if (equippedIndex == targetSlot && noUnequip)

@@ -1,12 +1,13 @@
 package quoi.module
 
+import com.mojang.blaze3d.platform.InputConstants
 import quoi.QuoiMod.logger
 import quoi.api.events.GuiEvent
 import quoi.api.events.KeyEvent
 import quoi.api.events.MouseEvent
 import quoi.api.events.core.EventListener
 import quoi.api.events.core.on
-import quoi.api.input.Keybinds
+import quoi.api.input.Keyboard
 import quoi.module.settings.impl.KeybindComponent
 
 object ModuleManager : EventListener {
@@ -27,17 +28,17 @@ object ModuleManager : EventListener {
 
         logger.info("Loaded ${modules.size} modules.")
 
-        on<KeyEvent.Press> { invokeKeybind(key, true) }
-        on<KeyEvent.Release> { invokeKeybind(key, false) }
-        on<MouseEvent.Click> { invokeKeybind(button - 100, state) }
+        on<KeyEvent.Press> { invokeKeybind(Keyboard.key(key), true) }
+        on<KeyEvent.Release> { invokeKeybind(Keyboard.key(key), false) }
+        on<MouseEvent.Click> { invokeKeybind(key, state) }
 
-        on<GuiEvent.Key.Press> { invokeKeybind(key, true) }
-        on<GuiEvent.Key.Release> { invokeKeybind(key, false) }
-        on<GuiEvent.Click> { invokeKeybind(button - 100, state) }
+        on<GuiEvent.Key.Press> { invokeKeybind(Keyboard.key(key), true) }
+        on<GuiEvent.Key.Release> { invokeKeybind(Keyboard.key(key), false) }
+        on<GuiEvent.Click> { invokeKeybind(key, state) }
     }
 
-    private fun invokeKeybind(key: Int, pressed: Boolean) {
-        if (key == Keybinds.KEY_NONE) return
+    private fun invokeKeybind(key: InputConstants.Key, pressed: Boolean) {
+        if (key == InputConstants.UNKNOWN) return
 
         modules.forEach { module ->
             module.settings.filterIsInstance<KeybindComponent>()

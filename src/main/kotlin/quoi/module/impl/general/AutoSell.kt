@@ -10,6 +10,7 @@ import quoi.api.commands.internal.GreedyString
 import quoi.api.events.GuiEvent
 import quoi.api.events.core.on
 import quoi.api.input.Keybinds
+import quoi.api.input.Keyboard
 import quoi.config.Config
 import quoi.module.Module
 import quoi.utils.ChatUtils.modMessage
@@ -93,8 +94,7 @@ object AutoSell : Module(
         }.description("Shows the current auto sell list.")
 
         on<GuiEvent.Key.Press> {
-            if (inventoryToggleKey.key == Keybinds.KEY_NONE) return@on
-            if (key != inventoryToggleKey.key) return@on
+            if (Keyboard.key(key) != inventoryToggleKey.key) return@on
             if (!inventoryToggleKey.isModifierDown()) return@on
             if (screen !is InventoryScreen && screen !is ContainerScreen) return@on
 

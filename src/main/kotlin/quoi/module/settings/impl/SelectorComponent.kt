@@ -2,6 +2,7 @@ package quoi.module.settings.impl
 
 import com.google.gson.JsonElement
 import com.google.gson.JsonPrimitive
+import com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT
 import quoi.api.abobaui.constraints.impl.positions.Centre
 import quoi.api.abobaui.constraints.impl.size.Bounding
 import quoi.api.abobaui.constraints.impl.size.Copying
@@ -133,7 +134,7 @@ class SelectorComponent<T>(
                     true
                 }
 
-                onClick(button = 1) {
+                onClick(MOUSE_BUTTON_RIGHT) {
                     index++
                     true
                 }

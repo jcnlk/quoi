@@ -3,7 +3,8 @@ package quoi.module.settings.impl
 import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
-import java.util.Objects
+import com.google.gson.JsonPrimitive
+import com.mojang.blaze3d.platform.InputConstants
 import quoi.api.abobaui.constraints.impl.positions.Centre
 import quoi.api.abobaui.constraints.impl.size.Bounding
 import quoi.api.abobaui.constraints.impl.size.Copying
@@ -13,24 +14,23 @@ import quoi.api.abobaui.elements.impl.Block.Companion.outline
 import quoi.api.abobaui.elements.impl.Text.Companion.string
 import quoi.api.animations.Animation
 import quoi.api.colour.Colour
-import quoi.api.input.Keyboard
-import quoi.api.input.Keyboard.modifierCodes
-import quoi.api.input.Mouse
 import quoi.api.input.CursorShape
 import quoi.api.input.Keybinds
+import quoi.api.input.Keyboard
+import quoi.api.input.Keyboard.modifierKeys
+import quoi.api.input.Mouse
 import quoi.config.KeyCodeAdapter
 import quoi.module.settings.Saving
 import quoi.module.settings.UIComponent
 import quoi.utils.ThemeManager.theme
 import quoi.utils.ui.cursor
+import java.util.Objects
 
 private val keyCodeAdapter = KeyCodeAdapter()
 
-class KeybindComponent(
-    name: String,
-    override val default: Keybinding = Keybinding(Keybinds.KEY_NONE),
-    desc: String = ""
-) : UIComponent<Keybinding>(name, desc), Saving {
+class KeybindComponent(name: String, override val default: Keybinding = Keybinding(), desc: String = "") :
+    UIComponent<Keybinding>(name, desc),
+    Saving {
 
     constructor(name: String, defaultKeyCode: Int, desc: String = "") : this(name, Keybinding(defaultKeyCode), desc)
 
@@ -38,13 +38,6 @@ class KeybindComponent(
     private val initialModifiers = default.modifiers.toSet()
 
     override var value: Keybinding = default
-
-    private var key: Int
-        get() = value.key
-        set(newKey) {
-            if (newKey == key) return
-            value.key = newKey
-        }
 
     fun onPress(block: () -> Unit): KeybindComponent {
         value.onPress = block
@@ -66,16 +59,15 @@ class KeybindComponent(
     }
 
     override fun read(element: JsonElement) {
-        if (!element.isJsonObject || !element.asJsonObject.has("keyName")) {
-            value.clear()
-            return
-        }
-        val obj = element.asJsonObject
-        value.key = keyCodeAdapter.fromJsonTree(obj.get("keyName"))
+        val obj = element as? JsonObject ?: return reset()
+        val key = obj.get("keyName") as? JsonPrimitive ?: return reset()
+        val modifiers = obj.get("modifiers")?.let { it as? JsonArray ?: return reset() }
+        if (!key.isString || modifiers?.any { (it as? JsonPrimitive)?.isString != true } == true) return reset()
+
+        val loadedModifiers = modifiers?.map(keyCodeAdapter::fromJsonTree).orEmpty()
+        value.key = keyCodeAdapter.fromJsonTree(key)
         value.modifiers.clear()
-        obj.get("modifiers")?.asJsonArray?.forEach {
-            value.modifiers.add(keyCodeAdapter.fromJsonTree(it))
-        }
+        value.modifiers.addAll(loadedModifiers)
     }
 
     override fun reset() {
@@ -85,7 +77,7 @@ class KeybindComponent(
     }
 
     fun getKeyName(): String {
-        if (value.key == -1) return "None"
+        if (value.key == InputConstants.UNKNOWN) return "None"
         val sb = StringBuilder()
 
         value.modifiers.forEach { mod ->
@@ -93,40 +85,37 @@ class KeybindComponent(
             sb.append("$name + ")
         }
 
-        val mainKey = when (val key = value.key) {
-            in 1..Int.MAX_VALUE -> Keyboard.getKeyName(key) ?: "Err"
-            else -> Mouse.getButtonName(key + 100)
-        }
+        val mainKey = Keyboard.getKeyName(value.key) ?: "Err"
         sb.append(mainKey.replaceFirstChar { it.uppercaseChar() })
 
         return sb.toString()
     }
 
-    private val excludes = mutableSetOf<Int>()
-    private var includesOnly: MutableSet<Int>? = null
+    private val excludes = mutableSetOf<InputConstants.Key>()
+    private var includesOnly: MutableSet<InputConstants.Key>? = null
 
     fun excluding(vararg keys: Int): KeybindComponent {
-        excludes.addAll(keys.toList())
+        excludes.addAll(keys.map(Keyboard::key))
         return this
     }
 
-    fun includingOnly(vararg keys: Int): KeybindComponent {
+    fun includingOnly(vararg keys: InputConstants.Key): KeybindComponent {
         if (includesOnly == null) includesOnly = mutableSetOf()
         includesOnly!!.addAll(keys.toSet())
         return this
     }
 
-    private fun updateBind(mainKey: Int) {
+    private fun updateBind(mainKey: InputConstants.Key) {
         value.key = mainKey
         value.modifiers.clear()
-        if (mainKey in modifierCodes) return
+        if (mainKey in modifierKeys) return
 
-        modifierCodes.forEach { mod ->
+        modifierKeys.forEach { mod ->
             if (Keyboard.isKeyDown(mod)) value.modifiers.add(mod)
         }
     }
 
-    private fun isAllowed(key: Int) = if (includesOnly != null) key in includesOnly!! else key !in excludes
+    private fun isAllowed(key: InputConstants.Key) = includesOnly?.contains(key) ?: (key !in excludes)
 
     override fun ElementScope<*>.draw(asSub: Boolean): ElementScope<*> = row(size(w = Copying)) { // todo redesign
         text(
@@ -163,27 +152,28 @@ class KeybindComponent(
                 }
             }
 
-            onClick(button = 0) {
+            onClick {
                 ui.focus(element)
             }
 
             onClick(nonSpecific = true) { (button) ->
                 if (ui.eventManager.focused == element) {
-                    updateBind(-100 + button)
+                    updateBind(Mouse.key(button))
                     ui.unfocus()
                     true
                 } else false
             }
 
             onKeyPressed { (key, _) ->
+                val input = Keyboard.key(key)
                 if (key == Keybinds.KEY_ESCAPE) {
                     value.clear()
                     ui.unfocus()
                 } else if (key == Keybinds.KEY_ENTER) {
                     ui.unfocus()
-                } else if (isAllowed(key)) {
-                    updateBind(key)
-                    if (key !in modifierCodes) ui.unfocus()
+                } else if (isAllowed(input)) {
+                    updateBind(input)
+                    if (input !in modifierKeys) ui.unfocus()
                 } else {
                     ui.unfocus()
                 }
@@ -202,7 +192,11 @@ class KeybindComponent(
     }
 }
 
-class Keybinding(var key: Int, val modifiers: MutableSet<Int> = mutableSetOf()) {
+class Keybinding(
+    var key: InputConstants.Key = InputConstants.UNKNOWN,
+    val modifiers: MutableSet<InputConstants.Key> = mutableSetOf()
+) {
+    constructor(keyCode: Int) : this(Keyboard.key(keyCode))
 
     /**
      * Intended to active when keybind is pressed.
@@ -211,9 +205,9 @@ class Keybinding(var key: Int, val modifiers: MutableSet<Int> = mutableSetOf()) 
 
     var onRelease: (() -> Unit)? = null
 
-    private var pressedKey: Int? = null
+    private var pressedKey: InputConstants.Key? = null
 
-    internal fun handleInput(key: Int, pressed: Boolean) {
+    internal fun handleInput(key: InputConstants.Key, pressed: Boolean) {
         if (pressed) {
             if (this.key != key || !isModifierDown()) return
             pressedKey = key
@@ -227,18 +221,12 @@ class Keybinding(var key: Int, val modifiers: MutableSet<Int> = mutableSetOf()) 
     /**
      * @return `true` if [key] is held down.
      */
-    fun isDown(): Boolean {
-        if (key == Keybinds.KEY_NONE) return false
-        val mainKeyDown = if (key < 0) Mouse.isButtonDown(key + 100) else Keyboard.isKeyDown(key)
-        if (!mainKeyDown) return false
-
-        return isModifierDown()
-    }
+    fun isDown(): Boolean = Keyboard.isKeyDown(key) && isModifierDown()
 
     fun isModifierDown() = modifiers.all { Keyboard.isKeyDown(it) }
 
     fun clear() {
-        key = Keybinds.KEY_NONE
+        key = InputConstants.UNKNOWN
         modifiers.clear()
     }
 

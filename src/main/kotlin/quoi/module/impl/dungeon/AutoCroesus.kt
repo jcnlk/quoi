@@ -165,10 +165,7 @@ object AutoCroesus : Module(
         }
 
         on<TickEvent.Start> {
-            if ((!claiming && pendingStart == null) || killSwitch.key == Keybinds.KEY_NONE || !Keyboard.isKeyDown(
-                    killSwitch.key
-                )
-            ) return@on
+            if ((!claiming && pendingStart == null) || !Keyboard.isKeyDown(killSwitch.key)) return@on
             reset()
             modMessage("&cAuto Croesus stopped.")
         }

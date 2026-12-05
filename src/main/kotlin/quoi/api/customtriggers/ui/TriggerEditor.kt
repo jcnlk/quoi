@@ -1,5 +1,6 @@
 package quoi.api.customtriggers.ui
 
+import com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import quoi.QuoiMod.mc
 import quoi.api.abobaui.constraints.impl.positions.Centre
@@ -7,6 +8,7 @@ import quoi.api.abobaui.constraints.impl.size.Bounding
 import quoi.api.abobaui.constraints.impl.size.Copying
 import quoi.api.abobaui.constraints.impl.size.Fill
 import quoi.api.abobaui.dsl.*
+import quoi.api.abobaui.elements.Element
 import quoi.api.abobaui.elements.ElementScope
 import quoi.api.abobaui.elements.impl.Block.Companion.outline
 import quoi.api.abobaui.elements.impl.Popup
@@ -25,7 +27,6 @@ import quoi.api.customtriggers.TriggerManager
 import quoi.api.customtriggers.TriggerManager.triggers
 import quoi.api.customtriggers.TriggerRule
 import quoi.api.customtriggers.conditions.TriggerCondition
-import quoi.api.abobaui.elements.Element
 import quoi.api.input.CursorShape
 import quoi.api.input.Keybinds
 import quoi.config.Config
@@ -1067,7 +1068,7 @@ class TriggerEditor : NodeCanvas.Host {
                     self.closePopup()
                     true
                 }
-                onClick(1) {
+                onClick(MOUSE_BUTTON_RIGHT) {
                     self.closePopup()
                     true
                 }

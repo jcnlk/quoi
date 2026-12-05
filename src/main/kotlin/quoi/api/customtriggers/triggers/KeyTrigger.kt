@@ -2,39 +2,36 @@ package quoi.api.customtriggers.triggers
 
 import com.google.gson.annotations.JsonAdapter
 import com.google.gson.annotations.SerializedName
+import com.mojang.blaze3d.platform.InputConstants
 import quoi.api.abobaui.constraints.impl.size.Copying
 import quoi.api.abobaui.dsl.*
 import quoi.api.abobaui.elements.ElementScope
-import quoi.api.customtriggers.TriggerContext
 import quoi.api.abobaui.elements.impl.Text.Companion.textSupplied
-import quoi.api.input.Mouse
+import quoi.api.customtriggers.TriggerContext
 import quoi.api.input.CursorShape
-import quoi.utils.ui.cursor
-import quoi.api.input.Keyboard
 import quoi.api.input.Keybinds
-import quoi.config.TypeName
+import quoi.api.input.Keyboard
+import quoi.api.input.Mouse
 import quoi.config.KeyCodeAdapter
+import quoi.config.TypeName
 import quoi.utils.ThemeManager.theme
+import quoi.utils.ui.cursor
 
 @TypeName("key_pressed")
 class KeyTrigger(
     @field:SerializedName("keyName")
-    @field:JsonAdapter(KeyCodeAdapter::class)
-    var key: Int = Keybinds.KEY_NONE
+    @field:JsonAdapter(KeyCodeAdapter::class, nullSafe = false)
+    var key: InputConstants.Key = InputConstants.UNKNOWN
 ) : Trigger {
     override val eventKind get() = TriggerContext.Kind.KEY
 
-    override fun validationError() = if (key == Keybinds.KEY_NONE) "Choose a key or mouse button." else null
+    override fun validationError() = if (key == InputConstants.UNKNOWN) "Choose a key or mouse button." else null
 
     override fun matches(ctx: TriggerContext): Boolean {
         return ctx is TriggerContext.Key && ctx.key == key
     }
 
-    private fun keyName() = when {
-        key == Keybinds.KEY_NONE -> "None"
-        key < -1 -> Mouse.getButtonName(key + 100)
-        else -> Keyboard.getKeyName(key) ?: "Unknown"
-    }
+    private fun keyName() = Keyboard.getKeyName(key) ?: "Unknown"
 
     override fun displayString() = "Key [${keyName()}] pressed"
 
@@ -47,13 +44,13 @@ class KeyTrigger(
             cursor(CursorShape.HAND)
             onClick(nonSpecific = true) { (button) ->
                 if (ui.eventManager.focused == element) {
-                    key = button - 100
+                    key = Mouse.key(button)
                     ui.unfocus()
                 } else ui.focus(element)
                 true
             }
             onKeyPressed { (pressed, _) ->
-                key = if (pressed == Keybinds.KEY_ESCAPE) Keybinds.KEY_NONE else pressed
+                key = if (pressed == Keybinds.KEY_ESCAPE) InputConstants.UNKNOWN else Keyboard.key(pressed)
                 ui.unfocus()
                 true
             }

@@ -1,7 +1,6 @@
 package quoi.module.impl.general
 
-import kotlin.random.Random
-import kotlin.time.Duration.Companion.milliseconds
+import com.mojang.blaze3d.platform.InputConstants
 import kotlinx.coroutines.*
 import quoi.api.events.GuiEvent
 import quoi.api.events.MouseEvent
@@ -22,6 +21,8 @@ import quoi.utils.skyblock.item.ItemUtils.skyblockUuid
 import quoi.utils.skyblock.player.PlayerUtils.isLookingAtBreakable
 import quoi.utils.skyblock.player.PlayerUtils.leftClick
 import quoi.utils.skyblock.player.PlayerUtils.rightClick
+import kotlin.random.Random
+import kotlin.time.Duration.Companion.milliseconds
 
 // https://github.com/Noamm9/CatgirlAddons/blob/main/src/main/kotlin/catgirlroutes/module/impl/misc/AutoClicker.kt
 object AutoClicker : Module(
@@ -149,14 +150,17 @@ object AutoClicker : Module(
         }.suggests("button", "left", "right")
 
         on<MouseEvent.Click> {
-            if (!state || button !in 0..1) return@on
+            if (!state) return@on
 
-            val isLeft = button == 0
+            val isLeft = when (button) {
+                InputConstants.MOUSE_BUTTON_LEFT -> true
+                InputConstants.MOUSE_BUTTON_RIGHT -> false
+                else -> return@on
+            }
             val enabled = if (isLeft) leftClick else rightClick
             val keybind = if (isLeft) leftClickKeybind else rightClickKeybind
-            val mouseKey = Keybinds.MOUSE_LEFT + button
 
-            if (enabled && keybind.key == mouseKey && keybind.isModifierDown() && shouldClick(isLeft)) {
+            if (enabled && keybind.key == key && keybind.isModifierDown() && shouldClick(isLeft)) {
                 cancel()
             }
         }

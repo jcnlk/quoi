@@ -26,12 +26,12 @@ object CopyChat : ToggleableGroup(
     private val copyKey by keybind("Copy key", Keybinds.MOUSE_RIGHT).includingOnly(
         Keybinds.MOUSE_RIGHT,
         Keybinds.MOUSE_LEFT,
-        *Keyboard.modifierCodes
+        *Keyboard.modifierKeys
     )
     private val copyCodesKey by keybind("Copy with codes key", Keybinds.KEY_NONE).includingOnly(
         Keybinds.MOUSE_RIGHT,
         Keybinds.MOUSE_LEFT,
-        *Keyboard.modifierCodes
+        *Keyboard.modifierKeys
     )
 
     init {
@@ -39,8 +39,8 @@ object CopyChat : ToggleableGroup(
             if (!state || screen !is ChatScreen) return@on
             if (mc.gui.hud.chat.trimmedMessages.isEmpty()) return@on
 
-            val isCopyBtn = button == copyKey.key + 100 && copyKey.isModifierDown()
-            val isCodeBtn = button == copyCodesKey.key + 100 && copyCodesKey.isModifierDown()
+            val isCopyBtn = key == copyKey.key && copyKey.isModifierDown()
+            val isCodeBtn = key == copyCodesKey.key && copyCodesKey.isModifierDown()
             if (!isCopyBtn && !isCodeBtn) return@on
 
             val dx = mc.gui.hud.chat.toChatLineMX(mx)

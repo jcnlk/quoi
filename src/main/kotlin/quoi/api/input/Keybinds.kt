@@ -2,12 +2,9 @@ package quoi.api.input
 
 import com.mojang.blaze3d.platform.InputConstants
 
-//? if >=26.3
-//import org.lwjgl.sdl.SDLScancode
-
 @Suppress("unused")
 object Keybinds {
-    const val KEY_NONE: Int = -1
+    val KEY_NONE: Int = InputConstants.UNKNOWN.value
 
     const val KEY_ESCAPE: Int = InputConstants.KEY_ESCAPE
     const val KEY_F1: Int = InputConstants.KEY_F1
@@ -115,14 +112,12 @@ object Keybinds {
     const val KEY_NUMPAD_8: Int = InputConstants.KEY_NUMPAD8
     const val KEY_NUMPAD_9: Int = InputConstants.KEY_NUMPAD9
 
-    //~ if >=26.3 'InputConstants.KEY_NUMPADCOMMA' -> 'SDLScancode.SDL_SCANCODE_KP_PERIOD'
-    const val KEY_NUMPAD_DECIMAL: Int = InputConstants.KEY_NUMPADCOMMA
+    //~ if >=26.3 'key.keyboard.keypad.decimal' -> 'key.keyboard.keypad.period'
+    val KEY_NUMPAD_DECIMAL: Int = InputConstants.getKey("key.keyboard.keypad.decimal").value
 
-    //$ input_key KEY_NUMPAD_DIVIDE 'key.keyboard.keypad.divide' KP_DIVIDE
     val KEY_NUMPAD_DIVIDE: Int = InputConstants.getKey("key.keyboard.keypad.divide").value
     const val KEY_NUMPAD_MULTIPLY: Int = InputConstants.KEY_MULTIPLY
 
-    //$ input_key KEY_NUMPAD_SUBTRACT 'key.keyboard.keypad.subtract' KP_MINUS
     val KEY_NUMPAD_SUBTRACT: Int = InputConstants.getKey("key.keyboard.keypad.subtract").value
     const val KEY_NUMPAD_ADD: Int = InputConstants.KEY_ADD
     const val KEY_NUMPAD_ENTER: Int = InputConstants.KEY_NUMPADENTER
@@ -131,9 +126,9 @@ object Keybinds {
     const val KEY_PRINT_SCREEN: Int = InputConstants.KEY_PRINTSCREEN
     const val KEY_PAUSE: Int = InputConstants.KEY_PAUSE
 
-    //$ input_key KEY_MENU 'key.keyboard.menu' APPLICATION
+    //~ if >=26.3 'key.keyboard.menu' -> 'key.keyboard.application'
     val KEY_MENU: Int = InputConstants.getKey("key.keyboard.menu").value
 
-    const val MOUSE_LEFT: Int = -100
-    const val MOUSE_RIGHT: Int = -99
+    val MOUSE_LEFT: InputConstants.Key = Mouse.key(InputConstants.MOUSE_BUTTON_LEFT)
+    val MOUSE_RIGHT: InputConstants.Key = Mouse.key(InputConstants.MOUSE_BUTTON_RIGHT)
 }

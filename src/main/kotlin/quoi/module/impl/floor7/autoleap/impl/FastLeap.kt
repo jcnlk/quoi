@@ -1,5 +1,6 @@
 package quoi.module.impl.floor7.autoleap.impl
 
+import com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT
 import net.minecraft.world.phys.AABB
 import quoi.api.events.MouseEvent
 import quoi.api.events.core.on
@@ -30,7 +31,7 @@ class FastLeap(parent: Module) : LeapSettings(parent, "Fast Leap", automatic = f
 
     init {
         on<MouseEvent.Click> {
-            if (button != 0 || !state || player.mainHandItem.skyblockId !in spiritLeapIds) return@on
+            if (button != MOUSE_BUTTON_LEFT || !state || player.mainHandItem.skyblockId !in spiritLeapIds) return@on
             cancel()
             if (attemptLeap()) return@on
             if (!p3.value || !Floor7.inF7Boss) return@on

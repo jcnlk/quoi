@@ -2,6 +2,7 @@
 
 package quoi.api.abobaui.dsl
 
+import com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT
 import quoi.api.abobaui.elements.Element
 import quoi.api.abobaui.elements.ElementScope
 import quoi.api.abobaui.events.*
@@ -11,27 +12,27 @@ import kotlin.experimental.ExperimentalTypeInference
 // Mouse events //
 //--------------//
 
-fun ElementScope<*>.onClick(button: Int = 0, block: (Mouse.Clicked) -> Boolean) {
+fun ElementScope<*>.onClick(button: Int = MOUSE_BUTTON_LEFT, block: (Mouse.Clicked) -> Boolean) {
     element.registerEvent(Mouse.Clicked(button), block)
 }
 
 @JvmName("onClickUnit")
 @OverloadResolutionByLambdaReturnType
-inline fun ElementScope<*>.onClick(button: Int = 0, crossinline block: (Mouse.Clicked) -> Unit) {
+inline fun ElementScope<*>.onClick(button: Int = MOUSE_BUTTON_LEFT, crossinline block: (Mouse.Clicked) -> Unit) {
     element.registerEventUnit(Mouse.Clicked(button), block)
 }
 
 fun ElementScope<*>.onClick(nonSpecific: Boolean, block: (Mouse.Clicked.NonSpecific) -> Boolean) {
-    element.registerEvent(Mouse.Clicked.NonSpecific(0), block)
+    element.registerEvent(Mouse.Clicked.NonSpecific(MOUSE_BUTTON_LEFT), block)
 }
 
 @JvmName("onClickNSUnit")
 @OverloadResolutionByLambdaReturnType
 inline fun ElementScope<*>.onClick(nonSpecific: Boolean, crossinline block: (Mouse.Clicked.NonSpecific) -> Unit) {
-    element.registerEventUnit(Mouse.Clicked.NonSpecific(0), block)
+    element.registerEventUnit(Mouse.Clicked.NonSpecific(MOUSE_BUTTON_LEFT), block)
 }
 
-inline fun ElementScope<*>.onRelease(button: Int = 0, crossinline block: (Mouse.Released) -> Unit) {
+inline fun ElementScope<*>.onRelease(button: Int = MOUSE_BUTTON_LEFT, crossinline block: (Mouse.Released) -> Unit) {
     element.registerEventUnit(Mouse.Released(button), block)
 }
 

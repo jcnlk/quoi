@@ -1,5 +1,6 @@
 package quoi.module.impl.general
 
+import com.mojang.blaze3d.platform.InputConstants
 import kotlinx.coroutines.launch
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.network.chat.HoverEvent
@@ -12,6 +13,7 @@ import quoi.api.events.core.EventListener
 import quoi.api.events.core.asyncScope
 import quoi.api.events.core.on
 import quoi.api.input.Keybinds
+import quoi.api.input.Keyboard
 import quoi.config.Config
 import quoi.module.Module
 import quoi.module.settings.UIComponent.Companion.childOf
@@ -137,11 +139,11 @@ object PetKeybinds : Module(
             .suggests { petMap.entries.map { (uuid, name) -> "$uuid $name" } }
 
         on<GuiEvent.Click> {
-            if (state && screen is AbstractContainerScreen<*> && onClick(screen, button - 100)) cancel()
+            if (state && screen is AbstractContainerScreen<*> && onClick(screen, key)) cancel()
         }
 
         on<GuiEvent.Key.Press> {
-            if (screen is AbstractContainerScreen<*> && onClick(screen, this.key)) cancel()
+            if (screen is AbstractContainerScreen<*> && onClick(screen, Keyboard.key(key))) cancel()
         }
     }
 
@@ -166,11 +168,11 @@ object PetKeybinds : Module(
         return result
     }
 
-    private fun onClick(screen: AbstractContainerScreen<*>, keyCode: Int): Boolean {
+    private fun onClick(screen: AbstractContainerScreen<*>, input: InputConstants.Key): Boolean {
         val title = petsRegex.matchEntire(screen.title.string) ?: return false
         val current = (title.groupValues[1].ifEmpty { title.groupValues[3] }).toIntOrNull() ?: 1
         val total = (title.groupValues[2].ifEmpty { title.groupValues[4] }).toIntOrNull() ?: 1
-        var slot = when (keyCode) {
+        var slot = when (input) {
             nextPageKeybind.key ->
                 if (current < total) 53
                 else return false.also { modMessage("§cYou are already on the last page.") }
@@ -185,14 +187,15 @@ object PetKeybinds : Module(
                     .takeIf { it != -1 }?.plus(10) ?: return false.also { modMessage("§cCouldn't find equipped pet") }
 
             else -> {
-                val petIndex = petKeys.indexOfFirst { it.key == keyCode }.takeIf { it != -1 } ?: return false
+                val petIndex = petKeys.indexOfFirst { it.key == input }.takeIf { it != -1 } ?: return false
                 petMap.entries.elementAtOrNull(petIndex)?.let { (uuid, _) ->
                     screen.menu.slots.subList(10, 44).indexOfFirst { it?.item?.skyblockUuid == uuid }
                 }?.takeIf { it != -1 }?.plus(10) ?: return false
             }
         }
 
-        if (screen.menu.slots[slot].item.loreString?.contains("Click to despawn!") == true && unequipKeybind.key != keyCode) {
+        val alreadySummoned = screen.menu.slots[slot].item.loreString?.contains("Click to despawn!") == true
+        if (alreadySummoned && unequipKeybind.key != input) {
             if (closeIfAlreadyEquipped) slot = 49
             else if (noUnequip) return false
         }

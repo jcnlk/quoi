@@ -1,5 +1,6 @@
 package quoi.api.abobaui.elements.impl
 
+import com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT
 import quoi.QuoiMod.mc
 import quoi.api.abobaui.constraints.Constraint
 import quoi.api.abobaui.constraints.Positions
@@ -132,7 +133,7 @@ class TextInput(
             // it will cut off the visible part of the text with ".." to indicate it continues
             updateVisibleText()
         }
-        registerEventUnit(Mouse.Clicked(0)) {
+        registerEventUnit(Mouse.Clicked(MOUSE_BUTTON_LEFT)) {
             if (ui.eventManager.focused != this) {
                 ui.focus(this)
             }
@@ -161,7 +162,7 @@ class TextInput(
                 4 -> clickCount = 0
             }
         }
-        registerEventUnit(Mouse.Released(0)) {
+        registerEventUnit(Mouse.Released(MOUSE_BUTTON_LEFT)) {
             dragging = false
         }
         registerEventUnit(Mouse.Moved) {

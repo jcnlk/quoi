@@ -1,5 +1,6 @@
 package quoi.mixins;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.CharacterEvent;
@@ -10,7 +11,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import quoi.api.events.GuiEvent;
 import quoi.api.events.KeyEvent;
-import quoi.api.input.Keybinds;
 
 @Mixin(KeyboardHandler.class)
 public class KeyboardHandlerMixin {
@@ -23,19 +23,19 @@ public class KeyboardHandlerMixin {
             cancellable = true
     )
     private void quoi$onKey(long window, int action, net.minecraft.client.input.KeyEvent input, CallbackInfo ci) {
-        if (input.input() == Keybinds.KEY_NONE) return;
+        if (input.input() == InputConstants.UNKNOWN.getValue()) return;
 
         if (mc.gui.screen() != null) {
-            if (action == 1) {
+            if (action == InputConstants.PRESS) {
                 if (new GuiEvent.Key.Press(mc.gui.screen(), input.input()).post()) ci.cancel();
-            } else if (action == 0) {
+            } else if (action == InputConstants.RELEASE) {
                 if (new GuiEvent.Key.Release(mc.gui.screen(), input.input()).post()) ci.cancel();
             }
             return;
         }
-        if (action == 1) {
+        if (action == InputConstants.PRESS) {
             if (new KeyEvent.Press(input.input(), input.scancode(), input.modifiers()).post()) ci.cancel();
-        } else if (action == 0) {
+        } else if (action == InputConstants.RELEASE) {
             if (new KeyEvent.Release(input.input(), input.scancode(), input.modifiers()).post()) ci.cancel();
         }
     }

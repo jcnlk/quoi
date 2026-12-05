@@ -1,5 +1,6 @@
 package quoi.api.skyblock.dungeon.odonscanning
 
+import com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT
 import quoi.QuoiMod.mc
 import quoi.api.abobaui.constraints.impl.positions.Centre
 import quoi.api.abobaui.constraints.impl.size.Copying
@@ -358,7 +359,7 @@ object MapRenderer {
                         pathToRoom(room, comp, type = 0)
                         true
                     }
-                    onClick(button = 1) {
+                    onClick(MOUSE_BUTTON_RIGHT) {
                         if (Dungeon.isDead) return@onClick false
                         pathToRoom(room, comp, type = 2)
                         true

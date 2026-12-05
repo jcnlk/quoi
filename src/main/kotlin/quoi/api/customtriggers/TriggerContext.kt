@@ -1,5 +1,7 @@
 package quoi.api.customtriggers
 
+import com.mojang.blaze3d.platform.InputConstants
+
 /**
  * Event values and placeholders shared by the conditions and actions of one rule.
  * Each matching rule and suspended sequence receives a [snapshot].
@@ -12,7 +14,7 @@ sealed class TriggerContext(val kind: Kind) {
     class Preview : TriggerContext(Kind.PREVIEW)
     class Chat(val message: String, var cancelled: Boolean = false) : TriggerContext(Kind.CHAT)
     class Sound(val name: String, val volume: Float, val pitch: Float) : TriggerContext(Kind.SOUND)
-    class Key(val key: Int) : TriggerContext(Kind.KEY)
+    class Key(val key: InputConstants.Key) : TriggerContext(Kind.KEY)
     class Command(val command: String, var cancelled: Boolean = false) : TriggerContext(Kind.COMMAND)
     class Area(val island: quoi.api.skyblock.location.Island?, val subarea: String?) : TriggerContext(Kind.AREA)
     class Dungeon(

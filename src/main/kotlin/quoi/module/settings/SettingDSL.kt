@@ -1,5 +1,6 @@
 package quoi.module.settings
 
+import com.mojang.blaze3d.platform.InputConstants
 import quoi.api.colour.Colour
 import quoi.api.colour.withAlpha
 import quoi.api.events.core.AreaBoundListener
@@ -23,6 +24,9 @@ abstract class SettingsDSL {
 
     protected fun keybind(name: String, key: Int = Keybinds.KEY_NONE, desc: String = "") =
         KeybindComponent(name, key, desc)
+
+    protected fun keybind(name: String, key: InputConstants.Key, desc: String = "") =
+        KeybindComponent(name, Keybinding(key), desc)
 
     protected fun <T> selector(name: String, default: T, options: List<T>, desc: String = "") =
         SelectorComponent(name, default, options, desc)

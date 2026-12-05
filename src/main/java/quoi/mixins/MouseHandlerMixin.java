@@ -53,7 +53,7 @@ public class MouseHandlerMixin {
     )
     private void onMouseClick(long window, MouseButtonInfo input, int action, CallbackInfo ci) {
         if (checkShit(window)) return;
-        if (new MouseEvent.Click(input.button(), action == 1).post()) ci.cancel();
+        if (new MouseEvent.Click(input.button(), action == InputConstants.PRESS).post()) ci.cancel();
     }
 
     @Inject(

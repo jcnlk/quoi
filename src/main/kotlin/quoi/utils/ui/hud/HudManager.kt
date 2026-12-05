@@ -1,5 +1,6 @@
 package quoi.utils.ui.hud
 
+import com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import quoi.QuoiMod.mc
 import quoi.api.abobaui.constraints.Constraint
@@ -173,7 +174,7 @@ object HudManager : EventListener {
                 var clickedX = 0f
                 var clickedY = 0f
 
-                onClick(button = 0) {
+                onClick {
                     dragging = true
 
                     element.ensurePixelPosition()
@@ -260,7 +261,7 @@ object HudManager : EventListener {
                     true
                 }
 
-                onClick(button = 1) {
+                onClick(MOUSE_BUTTON_RIGHT) {
                     ui.focus(element)
                     hoverInfo?.closePopup()
                     hudSettings?.closePopup()
@@ -602,7 +603,7 @@ object HudManager : EventListener {
                                 outlineCol.animate(0.2.seconds, Animation.Style.EaseInOutQuint)
                             }
 
-                            onClick(button = 0) {
+                            onClick {
                                 hud.settings.drop(if (hudElement == null) 0 else 3).forEach { // schizo, idc
                                     it.reset()
                                 }
