@@ -196,6 +196,8 @@ Download the JAR for your Minecraft version from [Releases](https://github.com/j
 
 - **Auto Carnival**
   - Shoots the Dart Tube automatically in Carnival's Zombie Shootout.
+- **Auto Lasso**
+  - Automatically reels in Hunting Lassos on the REEL prompt.
 - **Cat Mode**
   - Adds meows and cat visuals.
   - **Meow sound and text** - Replaces sounds with meows and words with "meow".
