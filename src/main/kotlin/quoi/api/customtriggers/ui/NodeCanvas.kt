@@ -47,6 +47,9 @@ class NodeCanvas(constraints: Constraints, private val host: Host) : Element(con
 
         /** Width covered by a floating panel at the right edge, in screen pixels. */
         val coveredRight: Float
+
+        /** Explains how to get a trigger on screen when none is open. */
+        val emptyHint: String
     }
 
     // keep fitted until the user pans or zooms
@@ -390,7 +393,7 @@ class NodeCanvas(constraints: Constraints, private val host: Host) : Element(con
         val rule = host.rule
         if (rule == null) {
             drawGrid(View())
-            drawCentred("No trigger selected", "Create one with \"New trigger\" on the left.")
+            drawCentred("No trigger selected", host.emptyHint)
             setCursor(CursorType.DEFAULT)
             return
         }
@@ -768,7 +771,7 @@ class NodeCanvas(constraints: Constraints, private val host: Host) : Element(con
         )
         UIRenderer.text(shown, x + 18f, y + height - 29f, 13f, theme.onSurfaceVariant.withAlpha(0.8f).rgb, font)
 
-        val message = toast ?: return
+        val message = fit(toast ?: return, visible - 64f, 14f)
         val age = System.currentTimeMillis() - toastTime
         if (age > TOAST_MS) {
             toast = null

@@ -334,6 +334,15 @@ class TextInput(
     }
 
     /**
+     * Selects the whole text, so typing replaces it.
+     */
+    fun selectAll() {
+        selection = 0
+        caret = text.length
+        updateCaretPosition()
+    }
+
+    /**
      * Clears current selection.
      */
     private fun clearSelection() {

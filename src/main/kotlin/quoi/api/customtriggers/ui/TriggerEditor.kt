@@ -79,6 +79,7 @@ class TriggerEditor : NodeCanvas.Host {
     private lateinit var inspectorElement: Element
     private lateinit var drawerBar: Element
     private lateinit var banner: Element
+    private lateinit var toolbar: Element
 
     private lateinit var sidebar: RefreshableGroup
     private lateinit var header: RefreshableGroup
@@ -105,6 +106,18 @@ class TriggerEditor : NodeCanvas.Host {
 
     override val coveredRight get() = if (inspectorFloating) INSPECTOR_W else 0f
 
+    override val emptyHint: String
+        get() {
+            val action = if (triggers.values.all { it.isEmpty() }) "create one" else "pick or create one"
+            return if (sidebarDocked || sidebarFloating) "Use the trigger list on the left to $action."
+            else "Open the trigger list with the button at the top left to $action."
+        }
+
+    // last removed step, restored with Ctrl+Z
+    private var removedStep: RemovedStep? = null
+
+    private class RemovedStep(val ruleId: String, val index: Int, val component: Abobable)
+
     private fun syncPanels() {
         val root = shell ?: return
         val sidebarShown = sidebarDocked || sidebarFloating
@@ -119,6 +132,8 @@ class TriggerEditor : NodeCanvas.Host {
         inspectorElement.enabled = inspectorShown
         drawerBar.enabled = inspectorFloating
         banner.enabled = moduleOff
+        // zoom and fit have nothing to act on without a trigger
+        toolbar.enabled = rule != null
         val key = panelState()
         if (key != panelKey) {
             panelKey = key
@@ -127,7 +142,7 @@ class TriggerEditor : NodeCanvas.Host {
     }
 
     private fun panelState() =
-        listOf(windowWidth, sidebarDocked, sidebarFloating, inspectorDocked, inspectorFloating, moduleOff)
+        listOf(windowWidth, sidebarDocked, sidebarFloating, inspectorDocked, inspectorFloating, moduleOff, rule != null)
 
     private fun toggleSidebar() {
         if (windowWidth >= LEFT_DOCK_MIN) {
@@ -321,7 +336,7 @@ class TriggerEditor : NodeCanvas.Host {
             commit()
             TriggerManager.editing = false
         }
-        onKeyPressed { (key, _) -> handleKey(key) }
+        onKeyPressed { (key, mods) -> handleKey(key, mods.isCtrlDown) }
 
         // absolute so panels can dock beside the flow or float over it
         block(copies(), colour = theme.background) {
@@ -340,7 +355,7 @@ class TriggerEditor : NodeCanvas.Host {
                     canvas = NodeCanvas(size(Copying, Copying), this@TriggerEditor)
                     val scope = canvas.scope {}
                     with(canvas) { scope.registerInput() }
-                    canvasToolbar(scope)
+                    toolbar = canvasToolbar(scope).element
                 }
             }
             inspectorElement = block(
@@ -406,7 +421,7 @@ class TriggerEditor : NodeCanvas.Host {
         }
     }
 
-    private fun handleKey(key: Int): Boolean {
+    private fun handleKey(key: Int, ctrl: Boolean): Boolean {
         if (key == Keybinds.KEY_ESCAPE) {
             overlay?.let {
                 it.closePopup()
@@ -424,6 +439,7 @@ class TriggerEditor : NodeCanvas.Host {
             return false
         }
         if (overlay != null) return false
+        if (key == Keybinds.KEY_Z && ctrl) return undoRemove()
         if (key == Keybinds.KEY_DELETE || key == Keybinds.KEY_BACKSPACE) {
             val index = selected ?: return false
             if (index == 0) return false
@@ -437,10 +453,30 @@ class TriggerEditor : NodeCanvas.Host {
         val rule = rule ?: return
         canvas.cancelDrag()
         val removed = TriggerGraph(rule).remove(index) ?: return
+        removedStep = RemovedStep(rule.id, index, removed)
         commit()
         selected = null
         inspector.refresh()
-        canvas.toast("Removed ${NodeCatalog.info(removed.typeNameOf()).name}")
+        canvas.toast("Removed ${NodeCatalog.info(removed.typeNameOf()).name}. Press Ctrl+Z to undo.")
+    }
+
+    private fun undoRemove(): Boolean {
+        val step = removedStep ?: return false
+        val rule = rule?.takeIf { it.id == step.ruleId } ?: return false
+        val graph = TriggerGraph(rule)
+        // falls back to the end of its section if later edits invalidated the old slot
+        val kind = if (step.component is TriggerCondition) TriggerGraph.Kind.CONDITION else TriggerGraph.Kind.ACTION
+        val index = graph.insert(step.index, step.component)
+            ?: graph.insert(graph.slots(kind).last, step.component)
+            ?: return false
+        removedStep = null
+        canvas.cancelDrag()
+        commit()
+        selected = index
+        inspector.refresh()
+        canvas.reveal(rule, index)
+        canvas.toast("Restored ${NodeCatalog.info(step.component.typeNameOf()).name}")
+        return true
     }
 
     private fun ElementScope<*>.sidebarPanel() = block(
@@ -468,6 +504,14 @@ class TriggerEditor : NodeCanvas.Host {
             ) {
                 searchInput = element
                 maxWidth(Copying - 24.px)
+                // first Escape clears the filter, the next one leaves the field
+                onKeyPressed { (key, _) ->
+                    if (key != Keybinds.KEY_ESCAPE || element.text.isEmpty()) return@onKeyPressed false
+                    element.text = ""
+                    // the field already unfocused itself on Escape
+                    ui.focus(element)
+                    true
+                }
                 escapeLeavesField()
                 onTextChanged {
                     search = it.string
@@ -483,8 +527,10 @@ class TriggerEditor : NodeCanvas.Host {
             button("New group", ButtonStyle.GHOST, size(Copying, 32.px)) {
                 val name = TriggerManager.addGroup()
                 collapsed.remove(name)
+                // without an open trigger, "New trigger" adds to the group created last
+                if (rule == null) selectedGroup = name
                 sidebar.refresh()
-                renameGroupDialog(name)
+                renameGroupDialog(name, "Name the new group")
             }
         }
     }
@@ -497,7 +543,7 @@ class TriggerEditor : NodeCanvas.Host {
                 triggers.forEach { (group, rules) ->
                     val groupMatches = search.isBlank() || group.contains(search, true)
                     val matches = rules.filter { groupMatches || it.name.contains(search, true) }
-                    if (search.isNotBlank() && matches.isEmpty()) return@forEach
+                    if (!groupMatches && matches.isEmpty()) return@forEach
                     shown++
                     val open = group !in collapsed || search.isNotBlank()
                     groupRow(group, rules.size, open)
@@ -785,16 +831,13 @@ class TriggerEditor : NodeCanvas.Host {
             outline(theme.outlineVariant, 1.px)
             row(size(Bounding, 32.px)) {
                 iconButton("−", size(32.px, 32.px), fill = theme.surfaceContainer) { canvas.zoomBy(1 / 1.2f) }
-                group(size(52.px, 32.px)) {
-                    quoi.api.abobaui.elements.impl.Text.run {
-                        textSupplied(
-                            { canvas.zoomPercent()?.let { "$it%" } ?: "" },
-                            colour = theme.onSurfaceVariant,
-                            size = 12.5.px,
-                            pos = at(Centre, Centre)
-                        )
-                    }
-                }
+                // measured while drawing, the label is empty until a trigger opens
+                centredLabel(
+                    { canvas.zoomPercent()?.let { "$it%" } ?: "" },
+                    12.5f,
+                    { theme.onSurfaceVariant },
+                    size(52.px, 32.px)
+                )
                 iconButton("+", size(32.px, 32.px), fill = theme.surfaceContainer) { canvas.zoomBy(1.2f) }
             }
         }
@@ -1092,9 +1135,10 @@ class TriggerEditor : NodeCanvas.Host {
         onPick: (Abobable) -> Unit
     ) {
         var query = ""
-        val width = 360f
+        val width = 360f.coerceAtMost(ui.main.width - 24f)
         val rows = sections.sumOf { it.entries.size } + sections.size
-        val height = (96f + (rows * 50f)).coerceAtMost(460f)
+        // picker stays on screen in short windows, the list scrolls instead
+        val height = (96f + (rows * 50f)).coerceAtMost(460f).coerceAtMost(ui.main.height - 24f)
         showOverlay {
             block(
                 constrain(ScreenClamp(x, width), ScreenClamp(y, height), width.px, height.px),
@@ -1292,7 +1336,7 @@ class TriggerEditor : NodeCanvas.Host {
         }
     }
 
-    private fun ElementScope<*>.renameGroupDialog(group: String) {
+    private fun ElementScope<*>.renameGroupDialog(group: String, title: String = "Rename group") {
         var name = group
         var error = ""
         fun save() {
@@ -1309,7 +1353,7 @@ class TriggerEditor : NodeCanvas.Host {
                 else -> error = "Use a unique name with 1–40 characters."
             }
         }
-        dialog("Rename group") {
+        dialog(title) {
             block(size(Copying, 36.px), colour = theme.surfaceContainerHigh, radius = 8.radius()) {
                 outline(theme.primary.withAlpha(0.6f), 1.px)
                 val input = textInput(
@@ -1337,9 +1381,22 @@ class TriggerEditor : NodeCanvas.Host {
                 }
                 cursor(CursorTypes.IBEAM)
                 ui.focus(input.element)
+                selectAllLater(input.element)
             }
             paragraph({ error }, 12.5f, { theme.error }, size(Copying))
             dialogButtons("Save", ButtonStyle.PRIMARY) { save() }
+        }
+    }
+
+    // scrolling a long selection needs the laid out width, ready after two frames
+    private fun ElementScope<*>.selectAllLater(input: TextInput) {
+        var frames = 0
+        operation {
+            if (frames++ < 2) false
+            else {
+                input.selectAll()
+                true
+            }
         }
     }
 
