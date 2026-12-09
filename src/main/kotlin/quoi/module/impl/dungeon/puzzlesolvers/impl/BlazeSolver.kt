@@ -35,7 +35,7 @@ import quoi.utils.render.drawFilledBox
 import quoi.utils.render.drawLine
 import quoi.utils.render.drawStyledBox
 import quoi.utils.skyblock.item.ItemUtils.isShortbow
-import quoi.utils.skyblock.item.ItemUtils.skyblockId
+import quoi.utils.skyblock.item.ItemUtils.isTerminator
 import quoi.utils.skyblock.item.TeleportUtils.getEtherwarpDirection
 import quoi.utils.skyblock.item.TeleportUtils.getEtherwarpLandingY
 import quoi.utils.skyblock.player.PlayerUtils.at
@@ -188,7 +188,7 @@ object BlazeSolver : SettingGroup(PuzzleSolvers, "Blaze"), Repositionable { // t
             val blaze = blazes.firstOrNull() ?: return@on
             val hitboxes = blazes.map { BlazeHitbox(getAABB(it, it == blaze), it == blaze) }
             val bow = player.mainHandItem.takeIf { it.isShortbow } ?: getRepositionBow(player) ?: return@on
-            val isTerminator = bow.skyblockId == "TERMINATOR"
+            val isTerminator = bow.isTerminator
 
             val hitDir = if (auto) canHit(player.eyePosition, hitboxes, isTerminator) else {
                 val dir = Direction(player.yRot, player.xRot)
@@ -373,7 +373,7 @@ object BlazeSolver : SettingGroup(PuzzleSolvers, "Blaze"), Repositionable { // t
         val blaze = blazes.firstOrNull() ?: return
         val spots = if (room.name == "Higher Blaze") HIGHER_SPOTS else LOWER_SPOTS
         val hitboxes = blazes.map { BlazeHitbox(getAABB(it, it == blaze), it == blaze) }
-        val isTerm = (getRepositionBow(player) ?: return).skyblockId == "TERMINATOR"
+        val isTerm = (getRepositionBow(player) ?: return).isTerminator
 
         var fallback: BlockPos? = null
 

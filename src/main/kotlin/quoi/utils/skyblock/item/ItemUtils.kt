@@ -69,6 +69,12 @@ object ItemUtils {
     inline val ItemStack?.isShortbow: Boolean
         get() = this?.loreString?.noControlCodes?.contains("Shortbow: Instantly shoots!") == true
 
+    inline val ItemStack?.isTerminator: Boolean
+        get() = when (skyblockId) {
+            "TERMINATOR", "STARRED_TERMINATOR" -> true
+            else -> false
+        }
+
     inline val ItemStack.texture: String?
         get() = get(DataComponents.PROFILE)?.partialProfile()?.properties?.get("textures")?.firstOrNull()?.value
 
@@ -79,7 +85,7 @@ object ItemUtils {
         get() {
             for (i in 0..8) {
                 val stack = inventory.getItem(i)
-                if (stack.skyblockId == "TERMINATOR") {
+                if (stack.isTerminator) {
                     return true
                 }
             }

@@ -25,7 +25,7 @@ import quoi.utils.WorldUtils.state
 import quoi.utils.render.drawLine
 import quoi.utils.render.drawStyledBox
 import quoi.utils.skyblock.item.ItemUtils.isShortbow
-import quoi.utils.skyblock.item.ItemUtils.skyblockId
+import quoi.utils.skyblock.item.ItemUtils.isTerminator
 import quoi.utils.skyblock.item.TeleportUtils.getEtherwarpDirection
 import quoi.utils.skyblock.player.PlayerUtils.useItem
 import kotlin.math.abs
@@ -146,7 +146,7 @@ object CreeperBeamsSolver : SettingGroup(PuzzleSolvers, "Creeper beams"), Reposi
             if (lantern != if (pair.stage == 0) pair.first else pair.second) return@on
             val room = Dungeon.currentRoom ?: return@on
             if (isPathBlocked(player.eyePosition, lantern.center, room.getRealCoords(BlockPos(15, 74, 15)))) return@on
-            if (player.mainHandItem.skyblockId == "TERMINATOR") {
+            if (player.mainHandItem.isTerminator) {
                 for (yaw in floatArrayOf(player.yRot - 5f, player.yRot + 5f)) {
                     val sideHit = getArrowHit(yaw, player.xRot) ?: continue
                     if (sideHit != lantern && sideHit.state.`is`(Blocks.SEA_LANTERN)) return@on
@@ -259,7 +259,7 @@ object CreeperBeamsSolver : SettingGroup(PuzzleSolvers, "Creeper beams"), Reposi
     }
 
     private fun getArrowHit(yaw: Float, pitch: Float): BlockPos? {
-        var pos = getArrowOrigin(player.eyePosition, player.yRot, player.mainHandItem.skyblockId == "TERMINATOR")
+        var pos = getArrowOrigin(player.eyePosition, player.yRot, player.mainHandItem.isTerminator)
         var motion = getLook(yaw, pitch).scale(3.0)
         repeat(60) {
             val next = pos.add(motion)
