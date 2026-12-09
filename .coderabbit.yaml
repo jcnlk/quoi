@@ -18,7 +18,7 @@ reviews:
   path_instructions:
     - path: "src/**"
       instructions: |
-        This is a Fabric client mod targeting Minecraft 26.2, 26.3, and 26.4 snapshots through Stonecutter.
+        This is a Fabric client mod targeting Minecraft 26.2, 26.3, and 26.4 through Stonecutter.
         Interpret Stonecutter condition comments and replacements in stonecutter.gradle.kts before evaluating version-specific code.
         Check event consumption, render state, client-thread access, and behavior across the supported Minecraft targets.
     - path: "**/gradle.properties"
