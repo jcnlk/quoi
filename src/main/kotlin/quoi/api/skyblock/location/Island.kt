@@ -43,14 +43,14 @@ enum class Island(val displayName: String, val command: String? = null) : Area {
     Rift("The Rift", "rift"),
 
     // mining
-    GoldMine("Gold Mine", "gold"),
+    Golemforge("Golemforge", "golem"),
     DeepCaverns("Deep Caverns", "deep"),
     DwarvenMines("Dwarven Mines", "mines"),
     CrystalHollows("Crystal Hollows", "ch"),
     Mineshaft("Mineshaft"),
     Mining("Mining") {
         override fun inBase(): Boolean = when (Location.currentArea) {
-            GoldMine, DeepCaverns, DwarvenMines, CrystalHollows, Mineshaft -> true
+            Golemforge, DeepCaverns, DwarvenMines, CrystalHollows, Mineshaft -> true
             else -> false
         }
     },

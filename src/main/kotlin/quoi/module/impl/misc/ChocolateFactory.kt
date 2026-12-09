@@ -77,7 +77,7 @@ object ChocolateFactory : Module(
         Island.SpiderDen,
         Island.CrimsonIsle,
         Island.TheEnd,
-        Island.GoldMine,
+        Island.Golemforge,
         Island.DeepCaverns,
         Island.DwarvenMines,
         Island.CrystalHollows,
