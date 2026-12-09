@@ -2,8 +2,8 @@ package quoi.module.impl.misc.slayers.blaze
 
 import quoi.api.colour.Colour
 
-private val aa = arrayOf("FIREDUST_DAGGER", "BURSTFIRE_DAGGER", "HEARTFIRE_DAGGER")
-private val sc = arrayOf("MAWDUST_DAGGER", "BURSTMAW_DAGGER", "HEARTMAW_DAGGER")
+private val aa = arrayOf("FIREDUST_DAGGER", "BURSTFIRE_DAGGER", "HEARTFIRE_DAGGER", "STARRED_HEARTFIRE_DAGGER")
+private val sc = arrayOf("MAWDUST_DAGGER", "BURSTMAW_DAGGER", "HEARTMAW_DAGGER", "STARRED_HEARTMAW_DAGGER")
 
 enum class Attunement(val colour: Colour, val daggers: Array<String>) {
     ASHEN(Colour.MINECRAFT_DARK_GRAY, aa),
