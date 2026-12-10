@@ -9,10 +9,12 @@ import net.minecraft.client.gui.components.Button
 import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.client.gui.screens.inventory.ContainerScreen
 import net.minecraft.network.chat.Component
+import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.item.Items
+import net.minecraft.world.phys.EntityHitResult
 import quoi.QuoiMod
 import quoi.api.commands.internal.GreedyString
 import quoi.api.events.ChatEvent
@@ -55,6 +57,11 @@ object AutoCroesus : Module(
     desc = "Automatically claims profitable Croesus dungeon chests.",
     area = Island.DungeonHub
 ) {
+    private val interactionMode by selector(
+        "Interaction mode",
+        InteractionMode.Aura,
+        desc = "Aura clicks nearby Croesus. Triggerbot uses vanilla interaction only when you look at Croesus."
+    )
     private val clickDelay by rangeSlider("Click delay", 8 to 10, 1, 20, unit = "t").json("Click delay ticks")
     private val containerSettings = object : IContainerSettings {
         override val startDelay get() = clickDelay
@@ -267,7 +274,12 @@ object AutoCroesus : Module(
         val cycle = Cycle()
         activeCycle = cycle
         val next = containerTask(name = name, settings = containerSettings, reportErrors = false) {
-            check("Croesus is not within 4 blocks.") {
+            check(
+                when (interactionMode.selected) {
+                    InteractionMode.Aura -> "Croesus is not within 4 blocks."
+                    InteractionMode.Triggerbot -> "Look directly at Croesus within interaction range."
+                }
+            ) {
                 clickCroesus().also {
                     if (it) task?.ticksSinceLastClick = 0
                 } // the first menu click waits the click delay too
@@ -515,7 +527,16 @@ object AutoCroesus : Module(
             nameTag.position(),
             1.0
         ) { it.uuid.version() == 2 && it.position() == nameTag.position() }.singleOrNull() ?: return false
-        AuraManager.interactEntity(croesus, AuraAction.INTERACT)
+        if (interactionMode.selected == InteractionMode.Triggerbot) {
+            if (mc.gui.screen() != null || player.isUsingItem) return false
+            val hit = mc.hitResult as? EntityHitResult ?: return false
+            if (hit.entity !== croesus) return false
+            val range = player.entityInteractionRange()
+            if (player.eyePosition.distanceToSqr(hit.location) > range * range) return false
+            gameMode.interact(player, croesus, hit, InteractionHand.MAIN_HAND)
+        } else {
+            AuraManager.interactEntity(croesus, AuraAction.INTERACT)
+        }
         return true
     }
 
@@ -588,5 +609,10 @@ object AutoCroesus : Module(
         rerolledRuns.clear()
         keyChest = null
         canKismet = true
+    }
+
+    private enum class InteractionMode {
+        Aura,
+        Triggerbot
     }
 }
