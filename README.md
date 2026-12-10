@@ -168,6 +168,9 @@ Download the JAR for your Minecraft version from [Releases](https://github.com/j
   - **Disable auto scroll** - Keeps your scroll position when messages arrive.
   - **Auto dialogue** - Continues NPC dialogues automatically.
   - **Chat replacements** - Cleans up dungeon and Party Finder messages and hides unwanted messages.
+- **Edge Jump**
+  - Automatically jumps at the edge of selected blocks, with optional block highlights.
+  - **Dungeons only** - Restricts jumps and highlights to the selected dungeon floors. Normal and Master Mode floors can be selected separately.
 - **Escrow Fix**
   - Reopens the Auction House or Bazaar after escrow errors.
 - **Inventory**

@@ -12,8 +12,11 @@ import quoi.api.events.RenderEvent
 import quoi.api.events.WorldEvent
 import quoi.api.events.core.on
 import quoi.api.input.Keybinds
+import quoi.api.skyblock.dungeon.Dungeon
+import quoi.api.skyblock.dungeon.enums.Floor
 import quoi.config.configList
 import quoi.module.Module
+import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.module.settings.group.SettingGroup.Companion.childOf
 import quoi.utils.ChatUtils.modMessage
 import quoi.utils.aabb
@@ -22,6 +25,17 @@ object EdgeJump : Module(
     "Edge Jump",
     desc = "Automatically jumps at the edge of toggled blocks."
 ) {
+    private val dungeonsOnly by switch(
+        "Dungeons only",
+        desc = "Only jumps and highlights blocks on the selected dungeon floors."
+    )
+    private val floors by multiSelect(
+        "Floors",
+        Floor.entries.toSet(),
+        Floor.entries,
+        desc = "Dungeon floors where edge jump is allowed. Normal and Master Mode floors are selected separately."
+    ).childOf(::dungeonsOnly)
+
     private val highlightBlocks by switch("Highlight blocks", true, desc = "Highlights blocks set for edge jump.")
     private val blockHighlight = highlight(
         name = "Block style",
@@ -53,19 +67,22 @@ object EdgeJump : Module(
 
     private val lastSupportedBlocks = mutableSetOf<BlockPos>()
 
+    private val matchesFloor: Boolean
+        get() = !dungeonsOnly || (Dungeon.inDungeons && Dungeon.floor?.let { it in floors } == true)
+
     init {
         on<WorldEvent.Change> {
             lastSupportedBlocks.clear()
         }
 
         on<RenderEvent.World> {
-            if (!highlightBlocks) return@on
+            if (!highlightBlocks || !matchesFloor) return@on
             blockHighlight.drawAll(ctx, edgeJumpBlocks) { it.aabb }
         }
 
         on<KeyEvent.Input> {
             if (!inGame || mc.gui.screen() != null) return@on
-            if (edgeJumpBlocks.isEmpty()) {
+            if (!matchesFloor || edgeJumpBlocks.isEmpty()) {
                 lastSupportedBlocks.clear()
                 return@on
             }
