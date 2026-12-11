@@ -2,11 +2,15 @@ package quoi.api.customtriggers
 
 import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket
 import net.minecraft.network.protocol.game.ClientboundSoundPacket
+import net.minecraft.world.entity.projectile.FishingHook
 import quoi.QuoiMod.logger
 import quoi.QuoiMod.mc
 import quoi.api.customtriggers.actions.TriggerAction
 import quoi.api.customtriggers.conditions.TriggerCondition
+import quoi.api.customtriggers.triggers.DungeonSecretTrigger
 import quoi.api.customtriggers.triggers.Trigger
+import net.minecraft.world.entity.Entity
+import quoi.api.skyblock.Pet
 import quoi.api.events.*
 import quoi.api.events.core.EventListener
 import quoi.api.events.core.on
@@ -22,6 +26,8 @@ import quoi.module.impl.misc.CustomTriggers
 import quoi.utils.ChatUtils.modMessage
 import quoi.utils.StringUtils.noControlCodes
 import quoi.utils.inGame
+import quoi.utils.skyblock.item.ItemUtils.cleanName
+import quoi.utils.skyblock.item.ItemUtils.skyblockId
 import java.io.File
 import kotlin.math.roundToInt
 
@@ -171,6 +177,52 @@ object TriggerManager : EventListener {
                 )
             )
         }
+        on<DungeonEvent.DoorOpen> {
+            if (canRun) engine.handle(TriggerContext.Dungeon(TriggerContext.Dungeon.Event.DOOR_OPEN, detail = opener))
+        }
+        on<DungeonEvent.Secret.Interact> { handleSecret(DungeonSecretTrigger.SecretType.BLOCK) }
+        on<DungeonEvent.Secret.Item> { handleSecret(DungeonSecretTrigger.SecretType.ITEM) }
+        on<DungeonEvent.Secret.Bat> { handleSecret(DungeonSecretTrigger.SecretType.BAT) }
+        on<DungeonEvent.Dragon.Spawn> {
+            if (canRun) engine.handle(TriggerContext.Dragon(spawned = true, dragon = dragon))
+        }
+        on<DungeonEvent.Dragon.Death> {
+            if (canRun) engine.handle(TriggerContext.Dragon(spawned = false, dragon = dragon))
+        }
+        on<TerminalEvent.Open> {
+            if (canRun) engine.handle(TriggerContext.Terminal(opened = true, type = terminal.type))
+        }
+        on<TerminalEvent.Close> {
+            if (canRun) engine.handle(TriggerContext.Terminal(opened = false, type = terminal.type))
+        }
+        on<SkyblockPlayerEvent.Leap> {
+            if (canRun) engine.handle(TriggerContext.Leap(target.name, target.clazz))
+        }
+        on<SkyblockPlayerEvent.Invincibility.Proc> {
+            if (canRun) engine.handle(TriggerContext.Invincibility(type))
+        }
+        on<PetEvent.Change> {
+            if (canRun) engine.handle(TriggerContext.Pet(pet?.name?.let(Pet::cleanName), cause))
+        }
+        on<PartyEvent.Member.Join> {
+            if (canRun) engine.handle(TriggerContext.Party(name, clazz))
+        }
+        on<PartyEvent.Disband> {
+            if (canRun) engine.handle(TriggerContext.Party(null, null))
+        }
+        on<PlayerEvent.Interact.RightClick> {
+            if (!canRun || item.isEmpty) return@on
+            engine.handle(TriggerContext.ItemUse(item.cleanName, item.skyblockId.orEmpty()))
+        }
+        on<EntityEvent.Spawn> {
+            if (canRun && entity.isOwnFishingHook()) engine.handle(TriggerContext.Fishing(cast = true))
+        }
+        on<EntityEvent.Despawn> {
+            // chunk unloads and world changes are not reels
+            if (canRun && entity.isOwnFishingHook() && entity.removalReason?.shouldDestroy() == true) {
+                engine.handle(TriggerContext.Fishing(cast = false))
+            }
+        }
         on<PartyEvent.Message> {
             if (canRun) engine.handle(TriggerContext.PartyMessage(sender, content))
         }
@@ -179,6 +231,12 @@ object TriggerManager : EventListener {
         }
         on<WorldEvent.Change> { reset() }
         on<ServerEvent.Disconnect> { reset() }
+    }
+
+    private fun Entity.isOwnFishingHook() = this is FishingHook && mc.player != null && playerOwner == mc.player
+
+    private fun handleSecret(type: DungeonSecretTrigger.SecretType) {
+        if (canRun) engine.handle(TriggerContext.Dungeon(TriggerContext.Dungeon.Event.SECRET, detail = type.name))
     }
 
     fun reset() {

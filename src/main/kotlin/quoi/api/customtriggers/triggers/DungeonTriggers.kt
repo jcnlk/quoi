@@ -68,3 +68,41 @@ class DungeonStageCompletedTrigger(var stage: Stage? = null) : Trigger {
         "Stage", { stage }, listOf(null) + Stage.entries.filter { it != Stage.Unknown }, { it?.name ?: "Any" }
     ) { stage = it }
 }
+
+/**
+ * Matches anyone opening a wither or blood door.
+ */
+@TypeName("dungeon_door_opened")
+class DungeonDoorOpenedTrigger : Trigger {
+    override val eventKind get() = TriggerContext.Kind.DUNGEON
+    override fun matches(ctx: TriggerContext): Boolean {
+        if (ctx !is TriggerContext.Dungeon || ctx.event != TriggerContext.Dungeon.Event.DOOR_OPEN) return false
+        ctx.data["%opener%"] = ctx.detail.orEmpty()
+        return true
+    }
+
+    override fun displayString() = "Wither door opened"
+    override fun ElementScope<*>.draw() = this
+}
+
+/**
+ * Matches collecting a dungeon secret, optionally of one [type].
+ * Each block, item or bat counts once per run.
+ */
+@TypeName("dungeon_secret_found")
+class DungeonSecretTrigger(var type: SecretType? = null) : Trigger {
+    enum class SecretType(val label: String) { BLOCK("Chest, lever or essence"), ITEM("Item"), BAT("Bat") }
+
+    override val eventKind get() = TriggerContext.Kind.DUNGEON
+    override fun matches(ctx: TriggerContext): Boolean {
+        if (ctx !is TriggerContext.Dungeon || ctx.event != TriggerContext.Dungeon.Event.SECRET) return false
+        if (type != null && ctx.detail != type?.name) return false
+        ctx.data["%secret%"] = ctx.detail?.let { SecretType.valueOf(it).label }.orEmpty()
+        return true
+    }
+
+    override fun displayString() = "Secret found${type?.let { ": ${it.label}" }.orEmpty()}"
+    override fun ElementScope<*>.draw() = choiceField(
+        "Type", { type }, listOf(null) + SecretType.entries, { it?.label ?: "Any" }
+    ) { type = it }
+}

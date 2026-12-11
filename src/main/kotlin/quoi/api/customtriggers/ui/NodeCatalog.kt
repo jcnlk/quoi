@@ -41,6 +41,33 @@ object NodeCatalog {
             listOf("%phase%")
         ),
         "dungeon_stage_completed" to Info("Stage done", "Starts when a dungeon stage is completed.", listOf("%stage%")),
+        "rod_cast" to Info("Fishing rod", "Starts when you cast or reel in your fishing rod."),
+        "item_used" to Info(
+            "Item used",
+            "Starts when you right-click with a matching item.",
+            listOf("%item%", "%item_id%")
+        ),
+        "pet_changed" to Info(
+            "Pet changed",
+            "Starts when your active pet changes or is despawned.",
+            listOf("%pet%", "%cause%")
+        ),
+        "terminal" to Info("Terminal", "Starts when a Floor 7 terminal opens or closes.", listOf("%terminal%")),
+        "dragon" to Info("Dragon", "Starts when a Master Mode 7 dragon spawns or dies.", listOf("%dragon%")),
+        "leaped" to Info("Leaped", "Starts after you leap to a teammate.", listOf("%target%", "%class%")),
+        "invincibility_proc" to Info(
+            "Invincibility proc",
+            "Starts when Bonzo's Mask, Spirit Mask or Phoenix saves you.",
+            listOf("%type%")
+        ),
+        "party_member_joined" to Info(
+            "Party member joined",
+            "Starts when a player joins your party.",
+            listOf("%name%", "%class%")
+        ),
+        "party_disbanded" to Info("Party disbanded", "Starts when your party is disbanded."),
+        "dungeon_door_opened" to Info("Wither door opened", "Starts when someone opens a wither or blood door.", listOf("%opener%")),
+        "dungeon_secret_found" to Info("Secret found", "Starts when you collect a dungeon secret.", listOf("%secret%")),
         // conditions
         "location" to Info("Location", "Passes when you are on an island or in a sub-area."),
         "player_position" to Info("Position", "Passes when you stand inside a box of coordinates."),
@@ -79,6 +106,14 @@ object NodeCatalog {
         TriggerContext.Kind.DUNGEON to "Dungeon",
         TriggerContext.Kind.PARTY_MESSAGE to "Party message",
         TriggerContext.Kind.CONTAINER to "Menu opened",
+        TriggerContext.Kind.FISHING to "Fishing rod",
+        TriggerContext.Kind.ITEM_USE to "Item used",
+        TriggerContext.Kind.PET to "Pet changed",
+        TriggerContext.Kind.TERMINAL to "Terminal",
+        TriggerContext.Kind.DRAGON to "Dragon",
+        TriggerContext.Kind.LEAP to "Leaped",
+        TriggerContext.Kind.INVINCIBILITY to "Invincibility proc",
+        TriggerContext.Kind.PARTY to "Party",
     )
 
     fun info(type: String) = entries[type] ?: Info(humanize(type), "")
