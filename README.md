@@ -199,6 +199,8 @@ Download the JAR for your Minecraft version from [Releases](https://github.com/j
 
 - **Auto Carnival**
   - Shoots the Dart Tube automatically in Carnival's Zombie Shootout.
+- **Auto Fish**
+  - Automatically reels in your fishing rod on bites, with optional recasting.
 - **Auto Lasso**
   - Automatically reels in Hunting Lassos on the REEL prompt.
 - **Cat Mode**
