@@ -3,7 +3,6 @@ package quoi.utils.skyblock.player.interact
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket
-import net.minecraft.world.InteractionHand
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.state.BlockState
 import quoi.annotations.Internal
@@ -16,6 +15,7 @@ import quoi.utils.getHitResult
 import quoi.utils.level
 import quoi.utils.player
 import quoi.utils.skyblock.player.PlayerUtils.eyePosition
+import quoi.utils.skyblock.player.PlayerUtils.swingHand
 import quoi.utils.skyblock.player.RotationUtils.resetRotation
 import quoi.utils.skyblock.player.RotationUtils.rotateSilently
 
@@ -46,7 +46,7 @@ class MineTarget(
                 sequence,
             )
         }
-        if (swing) player.swing(InteractionHand.MAIN_HAND)
+        if (swing) player.swingHand(attack = true)
 
         started = true
     }
@@ -60,7 +60,7 @@ class MineTarget(
                 sequence,
             )
         }
-        if (swing) player.swing(InteractionHand.MAIN_HAND)
+        if (swing) player.swingHand(attack = true)
         finished = true
         player.resetRotation()
     }
@@ -102,16 +102,17 @@ class MineTarget(
 
         if (!started) {
             if (cd <= 0) start()
-            else if (swing) player.swing(InteractionHand.MAIN_HAND)
+            else if (swing) player.swingHand(attack = true)
         } else {
             if (!custom) {
                 progress += state.getDestroyProgress(player, level, pos)
                 level.destroyBlockProgress(player.id, pos, (progress * 10).toInt())
             }
 
+            //~ if >=26.3 'Effect(pos, direction)' -> 'Effects(pos, direction, false)'
             level.addBreakingBlockEffect(pos, direction)
 
-            if (swing) player.swing(InteractionHand.MAIN_HAND)
+            if (swing) player.swingHand(attack = true)
 
             if (progress >= 1.0f) {
                 if (doStop) stop()

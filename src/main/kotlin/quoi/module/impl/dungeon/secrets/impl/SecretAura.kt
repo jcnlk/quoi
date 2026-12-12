@@ -9,7 +9,6 @@ import net.minecraft.network.protocol.game.ClientboundOpenScreenPacket
 import net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket
 import net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket
-import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.level.block.Block
@@ -35,6 +34,7 @@ import quoi.module.settings.UIComponent.Companion.visibleIf
 import quoi.module.settings.group.ToggleableGroup
 import quoi.utils.*
 import quoi.utils.WorldUtils.state
+import quoi.utils.skyblock.player.PlayerUtils.swingHand
 import quoi.utils.skyblock.player.SwapManager
 import quoi.utils.skyblock.player.SwapResult
 import quoi.utils.skyblock.player.interact.AuraManager
@@ -261,7 +261,7 @@ object SecretAura : ToggleableGroup(
 
             clickedBlocks[blockCandidate.pos.asLong()] = System.currentTimeMillis() + 500
             AuraManager.interactBlock(blockCandidate.pos)
-            if (swing && !player.isShiftKeyDown) player.swing(InteractionHand.MAIN_HAND)
+            if (swing && !player.isShiftKeyDown) player.swingHand()
         }
 
         on<PacketEvent.Sent, ServerboundUseItemOnPacket>(Priority.LOWEST) {

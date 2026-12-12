@@ -45,6 +45,7 @@ object DungeonAbilities : Module(
 
             if (playerClass !in classes) return@on
 
+            //~ if >=26.3 'player.drop(false)' -> 'gameMode.dropItem(player, false)'
             player.drop(false)
         }
     }

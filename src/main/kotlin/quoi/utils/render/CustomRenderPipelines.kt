@@ -10,7 +10,6 @@ import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.resources.Identifier
 //? if >=26.4
 //import net.minecraft.client.renderer.BindGroupLayouts
-//$ primitive_type_import
 import com.mojang.blaze3d.PrimitiveTopology
 
 /**
@@ -41,6 +40,11 @@ object CustomRenderPipelines {
             .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .withDepthStencilState(DepthStencilState.DEFAULT)
             .build()
+        return register(pipeline)
+    }
+
+    // 26.4 removed RenderPipelines.register, pipelines stay unregistered there.
+    private fun register(pipeline: RenderPipeline): RenderPipeline {
         //? if <26.4 {
         return RenderPipelines.register(pipeline)
         //?} else
@@ -57,15 +61,15 @@ object CustomRenderPipelines {
         .withVertexShader("core/position_color")
         .withFragmentShader("core/position_color")
         .buildSnippet()
-    *///?}
+    *///?} else
+    private val filledSnippet = RenderPipelines.DEBUG_FILLED_SNIPPET
 
     // Follow vanilla's depth convention, which became reversed Z in 26.2.
     // Write depth so translucent terrain drawn later doesn't blend over the overlay
     private val testedDepth = DepthStencilState.DEFAULT
 
-    //$ pipeline_start TRIANGLE_STRIP
-    val TRIANGLE_STRIP: RenderPipeline = RenderPipelines.register(
-        RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
+    val TRIANGLE_STRIP: RenderPipeline = register(
+        RenderPipeline.builder(filledSnippet)
             .withLocation("quoi/pipeline/debug_filled_box")
             .withCull(false)
             .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
@@ -73,13 +77,10 @@ object CustomRenderPipelines {
             .withDepthStencilState(testedDepth)
             .withColorTargetState(ColorTargetState(BlendFunction.TRANSLUCENT))
             .build()
-        //$ pipeline_end {
     )
-    //$}
 
-    //$ pipeline_start TRIANGLE_STRIP_ESP
-    val TRIANGLE_STRIP_ESP: RenderPipeline = RenderPipelines.register(
-        RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
+    val TRIANGLE_STRIP_ESP: RenderPipeline = register(
+        RenderPipeline.builder(filledSnippet)
             .withLocation("quoi/pipeline/debug_filled_box_esp")
             .withCull(false)
             .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
@@ -87,7 +88,5 @@ object CustomRenderPipelines {
             .withDepthStencilState(DepthStencilState(CompareOp.ALWAYS_PASS, false))
             .withColorTargetState(ColorTargetState(BlendFunction.TRANSLUCENT))
             .build()
-        //$ pipeline_end {
     )
-    //$}
 }

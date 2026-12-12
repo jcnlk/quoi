@@ -53,7 +53,7 @@ object CustomRenderLayer {
                 if (stage == null) pipeline
                 else RenderPipelines.debugPrimitive(RenderPipelines.DebugPrimitiveParameters(DebugPrimitiveRenderPipelineVariant.QUADS, stage))
             }
-        } else RenderSetup.builder(pipeline)
+        } else RenderSetup.nonOitBuilder(pipeline)
         *///?} else {
         val builder = RenderSetup.builder(pipeline)
         //?}

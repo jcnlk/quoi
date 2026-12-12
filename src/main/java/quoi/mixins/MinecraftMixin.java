@@ -1,5 +1,10 @@
 package quoi.mixins;
 
+//? if >=26.3 {
+/*import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.network.protocol.Packet;
+*///?}
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
@@ -76,9 +81,10 @@ public class MinecraftMixin {
     //~ if >=26.3 'InteractionHand hand)' -> 'InteractionHand hand, SwingAnimation animation, boolean sendToSwingingEntity)'
     private void redirectSwing(LocalPlayer instance, InteractionHand hand) {
         if (cancelSwing) {
+            //? if >=26.3 {
+            /*return false;
+            *///?} else
             cancelSwing = false;
-            //? if >=26.3
-            //return false;
         } else {
             //? if <26.3 {
             instance.swing(hand);
@@ -87,4 +93,20 @@ public class MinecraftMixin {
              *///?}
         }
     }
+
+    // 26.3 sends the punch packet separately after the swing.
+    //? if >=26.3 {
+    /*@WrapWithCondition(
+            method = "startAttack()Z",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;send(Lnet/minecraft/network/protocol/Packet;)V"
+            )
+    )
+    private boolean quoi$sendPunch(ClientPacketListener connection, Packet<?> packet) {
+        if (!cancelSwing) return true;
+        cancelSwing = false;
+        return false;
+    }
+    *///?}
 }

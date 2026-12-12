@@ -25,6 +25,7 @@ import quoi.utils.getHitResult
 import quoi.utils.render.drawLine
 import quoi.utils.skyblock.item.ItemUtils.cleanName
 import quoi.utils.skyblock.player.PlayerUtils.rightClick
+import quoi.utils.skyblock.player.PlayerUtils.swingHand
 import quoi.utils.skyblock.player.RotationUtils
 import quoi.utils.skyblock.player.RotationUtils.rotate
 import quoi.utils.skyblock.player.RotationUtils.rotateSmoothly
@@ -114,7 +115,7 @@ object Relics : Module(
                 val stands = getEntities<ArmorStand>().filter { isRelicStand(it) }.toList()
                 stands.firstOrNull { canPickUp(it, auraRange) }?.let {
                     AuraManager.interactEntity(it, AuraAction.INTERACT_AT)
-                    player.swing(InteractionHand.MAIN_HAND)
+                    player.swingHand()
                     lastRelicClick = System.currentTimeMillis()
                     return@on
                 }
@@ -176,7 +177,7 @@ object Relics : Module(
         } ?: return
         if (!SwapManager.swapToSlot(8).success) return
         gameMode.useItemOn(player, InteractionHand.MAIN_HAND, target)
-        player.swing(InteractionHand.MAIN_HAND)
+        player.swingHand()
         lastRelicClick = System.currentTimeMillis()
     }
 

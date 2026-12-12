@@ -33,9 +33,9 @@ object Mouse {
         *///?}
     }
 
-    val mx: Float get() = mc.mouseHandler.xpos().toFloat()
+    val mx: Float get() = mc.mouseHandler.xpos.toFloat()
 
-    val my: Float get() = mc.mouseHandler.ypos().toFloat()
+    val my: Float get() = mc.mouseHandler.ypos.toFloat()
 
     fun setCursor(cursor: CursorType) {
         //~ if >=26.3 'cursor.select(mc.window)' -> 'cursor.select()'

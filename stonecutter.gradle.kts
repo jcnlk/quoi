@@ -77,9 +77,6 @@ stonecutter parameters {
             "net.minecraft.commands.SharedSuggestionProvider",
             "net.minecraft.commands.suggestions.SuggestionContext as SharedSuggestionProvider"
         )
-        replace("mc.mouseHandler.xpos()", "mc.mouseHandler.xpos")
-        replace("mc.mouseHandler.ypos()", "mc.mouseHandler.ypos")
-        replace("isHoveredOrFocused", "(isHovered || isFocused)")
         replace("SoundEvents.CAT_AMBIENT_BABY", "SoundEvents.BABY_CAT_SOUND_SET.ambientSound().get()")
         replace("import net.minecraft.tags.FluidTags", "import net.minecraft.world.level.material.Fluids")
         replace("FluidTags.WATER", "Fluids.WATER")
@@ -88,27 +85,26 @@ stonecutter parameters {
             "net.minecraft.client.renderer.RenderPipelines",
             "net.minecraft.client.renderer.pipeline.RenderPipelines"
         )
-        replace("RenderSetup.builder(pipeline)", "RenderSetup.nonOitBuilder(pipeline)")
-        replace("RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)", "RenderPipeline.builder(filledSnippet)")
         // Fabric API level render context changes.
         replace("LevelRenderContext", "LevelSubmitContext")
     }
 
+    val extractMethods = "(extractRenderState|extractBackground|extractWidgetRenderState|extractContents)"
+    replacements.regex(v26_4, "gui_extraction") {
+        replace(
+            "\\b$extractMethods\\((\\w+): GuiGraphicsExtractor, mouseX: Int, mouseY: Int, deltaTicks: Float\\)",
+            "\$1(\$2: GuiGraphicsExtractor)",
+            "\\b$extractMethods\\((\\w+): GuiGraphicsExtractor\\)",
+            "\$1(\$2: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, deltaTicks: Float)",
+        )
+        replace(
+            "\\b$extractMethods\\((\\w+), mouseX, mouseY, deltaTicks\\)",
+            "\$1(\$2)",
+            "\\b$extractMethods\\((\\w+)\\)",
+            "\$1(\$2, mouseX, mouseY, deltaTicks)",
+        )
+    }
     replacements.string(v26_4, "gui_extraction") {
-        listOf(
-            "extractRenderState",
-            "extractBackground",
-            "extractWidgetRenderState",
-            "extractContents"
-        ).forEach { method ->
-            listOf("ctx", "guiGraphics").forEach { context ->
-                replace(
-                    "override fun $method($context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, deltaTicks: Float)",
-                    "override fun $method($context: GuiGraphicsExtractor)",
-                )
-                replace("$method($context, mouseX, mouseY, deltaTicks)", "$method($context)")
-            }
-        }
         replace("this, context, mouseX, mouseY", "this, context, context.mouseX(), context.mouseY()")
         replace("{ ctx, a ->", "{ ctx ->")
         replace("RenderEvent.Overlay(ctx, a)", "RenderEvent.Overlay(ctx, ctx.deltaTracker())")
@@ -130,13 +126,11 @@ stonecutter parameters {
         )
     }
 
-    // SDL input, swing and movement packet changes in Minecraft 26.3.
+    // SDL input and Renderpearl package changes in Minecraft 26.3.
     replacements.string(sdl) {
-        replace("RedStoneWireBlock", "RedstoneWireBlock")
         replace("InputConstants.Type.KEYSYM", "InputConstants.Type.KEYBOARD")
         replace("InputConstants.KEY_LSUPER", "InputConstants.KEY_LGUI")
         replace("InputConstants.KEY_RSUPER", "InputConstants.KEY_RGUI")
-        replace("input.scancode()", "input.keycode()")
         replace("com.mojang.blaze3d.pipeline.BlendFunction", "com.mojang.renderpearl.api.pipeline.BlendFunction")
         replace("com.mojang.blaze3d.pipeline.ColorTargetState", "com.mojang.renderpearl.api.pipeline.ColorTargetState")
         replace(
@@ -146,17 +140,6 @@ stonecutter parameters {
         replace("com.mojang.blaze3d.platform.CompareOp", "com.mojang.renderpearl.api.pipeline.CompareOp")
         replace("com.mojang.blaze3d.PrimitiveTopology", "com.mojang.renderpearl.api.pipeline.PrimitiveTopology")
         replace("com.mojang.blaze3d.textures.FilterMode", "com.mojang.renderpearl.api.textures.FilterMode")
-        replace(
-            "player.swing(InteractionHand.MAIN_HAND)",
-            "player.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false)"
-        )
-        replace(
-            "player.swing(hand)",
-            "player.swing(hand, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false)"
-        )
-        replace("level.addBreakingBlockEffect(pos, direction)", "level.addBreakingBlockEffects(pos, direction, false)")
-        replace("packet.values.position", "packet.position.endPosition()")
-        replace("player.drop(false)", "gameMode.dropItem(player, false)")
     }
     replacements.string(sdl, "desktop_platform") {
         replace("import net.minecraft.util.Util", "import com.mojang.blaze3d.Blaze3D")
@@ -197,20 +180,8 @@ stonecutter parameters {
         !sdl -> "pose.mulPose(Axis.\$1.rotationDegrees(\$2))"
         else -> "pose.rotateDegrees(Axis.\$1, \$2)"
     }
-    swaps["primitive_type_import"] = when {
-        !sdl -> "import com.mojang.blaze3d.PrimitiveTopology"
-        else -> "import com.mojang.renderpearl.api.pipeline.PrimitiveTopology"
-    }
     swaps["chat_render_method"] = when {
         !v26_4 -> "method = \"extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent\$DisplayMode;Z)V\","
         else -> "method = \"extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;ILnet/minecraft/client/gui/components/ChatComponent\$DisplayMode;Z)V\","
-    }
-    swaps["pipeline_start"] = when {
-        !v26_4 -> "val \$1: RenderPipeline = RenderPipelines.register("
-        else -> "val \$1: RenderPipeline ="
-    }
-    swaps["pipeline_end"] = when {
-        !v26_4 -> ")"
-        else -> "// Empty."
     }
 }

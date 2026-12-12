@@ -19,6 +19,7 @@ import quoi.api.skyblock.location.Island
 import quoi.api.skyblock.location.invoke
 import quoi.module.Module
 import quoi.module.settings.UIComponent.Companion.childOf
+import quoi.utils.skyblock.player.PlayerUtils.swingHand
 
 /**
  * TODO:
@@ -129,7 +130,7 @@ object LightsDevice : Module(
             val result = gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hitResult)
             if (!result.consumesAction()) return@on
 
-            player.swing(InteractionHand.MAIN_HAND)
+            player.swingHand()
             lastTriggerAt = now
             pendingLevers[pos.immutable()] = now
         }

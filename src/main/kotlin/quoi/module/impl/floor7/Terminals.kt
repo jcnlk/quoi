@@ -22,6 +22,7 @@ import quoi.utils.DualTime
 import quoi.utils.EntityUtils
 import quoi.utils.isWithinFov
 import quoi.utils.minFovDot
+import quoi.utils.skyblock.player.PlayerUtils.swingHand
 
 @Suppress("UNNECESSARY_SAFE_CALL")
 object Terminals : Module(
@@ -117,7 +118,7 @@ object Terminals : Module(
             )
 
             connection.send(packet) // TODO: replace with aura manager
-            player.swing(InteractionHand.MAIN_HAND)
+            player.swingHand()
 
             lastClick = System.currentTimeMillis()
         }

@@ -217,11 +217,12 @@ class CustomMainMenuScreen(
         override fun extractContents(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, deltaTicks: Float) {
             val accent =
                 if (CustomMainMenu.autoMenuColour) sampledMenuColour ?: theme.primary else CustomMainMenu.menuColour
-            val fill = if (isHoveredOrFocused) accent.withAlpha(60).rgb else theme.surface.withAlpha(35).rgb
-            val outline = if (isHoveredOrFocused) accent.rgb else accent.withAlpha(210).rgb
+            val highlighted = isHovered || isFocused
+            val fill = if (highlighted) accent.withAlpha(60).rgb else theme.surface.withAlpha(35).rgb
+            val outline = if (highlighted) accent.rgb else accent.withAlpha(210).rgb
             guiGraphics.fill(x, y, x + width, y + height, fill)
             guiGraphics.outline(x, y, width, height, outline)
-            if (isHoveredOrFocused) guiGraphics.fill(x + 2, y + 2, x + 4, y + height - 2, outline)
+            if (highlighted) guiGraphics.fill(x + 2, y + 2, x + 4, y + height - 2, outline)
 
             guiGraphics.text(
                 font, message, x + (width - font.width(message)) / 2,

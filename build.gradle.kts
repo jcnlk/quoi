@@ -60,19 +60,21 @@ sourceSets.named("main") {
     }
     output.dir(generateDiscoveryIndex)
 
-    java.exclude(
-        when {
-            sc.current.parsed < "26.3" -> listOf(
-                "quoi/mixins/FirstPersonHandsAndItemsMixin.java",
-                "quoi/mixins/ItemInHandRendererMixin.java",
-                "quoi/mixins/OverlayLevelRendererMixin.java",
-                "quoi/mixins/OverlayQuadSortingMixin.java",
-                "quoi/mixins/LevelExtractorMixin.java",
-            )
-
-            else -> listOf("quoi/mixins/LegacyItemInHandRendererMixin.java")
-        }
+    // Mixins whose target exists only in some versions. Stonecutter skips excluded files
+    // when switching the active version, so these files must not contain version comments.
+    val version = sc.current.parsed
+    val mixinIsAvailable = mapOf(
+        "LegacyItemInHandRendererMixin" to (version < "26.3"),
+        "FirstPersonHandsAndItemsMixin" to (version >= "26.3"),
+        "ItemInHandRendererMixin" to (version >= "26.3"),
+        "LegacyArmSwingMixin" to (version >= "26.3" && version < "26.4"),
+        "ArmSwingMixin" to (version >= "26.4"),
+        "OverlayLevelRendererMixin" to (version >= "26.3"),
+        "OverlayQuadSortingMixin" to (version >= "26.3"),
+        "LevelExtractorMixin" to (version >= "26.3"),
+        "SlotWidgetMixin" to (version >= "26.4"),
     )
+    java.exclude(mixinIsAvailable.filterValues { !it }.keys.map { "quoi/mixins/$it.java" })
 }
 
 version = "$modVersion+$mcVersion"

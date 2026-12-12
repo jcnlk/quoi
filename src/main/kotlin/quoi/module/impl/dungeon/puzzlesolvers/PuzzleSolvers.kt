@@ -1,6 +1,7 @@
 package quoi.module.impl.dungeon.puzzlesolvers
 
 import com.google.gson.reflect.TypeToken
+import quoi.utils.skyblock.player.PlayerUtils.swingHand
 import java.io.InputStreamReader
 import java.nio.charset.StandardCharsets
 import net.minecraft.core.BlockPos
@@ -68,7 +69,7 @@ object PuzzleSolvers : Module(
         val range = player.blockInteractionRange()
         if (player.eyePosition.distanceToSqr(hit.location) > range * range) return false
         if (!gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hit).consumesAction()) return false
-        player.swing(InteractionHand.MAIN_HAND)
+        player.swingHand()
         return true
     }
 

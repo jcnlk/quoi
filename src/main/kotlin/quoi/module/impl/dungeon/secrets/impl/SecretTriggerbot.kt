@@ -15,6 +15,7 @@ import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.module.settings.group.ToggleableGroup
 import quoi.utils.Ticker
 import quoi.utils.equalsOneOf
+import quoi.utils.skyblock.player.PlayerUtils.swingHand
 import quoi.utils.skyblock.player.SwapManager
 import quoi.utils.skyblock.player.SwapResult
 import quoi.utils.ticker
@@ -100,7 +101,7 @@ object SecretTriggerbot : ToggleableGroup(
             val result = mc.hitResult
             if (result is BlockHitResult && result.blockPos == pos) {
                 gameMode.useItemOn(player, InteractionHand.MAIN_HAND, result)
-                player.swing(InteractionHand.MAIN_HAND)
+                player.swingHand()
                 clickedBlocks.add(pos)
             }
         }

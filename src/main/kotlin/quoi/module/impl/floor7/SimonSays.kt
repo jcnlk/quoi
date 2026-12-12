@@ -28,6 +28,7 @@ import quoi.utils.StringUtils
 import quoi.utils.WorldUtils.state
 import quoi.utils.getDirection
 import quoi.utils.render.drawFilledBox
+import quoi.utils.skyblock.player.PlayerUtils.swingHand
 import quoi.utils.skyblock.player.RotationAnimation
 import quoi.utils.skyblock.player.RotationUtils.rotate
 import quoi.utils.skyblock.player.RotationUtils.rotationTask
@@ -259,7 +260,7 @@ object SimonSays : Module(
                 }
                 pendingClick = PendingClick(next, now)
                 gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hit)
-                player.swing(InteractionHand.MAIN_HAND)
+                player.swingHand()
             } else {
                 pendingClick = PendingClick(next, now)
                 clickButton(next)
@@ -347,7 +348,7 @@ object SimonSays : Module(
         if (Dungeon.isDead || player.distanceToSqr(pos.center) > 25) return
         lastClickTime = System.currentTimeMillis()
         AuraManager.interactBlock(pos)
-        player.swing(InteractionHand.MAIN_HAND)
+        player.swingHand()
     }
 
     private fun aimAtButton(pos: BlockPos) {

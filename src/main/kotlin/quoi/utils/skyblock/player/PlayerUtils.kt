@@ -7,6 +7,10 @@ import net.minecraft.client.KeyMapping
 import net.minecraft.client.player.LocalPlayer
 import net.minecraft.core.BlockPos
 import net.minecraft.network.protocol.game.ServerboundUseItemPacket
+//? if >=26.3 {
+/*import net.minecraft.network.protocol.game.ServerboundPunchPacket
+import net.minecraft.world.item.component.SwingAnimation
+*///?}
 import net.minecraft.sounds.SoundEvent
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.world.InteractionHand
@@ -60,7 +64,19 @@ object PlayerUtils {
         if (PlayerEvent.Interact.RightClick(player.getItemInHand(hand), hand, hitResult).post()) return@let
         if (hitResult == null) gameMode.useItem(player, hand)
         else gameMode.useItemOn(player, hand, hitResult)
-        if (swing) player.swing(hand)
+        if (swing) player.swingHand(hand)
+    }
+
+    /**
+     * Swings [hand] like vanilla. Since 26.3 only [attack] swings reach the server
+     */
+    fun LocalPlayer.swingHand(hand: InteractionHand = InteractionHand.MAIN_HAND, attack: Boolean = false) {
+        //? if <26.3 {
+        swing(hand)
+        //?} else {
+        /*swing(hand, SwingAnimation.DEFAULT, false)
+        if (attack) connection.send(ServerboundPunchPacket.INSTANCE)
+        *///?}
     }
 
     fun getEyeHeight(sneak: Boolean = false): Float = if (sneak) 1.27f else 1.62f

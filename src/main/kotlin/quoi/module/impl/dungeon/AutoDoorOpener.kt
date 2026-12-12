@@ -1,7 +1,6 @@
 package quoi.module.impl.dungeon
 
 import net.minecraft.core.BlockPos
-import net.minecraft.world.InteractionHand
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.HitResult
@@ -18,6 +17,7 @@ import quoi.module.Module
 import quoi.module.impl.dungeon.autoclear.impl.InteractiveMap
 import quoi.module.settings.UIComponent.Companion.visibleIf
 import quoi.utils.WorldUtils.state
+import quoi.utils.skyblock.player.PlayerUtils.swingHand
 import quoi.utils.skyblock.player.interact.AuraManager
 import kotlin.math.abs
 
@@ -69,7 +69,7 @@ object AutoDoorOpener : Module(
             } ?: return@on
 
             AuraManager.interactBlock(doorPos)
-            if (swing) player.swing(InteractionHand.MAIN_HAND)
+            if (swing) player.swingHand()
             lastClick = now
         }
     }

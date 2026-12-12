@@ -2,7 +2,6 @@ package quoi.utils.skyblock.player.interact
 
 import net.minecraft.core.BlockPos
 import net.minecraft.network.protocol.game.*
-import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
@@ -22,6 +21,7 @@ import quoi.utils.copy
 import quoi.utils.getHitResult
 import quoi.utils.render.drawFilledBox
 import quoi.utils.render.drawWireFrameBox
+import quoi.utils.skyblock.player.PlayerUtils.swingHand
 
 @Init
 @OptIn(Internal::class)
@@ -163,7 +163,7 @@ object AuraManager : EventListener, Shortcuts {
                     sequence,
                 )
             }
-            if (swing) player.swing(InteractionHand.MAIN_HAND)
+            if (swing) player.swingHand(attack = true)
             mineBlockCd = 6
             return
         }

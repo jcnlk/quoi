@@ -1,6 +1,5 @@
 package quoi.module.impl.floor7
 
-import net.minecraft.world.InteractionHand
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.HitResult
@@ -12,6 +11,7 @@ import quoi.api.skyblock.dungeon.enums.Phase
 import quoi.api.skyblock.location.Island
 import quoi.api.skyblock.location.invoke
 import quoi.module.Module
+import quoi.utils.skyblock.player.PlayerUtils.swingHand
 import quoi.utils.skyblock.player.SwapManager
 import quoi.utils.skyblock.player.SwapResult
 
@@ -37,7 +37,7 @@ object BarrierBoom : Module(
 
                     if (swap == SwapResult.SUCCESS || swap == SwapResult.ALREADY_SELECTED) {
                         gameMode.startDestroyBlock(result.blockPos, result.direction)
-                        player.swing(InteractionHand.MAIN_HAND)
+                        player.swingHand(attack = true)
                         hasClickedBarrier = true
                     }
                 }

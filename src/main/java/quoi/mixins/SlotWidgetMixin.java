@@ -1,5 +1,4 @@
-//? if >=26.4 {
-/*package quoi.mixins;
+package quoi.mixins;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -30,4 +29,3 @@ public class SlotWidgetMixin {
         if (cancelled) ci.cancel();
     }
 }
-*///?}

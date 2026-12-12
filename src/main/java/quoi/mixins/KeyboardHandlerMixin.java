@@ -34,9 +34,9 @@ public class KeyboardHandlerMixin {
             return;
         }
         if (action == InputConstants.PRESS) {
-            if (new KeyEvent.Press(input.input(), input.scancode(), input.modifiers()).post()) ci.cancel();
+            if (new KeyEvent.Press(input.input(), input.modifiers()).post()) ci.cancel();
         } else if (action == InputConstants.RELEASE) {
-            if (new KeyEvent.Release(input.input(), input.scancode(), input.modifiers()).post()) ci.cancel();
+            if (new KeyEvent.Release(input.input(), input.modifiers()).post()) ci.cancel();
         }
     }
 

@@ -19,6 +19,7 @@ import quoi.module.settings.group.SettingGroup
 import quoi.utils.EntityUtils.getEntities
 import quoi.utils.SoundUtils
 import quoi.utils.render.drawStyledBox
+import quoi.utils.skyblock.player.PlayerUtils.swingHand
 import quoi.utils.skyblock.player.interact.AuraAction
 import quoi.utils.skyblock.player.interact.AuraManager
 import quoi.utils.vec3
@@ -116,7 +117,7 @@ object ThreeWeirdosSolver : SettingGroup(PuzzleSolvers, "Three weirdos") {
                     val range = player.entityInteractionRange()
                     if (player.eyePosition.distanceToSqr(hit.location) > range * range) return@on
                     gameMode.interact(player, entity, hit, InteractionHand.MAIN_HAND)
-                    player.swing(InteractionHand.MAIN_HAND)
+                    player.swingHand()
                     clickedNPCs.add(clickStand.id)
                     lastClick = currentTime
                 } else if (wrongPositions.size == 2 && correctPos?.let(PuzzleSolvers::triggerBlock) == true) {
