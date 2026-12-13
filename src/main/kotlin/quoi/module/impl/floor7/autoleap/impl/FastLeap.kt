@@ -32,6 +32,7 @@ class FastLeap(parent: Module) : LeapSettings(parent, "Fast Leap", automatic = f
     init {
         on<MouseEvent.Click> {
             if (button != MOUSE_BUTTON_LEFT || !state || player.mainHandItem.skyblockId !in spiritLeapIds) return@on
+            if (!doorOpenerLeap && !p3.value && targets.none { it.enabled }) return@on
             cancel()
             if (attemptLeap()) return@on
             if (!p3.value || !Floor7.inF7Boss) return@on
