@@ -17,6 +17,7 @@ import quoi.utils.EntityUtils.renderPos
 import quoi.utils.EntityUtils.renderX
 import quoi.utils.EntityUtils.renderY
 import quoi.utils.EntityUtils.renderZ
+import quoi.utils.StringUtils.noControlCodes
 import quoi.utils.StringUtils.toFixed
 import quoi.utils.render.drawText
 import kotlin.math.sqrt
@@ -101,7 +102,7 @@ object NameTags : Module(
     }
 
     private val Component.simple: Component // fixme
-        get() = SIMPLE_TAG_REGEX.find(string)?.groupValues?.get(1)?.let { name -> // "[145] aboba ♲" "[67] aloba"
+        get() = SIMPLE_TAG_REGEX.find(string.noControlCodes)?.groupValues?.get(1)?.let { name -> // "[145] aboba ♲" "[67] aloba"
             literal(name)
                 .withStyle { it.withColor(style.color) }
                 .append(if (string.contains("♲")) literal(" &7♲") else Component.empty())
