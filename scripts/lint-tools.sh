@@ -12,8 +12,8 @@ editorconfig_checker_version="v4.0.2"
 editorconfig_checker_sha256="0fd3721a746f5bb73851a007c8b1bc8ece1ce15204a56cba27b0d8266eb73599"
 
 # renovate: datasource=github-release-attachments depName=ktlint/ktlint
-ktlint_version="1.8.0"
-ktlint_sha256="a3fd620207d5c40da6ca789b95e7f823c54e854b7fade7f613e91096a3706d75"
+ktlint_version="2.0.0"
+ktlint_sha256="863fb449dff3d682a28eef9d00efec86e7da80228a413a11d235eda7472478e5"
 
 # renovate: datasource=github-release-attachments depName=reviewdog/reviewdog
 reviewdog_version="v0.21.3"
