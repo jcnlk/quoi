@@ -1,0 +1,18 @@
+# Renovate handles every other dependency; see renovate.json.
+version: 2
+updates:
+  - package-ecosystem: "gradle"
+    directory: "/"
+    target-branch: "multiversion"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 3
+    allow:
+      - dependency-name: "gradle-wrapper"
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
