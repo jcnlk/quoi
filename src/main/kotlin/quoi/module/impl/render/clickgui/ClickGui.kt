@@ -228,7 +228,7 @@ object ClickGui : Module(
 
     private fun ElementScope<*>.module(module: Module) = column(size(Copying)) {
         var loaded = false
-        lateinit var settings: ElementScope<Column>
+        var settings: ElementScope<Column>? = null
 
         val col = Colour.Animated(
             from = theme.surface,
@@ -280,7 +280,7 @@ object ClickGui : Module(
 
             onClick(MOUSE_BUTTON_RIGHT) {
                 if (!loaded) {
-                    settings.apply {
+                    settings?.apply {
                         module.settings.forEach { setting ->
                             if (setting !is UIComponent || setting.parent != null) return@forEach
                             setting.render(this)

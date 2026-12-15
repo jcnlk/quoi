@@ -125,6 +125,8 @@ object PetKeybinds : Module(
             }
         }
 
+        // Parameter name is read by ArgumentParser via reflection.
+        @Suppress("UNUSED_ANONYMOUS_PARAMETER")
         petCommand.sub("removefromuuidname") { source: String, uuid: String, name: GreedyString ->
             if (uuid !in petMap) return@sub modMessage("§cThis pet is not in the list!")
 

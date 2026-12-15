@@ -149,10 +149,10 @@ class EventManagerTest {
     @Test
     fun `changes to subscriptions during dispatch take effect on the next event`() {
         val calls = mutableListOf<String>()
-        lateinit var removed: Subscription<TestEvent>
+        var removed: Subscription<TestEvent>? = null
         listener.once<TestEvent>(Priority.HIGH) {
             calls.add("mutate")
-            removed.unregister()
+            removed?.unregister()
             listener.on<TestEvent> { calls.add("added") }.track()
         }.track()
         removed = listener.on<TestEvent> { calls.add("removed") }.track()

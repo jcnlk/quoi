@@ -132,25 +132,26 @@ suspend inline fun <reified T : Event> EventListener.await(
         var ticks = 0L
         val settled = AtomicBoolean()
         var timeoutSub: Subscription<*>? = null
-        lateinit var eventSub: Subscription<T>
-        eventSub = on<T>(priority, acceptCancelled, register = false) {
+        var eventSub: Subscription<T>? = null
+        val sub = on<T>(priority, acceptCancelled, register = false) {
             if (settled.get()) return@on
             // forward any predicate failure to the waiting coroutine
             @Suppress("TooGenericExceptionCaught")
             try {
                 if (predicate(this) && settled.compareAndSet(false, true)) {
-                    eventSub.unregister()
+                    eventSub?.unregister()
                     timeoutSub?.unregister()
                     cont.resume(this)
                 }
             } catch (e: Exception) {
                 if (settled.compareAndSet(false, true)) {
-                    eventSub.unregister()
+                    eventSub?.unregister()
                     timeoutSub?.unregister()
                     cont.resumeWithException(e)
                 }
             }
         }
+        eventSub = sub
         if (timeout > 0) {
             val startedAt = DualTime(ticks)
             val onTimeoutTick: () -> Unit = {
@@ -158,7 +159,7 @@ suspend inline fun <reified T : Event> EventListener.await(
                 if (elapsed.ticks >= timeout && (!serverTicks || elapsed.real >= timeout * 50L) &&
                     settled.compareAndSet(false, true)
                 ) {
-                    eventSub.unregister()
+                    sub.unregister()
                     timeoutSub?.unregister()
                     cont.resume(null)
                 }
@@ -170,16 +171,16 @@ suspend inline fun <reified T : Event> EventListener.await(
             }
         }
 
-        EventManager.register(eventSub)
+        EventManager.register(sub)
         timeoutSub?.let(EventManager::register)
         cont.invokeOnCancellation {
             settled.set(true)
-            eventSub.unregister()
+            sub.unregister()
             timeoutSub?.unregister()
         }
         // the event may have arrived before the timeout subscription was registered
         if (settled.get()) {
-            eventSub.unregister()
+            sub.unregister()
             timeoutSub?.unregister()
         }
     }

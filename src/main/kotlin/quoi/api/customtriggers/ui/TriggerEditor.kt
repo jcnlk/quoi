@@ -1240,7 +1240,7 @@ class TriggerEditor : NodeCanvas.Host {
                 )
                 onClick { true }
                 text(string = title, size = 15.px, colour = theme.onSurface, pos = at(16.px, 16.px))
-                lateinit var results: RefreshableGroup
+                var results: RefreshableGroup? = null
                 lateinit var input: ElementScope<TextInput>
                 block(
                     constrain(12.px, 44.px, Copying - 24.px, 34.px),
@@ -1259,7 +1259,7 @@ class TriggerEditor : NodeCanvas.Host {
                         maxWidth(Copying - 24.px)
                         onTextChanged {
                             query = it.string
-                            results.refresh()
+                            results?.refresh()
                         }
                         onKeyPressed { (key, _) ->
                             when (key) {
