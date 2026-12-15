@@ -66,6 +66,7 @@ object ClickGui : Module(
         .onValueChanged { _, new ->
             if (forceDungeons) Dungeon.setFloor(new.selected)
         }
+    val hypixelProxy by textInput("Hypixel proxy", length = 0, desc = "Proxy IP used for Join Hypixel and treated as Hypixel. Unused when empty.", placeholder = "Proxy IP")
 
     @Suppress("unused")
     private val sett = listOf(

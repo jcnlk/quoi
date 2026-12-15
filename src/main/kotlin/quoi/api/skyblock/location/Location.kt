@@ -103,7 +103,7 @@ object Location : EventListener {
                 return@on
             }
             onP3Sim = mc.runCatching { ip.contains("p3sim", true) }.getOrDefault(false)
-            onHypixel = mc.runCatching { ip.contains("hypixel", true) }.getOrDefault(false) || onP3Sim
+            onHypixel = mc.runCatching { ip.contains("hypixel", true) || ClickGui.hypixelProxy.isNotBlank() && ip.equals(ClickGui.hypixelProxy.trim(), true) }.getOrDefault(false) || onP3Sim
             onAlpha = mc.runCatching { ip == "alpha.hypixel.net" }.getOrDefault(false)
         }
 

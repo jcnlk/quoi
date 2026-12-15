@@ -29,6 +29,7 @@ import quoi.QuoiMod
 import quoi.api.colour.Colour
 import quoi.api.colour.withAlpha
 import quoi.module.impl.render.CustomMainMenu
+import quoi.module.impl.render.clickgui.ClickGui
 import quoi.utils.StringUtils.noControlCodes
 import quoi.utils.ThemeManager.theme
 import quoi.utils.render.DrawContextUtils.drawImage
@@ -66,7 +67,7 @@ class CustomMainMenuScreen(
         if (CustomMainMenu.showHypixelButton) addButton("Join Hypixel", multiplayerAllowed) {
             joinServer(
                 "Hypixel",
-                "mc.hypixel.net"
+                ClickGui.hypixelProxy.trim().ifEmpty { "mc.hypixel.net" }
             )
         }
         if (CustomMainMenu.showP3SimButton) addButton("Join P3Sim", multiplayerAllowed) {
