@@ -47,7 +47,10 @@ object CustomMainMenu : Module(
 
     @Suppress("unused")
     private val openBackgroundsFolder by button("Open backgrounds folder") {
-        runCatching { Util.getPlatform().openPath(backgroundFolder.toPath()) }
+        try {
+            Util.getPlatform().openPath(backgroundFolder.toPath())
+        } catch (_: Throwable) {
+        }
     }
     val dimAmount by slider("Background dim", 0.2f, 0f, 0.95f, 0.05f)
     val showHypixelButton by switch("Hypixel button", true, desc = "Shows a quick join button for Hypixel.")

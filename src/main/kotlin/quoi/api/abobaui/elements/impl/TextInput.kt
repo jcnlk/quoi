@@ -105,12 +105,12 @@ class TextInput(
         }
     }
 
+    private var dragging = false
+    private var clickCount = 1
+    private var lastClickTime = 0L
+
     init {
         scissors = true
-
-        var dragging = false
-        var clickCount = 1
-        var lastClickTime = 0L
 
         // Todo: implement after position event of sorts
         // compute visible text (requires renderer to be initialized)

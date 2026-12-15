@@ -85,7 +85,7 @@ object MapRenderer {
                     }
                 }
                 for (door in ScanUtils.scannedDoors) {
-                    doorViews.getOrPut(door) { doors.renderDoor(new, door) }
+                    if (door !in doorViews) doorViews[door] = doors.renderDoor(new, door)
                 }
                 roomViews.entries.removeIf { (room, view) ->
                     (room !in ScanUtils.scannedRooms).also { remove ->

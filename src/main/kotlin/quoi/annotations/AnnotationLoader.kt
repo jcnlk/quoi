@@ -8,13 +8,14 @@ object AnnotationLoader {
             .map { Class.forName(it, false, Init::class.java.classLoader) }
             .sortedByDescending { it.getAnnotation(Init::class.java)?.priority ?: 0 }
             .forEach { clazz ->
-                runCatching {
+                val error = runCatching {
                     clazz.getField("INSTANCE").get(null)
                 }.recoverCatching {
                     Class.forName(clazz.name, true, clazz.classLoader)
-                }.getOrElse { e ->
+                }.exceptionOrNull()
+                if (error != null) {
                     logger.error("Failed to load ${clazz.name}")
-                    e.printStackTrace()
+                    error.printStackTrace()
                 }
             }
     }

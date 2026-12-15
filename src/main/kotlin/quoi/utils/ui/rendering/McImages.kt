@@ -43,7 +43,10 @@ class McImages {
         val bytes = if (image.isSVG) {
             // the constructor-opened stream points at the .svg source; replace it with the
             // pre-rasterized sibling
-            runCatching { image.stream.close() }
+            try {
+                image.stream.close()
+            } catch (_: Throwable) {
+            }
             val path = image.identifier + ".png"
             (javaClass.getResourceAsStream(path) ?: throw FileNotFoundException("$path (pre-rasterized SVG missing)"))
                 .use { it.readBytes() }

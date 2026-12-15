@@ -130,16 +130,16 @@ object ThreeWeirdosSolver : SettingGroup(PuzzleSolvers, "Three weirdos") {
             }
 
             if (clickedNPCs.size < 3) {
-                getEntities<ArmorStand>(10.0).any { entity ->
-                    if ("CLICK" !in entity.name.string) return@any false
+                for (entity in getEntities<ArmorStand>(10.0)) {
+                    if ("CLICK" !in entity.name.string) continue
                     if (entity.id in clickedNPCs || entity.distanceToSqr(player) > 30 ||
                         currentTime - lastClick < 200L
-                    ) return@any false
+                    ) continue
 
                     AuraManager.interactEntity(entity, AuraAction.INTERACT_AT)
                     clickedNPCs.add(entity.id)
                     lastClick = currentTime
-                    true
+                    break
                 }
                 return@on
             }

@@ -19,7 +19,7 @@ class ArgumentParser(lambda: Function<*>) {
     init {
         if (lambda is KFunction<*>) {
             this.arguments = lambda.parameters.map { it.toArgument() }
-            this.executor = { args -> lambda.call(*args) }
+            this.executor = { args -> lambda.call(*args).let {} }
         } else {
             @OptIn(ExperimentalReflectionOnLambdas::class)
             val reflected = lambda.reflect() ?: error("no good reflection")

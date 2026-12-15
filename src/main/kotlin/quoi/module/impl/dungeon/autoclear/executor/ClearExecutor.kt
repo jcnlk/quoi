@@ -79,7 +79,7 @@ object ClearExecutor : EventListener {
                 syncDelay = 0
                 onFailure = null
                 val callback = pendingCompletion
-                if (callback != null) mc.submit {
+                if (callback != null) mc.execute {
                     if (pendingCompletion === callback) {
                         pendingCompletion = null
                         callback()

@@ -42,7 +42,7 @@ object Scheduler : EventListener {
             }
         }
 
-        dueTasks.forEach { task -> mc.submit { task.cb(task) } }
+        dueTasks.forEach { task -> mc.execute { task.cb(task) } }
     }
 
     private fun addTask(task: Task, server: Boolean) {

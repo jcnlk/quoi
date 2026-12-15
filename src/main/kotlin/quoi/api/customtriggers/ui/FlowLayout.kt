@@ -49,28 +49,35 @@ class FlowLayout(val graph: TriggerGraph, val wide: Boolean) {
         val groupX = if (wide) NODE_W + COLUMN_GAP - GROUP_PAD else -GROUP_PAD
         val groupY = if (wide) 0f else event.bottom + STAGE_GAP
         val innerX = groupX + GROUP_PAD
-        var y = groupY + GROUP_PAD
+        val condStartY = groupY + GROUP_PAD
         val andCentres = mutableListOf<Pair<Float, Float>>()
         repeat(conditions) { i ->
+            val boxY = condStartY + i * (NODE_H + AND_GAP)
             if (i > 0) {
-                andCentres += innerX + NODE_W / 2f to y + AND_GAP / 2f
-                y += AND_GAP
+                andCentres += innerX + NODE_W / 2f to boxY - AND_GAP / 2f
             }
-            boxes += Box(innerX, y, NODE_W, NODE_H)
-            y += NODE_H
+            boxes += Box(innerX, boxY, NODE_W, NODE_H)
         }
-        if (conditions > 0) y += ADD_GAP
-        addCondition = Box(innerX, y, NODE_W, ADD_H)
+        val addConditionY = if (conditions > 0) {
+            condStartY + conditions * NODE_H + (conditions - 1) * AND_GAP + ADD_GAP
+        } else {
+            condStartY
+        }
+        addCondition = Box(innerX, addConditionY, NODE_W, ADD_H)
         conditionGroup = Box(groupX, groupY, NODE_W + GROUP_PAD * 2, addCondition.bottom + GROUP_PAD - groupY)
 
         actionX = if (wide) (NODE_W + COLUMN_GAP) * 2 else 0f
-        y = if (wide) 0f else conditionGroup.bottom + STAGE_GAP
+        val actionStartY = if (wide) 0f else conditionGroup.bottom + STAGE_GAP
         repeat(actions) { i ->
-            if (i > 0) y += ACTION_GAP
-            boxes += Box(actionX, y, NODE_W, NODE_H)
-            y += NODE_H
+            val boxY = actionStartY + i * (NODE_H + ACTION_GAP)
+            boxes += Box(actionX, boxY, NODE_W, NODE_H)
         }
-        addAction = Box(actionX, if (actions > 0) y + ADD_GAP * 2 else y, NODE_W, ADD_H)
+        val addActionY = if (actions > 0) {
+            actionStartY + actions * NODE_H + (actions - 1) * ACTION_GAP + ADD_GAP * 2
+        } else {
+            actionStartY
+        }
+        addAction = Box(actionX, addActionY, NODE_W, ADD_H)
         nodes = boxes
         ands = andCentres
 

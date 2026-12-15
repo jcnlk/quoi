@@ -34,14 +34,14 @@ abstract class SettingsDSL {
     protected fun <T> multiSelect(name: String, default: Set<T>, options: List<T>, desc: String = "") =
         MultiSelectComponent(name, default, options, desc)
 
-    protected fun <E : Enum<E>> selector(name: String, default: E, desc: String = "") =
-        SelectorComponent(name, default, default.declaringJavaClass.enumConstants.toList(), desc)
+    protected fun <E : Enum<E>> selector(name: String, default: E, desc: String = ""): SelectorComponent<E> =
+        SelectorComponent(name, default, default.declaringJavaClass.enumConstants.filterNotNull(), desc)
 
     protected fun <T> segmented(name: String, default: T, options: List<T>, desc: String = "") =
         SegmentedComponent(name, default, options, desc)
 
-    protected fun <E : Enum<E>> segmented(name: String, default: E, desc: String = "") =
-        SegmentedComponent(name, default, default.declaringJavaClass.enumConstants.toList(), desc)
+    protected fun <E : Enum<E>> segmented(name: String, default: E, desc: String = ""): SegmentedComponent<E> =
+        SegmentedComponent(name, default, default.declaringJavaClass.enumConstants.filterNotNull(), desc)
 
     /**
      * Entries the user can rearrange by dragging. See [OrderComponent].
