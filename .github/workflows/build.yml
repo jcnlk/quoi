@@ -3,7 +3,7 @@ name: Build
 on:
   push:
     branches: [multiversion]
-    paths: &build-paths
+    paths:
       - ".editorconfig"
       - ".github/workflows/build.yml"
       - "gradle/**"
@@ -16,7 +16,7 @@ on:
       - "settings.gradle.kts"
       - "stonecutter.gradle.kts"
   pull_request:
-    paths: *build-paths
+    branches: [multiversion]
   workflow_dispatch:
 
 permissions:
