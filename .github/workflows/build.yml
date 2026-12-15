@@ -5,13 +5,8 @@ on:
     branches: [multiversion]
     paths: &build-paths
       - ".editorconfig"
-      - ".editorconfig-checker.json"
-      - ".githooks/**"
-      - ".github/problem-matchers/**"
       - ".github/workflows/build.yml"
-      - "config/detekt/**"
       - "gradle/**"
-      - "scripts/**"
       - "src/**"
       - "versions/**"
       - "build.gradle.kts"
@@ -32,35 +27,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  lint:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-
-    steps:
-      - name: Check Out Repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Check Formatting
-        run: bash scripts/check-formatting.sh -format github-actions
-
-      - name: Lint Shell Scripts
-        run: shellcheck scripts/*.sh .githooks/commit-msg .githooks/pre-push
-
-      - name: Lint Kotlin on Added Lines
-        env:
-          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          PUSH_BEFORE_SHA: ${{ github.event.before }}
-        run: |
-          echo "::add-matcher::.github/problem-matchers/ktlint.json"
-          base=${PR_BASE_SHA:-$PUSH_BEFORE_SHA}
-          if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
-            base=$(git rev-parse HEAD~1)
-          fi
-          bash scripts/check-kotlin-style.sh "$(git merge-base "$base" HEAD)"
-
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -83,10 +49,8 @@ jobs:
           cache-provider: enhanced
           cache-read-only: ${{ github.event_name != 'push' }}
 
-      - name: Build All Minecraft Targets
-        run: |
-          echo "::add-matcher::.github/problem-matchers/detekt.json"
-          ./gradlew :detekt buildAll --build-cache --configuration-cache --stacktrace
+      - name: Check Formatting and Build All Minecraft Targets
+        run: ./gradlew spotlessCheck buildAll --build-cache --configuration-cache --stacktrace
 
       - name: Upload Minecraft 26.2 JAR
         if: ${{ success() && github.ref == 'refs/heads/multiversion' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}

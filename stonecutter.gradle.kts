@@ -1,7 +1,7 @@
 plugins {
     id("dev.kikugie.stonecutter")
     kotlin("jvm") apply false
-    id("dev.detekt") version "2.0.0-alpha.7"
+    id("com.diffplug.spotless") version "8.12.0"
 }
 
 stonecutter active "26.2" /* [SC] DO NOT EDIT */
@@ -10,13 +10,91 @@ repositories {
     mavenCentral()
 }
 
-detekt {
-    source.setFrom(files("src/main/kotlin", "src/test/kotlin"))
-    config.setFrom(files("config/detekt/detekt.yml"))
-    buildUponDefaultConfig.set(true)
+val ktlintVersion = providers.gradleProperty("ktlint_version").get()
+
+spotless {
+    lineEndings = com.diffplug.spotless.LineEnding.UNIX
+
+    kotlin {
+        target("src/**/*.kt")
+        toggleOffOn()
+        ktlint(ktlintVersion).setEditorConfigPath(rootProject.file(".editorconfig"))
+    }
+
+    kotlinGradle {
+        target("*.gradle.kts")
+        ktlint(ktlintVersion).setEditorConfigPath(rootProject.file(".editorconfig"))
+    }
+
+    format("misc") {
+        target(
+            fileTree("src") { include("**/*.java", "**/*.vsh") },
+            fileTree(".githooks") { include("*") },
+            file("gradle.properties"),
+            fileTree("versions") {
+                include("*/gradle.properties")
+                exclude("*/build/**")
+            },
+        )
+        trimTrailingWhitespace()
+        leadingTabsToSpaces(4)
+        endWithNewline()
+    }
+
+    format("config") {
+        target(
+            fileTree(".") {
+                include("*.json", "*.yml", "*.yaml")
+                exclude("build/**", "versions/**", ".gradle/**")
+            },
+            fileTree(".github") { include("**/*.yml", "**/*.yaml") },
+            fileTree("src") { include("**/*.json") },
+        )
+        trimTrailingWhitespace()
+        leadingTabsToSpaces(2)
+        endWithNewline()
+    }
+
+    format("markdown") {
+        target(
+            fileTree(".") {
+                include("*.md")
+                exclude("build/**", "versions/**", ".gradle/**")
+            },
+        )
+        leadingTabsToSpaces(2)
+        endWithNewline()
+    }
 }
 
-tasks.register<Delete>("clean") {
+abstract class VerifyStonecutterVcsVersion : DefaultTask() {
+    @get:Input
+    abstract val activeVersion: Property<String>
+
+    @get:Input
+    abstract val vcsVersion: Property<String>
+
+    @TaskAction
+    fun verify() {
+        val active = activeVersion.get()
+        val vcs = vcsVersion.get()
+        check(active == vcs) {
+            "Spotless must run with the Stonecutter VCS version ($vcs) active, " +
+                "but $active is active. Run `./gradlew \"Reset active project\"` first."
+        }
+    }
+}
+
+val verifySpotlessVcsVersion = tasks.register<VerifyStonecutterVcsVersion>("verifySpotlessVcsVersion") {
+    activeVersion.set(stonecutter.active?.version ?: "")
+    vcsVersion.set(stonecutter.vcsVersion.version)
+}
+
+tasks.matching { it.name.startsWith("spotless") }.configureEach {
+    dependsOn(verifySpotlessVcsVersion)
+}
+
+tasks.named<Delete>("clean") {
     group = "build"
     description = "Deletes collected artifacts and every version's build output."
     delete(layout.buildDirectory)
@@ -44,11 +122,11 @@ tasks.register("runActive") {
 
 stonecutter parameters {
     val sdl = current.parsed >= "26.3"
-    val v26_4 = current.parsed >= "26.4"
-    val pipelineInBlaze3d = !sdl || v26_4
+    val is264 = current.parsed >= "26.4"
+    val pipelineInBlaze3d = !sdl || is264
 
     // Minecraft 26.4 rendering, GUI, text, sound and fluid changes.
-    replacements.string(v26_4, "texture_resources") {
+    replacements.string(is264, "texture_resources") {
         replace(
             "import net.minecraft.client.renderer.texture.DynamicTexture",
             "import net.minecraft.client.renderer.texture.TextureResources",
@@ -59,20 +137,20 @@ stonecutter parameters {
         replace("it.textureView", "it.textureView()")
     }
 
-    replacements.string(v26_4, "gui_pipeline") {
+    replacements.string(is264, "gui_pipeline") {
         replace("import net.minecraft.client.renderer.RenderPipelines", "import net.minecraft.client.gui.GuiPipeline")
         replace("RenderPipelines.GUI_TEXTURED", "GuiPipeline.TEXTURED")
         replace("RenderPipelines.GUI", "GuiPipeline.DEFAULT")
     }
-    replacements.regex(v26_4, "gui_pipeline") {
+    replacements.regex(is264, "gui_pipeline") {
         // A type colon must not match the Elvis expression ?: GuiPipeline.DEFAULT.
         replace("(?<!\\?): RenderPipeline\\b", ": GuiPipeline", "(?<!\\?): GuiPipeline\\b", ": RenderPipeline")
     }
-    replacements.string(v26_4, "styled_text") {
+    replacements.string(is264, "styled_text") {
         replace("}, Style.EMPTY)", "}, Unit, Style.EMPTY)")
     }
 
-    replacements.string(v26_4) {
+    replacements.string(is264) {
         replace(
             "net.minecraft.commands.SharedSuggestionProvider",
             "net.minecraft.commands.suggestions.SuggestionContext as SharedSuggestionProvider"
@@ -90,7 +168,7 @@ stonecutter parameters {
     }
 
     val extractMethods = "(extractRenderState|extractBackground|extractWidgetRenderState|extractContents)"
-    replacements.regex(v26_4, "gui_extraction") {
+    replacements.regex(is264, "gui_extraction") {
         replace(
             "\\b$extractMethods\\((\\w+): GuiGraphicsExtractor, mouseX: Int, mouseY: Int, deltaTicks: Float\\)",
             "\$1(\$2: GuiGraphicsExtractor)",
@@ -104,18 +182,18 @@ stonecutter parameters {
             "\$1(\$2, mouseX, mouseY, deltaTicks)",
         )
     }
-    replacements.string(v26_4, "gui_extraction") {
+    replacements.string(is264, "gui_extraction") {
         replace("this, context, mouseX, mouseY", "this, context, context.mouseX(), context.mouseY()")
         replace("{ ctx, a ->", "{ ctx ->")
         replace("RenderEvent.Overlay(ctx, a)", "RenderEvent.Overlay(ctx, ctx.deltaTracker())")
     }
-    replacements.string(v26_4, "screen_extraction") {
+    replacements.string(is264, "screen_extraction") {
         replace(
             "GuiGraphicsExtractor context, int mouseX, int mouseY, float deltaTicks, CallbackInfo",
             "GuiGraphicsExtractor context, CallbackInfo"
         )
     }
-    replacements.string(v26_4, "container_extraction") {
+    replacements.string(is264, "container_extraction") {
         replace(
             "GuiGraphicsExtractor context, int mouseX, int mouseY, CallbackInfo",
             "GuiGraphicsExtractor context, CallbackInfo"
@@ -180,8 +258,9 @@ stonecutter parameters {
         !sdl -> "pose.mulPose(Axis.\$1.rotationDegrees(\$2))"
         else -> "pose.rotateDegrees(Axis.\$1, \$2)"
     }
-    swaps["chat_render_method"] = when {
-        !v26_4 -> "method = \"extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent\$DisplayMode;Z)V\","
-        else -> "method = \"extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;ILnet/minecraft/client/gui/components/ChatComponent\$DisplayMode;Z)V\","
-    }
+    val chatRenderArgs = if (!is264) "III" else "I"
+    swaps["chat_render_method"] =
+        "method = \"extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;" +
+        "Lnet/minecraft/client/gui/Font;$chatRenderArgs" +
+        "Lnet/minecraft/client/gui/components/ChatComponent\$DisplayMode;Z)V\","
 }
