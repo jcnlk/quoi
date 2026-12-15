@@ -40,7 +40,10 @@ object AutoJoinSkyBlock : Module(
                 joinTicks = 0
             }
 
-            if (Location.inSkyblock) return@on.also { reset() }
+            if (Location.inSkyblock) {
+                reset()
+                return@on
+            }
 
             if (++joinTicks < 20) return@on
             if (mc.player?.connection == null) return@on
