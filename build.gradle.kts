@@ -8,7 +8,7 @@ buildscript {
         mavenCentral()
     }
     dependencies {
-        classpath("io.github.classgraph:classgraph:6.0.2")
+        classpath("io.github.classgraph:classgraph:6.0.3")
     }
 }
 
