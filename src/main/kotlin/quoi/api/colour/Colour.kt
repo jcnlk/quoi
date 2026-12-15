@@ -223,97 +223,40 @@ interface Colour {
     }
 
     companion object {
-        @JvmField
         val TRANSPARENT: RGB = RGB(0, 0, 0, 0f)
-
-        @JvmField
         val WHITE: RGB = RGB(255, 255, 255, 1f)
-
-        @JvmField
         val BLACK: RGB = RGB(0, 0, 0, 1f)
-
-        @JvmField
         val RED = RGB(255, 0, 0)
-
-        @JvmField
         val BLUE = RGB(0, 0, 255)
-
-        @JvmField
         val GREEN = RGB(0, 255, 0)
-
-        @JvmField
         val YELLOW: RGB = RGB(255, 255, 0)
-
-        @JvmField
         val CYAN: RGB = RGB(0, 255, 255)
-
-        @JvmField
         val MAGENTA: RGB = RGB(255, 0, 255)
-
-        @JvmField
         val ORANGE: RGB = RGB(255, 165, 0)
-
-        @JvmField
         val PURPLE: RGB = RGB(128, 0, 128)
-
-        @JvmField
         val GREY: RGB = RGB(128, 128, 128)
-
-        @JvmField
         val PINK: RGB = RGB(242, 127, 165)
-
-        @JvmField
         val LIME: RGB = RGB(50, 205, 50)
-
-        @JvmField
         val BROWN: RGB = RGB(102, 76, 51)
 
-        @JvmField
         val RAINBOW: Colour = colour {
             val hue = ((System.nanoTime() * 1e-9 * rainbowSpeed) % 1.0).toFloat()
             (JavaColour.HSBtoRGB(hue, 1f, 1f) and 0x00FFFFFF) or (0xFF shl 24)
         }
 
-        @JvmField
         val MINECRAFT_DARK_BLUE = RGB(0, 0, 170)
-
-        @JvmField
         val MINECRAFT_DARK_GREEN = RGB(0, 170, 0)
-
-        @JvmField
         val MINECRAFT_DARK_AQUA = RGB(0, 170, 170)
-
-        @JvmField
         val MINECRAFT_DARK_RED = RGB(170, 0, 0)
-
-        @JvmField
         val MINECRAFT_DARK_PURPLE = RGB(170, 0, 170)
-
-        @JvmField
         val MINECRAFT_GOLD = RGB(255, 170, 0)
-
-        @JvmField
         val MINECRAFT_GRAY = RGB(170, 170, 170)
-
-        @JvmField
         val MINECRAFT_DARK_GRAY = RGB(85, 85, 85)
-
-        @JvmField
         val MINECRAFT_BLUE = RGB(85, 85, 255)
-
-        @JvmField
         val MINECRAFT_GREEN = RGB(85, 255, 85)
-
-        @JvmField
         val MINECRAFT_AQUA = RGB(85, 255, 255)
-
-        @JvmField
         val MINECRAFT_RED = RGB(255, 85, 85)
-
-        @JvmField
         val MINECRAFT_LIGHT_PURPLE = RGB(255, 85, 255)
-
-        @JvmField
         val MINECRAFT_YELLOW = RGB(255, 255, 85)
     }
 }
