@@ -8,3 +8,4 @@ run/
 /.devauth/*
 !/.devauth/config.toml
 *.log
+versions/*/logs/
