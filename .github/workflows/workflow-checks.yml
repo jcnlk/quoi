@@ -28,9 +28,9 @@ jobs:
           persist-credentials: false
 
       - name: Lint GitHub Workflows
-        uses: docker://rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+        uses: raven-actions/actionlint@b2c081142d48083ced1b35912160cab58b91b816 # v2.3.0
         with:
-          args: -color
+          flags: -color
 
       - name: Audit GitHub Workflow Security
         uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2

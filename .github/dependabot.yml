@@ -1,5 +1,5 @@
-# Dependabot handles Gradle dependencies/plugins/wrapper and standard GitHub Actions.
-# Renovate handles multi-version Kotlin/Fabric/Mod Menu properties, docker:// actions, and the Renovate validator; see renovate.json.
+# Dependabot handles Gradle dependencies/plugins/wrapper and all GitHub Actions.
+# Renovate handles multi-version Kotlin/Fabric/Mod Menu properties and the Renovate validator; see renovate.json.
 version: 2
 updates:
   - package-ecosystem: "gradle"

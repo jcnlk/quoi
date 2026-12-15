@@ -1,9 +1,9 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", "helpers:pinGitHubActionDigests", ":semanticCommits"],
+  "extends": ["config:recommended", ":semanticCommits"],
   "forkProcessing": "enabled",
   "baseBranchPatterns": ["multiversion"],
-  "enabledManagers": ["github-actions", "custom.regex"],
+  "enabledManagers": ["custom.regex"],
   "schedule": ["* 0-11 * * 1"],
   "prConcurrentLimit": 5,
   "prHourlyLimit": 2,
@@ -34,17 +34,6 @@
     }
   ],
   "packageRules": [
-    {
-      "description": "Standard GitHub Actions are managed by Dependabot",
-      "matchManagers": ["github-actions"],
-      "enabled": false
-    },
-    {
-      "description": "Dependabot does not support docker:// GitHub Actions references",
-      "matchManagers": ["github-actions"],
-      "matchDatasources": ["docker"],
-      "enabled": true
-    },
     {
       "description": "Review the Kotlin compiler and Fabric Kotlin runtime together",
       "matchPackageNames": ["org.jetbrains.kotlin:kotlin-gradle-plugin", "net.fabricmc:fabric-language-kotlin"],
