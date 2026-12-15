@@ -3,7 +3,7 @@
   "extends": ["config:recommended", "helpers:pinGitHubActionDigests", ":semanticCommits"],
   "forkProcessing": "enabled",
   "baseBranchPatterns": ["multiversion"],
-  "enabledManagers": ["gradle", "github-actions", "custom.regex"],
+  "enabledManagers": ["github-actions", "custom.regex"],
   "schedule": ["* 0-11 * * 1"],
   "prConcurrentLimit": 5,
   "prHourlyLimit": 2,
@@ -35,29 +35,15 @@
   ],
   "packageRules": [
     {
-      "description": "Resolve the Stonecutter plugin and its release timestamps from the Gradle Plugin Portal",
-      "matchDatasources": ["maven"],
-      "matchPackageNames": ["dev.kikugie.stonecutter:dev.kikugie.stonecutter.gradle.plugin"],
-      "registryUrls": ["https://plugins.gradle.org/m2/"]
-    },
-    {
-      "description": "Annotated properties are owned by the custom manager",
-      "matchManagers": ["gradle"],
-      "matchFileNames": ["gradle.properties", "versions/**/gradle.properties"],
+      "description": "Standard GitHub Actions are managed by Dependabot",
+      "matchManagers": ["github-actions"],
       "enabled": false
     },
     {
-      "description": "Group routine GitHub Actions updates",
+      "description": "Dependabot does not support docker:// GitHub Actions references",
       "matchManagers": ["github-actions"],
-      "matchUpdateTypes": ["minor", "patch", "pin", "pinDigest", "digest"],
-      "groupName": "CI actions"
-    },
-    {
-      "description": "Group routine Gradle and library updates",
-      "matchManagers": ["gradle", "custom.regex"],
-      "matchDatasources": ["maven"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "Gradle dependencies"
+      "matchDatasources": ["docker"],
+      "enabled": true
     },
     {
       "description": "Review the Kotlin compiler and Fabric Kotlin runtime together",
@@ -66,23 +52,13 @@
       "separateMajorMinor": false
     },
     {
-      "description": "Minecraft ports and the Minecraft-provided native ABI need manual changes",
-      "matchPackageNames": ["com.mojang:minecraft", "org.lwjgl:*"],
-      "enabled": false
-    },
-    {
       "description": "Fabric Loom updates are managed manually",
-      "matchPackageNames": ["net.fabricmc:fabric-loom", "net.fabricmc.fabric-loom:net.fabricmc.fabric-loom.gradle.plugin"],
+      "matchPackageNames": ["net.fabricmc:fabric-loom"],
       "enabled": false
     },
     {
       "description": "Fabric Loader updates are managed manually",
       "matchPackageNames": ["net.fabricmc:fabric-loader"],
-      "enabled": false
-    },
-    {
-      "description": "Keep the Java toolchain on the version required by these Minecraft targets",
-      "matchDatasources": ["java-version"],
       "enabled": false
     },
     {
@@ -120,13 +96,6 @@
       "matchPackageNames": ["com.terraformersmc:modmenu"],
       "matchFileNames": ["versions/26.4/gradle.properties"],
       "allowedVersions": "/^22\\./"
-    },
-    {
-      "description": "The Renovate validator currently requires Node 24",
-      "matchManagers": ["github-actions"],
-      "matchFileNames": [".github/workflows/renovate-validation.yml"],
-      "matchPackageNames": ["node"],
-      "allowedVersions": "/^24(?:\\.|$)/"
     }
   ]
 }

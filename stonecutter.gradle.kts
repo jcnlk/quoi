@@ -1,7 +1,7 @@
 plugins {
     id("dev.kikugie.stonecutter")
     kotlin("jvm") apply false
-    id("com.diffplug.spotless") version "8.12.0"
+    alias(libs.plugins.spotless)
 }
 
 stonecutter active "26.2" /* [SC] DO NOT EDIT */
@@ -10,7 +10,7 @@ repositories {
     mavenCentral()
 }
 
-val ktlintVersion = providers.gradleProperty("ktlint_version").get()
+val ktlintVersion = libs.versions.ktlint.get()
 
 spotless {
     lineEndings = com.diffplug.spotless.LineEnding.UNIX
@@ -48,6 +48,7 @@ spotless {
                 exclude("build/**", "versions/**", ".gradle/**")
             },
             fileTree(".github") { include("**/*.yml", "**/*.yaml") },
+            fileTree("gradle") { include("*.versions.toml") },
             fileTree("src") { include("**/*.json") },
         )
         trimTrailingWhitespace()

@@ -37,7 +37,7 @@ ktlint_standard_multiline-if-else = disabled
 ktlint_standard_function-expression-body = disabled
 ktlint_standard_blank-line-between-when-conditions = disabled
 
-[*.{json,md,xml,yaml,yml}]
+[*.{json,md,toml,xml,yaml,yml}]
 indent_size = 2
 
 [*.md]

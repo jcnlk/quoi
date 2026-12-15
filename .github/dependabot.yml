@@ -1,4 +1,5 @@
-# Renovate handles every other dependency; see renovate.json.
+# Dependabot handles Gradle dependencies/plugins/wrapper and standard GitHub Actions.
+# Renovate handles multi-version Kotlin/Fabric/Mod Menu properties, docker:// actions, and the Renovate validator; see renovate.json.
 version: 2
 updates:
   - package-ecosystem: "gradle"
@@ -9,10 +10,48 @@ updates:
       day: "monday"
     cooldown:
       default-days: 3
-    allow:
-      - dependency-name: "gradle-wrapper"
     labels:
       - "dependencies"
     commit-message:
       prefix: "chore"
       include: "scope"
+    groups:
+      gradle-dependencies:
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "gradle-wrapper"
+        update-types:
+          - "minor"
+          - "patch"
+    ignore:
+      - dependency-name: "com.mojang:minecraft"
+      - dependency-name: "org.lwjgl:*"
+      - dependency-name: "net.fabricmc:fabric-loom"
+      - dependency-name: "net.fabricmc.fabric-loom:*"
+      - dependency-name: "net.fabricmc:fabric-loader"
+      - dependency-name: "net.fabricmc:fabric-language-kotlin"
+      - dependency-name: "net.fabricmc.fabric-api:fabric-api"
+      - dependency-name: "com.terraformersmc:modmenu"
+      - dependency-name: "org.jetbrains.kotlin:*"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "multiversion"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    cooldown:
+      default-days: 3
+    labels:
+      - "dependencies"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+    groups:
+      ci-actions:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
