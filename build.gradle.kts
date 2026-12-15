@@ -176,7 +176,7 @@ tasks {
         inputs.property("stonecutterUsesSharedSources", usesSharedSources)
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_25)
-            freeCompilerArgs.add("-Xlambdas=class")
+            freeCompilerArgs.addAll("-Xlambdas=class", "-Wextra")
         }
     }
 
