@@ -1,6 +1,5 @@
 package quoi.module.impl.render
 
-import kotlin.math.abs
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext
 import net.minecraft.client.renderer.blockentity.BeaconRenderer
 import net.minecraft.core.BlockPos
@@ -19,6 +18,7 @@ import quoi.utils.ChatUtils.modMessage
 import quoi.utils.StringUtils.toFixed
 import quoi.utils.render.drawStyledBox
 import quoi.utils.render.drawText
+import kotlin.math.abs
 
 object Waypoints : Module(
     "Waypoints",
@@ -130,19 +130,15 @@ object Waypoints : Module(
         waypoints += Waypoint(name.ifBlank { "Waypoint" }, BlockPos(x, y, z), expiresAt, type)
     }
 
-    private data class Waypoint(
-        val name: String,
-        val pos: BlockPos,
-        val expiresAt: Long,
-        val type: WaypointType
-    ) {
+    private data class Waypoint(val name: String, val pos: BlockPos, val expiresAt: Long, val type: WaypointType) {
         val center: Vec3 get() = Vec3.atCenterOf(pos)
         val colour: Colour get() = type.colour
         val clearOnArrive: Boolean get() = type.clearOnArrive
     }
 
     enum class WaypointType {
-        PARTY, ALL;
+        PARTY,
+        ALL;
 
         val colour: Colour
             get() = when (this) {

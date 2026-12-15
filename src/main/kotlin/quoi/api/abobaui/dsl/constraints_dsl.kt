@@ -29,11 +29,9 @@ inline var Constraint.pixels: Float
         (this as? Pixel)?.pixels = value
     }
 
-fun Constraint.coerceAtMost(maximum: Constraint): Constraint.Measurement =
-    Coercing(this, maximum, true)
+fun Constraint.coerceAtMost(maximum: Constraint): Constraint.Measurement = Coercing(this, maximum, true)
 
-fun Constraint.coerceAtLeast(minimum: Constraint): Constraint.Measurement =
-    Coercing(this, minimum, false)
+fun Constraint.coerceAtLeast(minimum: Constraint): Constraint.Measurement = Coercing(this, minimum, false)
 
 fun Constraint.coerceIn(minimum: Constraint, maximum: Constraint): Constraint.Measurement =
     this.coerceAtLeast(minimum).coerceAtMost(maximum)
@@ -59,18 +57,12 @@ inline val Constraint.Position.alignOpposite: Alignment.Opposite
 /**
  * Shortened version of [Positions], for a much more appealing look.
  */
-fun at(
-    x: Constraint.Position = Undefined,
-    y: Constraint.Position = Undefined,
-) = Positions(x, y)
+fun at(x: Constraint.Position = Undefined, y: Constraint.Position = Undefined,) = Positions(x, y)
 
 /**
  * Creates a [Constraints] instance, where x and y are [Undefined].
  */
-fun size(
-    w: Constraint.Size = Undefined,
-    h: Constraint.Size = Undefined,
-) = Sizes(w, h)
+fun size(w: Constraint.Size = Undefined, h: Constraint.Size = Undefined,) = Sizes(w, h)
 
 /**
  * Literally just [Constraints].
@@ -124,12 +116,10 @@ fun bounds(
  */
 operator fun Constraint.plus(other: Constraint) = Additive(this, other)
 
-
 /**
  * Adds one constraint to another to create a [Subtractive] constraint
  */
 operator fun Constraint.minus(other: Constraint) = Subtractive(this, other)
-
 
 /**
  * Adds one constraint to another to create a [Multiplicative] constraint

@@ -117,7 +117,8 @@ class KeybindComponent(name: String, override val default: Keybinding = Keybindi
 
     private fun isAllowed(key: InputConstants.Key) = includesOnly?.contains(key) ?: (key !in excludes)
 
-    override fun ElementScope<*>.draw(asSub: Boolean): ElementScope<*> = row(size(w = Copying)) { // todo redesign
+    override fun ElementScope<*>.draw(asSub: Boolean): ElementScope<*> = row(size(w = Copying)) {
+        // todo redesign
         text(
             string = name,
             size = theme.textSize,

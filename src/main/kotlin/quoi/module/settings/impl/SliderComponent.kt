@@ -1,5 +1,7 @@
 package quoi.module.settings.impl
 
+import com.google.gson.JsonElement
+import com.google.gson.JsonPrimitive
 import quoi.api.abobaui.constraints.impl.measurements.Undefined
 import quoi.api.abobaui.constraints.impl.size.Copying
 import quoi.api.abobaui.dsl.*
@@ -8,13 +10,11 @@ import quoi.api.abobaui.elements.impl.Text.Companion.string
 import quoi.module.settings.Saving
 import quoi.module.settings.UIComponent
 import quoi.utils.ThemeManager.theme
+import quoi.utils.clean
 import quoi.utils.round
 import quoi.utils.ui.elements.numberInput
 import quoi.utils.ui.elements.slider
 import quoi.utils.ui.watch
-import com.google.gson.JsonElement
-import com.google.gson.JsonPrimitive
-import quoi.utils.clean
 import kotlin.math.floor
 import kotlin.math.round
 
@@ -27,7 +27,8 @@ class SliderComponent<E>(
     val increment: Number = 1,
     desc: String = "",
     val unit: String = "",
-) : UIComponent<E>(name, desc), Saving where E : Number, E : Comparable<E> {
+) : UIComponent<E>(name, desc),
+    Saving where E : Number, E : Comparable<E> {
 
     override var value: E = default
     private var hidden = false
@@ -91,7 +92,6 @@ class SliderComponent<E>(
     }
 
     override fun ElementScope<*>.draw(asSub: Boolean): ElementScope<*> = column(size(Copying), gap = 5.px) {
-
         row(size(w = Copying), gap = 3.px) {
             text(
                 string = name + if (asSub) ":" else "",

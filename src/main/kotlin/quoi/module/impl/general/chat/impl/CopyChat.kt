@@ -7,8 +7,8 @@ import net.minecraft.network.chat.HoverEvent
 import net.minecraft.network.chat.Style
 import quoi.api.events.GuiEvent
 import quoi.api.events.core.on
-import quoi.api.input.Keyboard
 import quoi.api.input.Keybinds
+import quoi.api.input.Keyboard
 import quoi.module.impl.general.chat.Chat
 import quoi.module.settings.group.ToggleableGroup
 import quoi.utils.ChatUtils
@@ -47,7 +47,7 @@ object CopyChat : ToggleableGroup(
             val dy = mc.gui.hud.chat.toChatLineMY(my)
             val idx = mc.gui.hud.chat.getMessageLineIdx(dx, dy)
             if (idx !in mc.gui.hud.chat.trimmedMessages.indices) return@on
-            if (idx == 0 && dy !in 0.0..1.0 || dx >= ChatComponent.getWidth(mc.options.chatWidth().get())
+            if ((idx == 0 && dy !in 0.0..1.0) || dx >= ChatComponent.getWidth(mc.options.chatWidth().get())
                     .plus(10)
             ) return@on
 

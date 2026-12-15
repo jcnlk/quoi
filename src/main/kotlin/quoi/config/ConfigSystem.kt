@@ -1,8 +1,5 @@
 package quoi.config
 
-import quoi.api.customtriggers.triggers.Trigger
-import quoi.api.customtriggers.actions.TriggerAction
-import quoi.api.customtriggers.conditions.TriggerCondition
 import com.google.gson.*
 import com.google.gson.internal.Streams
 import com.google.gson.reflect.TypeToken
@@ -12,8 +9,11 @@ import net.minecraft.core.BlockPos
 import net.minecraft.world.phys.Vec3
 import quoi.QuoiMod.logger
 import quoi.api.autoroutes.RouteAwait
-import quoi.api.autoroutes.RouteRegistry
 import quoi.api.autoroutes.RouteNode
+import quoi.api.autoroutes.RouteRegistry
+import quoi.api.customtriggers.actions.TriggerAction
+import quoi.api.customtriggers.conditions.TriggerCondition
+import quoi.api.customtriggers.triggers.Trigger
 import quoi.utils.ChatUtils
 import quoi.utils.ChatUtils.modMessage
 import java.io.File
@@ -39,7 +39,7 @@ object ConfigSystem {
         .registerTypeAdapterFactory(typeAdapter<TriggerAction>())
         .registerTypeAdapterFactory(typeAdapter<TriggerCondition>())
         .registerTypeAdapterFactory(typeAdapter<Trigger>())
-        .registerTypeAdapterFactory(routeNodeAdapter<RouteNode>(RouteRegistry._nodeTypes))
+        .registerTypeAdapterFactory(routeNodeAdapter<RouteNode>(RouteRegistry.registeredNodeTypes))
         .registerTypeAdapterFactory(routeNodeAdapter<RouteAwait>(RouteRegistry.awaitTypes))
         .setPrettyPrinting()
         .create()
@@ -248,9 +248,7 @@ interface TypeNamed
 @Retention(AnnotationRetention.RUNTIME)
 annotation class TypeName(val value: String)
 
-inline fun <reified T> typeAdapter(
-    discriminator: String = "type"
-): TypeAdapterFactory where T : Any, T : TypeNamed {
+inline fun <reified T> typeAdapter(discriminator: String = "type"): TypeAdapterFactory where T : Any, T : TypeNamed {
     if (!T::class.isSealed) {
         return object : TypeAdapterFactory {
             override fun <R> create(gson: Gson, type: TypeToken<R>): TypeAdapter<R>? = null
@@ -308,11 +306,7 @@ val TypeNamed.typeName: String
     get() = this::class.java.getAnnotation(TypeName::class.java)?.value
         ?: error("class ${this::class.simpleName} must be annotated with @TypeName")
 
-
-inline fun <reified T : TypeNamed> routeNodeAdapter(
-    subclasses: List<KClass<out T>>
-): TypeAdapterFactory {
-
+inline fun <reified T : TypeNamed> routeNodeAdapter(subclasses: List<KClass<out T>>): TypeAdapterFactory {
     val subtypesByName = subclasses.associate { subclass ->
         val typeName = subclass.findAnnotation<TypeName>()?.value ?: error("No @TypeName")
         typeName to subclass.java
@@ -350,8 +344,9 @@ inline fun <reified T : TypeNamed> routeNodeAdapter(
     }
 }
 
-
-class Vec3Adapter : JsonSerializer<Vec3>, JsonDeserializer<Vec3> {
+class Vec3Adapter :
+    JsonSerializer<Vec3>,
+    JsonDeserializer<Vec3> {
 
     override fun serialize(src: Vec3?, typeOfSrc: Type?, context: JsonSerializationContext?): JsonElement {
         if (src == null) return JsonNull.INSTANCE
@@ -374,7 +369,9 @@ class Vec3Adapter : JsonSerializer<Vec3>, JsonDeserializer<Vec3> {
     }
 }
 
-class BlockPosAdapter : JsonSerializer<BlockPos>, JsonDeserializer<BlockPos> {
+class BlockPosAdapter :
+    JsonSerializer<BlockPos>,
+    JsonDeserializer<BlockPos> {
 
     override fun serialize(src: BlockPos?, typeOfSrc: Type?, context: JsonSerializationContext?): JsonElement {
         if (src == null) return JsonNull.INSTANCE

@@ -26,7 +26,8 @@ abstract class RouteNode(
     var unsneak: Boolean? = null,
     var awaits: MutableList<RouteAwait>? = null,
     var chain: RouteChain? = null
-) : TypeNamed, Shortcuts {
+) : TypeNamed,
+    Shortcuts {
 
     @Transient
     lateinit var pos: Vec3
@@ -41,11 +42,9 @@ abstract class RouteNode(
         triggered = false
     }
 
-    fun inside(pos: MutableVec3): Boolean =
-        pos.inside(aabb)
+    fun inside(pos: MutableVec3): Boolean = pos.inside(aabb)
 
-    fun inside(): Boolean =
-        player.boundingBox.intersects(aabb)
+    fun inside(): Boolean = player.boundingBox.intersects(aabb)
 
     abstract val colour: Colour
     abstract fun execute(pos: MutableVec3, onMissingItem: ((String) -> Unit)? = null): Boolean
@@ -63,8 +62,12 @@ abstract class RouteNode(
         val (x, y, z) = pos
         val r = radius ?: 0.5f
         aabb = AABB(
-            x - r, y, z - r,
-            x + r, y + (height ?: 0.1f), z + r
+            x - r,
+            y,
+            z - r,
+            x + r,
+            y + (height ?: 0.1f),
+            z + r
         )
     }
 

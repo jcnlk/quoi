@@ -1,9 +1,9 @@
 package quoi.api.customtriggers
 
+import quoi.api.customtriggers.actions.ContainerTaskAction
+import quoi.api.customtriggers.actions.DelayAction
 import quoi.api.customtriggers.actions.TriggerAction
 import quoi.api.customtriggers.conditions.TriggerCondition
-import quoi.api.customtriggers.actions.DelayAction
-import quoi.api.customtriggers.actions.ContainerTaskAction
 import quoi.utils.DualTime
 import quoi.utils.skyblock.player.container.task.ContainerTask
 import quoi.utils.skyblock.player.container.task.ContainerTaskResult
@@ -69,11 +69,13 @@ class TriggerEngine(
                 onRun(trigger)
                 resume(trigger, trigger.actions.toList(), 0, local, started)
                 when (context) {
-                    is TriggerContext.Chat if local is TriggerContext.Chat -> context.cancelled =
-                        context.cancelled || local.cancelled
+                    is TriggerContext.Chat if local is TriggerContext.Chat ->
+                        context.cancelled =
+                            context.cancelled || local.cancelled
 
-                    is TriggerContext.Command if local is TriggerContext.Command -> context.cancelled =
-                        context.cancelled || local.cancelled
+                    is TriggerContext.Command if local is TriggerContext.Command ->
+                        context.cancelled =
+                            context.cancelled || local.cancelled
 
                     else -> {}
                 }
@@ -93,8 +95,11 @@ class TriggerEngine(
     }
 
     private fun resume(
-        trigger: TriggerRule, actions: List<TriggerAction>, nextIndex: Int,
-        context: TriggerContext, started: Long
+        trigger: TriggerRule,
+        actions: List<TriggerAction>,
+        nextIndex: Int,
+        context: TriggerContext,
+        started: Long
     ) {
         for (index in nextIndex until actions.size) {
             if (!isActive() || generation != started || !trigger.enabled) return
@@ -137,11 +142,10 @@ class TriggerEngine(
         val current = triggers()
 
         // Cancel queued work if the rule was removed or its action order changed.
-        fun valid(queued: PendingSequence): Boolean =
-            queued.trigger.enabled &&
-                current.any { it === queued.trigger } &&
-                queued.trigger.actions.size == queued.actions.size &&
-                queued.actions.indices.all { queued.trigger.actions[it] === queued.actions[it] }
+        fun valid(queued: PendingSequence): Boolean = queued.trigger.enabled &&
+            current.any { it === queued.trigger } &&
+            queued.trigger.actions.size == queued.actions.size &&
+            queued.actions.indices.all { queued.trigger.actions[it] === queued.actions[it] }
         discard(pending.filterNot(::valid))
         val due = pending.filter { queued ->
             queued.task?.let { !server && it.completed }

@@ -57,18 +57,29 @@ inline fun ElementScope<*>.onMouseMove(crossinline block: (Mouse.Moved) -> Unit)
 }
 
 inline fun ElementScope<*>.onMouseEnter(crossinline block: () -> Unit) {
-    element.registerEvent(Mouse.Entered) { block(); false }
+    element.registerEvent(Mouse.Entered) {
+        block()
+        false
+    }
 }
 
 inline fun ElementScope<*>.onMouseExit(crossinline block: () -> Unit) {
-    element.registerEvent(Mouse.Exited) { block(); false }
+    element.registerEvent(Mouse.Exited) {
+        block()
+        false
+    }
 }
 
 inline fun ElementScope<*>.onMouseEnterExit(crossinline block: () -> Unit) {
-    element.registerEvent(Mouse.Entered) { block(); false }
-    element.registerEvent(Mouse.Exited) { block(); false }
+    element.registerEvent(Mouse.Entered) {
+        block()
+        false
+    }
+    element.registerEvent(Mouse.Exited) {
+        block()
+        false
+    }
 }
-
 
 //-----------------//
 // Keyboard events //
@@ -107,8 +118,14 @@ inline fun ElementScope<*>.onFocusLost(crossinline block: (Focus.Lost) -> Unit) 
 }
 
 inline fun ElementScope<*>.onFocusChanged(crossinline block: () -> Unit) {
-    element.registerEvent(Focus.Gained) { block(); false }
-    element.registerEvent(Focus.Lost) { block(); false }
+    element.registerEvent(Focus.Gained) {
+        block()
+        false
+    }
+    element.registerEvent(Focus.Lost) {
+        block()
+        false
+    }
 }
 
 inline fun <E : AbobaEvent> Element.registerEventUnit(event: E, crossinline block: (E) -> Unit) {

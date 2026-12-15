@@ -14,9 +14,8 @@ import quoi.api.abobaui.elements.ElementScope
 import quoi.api.abobaui.elements.impl.Group
 import quoi.api.abobaui.elements.impl.Scrollable
 import quoi.api.abobaui.elements.impl.Scrollable.Companion.scroll
-import quoi.api.abobaui.elements.impl.Text.Companion.string
 import quoi.api.abobaui.elements.impl.Text.Companion.maxWidth
-import quoi.api.abobaui.elements.impl.TextInput.Companion.maxWidth as inputMaxWidth
+import quoi.api.abobaui.elements.impl.Text.Companion.string
 import quoi.api.abobaui.elements.impl.TextInput
 import quoi.api.animations.Animation
 import quoi.module.impl.render.clickgui.ClickGui.description
@@ -28,6 +27,7 @@ import quoi.utils.ui.elements.suggestionInput
 import quoi.utils.ui.elements.themedInput
 import quoi.utils.ui.rendering.UIRenderer
 import quoi.utils.ui.watch
+import quoi.api.abobaui.elements.impl.TextInput.Companion.maxWidth as inputMaxWidth
 
 /**
  * An editable list of strings.
@@ -52,7 +52,8 @@ class StringListComponent<T : MutableCollection<String>>(
     val visibleRows: Int = 6,
     val defaults: Collection<String> = emptyList(),
     collapsible: Boolean = true,
-) : UIComponent<T>(name, desc), Saving {
+) : UIComponent<T>(name, desc),
+    Saving {
 
     private val initialContents = default.toList()
     private val editor = CollapsibleEditor(name, collapsible)

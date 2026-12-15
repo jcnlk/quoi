@@ -21,10 +21,7 @@ abstract class PlayerEvent {
     }
 
     abstract class UseBlock {
-        class Post(
-            val hand: InteractionHand,
-            val hitResult: BlockHitResult,
-            val interactionResult: InteractionResult
-        ) : Event()
+        class Post(val hand: InteractionHand, val hitResult: BlockHitResult, val interactionResult: InteractionResult) :
+            Event()
     }
 }

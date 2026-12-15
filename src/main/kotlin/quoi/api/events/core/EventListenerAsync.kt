@@ -17,13 +17,11 @@ class ListenerInactiveException(listener: EventListener) :
 /**
  * prevents suspended code from executing after [EventListener.running] is set to false
  */
-private class ActiveStateInterceptor(
-    private val cont: ContinuationInterceptor?,
-    private val listener: EventListener,
-) : AbstractCoroutineContextElement(ContinuationInterceptor), ContinuationInterceptor {
+private class ActiveStateInterceptor(private val cont: ContinuationInterceptor?, private val listener: EventListener,) :
+    AbstractCoroutineContextElement(ContinuationInterceptor),
+    ContinuationInterceptor {
 
     override fun <T> interceptContinuation(continuation: Continuation<T>): Continuation<T> {
-
         val cont = cont?.interceptContinuation(continuation) ?: continuation
 
         return object : Continuation<T> {
@@ -67,7 +65,6 @@ val EventListener.asyncScope: CoroutineScope
 fun EventListener.removeAsyncScope() {
     asyncScopes.remove(this)?.cancel(ListenerInactiveException(this))
 }
-
 
 /**
  * asynccronouseaelye subscribes to [Event]

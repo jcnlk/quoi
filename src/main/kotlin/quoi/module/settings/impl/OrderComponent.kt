@@ -39,11 +39,15 @@ class OrderComponent<T>(
     desc: String = "",
     collapsible: Boolean = true,
     private val displayString: ((T) -> String)? = null,
-) : UIComponent<OrderComponent<T>>(name, desc), Saving, Iterable<T> {
+) : UIComponent<OrderComponent<T>>(name, desc),
+    Saving,
+    Iterable<T> {
 
     init {
         require(defaultOrder.isNotEmpty()) { "order component must have at least one entry" }
-        require(defaultOrder.distinctBy(::nameOf).size == defaultOrder.size) { "order component entries must have unique names" }
+        require(defaultOrder.distinctBy(::nameOf).size == defaultOrder.size) {
+            "order component entries must have unique names"
+        }
     }
 
     override val default: OrderComponent<T> = this
@@ -103,11 +107,10 @@ class OrderComponent<T>(
         entries.addAll(defaults.filter { it !in known })
     }
 
-    fun nameOf(item: T): String =
-        displayString?.invoke(item) ?: if (item is Enum<*>) item.name.replace(
-            Regex("(?<=[a-z])(?=[A-Z])"),
-            " "
-        ) else item.toString()
+    fun nameOf(item: T): String = displayString?.invoke(item) ?: if (item is Enum<*>) item.name.replace(
+        Regex("(?<=[a-z])(?=[A-Z])"),
+        " "
+    ) else item.toString()
 
     override fun reset() {
         entries.clear()
@@ -144,7 +147,11 @@ class OrderComponent<T>(
             entries.indices.forEach { slot ->
                 block(
                     size(w = Copying, h = rowHeight),
-                    colour = colour { if (slot == dragging) theme.primaryContainer.rgb else theme.surfaceContainerHighest.rgb },
+                    colour = colour {
+                        if (slot ==
+                            dragging
+                        ) theme.primaryContainer.rgb else theme.surfaceContainerHighest.rgb
+                    },
                     radius = if (asSub) 4.radius() else 5.radius()
                 ) {
                     outline(colour { if (slot == dragging) theme.primary.rgb else theme.outline.rgb }, thickness = 2.px)
@@ -153,7 +160,11 @@ class OrderComponent<T>(
                     text(
                         string = "${slot + 1}.",
                         size = theme.textSize,
-                        colour = colour { if (slot == dragging) theme.onPrimaryContainer.rgb else theme.onSurfaceVariant.rgb },
+                        colour = colour {
+                            if (slot ==
+                                dragging
+                            ) theme.onPrimaryContainer.rgb else theme.onSurfaceVariant.rgb
+                        },
                         pos = at(x = 6.px, y = Centre)
                     )
 

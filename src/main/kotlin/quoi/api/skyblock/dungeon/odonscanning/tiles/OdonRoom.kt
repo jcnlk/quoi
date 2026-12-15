@@ -14,8 +14,8 @@ import quoi.api.events.DungeonEvent
 import quoi.api.skyblock.dungeon.odonscanning.MapRenderer
 import quoi.api.skyblock.dungeon.odonscanning.ScanUtils
 import quoi.api.vec.MutableVec3
-import quoi.module.impl.dungeon.DungeonMap
 import quoi.api.vec.Vec2i
+import quoi.module.impl.dungeon.DungeonMap
 import quoi.utils.equalsOneOf
 import quoi.utils.mutable
 import quoi.utils.rotateAroundNorth
@@ -34,7 +34,7 @@ class OdonRoom(
     val ready get() = identified && rotation != Rotations.NONE && highestBlock != null
 
     var secretsFound: Int? = null
-        get() = if (data.state == RoomState.GREEN || identified && data.secrets == 0) data.secrets else field
+        get() = if (data.state == RoomState.GREEN || (identified && data.secrets == 0)) data.secrets else field
         set(value) {
             if (field == value) return
             field = value
@@ -85,7 +85,6 @@ class OdonRoom(
             else -> Colour.MINECRAFT_GRAY
         }
 
-
     fun updateState(col: Int, roomColour: Int = 0) {
         if (col == 0) return
         if (data.state == RoomState.GREEN && data.name == "Golden Oasis") return
@@ -127,12 +126,16 @@ data class RoomTile(val x: Int, val z: Int, val core: Int = 0) {
             val gridZ = (z + 185) shr 5
             return Vec2i(gridX * 20, gridZ * 20)
         }
-
 }
 
 data class RoomData(
-    val name: String, val type: RoomType, val cores: List<Int>,
-    val crypts: Int, val secrets: Int, val trappedChests: Int, var state: RoomState = RoomState.UNDISCOVERED,
+    val name: String,
+    val type: RoomType,
+    val cores: List<Int>,
+    val crypts: Int,
+    val secrets: Int,
+    val trappedChests: Int,
+    var state: RoomState = RoomState.UNDISCOVERED,
     val shape: String = "1x1",
 ) {
     val colour: Colour

@@ -2,8 +2,8 @@
 
 package quoi.api.colour
 
-import java.awt.Color as JavaColour
 import kotlin.math.roundToInt
+import java.awt.Color as JavaColour
 
 inline val Int.red
     get() = this shr 16 and 0xFF
@@ -52,15 +52,17 @@ inline fun Colour.HSB.copy(
  * Compacts 4 integers representing red, green, blue and alpha into a single integer
  */
 fun getRGBA(red: Int, green: Int, blue: Int, alpha: Int): Int {
-    return ((alpha shl 24) and 0xFF000000.toInt()) or ((red shl 16) and 0x00FF0000) or ((green shl 8) and 0x0000FF00) or (blue and 0x000000FF)
+    return ((alpha shl 24) and 0xFF000000.toInt()) or ((red shl 16) and 0x00FF0000) or ((green shl 8) and 0x0000FF00) or
+        (blue and 0x000000FF)
 }
-
 
 /**
  * Compacts 3 integers representing red, green, blue and an alpha value into a single integer
  */
 fun getRGBA(red: Int, green: Int, blue: Int, alpha: Float): Int {
-    return (((alpha * 255).roundToInt() shl 24) and 0xFF000000.toInt()) or ((red shl 16) and 0x00FF0000) or ((green shl 8) and 0x0000FF00) or (blue and 0x000000FF)
+    return (((alpha * 255).roundToInt() shl 24) and 0xFF000000.toInt()) or ((red shl 16) and 0x00FF0000) or
+        ((green shl 8) and 0x0000FF00) or
+        (blue and 0x000000FF)
 }
 
 /**
@@ -116,12 +118,7 @@ inline fun Colour.multiplyAlpha(factor: Float): Colour = withAlpha((alpha * fact
 /**
  * Multiples an integer representing a hexadecimal colour.
  */
-inline fun Int.multiply(
-    r: Float = 1f,
-    g: Float = 1f,
-    b: Float = 1f,
-    a: Float = 1f
-) = getRGBA(
+inline fun Int.multiply(r: Float = 1f, g: Float = 1f, b: Float = 1f, a: Float = 1f) = getRGBA(
     (red * r).roundToInt().coerceIn(0, 255),
     (green * g).roundToInt().coerceIn(0, 255),
     (blue * b).roundToInt().coerceIn(0, 255),

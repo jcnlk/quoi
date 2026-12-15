@@ -250,6 +250,7 @@ object AutoInvincibility : Module(
     }
 
     private enum class PhoenixSwapMethod {
-        RodSwap, PetMenu;
+        RodSwap,
+        PetMenu
     }
 }

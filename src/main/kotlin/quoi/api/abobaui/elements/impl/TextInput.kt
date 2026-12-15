@@ -76,7 +76,6 @@ class TextInput(
     override fun draw() {
         var offset = 0f
         if (ui.eventManager.focused == this) {
-
             offset = textOffset
             val time = System.currentTimeMillis()
 
@@ -284,8 +283,7 @@ class TextInput(
         return if (text.isEmpty()) textWidth(placeholder) else textWidth(getMasked(text))
     }
 
-    private fun getMasked(string: String): String =
-        if (censors) "•".repeat(string.length) else string
+    private fun getMasked(string: String): String = if (censors) "•".repeat(string.length) else string
 
     /**
      * Inserts a provided string into [text].
@@ -472,7 +470,6 @@ class TextInput(
                 visibleLength++
             }
             visibleText = if (isLonger) masked.substring(0, visibleLength) + "..." else null
-
         } else {
             visibleText = null
         }
@@ -500,7 +497,8 @@ class TextInput(
          */
         inline fun ElementScope<TextInput>.onTextChanged(crossinline block: (TextChanged) -> Unit) {
             element.registerEvent(TextChanged()) {
-                block(it); false
+                block(it)
+                false
             }
         }
 

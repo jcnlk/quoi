@@ -26,7 +26,10 @@ internal object TransmissionPredictor {
         val exact: Boolean = false
     ) {
         val fullCube =
-            boxes.any { it.minX == 0.0 && it.minY == 0.0 && it.minZ == 0.0 && it.maxX == 1.0 && it.maxY == 1.0 && it.maxZ == 1.0 }
+            boxes.any {
+                it.minX == 0.0 && it.minY == 0.0 && it.minZ == 0.0 && it.maxX == 1.0 && it.maxY == 1.0 &&
+                    it.maxZ == 1.0
+            }
     }
 
     private class LevelWorld(private val level: BlockGetter) {
@@ -37,14 +40,18 @@ internal object TransmissionPredictor {
         fun noCollision(body: AABB) = bodies.getOrPut(body) { free(body) }
 
         private fun free(body: AABB): Boolean {
-            for (x in floor(body.minX).toInt()..floor(body.maxX - 1e-7).toInt())
-                for (y in floor(body.minY).toInt() - 1..floor(body.maxY - 1e-7).toInt())
-                    for (z in floor(body.minZ).toInt()..floor(body.maxZ - 1e-7).toInt())
-                        for (b in cell(BlockPos(x, y, z)).boxes)
+            for (x in floor(body.minX).toInt()..floor(body.maxX - 1e-7).toInt()) {
+                for (y in floor(body.minY).toInt() - 1..floor(body.maxY - 1e-7).toInt()) {
+                    for (z in floor(body.minZ).toInt()..floor(body.maxZ - 1e-7).toInt()) {
+                        for (b in cell(BlockPos(x, y, z)).boxes) {
                             if (body.minX < x + b.maxX - 1e-7 && body.maxX > x + b.minX + 1e-7 &&
                                 body.minY < y + b.maxY - 1e-7 && body.maxY > y + b.minY + 1e-7 &&
                                 body.minZ < z + b.maxZ - 1e-7 && body.maxZ > z + b.minZ + 1e-7
                             ) return false
+                        }
+                    }
+                }
+            }
             return true
         }
     }
@@ -141,7 +148,8 @@ internal object TransmissionPredictor {
             boxes = shape.toAabbs(),
             passable = state.block in PASSABLE_BLOCKS || shape.isEmpty,
             bottomSlab = state.block is SlabBlock && state.getValue(SlabBlock.TYPE) == SlabType.BOTTOM,
-            landingShape = state.`is`(Blocks.CHEST) || state.`is`(Blocks.TRAPPED_CHEST) || state.`is`(Blocks.ENDER_CHEST) ||
+            landingShape =
+            state.`is`(Blocks.CHEST) || state.`is`(Blocks.TRAPPED_CHEST) || state.`is`(Blocks.ENDER_CHEST) ||
                 state.block is SlabBlock || state.`is`(Blocks.END_PORTAL_FRAME) || state.block is StairBlock,
             pane = state.`is`(Blocks.GLASS_PANE) || state.block is StainedGlassPaneBlock,
             bars = state.block is IronBarsBlock,
@@ -151,8 +159,8 @@ internal object TransmissionPredictor {
 
     private fun onlyPaneHeadCollision(body: AABB, cell: (BlockPos) -> CollisionCell): Boolean {
         var found = false
-        for (x in floor(body.minX).toInt()..floor(body.maxX).toInt())
-            for (y in floor(body.minY).toInt() - 1..floor(body.maxY).toInt())
+        for (x in floor(body.minX).toInt()..floor(body.maxX).toInt()) {
+            for (y in floor(body.minY).toInt() - 1..floor(body.maxY).toInt()) {
                 for (z in floor(body.minZ).toInt()..floor(body.maxZ).toInt()) {
                     val pos = BlockPos(x, y, z)
                     val block = cell(pos)
@@ -163,6 +171,8 @@ internal object TransmissionPredictor {
                         found = true
                     }
                 }
+            }
+        }
 
         return found
     }
@@ -199,7 +209,8 @@ internal object TransmissionPredictor {
                         d,
                         it.move(pos)
                     )
-                }) return true
+                }
+            ) return true
             if (tMaxX > 1.0 && tMaxY > 1.0 && tMaxZ > 1.0) return false
 
             when {

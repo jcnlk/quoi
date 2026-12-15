@@ -50,7 +50,6 @@ object Splits : Module( // todo section split info hud, task (terms, levers, dev
             var times = listOf<Long>()
             var tickTimes = listOf<Long>()
 
-
             if (!preview) operation {
                 if (splits.isEmpty()) return@operation false
                 val (t, tt) = SplitsManager.getAndUpdateSplitsTimes(splits)
@@ -96,7 +95,11 @@ object Splits : Module( // todo section split info hud, task (terms, levers, dev
                         string = "Boss Entry:",
                         supplier = { getTimeString(0, 1) },
                         labelColour = Colour.MINECRAFT_BLUE,
-                        valueColour = colour { if (colour.rgb == Colour.WHITE.rgb) Colour.MINECRAFT_BLUE.rgb else colour.rgb },
+                        valueColour = colour {
+                            if (colour.rgb ==
+                                Colour.WHITE.rgb
+                            ) Colour.MINECRAFT_BLUE.rgb else colour.rgb
+                        },
                         shadow = shadow,
                         font = font
                     )
@@ -114,7 +117,11 @@ object Splits : Module( // todo section split info hud, task (terms, levers, dev
                                         if (showTickTime) "$formatted §7(§a${(ticks / 20f).toFixed()}§7)" else formatted
                                     },
                                     labelColour = Colour.MINECRAFT_YELLOW,
-                                    valueColour = colour { if (colour.rgb == Colour.WHITE.rgb) Colour.MINECRAFT_YELLOW.rgb else colour.rgb },
+                                    valueColour = colour {
+                                        if (colour.rgb ==
+                                            Colour.WHITE.rgb
+                                        ) Colour.MINECRAFT_YELLOW.rgb else colour.rgb
+                                    },
                                     shadow = shadow,
                                     font = font
                                 ).apply {
@@ -133,7 +140,11 @@ object Splits : Module( // todo section split info hud, task (terms, levers, dev
                     string = "Boss Clear:",
                     supplier = { getTimeString(0, 2) },
                     labelColour = Colour.MINECRAFT_BLUE,
-                    valueColour = colour { if (colour.rgb == Colour.WHITE.rgb) Colour.MINECRAFT_BLUE.rgb else colour.rgb },
+                    valueColour = colour {
+                        if (colour.rgb ==
+                            Colour.WHITE.rgb
+                        ) Colour.MINECRAFT_BLUE.rgb else colour.rgb
+                    },
                     shadow = shadow,
                     font = font
                 ).apply {

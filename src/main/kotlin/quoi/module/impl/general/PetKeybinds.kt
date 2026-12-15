@@ -98,7 +98,11 @@ object PetKeybinds : Module(
         petCommand.sub("add") {
             val item = if (player.mainHandItem.skyblockId == "PET") player.mainHandItem else null
             val uuid = item?.skyblockUuid ?: return@sub modMessage("§cYou can only add pets to the pet list!")
-            if (petMap.size >= 9) return@sub modMessage("§cYou cannot add more than 9 pets to the list. Remove a pet using §e/petkeys remove §cor clear the list using §e/petkeys clear§c.")
+            if (petMap.size >=
+                9
+            ) return@sub modMessage(
+                "§cYou cannot add more than 9 pets to the list. Remove a pet using §e/petkeys remove §cor clear the list using §e/petkeys clear§c."
+            )
             if (uuid in petMap) return@sub modMessage("§cThis pet is already in the list!")
 
             val name = SkyblockPet.cleanName(item.hoverName.string)
@@ -109,7 +113,9 @@ object PetKeybinds : Module(
 
         petCommand.sub("addfromuuidname") { source: String, uuid: String, name: GreedyString ->
             if (uuid in petMap) return@sub modMessage("§cThis pet is already in the list!")
-            if (petMap.size >= petKeys.size) return@sub modMessage("§cThe pet list is full. Remove a pet before adding another.")
+            if (petMap.size >=
+                petKeys.size
+            ) return@sub modMessage("§cThe pet list is full. Remove a pet before adding another.")
 
             petMap[uuid] = name.string
             Config.save()

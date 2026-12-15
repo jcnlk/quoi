@@ -20,11 +20,13 @@ object UIGeometry {
     // radius multiplication rounds exactly as it does with direct sin/cos calls.
     private val cornerDirections = Array(25) { segments ->
         DoubleArray(4 * (segments + 1) * 2).also { directions ->
-            if (segments > 0) for (corner in 0..3) for (i in 0..segments) {
-                val angle = Math.toRadians(corner * 90.0 + 90.0 * i / segments)
-                val offset = (corner * (segments + 1) + i) * 2
-                directions[offset] = cos(angle)
-                directions[offset + 1] = sin(angle)
+            if (segments > 0) for (corner in 0..3) {
+                for (i in 0..segments) {
+                    val angle = Math.toRadians(corner * 90.0 + 90.0 * i / segments)
+                    val offset = (corner * (segments + 1) + i) * 2
+                    directions[offset] = cos(angle)
+                    directions[offset + 1] = sin(angle)
+                }
             }
         }
     }
@@ -62,17 +64,19 @@ object UIGeometry {
         var polygonB: ClipPolygon? = null
         for (offset in 0 until vertexCount step 4) {
             var inside = true
-            var left = true;
-            var right = true;
-            var above = true;
+            var left = true
+            var right = true
+            var above = true
             var below = true
             for (i in 0..3) {
                 val p = (offset + i) * 4
-                val x = vertices[p];
+                val x = vertices[p]
                 val y = vertices[p + 1]
                 inside = inside && x >= rect[0] && x <= rect[2] && y >= rect[1] && y <= rect[3]
-                left = left && x < rect[0]; right = right && x > rect[2]
-                above = above && y < rect[1]; below = below && y > rect[3]
+                left = left && x < rect[0]
+                right = right && x > rect[2]
+                above = above && y < rect[1]
+                below = below && y > rect[3]
             }
             if (inside) {
                 reserve(4)
@@ -115,7 +119,10 @@ object UIGeometry {
                     clipped = spare
                 }
                 for (i in 1 until polygon.size - 1) {
-                    emit(polygon, 0); emit(polygon, i); emit(polygon, i + 1); emit(polygon, i + 1)
+                    emit(polygon, 0)
+                    emit(polygon, i)
+                    emit(polygon, i + 1)
+                    emit(polygon, i + 1)
                 }
             }
         }
@@ -166,8 +173,7 @@ object UIGeometry {
      * Clamps one axis of a NanoVG corner. X and Y radii are independent, so a
      * narrow rectangle can have elliptical corners.
      */
-    private fun clampRadius(radius: Float, dimension: Float): Float =
-        min(max(0f, radius), abs(dimension) * 0.5f)
+    private fun clampRadius(radius: Float, dimension: Float): Float = min(max(0f, radius), abs(dimension) * 0.5f)
 
     /**
      * Outline of a rounded rectangle as x,y pairs in clockwise order starting from the
@@ -175,13 +181,22 @@ object UIGeometry {
      * Corner order of the parameters matches the renderer API: tl, bl, br, tr.
      */
     fun roundedRectOutline(
-        x: Float, y: Float, w: Float, h: Float,
-        tl: Float, bl: Float, br: Float, tr: Float,
+        x: Float,
+        y: Float,
+        w: Float,
+        h: Float,
+        tl: Float,
+        bl: Float,
+        br: Float,
+        tr: Float,
     ): FloatArray {
         return roundedRectOutlineFixedSegments(
-            x, y, w, h, tl, bl, br, tr, intArrayOf(
-                segmentsFor(tl, w, h), segmentsFor(tr, w, h),
-                segmentsFor(br, w, h), segmentsFor(bl, w, h),
+            x, y, w, h, tl, bl, br, tr,
+            intArrayOf(
+                segmentsFor(tl, w, h),
+                segmentsFor(tr, w, h),
+                segmentsFor(br, w, h),
+                segmentsFor(bl, w, h),
             )
         )
     }
@@ -222,10 +237,14 @@ object UIGeometry {
             val dx = if (hasSecond) outline[(i + 2) * 2] else cx
             val dy = if (hasSecond) outline[(i + 2) * 2 + 1] else cy
             // (a, d, c, b): reversed traversal flips the outline's positive shoelace
-            out[o++] = ax; out[o++] = ay
-            out[o++] = dx; out[o++] = dy
-            out[o++] = cx; out[o++] = cy
-            out[o++] = bx; out[o++] = by
+            out[o++] = ax
+            out[o++] = ay
+            out[o++] = dx
+            out[o++] = dy
+            out[o++] = cx
+            out[o++] = cy
+            out[o++] = bx
+            out[o++] = by
             i += 2
         }
         return out
@@ -256,17 +275,23 @@ object UIGeometry {
         var dy = y2 - y1
         val len = sqrt(dx * dx + dy * dy)
         if (len < 1e-6f) {
-            dx = 1f; dy = 0f
+            dx = 1f
+            dy = 0f
         } else {
-            dx /= len; dy /= len
+            dx /= len
+            dy /= len
         }
         val nx = -dy * thickness * 0.5f
         val ny = dx * thickness * 0.5f
         return floatArrayOf(
-            x1 + nx, y1 + ny,
-            x2 + nx, y2 + ny,
-            x2 - nx, y2 - ny,
-            x1 - nx, y1 - ny,
+            x1 + nx,
+            y1 + ny,
+            x2 + nx,
+            y2 + ny,
+            x2 - nx,
+            y2 - ny,
+            x1 - nx,
+            y1 - ny,
         )
     }
 
@@ -291,10 +316,14 @@ object UIGeometry {
         var o = 0
         for (i in 0 until pointCount) {
             val j = (i + (if (area < 0f) pointCount - 1 else 1)) % pointCount
-            out[o++] = innerOutline[i * 2]; out[o++] = innerOutline[i * 2 + 1]
-            out[o++] = innerOutline[j * 2]; out[o++] = innerOutline[j * 2 + 1]
-            out[o++] = outerOutline[j * 2]; out[o++] = outerOutline[j * 2 + 1]
-            out[o++] = outerOutline[i * 2]; out[o++] = outerOutline[i * 2 + 1]
+            out[o++] = innerOutline[i * 2]
+            out[o++] = innerOutline[i * 2 + 1]
+            out[o++] = innerOutline[j * 2]
+            out[o++] = innerOutline[j * 2 + 1]
+            out[o++] = outerOutline[j * 2]
+            out[o++] = outerOutline[j * 2 + 1]
+            out[o++] = outerOutline[i * 2]
+            out[o++] = outerOutline[i * 2 + 1]
         }
         return out
     }
@@ -306,17 +335,23 @@ object UIGeometry {
 
     /** Like [roundedRectOutline] but with externally fixed per-corner segment counts (tl, tr, br, bl). */
     fun roundedRectOutlineFixedSegments(
-        x: Float, y: Float, w: Float, h: Float,
-        tl: Float, bl: Float, br: Float, tr: Float,
+        x: Float,
+        y: Float,
+        w: Float,
+        h: Float,
+        tl: Float,
+        bl: Float,
+        br: Float,
+        tr: Float,
         segments: IntArray,
     ): FloatArray {
-        val rxTL = clampRadius(tl, w);
+        val rxTL = clampRadius(tl, w)
         val ryTL = clampRadius(tl, h)
-        val rxBL = clampRadius(bl, w);
+        val rxBL = clampRadius(bl, w)
         val ryBL = clampRadius(bl, h)
-        val rxBR = clampRadius(br, w);
+        val rxBR = clampRadius(br, w)
         val ryBR = clampRadius(br, h)
-        val rxTR = clampRadius(tr, w);
+        val rxTR = clampRadius(tr, w)
         val ryTR = clampRadius(tr, h)
 
         val pointCount = (0..3).sumOf { max(0, segments[it]) + 1 }
@@ -341,12 +376,17 @@ object UIGeometry {
         if (segments <= 0) {
             // sharp corner: emit the corner point once; offset centre back to the corner
             val sx = when (startDeg) {
-                180f -> cx - rx; 90f -> cx - rx; else -> cx + rx
+                180f -> cx - rx
+                90f -> cx - rx
+                else -> cx + rx
             }
             val sy = when (startDeg) {
-                180f -> cy - ry; 270f -> cy - ry; else -> cy + ry
+                180f -> cy - ry
+                270f -> cy - ry
+                else -> cy + ry
             }
-            out[offset] = sx; out[offset + 1] = sy
+            out[offset] = sx
+            out[offset + 1] = sy
             return offset + 2
         }
         var offset = offset

@@ -4,10 +4,7 @@ import quoi.api.abobaui.constraints.Constraint
 import quoi.api.abobaui.constraints.Constraints
 import quoi.api.abobaui.elements.Layout
 
-class Row(
-    constraints: Constraints,
-    gap: Constraint.Size? = null
-) : Layout(constraints, gap) {
+class Row(constraints: Constraints, gap: Constraint.Size? = null) : Layout(constraints, gap) {
 
     override fun prePosition() {
         val gap = gap?.calculateSize(this, horizontal = true) ?: 0f

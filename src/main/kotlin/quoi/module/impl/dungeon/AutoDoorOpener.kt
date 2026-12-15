@@ -56,7 +56,7 @@ object AutoDoorOpener : Module(
 
     init {
         on<TickEvent.End> {
-            if (isDead || mc.gui.screen() != null && !inMenus && !InteractiveMap.mapOpen) return@on
+            if (isDead || (mc.gui.screen() != null && !inMenus && !InteractiveMap.mapOpen)) return@on
 
             val now = System.currentTimeMillis()
             if (now - lastClick < retryDelay) return@on

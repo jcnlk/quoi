@@ -3,9 +3,9 @@ package quoi.api.customtriggers.conditions
 import quoi.api.abobaui.dsl.*
 import quoi.api.abobaui.elements.ElementScope
 import quoi.api.customtriggers.*
-import quoi.config.TypeName
 import quoi.api.skyblock.location.Island
 import quoi.api.skyblock.location.Location
+import quoi.config.TypeName
 
 @TypeName("location")
 class LocationCondition(var island: Island = Island.Hub, var subarea: String = "") : TriggerCondition() {

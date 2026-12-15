@@ -12,5 +12,4 @@ object Undefined : Constraint.Measurement {
             else -> element.height
         }
     }
-
 }

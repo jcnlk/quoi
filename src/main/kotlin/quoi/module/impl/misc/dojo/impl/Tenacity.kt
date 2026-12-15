@@ -25,7 +25,6 @@ object Tenacity : ToggleableGroup(Dojo, "Tenacity", subarea = "dojo arena") {
     private val style = highlight(glow = false).childOf(::highlight)
     private val line = tracer("Line", colour = null).childOf(::highlight)
 
-
     private val fireballs = mutableListOf<Fireball>()
 
     init {

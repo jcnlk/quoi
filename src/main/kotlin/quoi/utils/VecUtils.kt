@@ -84,12 +84,11 @@ inline val BlockPos.bounds: AABB?
     }
 
 fun Vec3(x: Number, y: Number, z: Number) = Vec3(x.toDouble(), y.toDouble(), z.toDouble())
-fun BlockPos(x: Number, y: Number, z: Number) =
-    BlockPos(
-        floor(x.toDouble()).toInt(),
-        floor(y.toDouble()).toInt(),
-        floor(z.toDouble()).toInt(),
-    )
+fun BlockPos(x: Number, y: Number, z: Number) = BlockPos(
+    floor(x.toDouble()).toInt(),
+    floor(y.toDouble()).toInt(),
+    floor(z.toDouble()).toInt(),
+)
 
 fun AABB.copy(
     minX: Double = this.minX,
@@ -105,28 +104,26 @@ fun AABB.copy(
  * @param rotation The rotation to rotate around
  * @return The rotated Vec3
  */
-fun BlockPos.rotateAroundNorth(rotation: Rotations): BlockPos =
-    when (rotation) {
-        Rotations.NORTH -> BlockPos(-this.x, this.y, -this.z)
-        Rotations.WEST -> BlockPos(-this.z, this.y, this.x)
-        Rotations.SOUTH -> BlockPos(this.x, this.y, this.z)
-        Rotations.EAST -> BlockPos(this.z, this.y, -this.x)
-        else -> this
-    }
+fun BlockPos.rotateAroundNorth(rotation: Rotations): BlockPos = when (rotation) {
+    Rotations.NORTH -> BlockPos(-this.x, this.y, -this.z)
+    Rotations.WEST -> BlockPos(-this.z, this.y, this.x)
+    Rotations.SOUTH -> BlockPos(this.x, this.y, this.z)
+    Rotations.EAST -> BlockPos(this.z, this.y, -this.x)
+    else -> this
+}
 
 /**
  * Rotates a Vec3 to the given rotation.
  * @param rotation The rotation to rotate to
  * @return The rotated Vec3
  */
-fun BlockPos.rotateToNorth(rotation: Rotations): BlockPos =
-    when (rotation) {
-        Rotations.NORTH -> BlockPos(-this.x, this.y, -this.z)
-        Rotations.WEST -> BlockPos(this.z, this.y, -this.x)
-        Rotations.SOUTH -> BlockPos(this.x, this.y, this.z)
-        Rotations.EAST -> BlockPos(-this.z, this.y, this.x)
-        else -> this
-    }
+fun BlockPos.rotateToNorth(rotation: Rotations): BlockPos = when (rotation) {
+    Rotations.NORTH -> BlockPos(-this.x, this.y, -this.z)
+    Rotations.WEST -> BlockPos(this.z, this.y, -this.x)
+    Rotations.SOUTH -> BlockPos(this.x, this.y, this.z)
+    Rotations.EAST -> BlockPos(-this.z, this.y, this.x)
+    else -> this
+}
 
 fun Vec3.rotateAroundNorth(rotation: Rotations): Vec3 { // fixes my stupidity // I am actually the dumbest person alive.
     val ix = floor(x).toInt()
@@ -184,8 +181,7 @@ fun Vec3.rotateToNorth(rotation: Rotations): Vec3 {
     return Vec3(rotatedBlock.x + rx + 0.5, rotatedBlock.y + (y - iy), rotatedBlock.z + rz + 0.5)
 }
 
-fun Vec3.equal(other: Vec3): Boolean =
-    this.x == other.x && this.y == other.y && this.z == other.z
+fun Vec3.equal(other: Vec3): Boolean = this.x == other.x && this.y == other.y && this.z == other.z
 
 fun Vec3.distanceTo2DSqr(to: Vec3): Double {
     val dx = this.x - to.x
@@ -193,8 +189,7 @@ fun Vec3.distanceTo2DSqr(to: Vec3): Double {
     return dx * dx + dz * dz
 }
 
-fun Vec3.distanceTo2D(to: Vec3): Double =
-    sqrt(distanceTo2DSqr(to))
+fun Vec3.distanceTo2D(to: Vec3): Double = sqrt(distanceTo2DSqr(to))
 
 fun Vec3.toDirection(): Direction {
     val dist = sqrt(x.sq + z.sq)
@@ -203,8 +198,7 @@ fun Vec3.toDirection(): Direction {
     return Direction(yaw, pitch)
 }
 
-fun BlockPos.distanceTo(to: BlockPos) =
-    sqrt(distanceToSqr(to))
+fun BlockPos.distanceTo(to: BlockPos) = sqrt(distanceToSqr(to))
 
 fun BlockPos.distanceToSqr(to: BlockPos): Double {
     val dx = (this.x - to.x).toDouble()
@@ -252,7 +246,6 @@ fun getDirection(from: Vec3, to: Vec3): Direction {
 fun getDirection(to: Vec3) = getDirection(player.eyePosition(), to)
 
 fun getArrowDirection(from: Vec3, to: Vec3, isTerminator: Boolean = false): Direction {
-
     var yaw = atan2(to.z - from.z, to.x - from.x).deg - 90.0f
 
     if (!isTerminator) {
@@ -313,10 +306,13 @@ fun getArrowDirection(from: Vec3, to: BlockPos, isTerminator: Boolean = false): 
     val o = 0.25
 
     val testPoints = listOf(
-        c,                                        // centxe
-        c.add(0.0, o, 0.0), c.add(0.0, -o, 0.0), // top bot
-        c.add(o, 0.0, 0.0), c.add(-o, 0.0, 0.0), // left right
-        c.add(0.0, 0.0, o), c.add(0.0, 0.0, -o)  // front back
+        c, // centxe
+        c.add(0.0, o, 0.0),
+        c.add(0.0, -o, 0.0), // top bot
+        c.add(o, 0.0, 0.0),
+        c.add(-o, 0.0, 0.0), // left right
+        c.add(0.0, 0.0, o),
+        c.add(0.0, 0.0, -o) // front back
     )
 
     for (point in testPoints) {
@@ -427,8 +423,12 @@ fun getVisiblePoint(from: Vec3, to: BlockPos, block: (Vec3) -> BlockPos? = { ray
 fun getVisiblePoint(to: BlockPos) = getVisiblePoint(player.eyePosition(), to)
 
 fun rayCast(
-    x: Double, y: Double, z: Double,
-    dx: Double, dy: Double, dz: Double,
+    x: Double,
+    y: Double,
+    z: Double,
+    dx: Double,
+    dy: Double,
+    dz: Double,
     etherwarp: Boolean = true,
 ): RaycastResult {
     return traverseVoxels(x, y, z, x + dx, y + dy, z + dz, etherwarp)
@@ -453,8 +453,12 @@ fun rayCast(
 }
 
 fun rayCastVec(
-    x: Double, y: Double, z: Double,
-    dx: Double, dy: Double, dz: Double,
+    x: Double,
+    y: Double,
+    z: Double,
+    dx: Double,
+    dy: Double,
+    dz: Double,
     etherwarp: Boolean = true
 ): RaycastResult {
     val startVec = Vec3(x, y, z)
@@ -515,11 +519,9 @@ fun getLook(yaw: Float, pitch: Float): Vec3 {
     )
 }
 
-private fun isVecInX(vec: Vec3?, box: AABB): Boolean =
-    vec != null && vec.x >= box.minX && vec.x <= box.maxX
+private fun isVecInX(vec: Vec3?, box: AABB): Boolean = vec != null && vec.x >= box.minX && vec.x <= box.maxX
 
-private fun isVecInZ(vec: Vec3?, box: AABB): Boolean =
-    vec != null && vec.z >= box.minZ && vec.z <= box.maxZ
+private fun isVecInZ(vec: Vec3?, box: AABB): Boolean = vec != null && vec.z >= box.minZ && vec.z <= box.maxZ
 
 private fun Vec3.intermediateWithXValue(goal: Vec3, x: Double): Vec3? {
     val dx = goal.x - this.x

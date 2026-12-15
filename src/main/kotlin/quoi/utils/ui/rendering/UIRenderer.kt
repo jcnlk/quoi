@@ -66,8 +66,7 @@ object UIRenderer {
     fun rect(x: Float, y: Float, w: Float, h: Float, color: Int, radii: Radii) =
         rect(x, y, w, h, color, radii.topLeft, radii.bottomLeft, radii.bottomRight, radii.topRight)
 
-    fun rect(x: Float, y: Float, w: Float, h: Float, color: Int) =
-        rect(x, y, w, h, color, 0f, 0f, 0f, 0f)
+    fun rect(x: Float, y: Float, w: Float, h: Float, color: Int) = rect(x, y, w, h, color, 0f, 0f, 0f, 0f)
 
     fun hollowRect(
         x: Float,
@@ -80,8 +79,7 @@ object UIRenderer {
         bl: Float,
         br: Float,
         tr: Float
-    ) =
-        backend.hollowRect(x, y, w, h, thickness, color, tl, bl, br, tr)
+    ) = backend.hollowRect(x, y, w, h, thickness, color, tl, bl, br, tr)
 
     fun hollowRect(x: Float, y: Float, w: Float, h: Float, thickness: Float, color: Int, radius: Float = 0f) =
         hollowRect(x, y, w, h, thickness, color, radius, radius, radius, radius)
@@ -90,16 +88,39 @@ object UIRenderer {
         hollowRect(x, y, w, h, thickness, color, radii.topLeft, radii.bottomLeft, radii.bottomRight, radii.topRight)
 
     fun gradientRect(
-        x: Float, y: Float, w: Float, h: Float, color1: Int, color2: Int, gradient: Gradient,
-        tl: Float, bl: Float, br: Float, tr: Float,
+        x: Float,
+        y: Float,
+        w: Float,
+        h: Float,
+        color1: Int,
+        color2: Int,
+        gradient: Gradient,
+        tl: Float,
+        bl: Float,
+        br: Float,
+        tr: Float,
     ) = backend.gradientRect(x, y, w, h, color1, color2, gradient, tl, bl, br, tr)
 
     fun gradientRect(
-        x: Float, y: Float, w: Float, h: Float, color1: Int, color2: Int, direction: Gradient, radius: Float = 0f
+        x: Float,
+        y: Float,
+        w: Float,
+        h: Float,
+        color1: Int,
+        color2: Int,
+        direction: Gradient,
+        radius: Float = 0f
     ) = gradientRect(x, y, w, h, color1, color2, direction, radius, radius, radius, radius)
 
     fun gradientRect(
-        x: Float, y: Float, w: Float, h: Float, color1: Int, color2: Int, direction: Gradient, radii: Radii
+        x: Float,
+        y: Float,
+        w: Float,
+        h: Float,
+        color1: Int,
+        color2: Int,
+        direction: Gradient,
+        radii: Radii
     ) = gradientRect(
         x,
         y,
@@ -115,8 +136,14 @@ object UIRenderer {
     )
 
     fun dropShadow(
-        x: Float, y: Float, width: Float, height: Float, blur: Float, spread: Float,
-        radius: Float = 0f, colour: Int = Colour.RGB(0, 0, 0, 0.5f).rgb,
+        x: Float,
+        y: Float,
+        width: Float,
+        height: Float,
+        blur: Float,
+        spread: Float,
+        radius: Float = 0f,
+        colour: Int = Colour.RGB(0, 0, 0, 0.5f).rgb,
     ) = backend.dropShadow(x, y, width, height, blur, spread, radius, colour)
 
     fun dropShadow(
@@ -128,8 +155,7 @@ object UIRenderer {
         spread: Float,
         radii: Radii,
         colour: Int = Colour.RGB(0, 0, 0, 0.5f).rgb
-    ) =
-        dropShadow(x, y, w, h, blur, spread, radii.topLeft, colour)
+    ) = dropShadow(x, y, w, h, blur, spread, radii.topLeft, colour)
 
     fun circle(x: Float, y: Float, radius: Float, color: Int) = backend.circle(x, y, radius, color)
 
@@ -177,14 +203,12 @@ object UIRenderer {
         br: Float,
         tr: Float,
         color: Int? = null
-    ) =
-        backend.image(image, x, y, w, h, tl, bl, br, tr, color)
+    ) = backend.image(image, x, y, w, h, tl, bl, br, tr, color)
 
     fun image(image: Image, x: Float, y: Float, w: Float, h: Float, radii: Radii, color: Int? = null) =
         image(image, x, y, w, h, radii.topLeft, radii.bottomLeft, radii.bottomRight, radii.topRight, color)
 
-    fun image(image: Image, x: Float, y: Float, w: Float, h: Float) =
-        image(image, x, y, w, h, 0f, 0f, 0f, 0f, null)
+    fun image(image: Image, x: Float, y: Float, w: Float, h: Float) = image(image, x, y, w, h, 0f, 0f, 0f, 0f, null)
 
     fun String.image() = createImage("/assets/quoi/ui/images/$this")
 

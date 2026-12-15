@@ -3,8 +3,8 @@ package quoi.module.impl.mining
 import net.minecraft.world.entity.monster.Creeper
 import quoi.api.colour.Colour
 import quoi.api.colour.withAlpha
-import quoi.api.events.RenderEvent
 import quoi.api.events.EntityEvent
+import quoi.api.events.RenderEvent
 import quoi.api.events.core.on
 import quoi.api.skyblock.location.Island
 import quoi.module.Module

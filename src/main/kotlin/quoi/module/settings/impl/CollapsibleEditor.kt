@@ -18,10 +18,7 @@ import quoi.module.settings.settingChevron
 import quoi.utils.ThemeManager.theme
 import quoi.utils.ui.watch
 
-internal class CollapsibleEditor(
-    private val name: String,
-    private val collapsible: Boolean,
-) {
+internal class CollapsibleEditor(private val name: String, private val collapsible: Boolean,) {
     var expanded = !collapsible
         private set
 

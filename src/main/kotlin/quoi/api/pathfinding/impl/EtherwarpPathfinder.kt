@@ -96,7 +96,9 @@ object EtherwarpPathfinder {
         }
 
         val roomPath = DungeonMapPathfinder.findPath(startRoom, goalRoom) ?: run {
-            if (config.feedback) modMessage("&cNo path &8| &7no door route from &f${startRoom.name} &7to &f${goalRoom.name}")
+            if (config.feedback) modMessage(
+                "&cNo path &8| &7no door route from &f${startRoom.name} &7to &f${goalRoom.name}"
+            )
             return null
         }
         // start - door 1, door 1 - door 2 .. door N - goal
@@ -106,7 +108,7 @@ object EtherwarpPathfinder {
             val nextRoom = roomPath[i + 1].room
             Waypoint(target) { pos ->
                 pos.distSqr(target) <= 9.0 ||
-                    abs(pos.y - target.y) <= 3 && ScanUtils.getRoomFromPos(pos.x, pos.z) === nextRoom
+                    (abs(pos.y - target.y) <= 3 && ScanUtils.getRoomFromPos(pos.x, pos.z) === nextRoom)
             }
         }
 
@@ -141,7 +143,9 @@ object EtherwarpPathfinder {
         return if (ms < 10) "%.1f ms".format(Locale.ROOT, ms) else "${ms.roundToLong()} ms"
     }
 
-    private fun formatCount(n: Long): String = if (n >= 10_000) "%.1fk".format(Locale.ROOT, n / 1000.0) else n.toString()
+    private fun formatCount(n: Long): String = if (n >=
+        10_000
+    ) "%.1fk".format(Locale.ROOT, n / 1000.0) else n.toString()
 
     /**
      * Intermediate stop of [searchVia]
@@ -241,6 +245,7 @@ object EtherwarpPathfinder {
 
         private val landing = Long2ByteOpenHashMap()
         private val pool = PathThreads.get(config.threads.coerceAtLeast(1))
+
         // calling thread only
         private val mut = BlockPos.MutableBlockPos()
 
@@ -262,7 +267,9 @@ object EtherwarpPathfinder {
             val closed = LongOpenHashSet()
 
             val h0 = heuristic(start.x, start.y, start.z)
-            open.add(Node(start.pos, start.x, start.y, start.z, 0, h0, h0 * config.hWeight, null, start.yaw, start.pitch))
+            open.add(
+                Node(start.pos, start.x, start.y, start.z, 0, h0, h0 * config.hWeight, null, start.yaw, start.pitch)
+            )
             best[start.pos] = 0
 
             val pool = pool
@@ -334,7 +341,9 @@ object EtherwarpPathfinder {
                         val y = landingY(p)
                         val z = p.z + 0.5
                         val h = heuristic(x, y, z)
-                        open.add(Node(pos, x, y, z, g, h, g + h * config.hWeight, current, hits.yaws[k], hits.pitches[k]))
+                        open.add(
+                            Node(pos, x, y, z, g, h, g + h * config.hWeight, current, hits.yaws[k], hits.pitches[k])
+                        )
                     }
                 }
             }
@@ -405,16 +414,30 @@ object EtherwarpPathfinder {
         }
 
         private fun castRange(
-            rays: IntArray, from: Int, to: Int,
-            eyeX: Double, eyeY: Double, eyeZ: Double,
-            mut: BlockPos.MutableBlockPos, out: Hits,
+            rays: IntArray,
+            from: Int,
+            to: Int,
+            eyeX: Double,
+            eyeY: Double,
+            eyeZ: Double,
+            mut: BlockPos.MutableBlockPos,
+            out: Hits,
         ) {
             val dx = raycasts.dx
             val dy = raycasts.dy
             val dz = raycasts.dz
             for (k in from until to) {
                 val i = rays[k]
-                val hit = EtherwarpRaycaster.cast(world, eyeX, eyeY, eyeZ, eyeX + dx[i], eyeY + dy[i], eyeZ + dz[i], mut)
+                val hit = EtherwarpRaycaster.cast(
+                    world,
+                    eyeX,
+                    eyeY,
+                    eyeZ,
+                    eyeX + dx[i],
+                    eyeY + dy[i],
+                    eyeZ + dz[i],
+                    mut
+                )
                 if (hit != NO_HIT) out.add(hit, raycasts.yaws[i], raycasts.pitches[i])
             }
         }
@@ -428,7 +451,9 @@ object EtherwarpPathfinder {
             var dirZ = goalZ - current.z
             val d = sqrt(dirX * dirX + dirY * dirY + dirZ * dirZ)
             if (d > 0) {
-                dirX /= d; dirY /= d; dirZ /= d
+                dirX /= d
+                dirY /= d
+                dirZ /= d
             }
 
             var pDirX = 0.0
@@ -441,7 +466,9 @@ object EtherwarpPathfinder {
                 pDirZ = parent.z - current.z
                 val pd = sqrt(pDirX * pDirX + pDirY * pDirY + pDirZ * pDirZ)
                 if (pd > 0) {
-                    pDirX /= pd; pDirY /= pd; pDirZ /= pd
+                    pDirX /= pd
+                    pDirY /= pd
+                    pDirZ /= pd
                 }
             }
 
@@ -473,7 +500,8 @@ object EtherwarpPathfinder {
             val cached = landing.get(pos)
             if (cached != 0.toByte()) return cached == 1.toByte()
             val p = BlockPos.of(pos)
-            val ok = TeleportUtils.isValidEtherwarpBlock(world, p) && (p == finalGoal || !world.getBlockState(p).blackListed)
+            val ok =
+                TeleportUtils.isValidEtherwarpBlock(world, p) && (p == finalGoal || !world.getBlockState(p).blackListed)
             landing.put(pos, if (ok) 1 else 2)
             return ok
         }
@@ -484,7 +512,10 @@ object EtherwarpPathfinder {
          * Finds a rotation that hits [block], checked with the exact yaw and pitch the executor uses
          */
         fun aim(
-            eyeX: Double, eyeY: Double, eyeZ: Double, block: BlockPos,
+            eyeX: Double,
+            eyeY: Double,
+            eyeZ: Double,
+            block: BlockPos,
             mut: BlockPos.MutableBlockPos = this.mut,
         ): Pair<Float, Float>? {
             val cx = block.x + 0.5
@@ -510,8 +541,14 @@ object EtherwarpPathfinder {
                     val dir = getDirection(eye, Vec3(px, py, pz))
                     val look = getLook(dir.yaw, dir.pitch)
                     val hit = EtherwarpRaycaster.cast(
-                        world, eyeX, eyeY, eyeZ,
-                        eyeX + look.x * dist, eyeY + look.y * dist, eyeZ + look.z * dist, mut
+                        world,
+                        eyeX,
+                        eyeY,
+                        eyeZ,
+                        eyeX + look.x * dist,
+                        eyeY + look.y * dist,
+                        eyeZ + look.z * dist,
+                        mut
                     )
                     if (hit == blockLong) return dir.yaw to dir.pitch
                 }
@@ -575,8 +612,12 @@ object EtherwarpPathfinder {
 
     // face normals and 3x3 sample points per face
     private val FACES = arrayOf(
-        intArrayOf(0, 1, 0), intArrayOf(1, 0, 0), intArrayOf(-1, 0, 0),
-        intArrayOf(0, 0, 1), intArrayOf(0, 0, -1), intArrayOf(0, -1, 0),
+        intArrayOf(0, 1, 0),
+        intArrayOf(1, 0, 0),
+        intArrayOf(-1, 0, 0),
+        intArrayOf(0, 0, 1),
+        intArrayOf(0, 0, -1),
+        intArrayOf(0, -1, 0),
     )
     private val FACE_POINTS = arrayOf(
         doubleArrayOf(0.0, 0.0),

@@ -41,7 +41,8 @@ object Discipline :
             getEntities<Zombie>(
                 Dojo.centre,
                 radius = 16.0
-            ) { it.helmet.item == stupid[held] }.forEach { // todo use entity spawn event
+            ) { it.helmet.item == stupid[held] }.forEach {
+                // todo use entity spawn event
                 style.draw(ctx, it.interpolatedBox)
                 tracer.draw(ctx, it, it.colourFromDistance)
             }

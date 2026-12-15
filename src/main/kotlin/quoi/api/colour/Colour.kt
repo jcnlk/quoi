@@ -102,11 +102,13 @@ interface Colour {
         override val rgb: Int
             get() {
                 if (needsUpdate) {
-                    _rgb = (JavaColour.HSBtoRGB(
-                        hue,
-                        saturation,
-                        brightness
-                    ) and 0X00FFFFFF) or ((alpha * 255).toInt() shl 24)
+                    _rgb = (
+                        JavaColour.HSBtoRGB(
+                            hue,
+                            saturation,
+                            brightness
+                        ) and 0X00FFFFFF
+                        ) or ((alpha * 255).toInt() shl 24)
                     needsUpdate = false
                 }
                 return _rgb
@@ -193,7 +195,6 @@ interface Colour {
                 }
                 return color1.rgb
             }
-
 
         fun animate(duration: Float, style: Animation.Style): Animation? {
             if (duration == 0f) {

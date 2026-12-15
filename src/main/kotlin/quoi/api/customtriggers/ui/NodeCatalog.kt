@@ -66,7 +66,8 @@ object NodeCatalog {
             listOf("%name%", "%class%")
         ),
         "party_disbanded" to Info("Party disbanded", "Starts when your party is disbanded."),
-        "dungeon_door_opened" to Info("Wither door opened", "Starts when someone opens a wither or blood door.", listOf("%opener%")),
+        "dungeon_door_opened" to
+            Info("Wither door opened", "Starts when someone opens a wither or blood door.", listOf("%opener%")),
         "dungeon_secret_found" to Info("Secret found", "Starts when you collect a dungeon secret.", listOf("%secret%")),
         // conditions
         "location" to Info("Location", "Passes when you are on an island or in a sub-area."),

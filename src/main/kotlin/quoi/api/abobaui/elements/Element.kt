@@ -22,10 +22,7 @@ import kotlin.experimental.ExperimentalTypeInference
 import kotlin.math.ceil
 import kotlin.math.floor
 
-abstract class Element(
-    val constraints: Constraints,
-    var colour: Colour? = null
-) {
+abstract class Element(val constraints: Constraints, var colour: Colour? = null) {
     lateinit var ui: AbobaUI
 
     inline val ctx get() = ui.ctx
@@ -110,7 +107,6 @@ abstract class Element(
     }
 
     fun render() {
-
         if (!renders) return
 
         if (ui.customPass) {

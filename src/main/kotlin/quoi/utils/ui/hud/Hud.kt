@@ -2,12 +2,12 @@ package quoi.utils.ui.hud
 
 import quoi.QuoiMod
 import quoi.api.abobaui.constraints.Constraint
-import quoi.api.abobaui.constraints.impl.measurements.Undefined
 import quoi.api.abobaui.constraints.impl.measurements.Pixel
+import quoi.api.abobaui.constraints.impl.measurements.Undefined
 import quoi.api.abobaui.constraints.impl.size.Bounding
 import quoi.api.abobaui.dsl.constrain
-import quoi.api.abobaui.dsl.px
 import quoi.api.abobaui.dsl.percent
+import quoi.api.abobaui.dsl.px
 import quoi.api.abobaui.elements.Element
 import quoi.api.abobaui.elements.ElementScope
 import quoi.api.abobaui.elements.impl.Group
@@ -16,8 +16,8 @@ import quoi.module.Module
 import quoi.module.settings.Setting
 import quoi.module.settings.UIComponent
 import quoi.module.settings.UIComponent.Companion.childOf
-import quoi.module.settings.impl.TextComponent
 import quoi.module.settings.impl.SliderComponent
+import quoi.module.settings.impl.TextComponent
 import quoi.utils.inGame
 import quoi.utils.ui.inHudEditor
 import quoi.utils.ui.settingFromK0
@@ -25,12 +25,7 @@ import quoi.utils.ui.watch
 import kotlin.math.roundToInt
 import kotlin.reflect.KProperty0
 
-open class Hud(
-    val name: String,
-    val module: Module,
-    val toggleable: Boolean,
-    open val builder: Scope.() -> Unit = {}
-) {
+open class Hud(val name: String, val module: Module, val toggleable: Boolean, open val builder: Scope.() -> Unit = {}) {
     var enabled: Boolean = false
 
     val x = SliderComponent("x", 0.0f, 0.0f, 100.0f).hide()
@@ -105,7 +100,9 @@ open class Hud(
 
     private fun addSetting(setting: UIComponent<*>, adding: List<UIComponent<*>> = emptyList()) {
         if (setting in module.settings) {
-            if (setting.parent != null && setting.parent as UIComponent !in this.settings && setting.parent !in adding) {
+            if (setting.parent != null && setting.parent as UIComponent !in this.settings &&
+                setting.parent !in adding
+            ) {
                 setting.parent?.children?.remove(setting)
                 setting.parent = null
             }

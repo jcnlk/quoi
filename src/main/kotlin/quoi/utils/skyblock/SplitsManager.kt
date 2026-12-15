@@ -9,11 +9,11 @@ import quoi.api.events.TickEvent
 import quoi.api.events.WorldEvent
 import quoi.api.events.core.EventListener
 import quoi.api.events.core.on
-import quoi.api.skyblock.location.Island
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.enums.Floor
 import quoi.api.skyblock.dungeon.enums.Phase
 import quoi.api.skyblock.dungeon.enums.Stage
+import quoi.api.skyblock.location.Island
 import quoi.module.impl.dungeon.Splits
 import quoi.utils.Scheduler.scheduleTask
 
@@ -101,7 +101,6 @@ object SplitsManager : EventListener {
         times[size - 1] = latestTime - splits[0].time
         tickTimes[size - 1] = latestTick - splits[0].ticks
 
-
         for (i in 0 until size - 1) {
             val current = splits[i]
             val next = splits[i + 1]
@@ -132,7 +131,11 @@ object SplitsManager : EventListener {
         var ticks: Long = 0L
     ) {
         constructor(regex: Regex, name: String, colour: Colour, time: Long = 0L, ticks: Long = 0L) : this(
-            SplitTrigger.ChatMessage(regex), name, colour, time, ticks
+            SplitTrigger.ChatMessage(regex),
+            name,
+            colour,
+            time,
+            ticks
         )
     }
 
@@ -166,9 +169,13 @@ object SplitsManager : EventListener {
     )
 
     private val BLOOD_OPEN_REGEX =
-        Regex("^\\[BOSS] The Watcher: (Congratulations, you made it through the Entrance\\.|Ah, you've finally arrived\\.|Ah, we meet again\\.\\.\\.|So you made it this far\\.\\.\\. interesting\\.|You've managed to scratch and claw your way here, eh\\?|I'm starting to get tired of seeing you around here\\.\\.\\.|Oh\\.\\. hello\\?|Things feel a little more roomy now, eh\\?)$|^The BLOOD DOOR has been opened!$")
+        Regex(
+            "^\\[BOSS] The Watcher: (Congratulations, you made it through the Entrance\\.|Ah, you've finally arrived\\.|Ah, we meet again\\.\\.\\.|So you made it this far\\.\\.\\. interesting\\.|You've managed to scratch and claw your way here, eh\\?|I'm starting to get tired of seeing you around here\\.\\.\\.|Oh\\.\\. hello\\?|Things feel a little more roomy now, eh\\?)$|^The BLOOD DOOR has been opened!$"
+        )
     private val MORT_REGEX =
-        Regex("\\[NPC] Mort: Here, I found this map when I first entered the dungeon\\.|\\[NPC] Mort: Right-click the Orb for spells, and Left-click \\(or Drop\\) to use your Ultimate!")
+        Regex(
+            "\\[NPC] Mort: Here, I found this map when I first entered the dungeon\\.|\\[NPC] Mort: Right-click the Orb for spells, and Left-click \\(or Drop\\) to use your Ultimate!"
+        )
     private val PORTAL_REGEX = Regex("\\[BOSS] The Watcher: You have proven yourself\\. You may pass\\.")
     private val MAXOR_ENTRY_REGEX = Regex("^\\[BOSS] Maxor: WELL! WELL! WELL! LOOK WHO'S HERE!$")
     private val TOTAL_REGEX = Regex("^\\s*☠ Defeated (.+) in 0?([\\dhms ]+?)\\s*(\\(NEW RECORD!\\))?$")

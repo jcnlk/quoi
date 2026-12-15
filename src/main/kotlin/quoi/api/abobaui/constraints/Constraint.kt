@@ -22,7 +22,9 @@ sealed interface Constraint {
         override fun calculate(element: Element, type: Int): Float = calculateSize(element, type == 2)
     }
 
-    interface Measurement : Position, Size {
+    interface Measurement :
+        Position,
+        Size {
 
         override fun calculatePos(element: Element, horizontal: Boolean): Float {
             return calculate(element, if (horizontal) 0 else 1)

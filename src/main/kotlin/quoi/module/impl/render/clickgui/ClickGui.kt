@@ -61,12 +61,19 @@ object ClickGui : Module(
     key = Keybinds.KEY_RIGHT_SHIFT
 ) {
     val forceSkyblock by switch("Force skyblock")
-    val forceDungeons by switch("Force dungeon").onValueChanged { _, new -> if (new) Dungeon.setFloor(dungeonFloor.selected) }
+    val forceDungeons by switch("Force dungeon").onValueChanged { _, new ->
+        if (new) Dungeon.setFloor(dungeonFloor.selected)
+    }
     val dungeonFloor: SelectorComponent<Floor> by selector("Floor", Floor.F7).childOf(::forceDungeons)
         .onValueChanged { _, new ->
             if (forceDungeons) Dungeon.setFloor(new.selected)
         }
-    val hypixelProxy by textInput("Hypixel proxy", length = 0, desc = "Proxy IP used for Join Hypixel and treated as Hypixel. Unused when empty.", placeholder = "Proxy IP")
+    val hypixelProxy by textInput(
+        "Hypixel proxy",
+        length = 0,
+        desc = "Proxy IP used for Join Hypixel and treated as Hypixel. Unused when empty.",
+        placeholder = "Proxy IP"
+    )
 
     @Suppress("unused")
     private val sett = listOf(
@@ -159,8 +166,10 @@ object ClickGui : Module(
 
         column(
             constrain(
-                x = Centre, y = 90.percent,
-                w = 375.px, h = Bounding
+                x = Centre,
+                y = 90.percent,
+                w = 375.px,
+                h = Bounding
             ),
             gap = 10.px
         ) {
@@ -207,9 +216,9 @@ object ClickGui : Module(
                         moduleScopes.forEach { (m, element) ->
                             element.enabled =
                                 query.isEmpty() ||
-                                    normaliseSearchText(m.name).contains(query) ||
-                                    normaliseSearchText(m.desc).contains(query) ||
-                                    m.settings.any { normaliseSearchText(it.name).contains(query) }
+                                normaliseSearchText(m.name).contains(query) ||
+                                normaliseSearchText(m.desc).contains(query) ||
+                                m.settings.any { normaliseSearchText(it.name).contains(query) }
                         }
                     }
                 }
@@ -336,14 +345,13 @@ object ClickGui : Module(
         }
     }
 
-    private fun modulesFor(category: Category): List<Module> =
-        ModuleManager.modules
-            .filter { it.category == category }
-            .sortedWith(
-                compareByDescending<Module> {
-                    UIRenderer.textWidth(it.name, MODULE_TEXT_SIZE, defaultFont)
-                }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }
-            )
+    private fun modulesFor(category: Category): List<Module> = ModuleManager.modules
+        .filter { it.category == category }
+        .sortedWith(
+            compareByDescending<Module> {
+                UIRenderer.textWidth(it.name, MODULE_TEXT_SIZE, defaultFont)
+            }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.name }
+        )
 
     fun reopen() {
         mc.gui.setScreen(null)

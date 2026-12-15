@@ -1,11 +1,11 @@
 package quoi.api.customtriggers
 
-import quoi.api.customtriggers.actions.TriggerAction
 import com.google.gson.Gson
 import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import quoi.api.customtriggers.actions.TriggerAction
 import quoi.config.ConfigMap
 import quoi.config.writeConfigAtomically
 import java.io.File

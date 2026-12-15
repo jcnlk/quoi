@@ -31,7 +31,6 @@ fun <T : Number> ElementScope<*>.slider(
     pos: Positions = at(),
     size: Sizes = size()
 ): ElementScope<*> {
-
     var value by ref
 
     val min = min.toDouble()
@@ -98,8 +97,10 @@ fun <T : Number> ElementScope<*>.slider(
 
         block(
             constrain(
-                x = (knobPos * 100.percent).alignCentre, y = Centre,
-                w = AspectRatio(1f), h = Copying + 50.percent
+                x = (knobPos * 100.percent).alignCentre,
+                y = Centre,
+                w = AspectRatio(1f),
+                h = Copying + 50.percent
             ),
             colour = colour { col.rgb.multiply(1.1f) },
             radius = radius
@@ -270,11 +271,12 @@ fun <T : Number> ElementScope<*>.rangeSlider(
             radius = radius
         ).outline(colour { col.rgb.multiply(0.9f) }, thickness = 2.px)
 
-
         fun knob(pos: Animatable.Raw) = block(
             constrain(
-                x = (pos * 100.percent).alignCentre, y = Centre,
-                w = AspectRatio(1f), h = Copying + 50.percent
+                x = (pos * 100.percent).alignCentre,
+                y = Centre,
+                w = AspectRatio(1f),
+                h = Copying + 50.percent
             ),
             colour = colour { col.rgb.multiply(1.1f) },
             radius = radius

@@ -4,9 +4,9 @@ import quoi.api.abobaui.constraints.impl.size.Copying
 import quoi.api.abobaui.dsl.*
 import quoi.api.abobaui.elements.ElementScope
 import quoi.api.customtriggers.*
-import quoi.config.TypeName
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.enums.DungeonClass
+import quoi.config.TypeName
 
 @TypeName("dungeon_class")
 class DungeonClassCondition(var clazz: DungeonClass = DungeonClass.Mage) : TriggerCondition() {

@@ -91,13 +91,10 @@ object SwapManager : EventListener, Shortcuts {
     }
 }
 
-enum class SwapResult(
-    val success: Boolean,
-    val already: Boolean = false
-) {
+enum class SwapResult(val success: Boolean, val already: Boolean = false) {
     SUCCESS(true),
     ALREADY_SELECTED(true, true),
     TOO_FAST(false),
     NOT_FOUND(false),
-    FAILED(false);
+    FAILED(false)
 }

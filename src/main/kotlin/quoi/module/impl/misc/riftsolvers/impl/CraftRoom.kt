@@ -92,16 +92,24 @@ object CraftRoom : ToggleableGroup(MirrorverseSolvers, "Craft room") {
         val minZ = 2 * WALL_Z - box.maxZ
 
         return AABB(
-            box.minX, box.minY, minZ,
-            box.maxX, box.maxY, maxZ
+            box.minX,
+            box.minY,
+            minZ,
+            box.maxX,
+            box.maxY,
+            maxZ
         )
     }
 
     private const val WALL_Z = -116.5
 
     private val craftRoomArea = AABB(
-        -108.0, 51.0, -128.0,
-        -117.0, 58.0, -106.0
+        -108.0,
+        51.0,
+        -128.0,
+        -117.0,
+        58.0,
+        -106.0
     )
 
     private val stick by lazy { ItemStack(Items.STICK) }

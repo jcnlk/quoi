@@ -69,7 +69,8 @@ object DungeonBreaker : Module(
     )
     private val preventMineSecrets by switch(
         "Prevent mine secrets",
-        desc = "Prevents Dungeon Breaker from mining protected blocks, except Redstone Keys and boss levers or stone buttons."
+        desc = "Prevents Dungeon Breaker from mining protected blocks, " +
+            "except Redstone Keys and boss levers or stone buttons."
     )
     private val preventMineWithoutCharges by switch(
         "Prevent mine without charges",
@@ -258,7 +259,13 @@ object DungeonBreaker : Module(
         if (level.getBlockEntity(pos) != null) return
 
         val hit = level.clip(
-            ClipContext(player.eyePosition(), Vec3.atCenterOf(pos), ClipContext.Block.OUTLINE, ClipContext.Fluid.NONE, player)
+            ClipContext(
+                player.eyePosition(),
+                Vec3.atCenterOf(pos),
+                ClipContext.Block.OUTLINE,
+                ClipContext.Fluid.NONE,
+                player
+            )
         )
         if (hit.type == HitResult.Type.BLOCK && hit.blockPos == pos) {
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL)
@@ -339,9 +346,8 @@ object DungeonBreaker : Module(
         )
     }
 
-    private fun isMineableDbBlock(pos: BlockPos, range: Double = DEFAULT_RANGE) =
-        !recentlyBroken.containsKey(pos) &&
-            level.isLoaded(pos) &&
-            !pos.state.isAir &&
-            pos.distToCenterSqr(player.eyePosition()) <= range * range
+    private fun isMineableDbBlock(pos: BlockPos, range: Double = DEFAULT_RANGE) = !recentlyBroken.containsKey(pos) &&
+        level.isLoaded(pos) &&
+        !pos.state.isAir &&
+        pos.distToCenterSqr(player.eyePosition()) <= range * range
 }

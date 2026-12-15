@@ -1,7 +1,6 @@
 package quoi.module.impl.mining
 
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet
-import kotlin.math.sqrt
 import net.minecraft.core.BlockPos
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EntityType
@@ -31,6 +30,7 @@ import quoi.utils.render.drawText
 import quoi.utils.skyblock.item.ItemUtils.extraAttributes
 import quoi.utils.skyblock.item.ItemUtils.skyblockId
 import quoi.utils.vec3
+import kotlin.math.sqrt
 
 object MineshaftESP : Module(
     "Mineshaft ESP",

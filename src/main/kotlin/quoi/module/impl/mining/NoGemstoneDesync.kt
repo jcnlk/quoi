@@ -32,22 +32,20 @@ object NoGemstoneDesync : Module(
     }
 
     @JvmStatic
-    fun shouldFillDisconnectedPane(state: BlockState): Boolean =
-        active &&
-            currentArea in affectedIslands &&
-            state.block is StainedGlassPaneBlock &&
-            !state.getValue(BlockStateProperties.NORTH) &&
-            !state.getValue(BlockStateProperties.EAST) &&
-            !state.getValue(BlockStateProperties.SOUTH) &&
-            !state.getValue(BlockStateProperties.WEST)
+    fun shouldFillDisconnectedPane(state: BlockState): Boolean = active &&
+        currentArea in affectedIslands &&
+        state.block is StainedGlassPaneBlock &&
+        !state.getValue(BlockStateProperties.NORTH) &&
+        !state.getValue(BlockStateProperties.EAST) &&
+        !state.getValue(BlockStateProperties.SOUTH) &&
+        !state.getValue(BlockStateProperties.WEST)
 
     @JvmStatic
-    fun fillDisconnectedPane(state: BlockState): BlockState =
-        state
-            .setValue(BlockStateProperties.NORTH, true)
-            .setValue(BlockStateProperties.EAST, true)
-            .setValue(BlockStateProperties.SOUTH, true)
-            .setValue(BlockStateProperties.WEST, true)
+    fun fillDisconnectedPane(state: BlockState): BlockState = state
+        .setValue(BlockStateProperties.NORTH, true)
+        .setValue(BlockStateProperties.EAST, true)
+        .setValue(BlockStateProperties.SOUTH, true)
+        .setValue(BlockStateProperties.WEST, true)
 
     @JvmStatic
     fun isStainedGlass(state: BlockState): Boolean =

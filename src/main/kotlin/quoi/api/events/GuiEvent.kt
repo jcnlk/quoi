@@ -1,11 +1,11 @@
 package quoi.api.events
 
-import quoi.api.events.core.CancellableEvent
-import quoi.api.events.core.Event
-import quoi.api.input.Mouse
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.world.inventory.ContainerInput
+import quoi.api.events.core.CancellableEvent
+import quoi.api.events.core.Event
+import quoi.api.input.Mouse
 
 abstract class GuiEvent {
     class Open(val screen: Screen) : CancellableEvent() {

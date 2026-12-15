@@ -311,6 +311,7 @@ object TicTacToeSolver : SettingGroup(PuzzleSolvers, "Tic tac toe"), Repositiona
     private fun chestOpened(room: OdonRoom) = SecretAura.blocksDone.any { packedPos ->
         val pos = BlockPos.of(packedPos)
         val relative = room.getRelativeCoords(pos)
-        relative.x in 0..31 && relative.z in 0..31 && level.getBlockState(pos).block.let { it == Blocks.CHEST || it == Blocks.TRAPPED_CHEST }
+        relative.x in 0..31 && relative.z in 0..31 &&
+            level.getBlockState(pos).block.let { it == Blocks.CHEST || it == Blocks.TRAPPED_CHEST }
     }
 }

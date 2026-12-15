@@ -94,10 +94,14 @@ class TextHud(
     override fun savePosition(element: Element, screenWidth: Float, screenHeight: Float) {
         val anchor = anchor
 
-        val elementX = ((element.constraints.x as? quoi.api.abobaui.constraints.impl.measurements.Pixel)?.pixels
-            ?: element.internalX).roundToInt().toFloat()
-        val elementY = ((element.constraints.y as? quoi.api.abobaui.constraints.impl.measurements.Pixel)?.pixels
-            ?: element.internalY).roundToInt().toFloat()
+        val elementX = (
+            (element.constraints.x as? quoi.api.abobaui.constraints.impl.measurements.Pixel)?.pixels
+                ?: element.internalX
+            ).roundToInt().toFloat()
+        val elementY = (
+            (element.constraints.y as? quoi.api.abobaui.constraints.impl.measurements.Pixel)?.pixels
+                ?: element.internalY
+            ).roundToInt().toFloat()
         val targetX = elementX + (element.width * anchor.x)
         val targetY = elementY + (element.height * anchor.y)
 
@@ -106,7 +110,8 @@ class TextHud(
     }
 
     enum class HudFont {
-        Minecraft, Custom;
+        Minecraft,
+        Custom;
 
         fun get() = if (this == Minecraft) minecraftFont else customFont
     }

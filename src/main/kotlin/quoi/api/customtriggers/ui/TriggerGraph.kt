@@ -91,7 +91,7 @@ class TriggerGraph(val rule: TriggerRule) {
         if (!component.allowsDelay) {
             val position = index - boundary
             val delayed =
-                rule.actions.take(position).any { it is ContainerTaskAction || it is DelayAction && it.ticks > 0 }
+                rule.actions.take(position).any { it is ContainerTaskAction || (it is DelayAction && it.ticks > 0) }
             if (delayed) return "Must run before any Wait or menu action."
         }
         return null

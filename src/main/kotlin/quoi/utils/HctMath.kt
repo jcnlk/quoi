@@ -18,7 +18,6 @@ package quoi.utils
 
 import kotlin.math.*
 
-
 internal object HctMathUtils {
     /**
      * Sanitizes a degree measure as a floating-point number.
@@ -295,10 +294,7 @@ internal class Cam16(
             return fromIntInViewingConditions(argb, ViewingConditions.DEFAULT)
         }
 
-        fun fromIntInViewingConditions(
-            argb: Int,
-            viewingConditions: ViewingConditions,
-        ): Cam16 {
+        fun fromIntInViewingConditions(argb: Int, viewingConditions: ViewingConditions,): Cam16 {
             // Transform ARGB int to XYZ
             val red = argb and 0x00ff0000 shr 16
             val green = argb and 0x0000ff00 shr 8
@@ -312,12 +308,7 @@ internal class Cam16(
             return fromXyzInViewingConditions(x, y, z, viewingConditions)
         }
 
-        fun fromXyzInViewingConditions(
-            x: Double,
-            y: Double,
-            z: Double,
-            viewingConditions: ViewingConditions,
-        ): Cam16 {
+        fun fromXyzInViewingConditions(x: Double, y: Double, z: Double, viewingConditions: ViewingConditions,): Cam16 {
             // Transform XYZ to 'cone'/'rgb' responses
             val matrix = XYZ_TO_CAM16RGB
             val rT = x * matrix[0][0] + y * matrix[0][1] + z * matrix[0][2]
@@ -684,7 +675,6 @@ object HctSolver {
         return delinearized * 255.0
     }
 
-
     private fun chromaticAdaptation(component: Double): Double {
         val af = abs(component).pow(0.42)
         return sign(component) * 400.0 * af / (af + 27.13)
@@ -744,12 +734,7 @@ object HctSolver {
      * @return The intersection point of the segment AB with the plane R=coordinate, G=coordinate, or
      *   B=coordinate
      */
-    private fun setCoordinate(
-        source: DoubleArray,
-        coordinate: Double,
-        target: DoubleArray,
-        axis: Int,
-    ): DoubleArray {
+    private fun setCoordinate(source: DoubleArray, coordinate: Double, target: DoubleArray, axis: Int,): DoubleArray {
         val t = intercept(source[axis], coordinate, target[axis])
         return lerpPoint(source, t, target)
     }

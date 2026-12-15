@@ -1,6 +1,5 @@
 package quoi.module.impl.misc
 
-import java.util.Optional
 import net.minecraft.network.chat.ClickEvent
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Style
@@ -14,6 +13,7 @@ import quoi.utils.ChatUtils
 import quoi.utils.Scheduler.scheduleTask
 import quoi.utils.StringUtils.noControlCodes
 import quoi.utils.skyblock.player.PlayerUtils
+import java.util.Optional
 
 object GreatSpook : Module(
     "Great Spook",
@@ -57,7 +57,8 @@ object GreatSpook : Module(
     init {
         on<ChatEvent.Packet> {
             when {
-                spawnTitle && unformatted == "FEAR. A Primal Fear has been summoned!" && (showInDungeon || !Dungeon.inDungeons) ->
+                spawnTitle && unformatted == "FEAR. A Primal Fear has been summoned!" &&
+                    (showInDungeon || !Dungeon.inDungeons) ->
                     PlayerUtils.setTitle("§dPrimal Fear spawned!", stayAlive = 40, fadeOut = 10)
 
                 autoMath && unformatted.startsWith("QUICK MATHS! Solve: ") ->

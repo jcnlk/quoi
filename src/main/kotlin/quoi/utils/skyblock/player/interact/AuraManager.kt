@@ -80,13 +80,17 @@ object AuraManager : EventListener, Shortcuts {
         on<PacketEvent.Sent> {
             if (packet is ServerboundUseItemOnPacket) interactBlockCd = 1
             if (packet is ServerboundInteractPacket) interactEntityCd = 1
-            if (packet is ServerboundSetCarriedItemPacket) mineTarget?.onSlotChange(player.inventory.getItem(packet.slot))
+            if (packet is ServerboundSetCarriedItemPacket) mineTarget?.onSlotChange(
+                player.inventory.getItem(packet.slot)
+            )
         }
 
         on<PacketEvent.Received> {
             when (packet) {
                 is ClientboundBlockUpdatePacket -> mineTarget?.onBlockUpdate(packet.pos, packet.blockState)
-                is ClientboundSectionBlocksUpdatePacket -> if (mineTarget != null) packet.runUpdates(mineTarget!!::onBlockUpdate)
+                is ClientboundSectionBlocksUpdatePacket -> if (mineTarget !=
+                    null
+                ) packet.runUpdates(mineTarget!!::onBlockUpdate)
                 is ClientboundBlockDestructionPacket -> {
                     val target = mineTarget ?: return@on
                     if (target.custom && target.pos == packet.pos) {
@@ -104,8 +108,12 @@ object AuraManager : EventListener, Shortcuts {
         on<RenderEvent.World> {
             recentClicks.forEach { vec ->
                 val aabb = AABB(
-                    vec.x - 0.05, vec.y - 0.05, vec.z - 0.05,
-                    vec.x + 0.05, vec.y + 0.05, vec.z + 0.05
+                    vec.x - 0.05,
+                    vec.y - 0.05,
+                    vec.z - 0.05,
+                    vec.x + 0.05,
+                    vec.y + 0.05,
+                    vec.z + 0.05
                 )
                 ctx.drawWireFrameBox(aabb, Colour.BLUE, depth = false)
             }

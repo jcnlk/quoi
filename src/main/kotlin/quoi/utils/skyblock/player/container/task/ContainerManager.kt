@@ -142,7 +142,10 @@ object ContainerManager : EventListener {
         fun closeInventory() {
             if (inventoryScreen == null || mc.player !== player) return
             if (mc.gui.screen() === inventoryScreen ||
-                (task.settings.silent && mc.gui.screen() === previousScreen && player?.containerMenu === player?.inventoryMenu)
+                (
+                    task.settings.silent && mc.gui.screen() === previousScreen &&
+                        player?.containerMenu === player?.inventoryMenu
+                    )
             ) player?.closeContainer()
             task.silentInventoryOpen = false
             inventoryScreen = null
@@ -158,7 +161,8 @@ object ContainerManager : EventListener {
                 if (mc.player !== player) throw CancellationException("Player changed")
                 // open inventory for inventory clicks if no container or inventory screen is open
                 if (action is ContainerAction.Click && action.target.inContainer != true &&
-                    player.containerMenu.containerId == 0 && inventoryScreen == null && mc.gui.screen() !is InventoryScreen
+                    player.containerMenu.containerId == 0 && inventoryScreen == null &&
+                    mc.gui.screen() !is InventoryScreen
                 ) {
                     inventoryScreen = InventoryScreen(player)
                     openingInventory = true
@@ -179,7 +183,10 @@ object ContainerManager : EventListener {
                 coroutineContext.ensureActive()
                 // don't click a replacement menu until an await action has accepted it
                 if (action is ItemAction && task.ownedMenu != null &&
-                    (player.containerMenu !== task.ownedMenu || ContainerUtils.current?.revision != task.containerRevision)
+                    (
+                        player.containerMenu !== task.ownedMenu ||
+                            ContainerUtils.current?.revision != task.containerRevision
+                        )
                 ) {
                     result = ContainerTaskResult.Failure("Container changed before click")
                     break

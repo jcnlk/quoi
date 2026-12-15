@@ -12,15 +12,11 @@ import quoi.utils.ThemeManager.theme
 import quoi.utils.ui.rendering.UIRenderer
 import quoi.utils.ui.rendering.UIRenderer.defaultFont
 
-class TextComponent(
-    override val default: String,
-    desc: String = "",
-) : UIComponent<String>(default, desc) {
+class TextComponent(override val default: String, desc: String = "",) : UIComponent<String>(default, desc) {
 
     override var value: String = default
 
     override fun ElementScope<*>.draw(asSub: Boolean): ElementScope<*> = group(size(w = Copying)) {
-
         if (children.isEmpty()) {
             val lines = UIRenderer.wrapText(name, this@draw.element.width, theme.textSize.pixels, defaultFont)
 

@@ -9,11 +9,7 @@ object Scheduler : EventListener {
     private val clientTasks = mutableListOf<Task>()
     private val serverTasks = mutableListOf<Task>()
 
-    data class Task(
-        var delay: Int,
-        val repeat: Int = -1,
-        val cb: (Task) -> Unit
-    ) {
+    data class Task(var delay: Int, val repeat: Int = -1, val cb: (Task) -> Unit) {
         fun cancel() {
             synchronized(clientTasks) { clientTasks.remove(this) }
             synchronized(serverTasks) { serverTasks.remove(this) }
@@ -60,11 +56,7 @@ object Scheduler : EventListener {
     }
 
     @JvmOverloads
-    fun scheduleLoop(
-        interval: Int = 1,
-        server: Boolean = false,
-        cb: (Task) -> Unit
-    ): Task {
+    fun scheduleLoop(interval: Int = 1, server: Boolean = false, cb: (Task) -> Unit): Task {
         val task = Task(interval, interval, cb)
         addTask(task, server)
         return task

@@ -10,10 +10,8 @@ import quoi.module.settings.impl.SelectorComponent
 import quoi.utils.SoundUtils
 
 // todo docs when I'm not lazy
-class SoundSettings(
-    parent: AreaBoundListener,
-    name: String = "Sound",
-) : SettingGroup(parent, SelectorComponent(name, SoundUtils.SoundSetting.BlazeHurt)) {
+class SoundSettings(parent: AreaBoundListener, name: String = "Sound",) :
+    SettingGroup(parent, SelectorComponent(name, SoundUtils.SoundSetting.BlazeHurt)) {
 
     @Suppress("unchecked_cast")
     val sound: SoundUtils.SoundSetting

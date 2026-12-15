@@ -48,7 +48,8 @@ class ConfigCollectionsTest {
                 listOf(1, 6, 3, 4),
                 listOf(1, 3),
                 emptyList()
-            ), saved
+            ),
+            saved
         )
         assertEquals(emptyList(), list.toList())
     }
@@ -99,13 +100,25 @@ class ConfigCollectionsTest {
                 mapOf("first" to 2, "second" to 3, "third" to 4),
                 mapOf("first" to 2, "third" to 4),
                 emptyMap()
-            ), saved
+            ),
+            saved
         )
         assertEquals(emptyMap(), map.toMap())
     }
 
     @ParameterizedTest
-    @ValueSource(strings = ["entries", "keys", "values", "entry iterator", "key iterator", "value iterator", "removeAll", "retainAll"])
+    @ValueSource(
+        strings = [
+            "entries",
+            "keys",
+            "values",
+            "entry iterator",
+            "key iterator",
+            "value iterator",
+            "removeAll",
+            "retainAll"
+        ]
+    )
     fun `map view removals persist the updated contents`(view: String) {
         val backing = mutableMapOf("removed" to 1, "kept" to 2)
         val saved = mutableListOf<Map<String, Int>>()

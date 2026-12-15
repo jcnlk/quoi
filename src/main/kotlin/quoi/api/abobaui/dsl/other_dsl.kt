@@ -24,7 +24,6 @@ fun aloba(block: ElementScope<Group>.() -> Unit): AbobaUI {
 val Number.seconds: Float
     get() = this.toFloat() * 1_000_000_000
 
-
 val Number.ms: Float
     get() = this.toFloat() * 1_000_000
 

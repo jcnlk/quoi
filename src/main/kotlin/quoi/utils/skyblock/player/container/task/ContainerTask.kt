@@ -58,8 +58,10 @@ class ContainerTask(
 
     private val blocksForMenu: Boolean
         get() = !completed && settings.silent && mc.gui.screen() == null &&
-            (silentInventoryOpen ||
-                mc.player?.let { it.containerMenu !== it.inventoryMenu } == true)
+            (
+                silentInventoryOpen ||
+                    mc.player?.let { it.containerMenu !== it.inventoryMenu } == true
+                )
 
     val stopsMovement: Boolean
         get() = !settings.invWalk && blocksForMenu
@@ -172,12 +174,8 @@ class ContainerTaskBuilder(val force: Boolean) {
      * @param timeout time to wait for the container to open (server ticks)
      * @param failureMessage optional message if the container does not open in time
      */
-    fun awaitContainer(
-        name: Regex,
-        waitForItems: Boolean = false,
-        timeout: Int = 20,
-        failureMessage: String? = null,
-    ) = actions.add(ContainerAction.AwaitContainer(name, timeout, waitForItems, failureMessage))
+    fun awaitContainer(name: Regex, waitForItems: Boolean = false, timeout: Int = 20, failureMessage: String? = null,) =
+        actions.add(ContainerAction.AwaitContainer(name, timeout, waitForItems, failureMessage))
 
     fun awaitContainer(
         name: String,
@@ -232,8 +230,7 @@ class ContainerTaskBuilder(val force: Boolean) {
      * @param name container name to catch
      * @param timeout time to keep the catch active (server ticks). 0 disables the catch, must not be negative
      */
-    fun catchContainer(name: Regex, timeout: Int = 20) =
-        actions.add(ContainerAction.CatchContainer(name, timeout))
+    fun catchContainer(name: Regex, timeout: Int = 20) = actions.add(ContainerAction.CatchContainer(name, timeout))
 
     fun catchContainer(name: String, timeout: Int = 20) =
         catchContainer(Regex(Regex.escape(name), RegexOption.IGNORE_CASE), timeout)

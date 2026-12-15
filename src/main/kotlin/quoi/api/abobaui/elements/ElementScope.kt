@@ -84,10 +84,8 @@ open class ElementScope<E : Element>(val element: E) {
         block: ElementScope<Grid>.() -> Unit = {}
     ) = Grid(constraints, padding).scope(block)
 
-    inline fun group(
-        constraints: Constraints = size(Bounding, Bounding),
-        block: ElementScope<Group>.() -> Unit = {}
-    ) = Group(constraints).scope(block)
+    inline fun group(constraints: Constraints = size(Bounding, Bounding), block: ElementScope<Group>.() -> Unit = {}) =
+        Group(constraints).scope(block)
 
     inline fun scrollable(
         constraints: Constraints = size(Bounding, Bounding),

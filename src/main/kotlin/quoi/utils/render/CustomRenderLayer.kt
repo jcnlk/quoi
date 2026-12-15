@@ -1,13 +1,15 @@
+@file:Suppress("ktlint:standard:import-ordering") // Stonecutter directives are part of the import list.
+
 package quoi.utils.render
 
 import com.mojang.blaze3d.pipeline.RenderPipeline
+import net.minecraft.client.renderer.feature.ItemFeatureRenderer
 import net.minecraft.client.renderer.rendertype.LayeringTransform
 //? if <26.3
 import net.minecraft.client.renderer.rendertype.OutputTarget
 import net.minecraft.client.renderer.rendertype.RenderSetup
 import net.minecraft.client.renderer.rendertype.RenderType
 import net.minecraft.resources.Identifier
-import net.minecraft.client.renderer.feature.ItemFeatureRenderer
 
 //? if >=26.3
 //import net.minecraft.client.renderer.RenderPipelines
@@ -24,7 +26,9 @@ object CustomRenderLayer {
     internal fun overlayTexture(layer: RenderType): Identifier? {
         val texture = layer.state.textures["Sampler0"]?.location() ?: return null
         // Keep glint on its own shader
-        if (texture == ItemFeatureRenderer.ENCHANTED_GLINT_ARMOR || texture == ItemFeatureRenderer.ENCHANTED_GLINT_ITEM) return null
+        if (texture == ItemFeatureRenderer.ENCHANTED_GLINT_ARMOR ||
+            texture == ItemFeatureRenderer.ENCHANTED_GLINT_ITEM
+        ) return null
         return texture
     }
 

@@ -51,12 +51,7 @@ class Popup(
  *
  * @param smooth If this popup should animate when opening (and closing).
  */
-inline fun ElementScope<*>.popup(
-    constraints: Constraints,
-    smooth: Boolean,
-    block: Popup.() -> Unit
-): Popup {
-
+inline fun ElementScope<*>.popup(constraints: Constraints, smooth: Boolean, block: Popup.() -> Unit): Popup {
     val alphaAnimation = Alpha.Animated(from = 0f, to = 1f)
     val scaleAnimation = Scale.Animated(from = 0f, to = 1f, centered = true)
 

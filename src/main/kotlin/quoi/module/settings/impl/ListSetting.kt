@@ -1,9 +1,9 @@
 package quoi.module.settings.impl
 
-import quoi.module.settings.Saving
-import quoi.module.settings.Setting
 import com.google.gson.JsonElement
 import com.google.gson.reflect.TypeToken
+import quoi.module.settings.Saving
+import quoi.module.settings.Setting
 import java.lang.reflect.Type
 
 /**
@@ -13,11 +13,9 @@ import java.lang.reflect.Type
  *
  * @author Stivais
  */
-class ListSetting<E, T : MutableCollection<E>>(
-    name: String,
-    override val default: T,
-    private val type: Type
-) : Setting<T>(name, ""), Saving {
+class ListSetting<E, T : MutableCollection<E>>(name: String, override val default: T, private val type: Type) :
+    Setting<T>(name, ""),
+    Saving {
 
     private val initialContents = default.toList()
 

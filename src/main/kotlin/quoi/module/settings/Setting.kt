@@ -6,10 +6,9 @@ import kotlin.properties.PropertyDelegateProvider
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 
-abstract class Setting<T>(
-    val name: String,
-    var description: String = "",
-) : ReadWriteProperty<SettingsDSL, T>, PropertyDelegateProvider<SettingsDSL, ReadWriteProperty<SettingsDSL, T>> {
+abstract class Setting<T>(val name: String, var description: String = "",) :
+    ReadWriteProperty<SettingsDSL, T>,
+    PropertyDelegateProvider<SettingsDSL, ReadWriteProperty<SettingsDSL, T>> {
 
     /**
      * Default value of the setting
@@ -39,8 +38,7 @@ abstract class Setting<T>(
         return this
     }
 
-    override operator fun getValue(thisRef: SettingsDSL, property: KProperty<*>): T =
-        value
+    override operator fun getValue(thisRef: SettingsDSL, property: KProperty<*>): T = value
 
     override operator fun setValue(thisRef: SettingsDSL, property: KProperty<*>, value: T) {
         this.value = value

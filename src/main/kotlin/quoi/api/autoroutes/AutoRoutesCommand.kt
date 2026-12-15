@@ -17,10 +17,10 @@ import quoi.api.commands.internal.BaseCommand
 import quoi.api.commands.internal.GreedyString
 import quoi.api.commands.internal.SubCommand
 import quoi.api.commands.parsers.arg
+import quoi.api.events.DungeonEvent
 import quoi.api.events.PacketEvent
 import quoi.api.events.TickEvent
 import quoi.api.events.WorldEvent
-import quoi.api.events.DungeonEvent
 import quoi.api.events.core.EventListener
 import quoi.api.events.core.Subscription
 import quoi.api.events.core.asyncScope
@@ -152,7 +152,9 @@ object AutoRoutesCommand : EventListener {
                 routeNodes.getOrPut(entry.room) { mutableListOf() }.add(entry.node)
             }
             save()
-            modMessage("Restored &e${if (entries.size == 1) entries[0].node.typeName else "${entries.size} &rnodes"}&r!")
+            modMessage(
+                "Restored &e${if (entries.size == 1) entries[0].node.typeName else "${entries.size} &rnodes"}&r!"
+            )
         }
 
         ar.sub("clear") {
@@ -224,9 +226,11 @@ object AutoRoutesCommand : EventListener {
                             modMessage("&cThe global config changed. Run the route conversion again.")
                             return@execute
                         }
-                        routeNodes.putAll(converted.mapValues { (name, nodes) ->
-                            (routeNodes[name].orEmpty() + nodes).toMutableList()
-                        })
+                        routeNodes.putAll(
+                            converted.mapValues { (name, nodes) ->
+                                (routeNodes[name].orEmpty() + nodes).toMutableList()
+                            }
+                        )
                         AutoRoutes.updateCache(currentRoom)
                         modMessage("Converted routes.")
                     }
@@ -285,7 +289,6 @@ object AutoRoutesCommand : EventListener {
 
             if (relativePos.distToCenterSqr(editing.relative.x, yPos, editing.relative.z) > 36.0)
                 return@on modMessage("&cBlock is too far!")
-
 
             val blocks = editing.blocks.toMutableList()
 

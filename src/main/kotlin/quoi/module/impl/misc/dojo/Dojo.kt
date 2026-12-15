@@ -28,11 +28,10 @@ object Dojo : Module(
 
     init {
 
-
-        on<RenderEvent.Overlay> { // temp
+        on<RenderEvent.Overlay> {
+            // temp
             ctx.drawText(dojoType.name, 0, 0)
         }
-
     }
 
     val centre = Vec3(-207.0, 99.0, -598.0)
@@ -51,7 +50,7 @@ object Dojo : Module(
     }
 }
 
-/**
+/*
  * test of force (sumo shit) -207 99 -598
  *  legit: highlight negative mobs
  *  cheat: cancel entity attack event on negative mobs

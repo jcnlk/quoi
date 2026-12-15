@@ -4,10 +4,7 @@ import quoi.api.abobaui.constraints.Constraint
 import quoi.api.abobaui.elements.Element
 import quoi.api.animations.Animation
 
-class Animatable(
-    var from: Constraint,
-    var to: Constraint,
-) : Constraint.Measurement {
+class Animatable(var from: Constraint, var to: Constraint,) : Constraint.Measurement {
 
     constructor(from: Constraint, to: Constraint, swapIf: Boolean) : this(from, to) {
         if (swapIf) {

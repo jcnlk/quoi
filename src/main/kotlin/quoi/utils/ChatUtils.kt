@@ -25,14 +25,11 @@ object ChatUtils {
             (this as IGuiMessage).`quoi$setId`(value)
         }
 
-    fun ChatComponent.add(text: Component, id: Int) =
-        (this as IChatComponent).`quoi$add`(text, id)
+    fun ChatComponent.add(text: Component, id: Int) = (this as IChatComponent).`quoi$add`(text, id)
 
-    fun ChatComponent.toChatLineMX(x: Double): Double =
-        x / scale - 4.0
+    fun ChatComponent.toChatLineMX(x: Double): Double = x / scale - 4.0
 
-    fun ChatComponent.toChatLineMY(y: Double): Double =
-        (mc.window.guiScaledHeight - y - 40.0) / (scale * lineHeight)
+    fun ChatComponent.toChatLineMY(y: Double): Double = (mc.window.guiScaledHeight - y - 40.0) / (scale * lineHeight)
 
     fun ChatComponent.getMessageLineIdx(chatLineX: Double, chatLineY: Double): Int = run {
         if (!isChatFocused || mc.options.chatVisibility().get() == ChatVisiblity.HIDDEN) return -1

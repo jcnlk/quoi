@@ -40,6 +40,7 @@ import quoi.utils.Scheduler.scheduleLoop
 import quoi.utils.WorldUtils
 import quoi.utils.WorldUtils.day
 import quoi.utils.addVec
+import quoi.utils.center
 import quoi.utils.skyblock.PartyUtils
 import quoi.utils.skyblock.player.MovementUtils.hold
 import quoi.utils.skyblock.player.MovementUtils.isMoving
@@ -49,10 +50,10 @@ import quoi.utils.ticker
 import quoi.utils.ui.hud.HudManager
 import quoi.utils.ui.notifications.Notifications
 import quoi.utils.ui.screens.UIScreen.Companion.open
-import quoi.utils.center
 
 object QuoiCommand : EventListener {
-    val command = BaseCommand("quoi", "requise") { // https://imgur.com/a/tpz09C5
+    val command = BaseCommand("quoi", "requise") {
+        // https://imgur.com/a/tpz09C5
         open(clickGui)
     }
 
@@ -348,8 +349,20 @@ object QuoiCommand : EventListener {
 
     private enum class Floors {
         F0,
-        F1, F2, F3, F4, F5, F6, F7,
-        M1, M2, M3, M4, M5, M6, M7;
+        F1,
+        F2,
+        F3,
+        F4,
+        F5,
+        F6,
+        F7,
+        M1,
+        M2,
+        M3,
+        M4,
+        M5,
+        M6,
+        M7;
 
         private val floors = listOf("one", "two", "three", "four", "five", "six", "seven")
 

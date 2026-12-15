@@ -9,7 +9,7 @@ import quoi.config.TypeName
 class AreaChangeTrigger(var island: Island? = null, var subarea: String = "") : Trigger {
     override val eventKind get() = TriggerContext.Kind.AREA
     override fun matches(ctx: TriggerContext): Boolean {
-        if (ctx !is TriggerContext.Area || island != null && ctx.island != island) return false
+        if (ctx !is TriggerContext.Area || (island != null && ctx.island != island)) return false
         if (subarea.isNotBlank() && !ctx.subarea.orEmpty().subareaName()
                 .equals(subarea.subareaName(), true)
         ) return false

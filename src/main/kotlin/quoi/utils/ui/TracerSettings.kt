@@ -73,12 +73,8 @@ class TracerSettings(
     /**
      * Draws a tracer line to entity
      */
-    fun draw(
-        ctx: LevelRenderContext,
-        to: Entity,
-        colour: Colour = Colour.WHITE,
-        overrideColour: Colour? = null
-    ) = draw(ctx, to.renderPos.add(0.0, 1.5, 0.0), colour, overrideColour, to.distanceToCamera)
+    fun draw(ctx: LevelRenderContext, to: Entity, colour: Colour = Colour.WHITE, overrideColour: Colour? = null) =
+        draw(ctx, to.renderPos.add(0.0, 1.5, 0.0), colour, overrideColour, to.distanceToCamera)
 
     /**
      * Draws line between points

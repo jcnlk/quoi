@@ -10,10 +10,7 @@ import quoi.api.abobaui.elements.impl.Group
 import quoi.api.abobaui.elements.impl.layout.Column
 import quoi.api.abobaui.elements.impl.layout.Row
 
-abstract class Layout(
-    constraints: Constraints,
-    val gap: Constraint.Size?
-) : BlankElement(constraints) {
+abstract class Layout(constraints: Constraints, val gap: Constraint.Size?) : BlankElement(constraints) {
 
     init {
         if (constraints.width.undefined()) constraints.width = Bounding
@@ -22,10 +19,8 @@ abstract class Layout(
 
     final override fun getDefaultPositions() = Pair(Undefined, Undefined)
 
-    internal class Divider(
-        width: Constraint.Size = Copying,
-        height: Constraint.Size = Copying,
-    ) : BlankElement(size(width, height)) {
+    internal class Divider(width: Constraint.Size = Copying, height: Constraint.Size = Copying,) :
+        BlankElement(size(width, height)) {
 
         init {
             require(width != height) {
@@ -47,10 +42,7 @@ abstract class Layout(
 
         // Creates a section, with a specified size, inside a layout.
         // This is intended to hold elements or contain functionality unlike [divider].
-        fun <E : Layout> ElementScope<E>.section(
-            size: Constraint.Size,
-            block: ElementScope<Group>.() -> Unit = {}
-        ) {
+        fun <E : Layout> ElementScope<E>.section(size: Constraint.Size, block: ElementScope<Group>.() -> Unit = {}) {
             val group = when (element) {
                 is Column -> Group(size(w = Copying, h = size))
                 is Row -> Group(size(w = size, h = Copying))

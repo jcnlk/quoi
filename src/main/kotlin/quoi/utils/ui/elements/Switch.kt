@@ -26,7 +26,6 @@ inline fun ElementScope<*>.switch(
     pos: Positions = at(),
     crossinline onToggle: () -> Unit = {},
 ): ElementScope<*> {
-
     var value by ref
     var renderedValue = value
 
@@ -78,8 +77,10 @@ inline fun ElementScope<*>.switch(
 
         block(
             constrain(
-                x = handlePos, y = Centre,
-                w = AspectRatio(1.0f), h = handleSize
+                x = handlePos,
+                y = Centre,
+                w = AspectRatio(1.0f),
+                h = handleSize
             ),
             colour = handleCol,
             (size.pixels * 0.375f).radius()

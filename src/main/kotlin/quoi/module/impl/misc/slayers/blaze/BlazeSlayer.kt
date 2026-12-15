@@ -72,16 +72,20 @@ object BlazeSlayer : SettingGroup(Slayers, "Blaze", area = Island.CrimsonIsle, s
         }
 
     val attune: Attunement?
-        get() = (activeDemon
-            ?: blazeBoss)?.getAttune() // since boss is invisible during demon phase we get activeDemon first
-
+        get() = (
+            activeDemon
+                ?: blazeBoss
+            )?.getAttune() // since boss is invisible during demon phase we get activeDemon first
 
     // could fail if someone next to you spawns demons at the same time, but it's very unlikely it'd every happen
     val demons by trackedBy<TickEvent.End, Pair<LivingEntity, LivingEntity>?>(null) { demons ->
-        if (Slayers.questState != QuestState.KILLING || blazeBoss?.isInvisible == false) return@trackedBy null // boss becomes invisible during demons phase
+        // boss becomes invisible during demons phase
+        if (Slayers.questState != QuestState.KILLING || blazeBoss?.isInvisible == false) return@trackedBy null
 
         demons?.let { (wither, pig) ->
-            if ((!wither.isDeadOrDying && !wither.isRemoved) || (!pig.isDeadOrDying && !pig.isRemoved)) return@trackedBy demons
+            if ((!wither.isDeadOrDying && !wither.isRemoved) ||
+                (!pig.isDeadOrDying && !pig.isRemoved)
+            ) return@trackedBy demons
             return@trackedBy null
         }
 
@@ -103,7 +107,8 @@ object BlazeSlayer : SettingGroup(Slayers, "Blaze", area = Island.CrimsonIsle, s
             this == blazeBoss -> getEntities<ArmorStand>(
                 this.position(),
                 radius = 3.0
-            ) { entity -> // id + 2 only works for phase 1. other are random.
+            ) { entity ->
+                // id + 2 only works for phase 1. other are random.
                 val name = entity.customName?.string?.noControlCodes ?: return@getEntities false
                 Attunement.entries.any { name.contains(it.name, true) }
             }.firstOrNull()

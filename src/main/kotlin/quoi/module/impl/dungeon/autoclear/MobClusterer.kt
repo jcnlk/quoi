@@ -54,10 +54,7 @@ object MobClusterer {
      * @param clusters Unordered clusters returned by [cluster].
      * @return An ordered list of [MobCluster]s
      */
-    fun greedyOrder(
-        from: Vec3,
-        clusters: List<MobCluster>,
-    ): List<MobCluster> { // todo maybe move seeds
+    fun greedyOrder(from: Vec3, clusters: List<MobCluster>,): List<MobCluster> { // todo maybe move seeds
         if (clusters.isEmpty()) return emptyList()
 
         val remaining = clusters.toMutableList()
@@ -82,10 +79,7 @@ object MobClusterer {
      * @param mobs Starred mobs from the dungeon room.
      * @return An ordered list of [MobCluster]s
      */
-    fun getOrderedClusters(
-        from: Vec3,
-        mobs: List<LivingEntity>,
-    ): List<MobCluster> {
+    fun getOrderedClusters(from: Vec3, mobs: List<LivingEntity>,): List<MobCluster> {
         val clusters = cluster(mobs)
         return greedyOrder(from, clusters)
     }
@@ -106,4 +100,3 @@ object MobClusterer {
         return BlockPos(x / size, y / size, z / size)
     }
 }
-

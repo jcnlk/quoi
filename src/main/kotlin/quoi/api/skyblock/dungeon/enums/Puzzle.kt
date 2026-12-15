@@ -1,6 +1,6 @@
 package quoi.api.skyblock.dungeon.enums
 
-/**
+/*
  * from OdinFabric (BSD 3-Clause)
  * copyright (c) 2025-2026 odtheking
  * original: https://github.com/odtheking/OdinFabric/blob/main/src/main/kotlin/com/odtheking/odin/utils/skyblock/dungeon/DungeonEnums.kt
@@ -12,10 +12,7 @@ package quoi.api.skyblock.dungeon.enums
  * @property displayName The display name of the puzzle.
  * @property status The current status of the puzzle. Defaults to `null`.
  */
-enum class Puzzle(
-    val displayName: String,
-    var status: PuzzleStatus? = null
-) {
+enum class Puzzle(val displayName: String, var status: PuzzleStatus? = null) {
     UNKNOWN("???"),
     BLAZE("Higher Or Lower"),
     BEAMS("Creeper Beams"),
@@ -27,7 +24,7 @@ enum class Puzzle(
     ICE_FILL("Ice Fill"),
     ICE_PATH("Ice Path"),
     QUIZ("Quiz"),
-    BOMB_DEFUSE("Bomb Defuse");
+    BOMB_DEFUSE("Bomb Defuse")
 }
 
 sealed class PuzzleStatus {

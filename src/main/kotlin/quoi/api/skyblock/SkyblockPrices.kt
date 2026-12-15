@@ -198,10 +198,7 @@ object SkyblockPrices {
         val skyblockItems: Map<String, SkyblockItem> = emptyMap(),
     )
 
-    data class BazaarPrices(
-        val sell: Map<String, Double> = emptyMap(),
-        val buy: Map<String, Double> = emptyMap(),
-    )
+    data class BazaarPrices(val sell: Map<String, Double> = emptyMap(), val buy: Map<String, Double> = emptyMap(),)
 
     enum class BazaarPriceType {
         SellOffer,

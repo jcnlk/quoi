@@ -10,10 +10,7 @@ import quoi.config.TypeName
  * Left-clicks are ignored because held attacks post an event every tick.
  */
 @TypeName("item_used")
-class ItemUseTrigger(
-    var field: Field = Field.NAME,
-    var matcher: TextMatcher = TextMatcher()
-) : Trigger {
+class ItemUseTrigger(var field: Field = Field.NAME, var matcher: TextMatcher = TextMatcher()) : Trigger {
     override val eventKind get() = TriggerContext.Kind.ITEM_USE
     override fun validationError() = matcher.validationError()
     override fun matches(ctx: TriggerContext): Boolean {
@@ -33,7 +30,8 @@ class ItemUseTrigger(
                 "Match",
                 { matcher.mode },
                 TextMatchMode.entries,
-                { if (it == TextMatchMode.INCLUDES) "Contains" else it.label }) { matcher.mode = it }
+                { if (it == TextMatchMode.INCLUDES) "Contains" else it.label }
+            ) { matcher.mode = it }
         },
         { textField("Value", matcher.pattern) { matcher.pattern = it } },
     )

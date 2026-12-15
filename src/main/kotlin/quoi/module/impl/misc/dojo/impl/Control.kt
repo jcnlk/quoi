@@ -31,7 +31,11 @@ object Control : ToggleableGroup(Dojo, "Control", subarea = "dojo arena") {
     private val aim by switch("Auto aim")
     private val usePing by switch("Use ping").childOf(::aim)
     private val offsetTicks by slider(
-        "Offset ticks", 5, -10, 10, 1,
+        "Offset ticks",
+        5,
+        -10,
+        10,
+        1,
         desc = "Fixed lead or adjustment to the average ping in ticks. Total lead is limited to 0–20 ticks.",
         unit = "t"
     ).json("Control.Prediction ticks").childOf(::aim)

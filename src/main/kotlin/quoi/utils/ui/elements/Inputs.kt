@@ -80,7 +80,8 @@ fun <T : Number> ElementScope<*>.numberInput(
             if (!event.string.all { it in "0123456789.-" || unit.contains(it, ignoreCase = true) }) event.cancel()
         }
 
-        operation { // todo fix not updating on text changed for some reason...
+        operation {
+            // todo fix not updating on text changed for some reason...
             element.parent?.positionChildren()
             false
         }
@@ -94,7 +95,10 @@ fun <T : Number> ElementScope<*>.numberInput(
             var num = string
                 .filter { it.isDigit() || it == '.' || it == '-' }
                 .toDoubleOrNull()
-                ?: run { string = format(value); return@onFocusLost }
+                ?: run {
+                    string = format(value)
+                    return@onFocusLost
+                }
 
             num = when (unit) {
                 "%" -> num.coerceIn(0.0, 100.0) / if (normalisedPercent) 100.0 else 1.0
@@ -102,15 +106,17 @@ fun <T : Number> ElementScope<*>.numberInput(
                 else -> num.coerceIn(min?.toDouble() ?: -Double.MAX_VALUE, max?.toDouble() ?: Double.MAX_VALUE)
             }
 
-            val converted: T = @Suppress("UNCHECKED_CAST") when (ref.get()) {
-                is Int -> num.toInt()
-                is Float -> num.toFloat()
-                is Long -> num.toLong()
-                is Double -> num
-                is Short -> num.toInt().toShort()
-                is Byte -> num.toInt().toByte()
-                else -> num
-            } as T
+            val converted: T =
+                @Suppress("UNCHECKED_CAST")
+                when (ref.get()) {
+                    is Int -> num.toInt()
+                    is Float -> num.toFloat()
+                    is Long -> num.toLong()
+                    is Double -> num
+                    is Short -> num.toInt().toShort()
+                    is Byte -> num.toInt().toByte()
+                    else -> num
+                } as T
 
             ref.set(converted)
             string = format(converted)
@@ -157,7 +163,8 @@ fun ElementScope<*>.hexInput(
         }
     }
 
-    operation { // todo fix not updating on text changed for some reason...
+    operation {
+        // todo fix not updating on text changed for some reason...
         element.parent?.positionChildren()
         false
     }
@@ -232,7 +239,6 @@ fun ElementScope<*>.lengthInput(
     lateinit var input: ElementScope<TextInput>
 
     group(constrain(x = pos.x, y = pos.y, w = size.width, h = size.height)) {
-
         val lengthText = if (length > 0) text(
             string = "${value.length}/$length",
             pos = at(x = 3.percent.alignOpposite),

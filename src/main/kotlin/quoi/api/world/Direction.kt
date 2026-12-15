@@ -7,8 +7,7 @@ import quoi.utils.getLook
 import kotlin.math.roundToInt
 
 data class Direction(val yaw: Float, val pitch: Float, val distance: Double = 0.0) {
-    fun look(): Vec3 =
-        getLook(yaw, pitch)
+    fun look(): Vec3 = getLook(yaw, pitch)
 
     fun normalise(previous: Direction): Direction {
         val f = mc.options.sensitivity().get() * 0.6 + 0.2

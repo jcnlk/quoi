@@ -1,10 +1,10 @@
 package quoi.api.events
 
+import net.minecraft.world.entity.Entity
+import net.minecraft.world.entity.decoration.ArmorStand
 import quoi.api.colour.Colour
 import quoi.api.events.core.CancellableEvent
 import quoi.api.events.core.Event
-import net.minecraft.world.entity.Entity
-import net.minecraft.world.entity.decoration.ArmorStand
 
 abstract class EntityEvent {
     class Attack(val entity: Entity) : CancellableEvent()

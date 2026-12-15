@@ -92,7 +92,6 @@ object IcePathSolver : SettingGroup(PuzzleSolvers, "Ice path"), Repositionable {
             }
             lastPos = pos
 
-
             if (!isMoving) {
                 val relPos = room.getRelativeCoords(silverfish.blockPosition())
                 val newSilverfishPos = Vec2i((24 - relPos.z), (23 - relPos.x))

@@ -157,11 +157,11 @@ object TeleportMazeSolver : SettingGroup(PuzzleSolvers, "Teleport maze") {
                 else -> {
                     if (room.data.state == RoomState.GREEN) return@on stopWalking()
                     val target = walk?.takeUnless { it.usesMoveTo }?.target ?: maze.nextPad(position)
-                    ?: maze.startPad.takeIf {
-                        room.getRelativeCoords(player.blockPosition()).z < start.z && !maze.wasVisited(
-                            it
-                        )
-                    }
+                        ?: maze.startPad.takeIf {
+                            room.getRelativeCoords(player.blockPosition()).z < start.z && !maze.wasVisited(
+                                it
+                            )
+                        }
                     when (target) {
                         maze.startPad -> walkTo(maze.startPad, room.getRealCoords(doorway))
                         null -> Unit
@@ -178,8 +178,10 @@ object TeleportMazeSolver : SettingGroup(PuzzleSolvers, "Teleport maze") {
         val max = center.offset(15, 0, 15)
         val startPad = room.getRealCoords(start)
         val exitPad = room.getRealCoords(exit)
-        for (x in (min.x shr 4)..(max.x shr 4)) for (z in (min.z shr 4)..(max.z shr 4)) {
-            if (!level.chunkSource.hasChunk(x, z)) return null
+        for (x in (min.x shr 4)..(max.x shr 4)) {
+            for (z in (min.z shr 4)..(max.z shr 4)) {
+                if (!level.chunkSource.hasChunk(x, z)) return null
+            }
         }
         if (!level.getBlockState(startPad).`is`(Blocks.END_PORTAL_FRAME)) return null
 
@@ -241,11 +243,7 @@ object TeleportMazeSolver : SettingGroup(PuzzleSolvers, "Teleport maze") {
     }
 }
 
-internal class TeleportMaze(
-    val pads: List<BlockPos>,
-    val startPad: BlockPos,
-    val exitPad: BlockPos,
-) {
+internal class TeleportMaze(val pads: List<BlockPos>, val startPad: BlockPos, val exitPad: BlockPos,) {
     private val minX = pads.minOf { it.x }
     private val minZ = pads.minOf { it.z }
     private val cells = pads.groupBy(::cellAt)
@@ -277,10 +275,9 @@ internal class TeleportMaze(
         return true
     }
 
-    fun nextPad(position: Vec3): BlockPos? =
-        padsInCell(position)
-            .filter { it != exitPad && it !in visited }
-            .minWithOrNull(compareBy<BlockPos> { scores[it] ?: 0.0 }.thenBy { position.distanceToSqr(it.center) })
+    fun nextPad(position: Vec3): BlockPos? = padsInCell(position)
+        .filter { it != exitPad && it !in visited }
+        .minWithOrNull(compareBy<BlockPos> { scores[it] ?: 0.0 }.thenBy { position.distanceToSqr(it.center) })
 
     private fun padNear(position: Vec3): BlockPos? =
         padsInCell(position).find { abs(position.x - it.x - 0.5) + abs(position.z - it.z - 0.5) <= 3.0 }

@@ -20,7 +20,8 @@ class TextInputComponent(
     var length: Int = 20,
     desc: String = "",
     val placeholder: String = ""
-) : UIComponent<String>(name, desc), Saving {
+) : UIComponent<String>(name, desc),
+    Saving {
 
     override var value: String = default
         set(value) {

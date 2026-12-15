@@ -19,12 +19,9 @@ import quoi.utils.ThemeManager.theme
 import quoi.utils.ui.cursor
 import java.util.Objects
 
-class SegmentedComponent<T>(
-    name: String,
-    val defaultSelected: T,
-    val options: List<T>,
-    desc: String = ""
-) : UIComponent<SegmentedComponent<T>>(name, desc), Saving {
+class SegmentedComponent<T>(name: String, val defaultSelected: T, val options: List<T>, desc: String = "") :
+    UIComponent<SegmentedComponent<T>>(name, desc),
+    Saving {
 
     init {
         require(options.size in 2..3) { "segmented component must have 2 or 3 options. current: ${options.size}" }
@@ -81,72 +78,72 @@ class SegmentedComponent<T>(
 
     private val cols = options.indices.map { Cols(it) }
 
-    override fun ElementScope<*>.draw(asSub: Boolean) =
-        group(size(w = Copying)) { // todo improve. maybe make bg colour move instead of fade in/out
-            text(
-                string = name,
-                size = theme.textSize,
-                colour = theme.onSurfaceVariant,
-                pos = at(x = 0.px, y = Centre)
-            )
+    override fun ElementScope<*>.draw(asSub: Boolean) = group(size(w = Copying)) {
+        // todo improve. maybe make bg colour move instead of fade in/out
+        text(
+            string = name,
+            size = theme.textSize,
+            colour = theme.onSurfaceVariant,
+            pos = at(x = 0.px, y = Centre)
+        )
 
-            val width = 100f / options.size
-            group(constrain(x = 0.px.alignOpposite, w = 60.percent, h = if (asSub) Bounding else 20.px)) {
+        val width = 100f / options.size
+        group(constrain(x = 0.px.alignOpposite, w = 60.percent, h = if (asSub) Bounding else 20.px)) {
+            options.reversed().forEachIndexed { i, option ->
+                // tbh I don't remember why I made it reversed
 
-                options.reversed().forEachIndexed { i, option -> // tbh I don't remember why I made it reversed
+                val originalIndex = options.size - 1 - i
+                val col = cols[originalIndex]
 
-                    val originalIndex = options.size - 1 - i
-                    val col = cols[originalIndex]
+                val r = if (asSub) 4 else 5
+                val radius = when (originalIndex) {
+                    0 -> radius(tl = r, bl = r, tr = 0, br = 0)
+                    options.lastIndex -> radius(tr = r, br = r, tl = 0, bl = 0)
+                    else -> 0.radius()
+                }
 
-                    val r = if (asSub) 4 else 5
-                    val radius = when (originalIndex) {
-                        0 -> radius(tl = r, bl = r, tr = 0, br = 0)
-                        options.lastIndex -> radius(tr = r, br = r, tl = 0, bl = 0)
-                        else -> 0.radius()
+                block(
+                    constrain(
+                        x = (i * width).percent.alignOpposite,
+                        w = width.percent,
+                        h = Copying
+                    ),
+                    colour = col.bg,
+                    radius = radius
+                ) {
+                    outline(col.outline, thickness = 2.px)
+                    cursor(CursorTypes.POINTING_HAND)
+
+                    text(
+                        string = nameOf(option),
+                        size = theme.textSize,
+                        colour = col.text,
+                    )
+
+                    onAdd {
+                        scheduleTask {
+                            if (originalIndex == index) {
+                                element.moveToTop()
+                            }
+                        }
                     }
 
-                    block(
-                        constrain(
-                            x = (i * width).percent.alignOpposite,
-                            w = width.percent,
-                            h = Copying
-                        ),
-                        colour = col.bg,
-                        radius = radius
-                    ) {
-                        outline(col.outline, thickness = 2.px)
-                        cursor(CursorTypes.POINTING_HAND)
-
-                        text(
-                            string = nameOf(option),
-                            size = theme.textSize,
-                            colour = col.text,
-                        )
-
-                        onAdd {
-                            scheduleTask {
-                                if (originalIndex == index) {
-                                    element.moveToTop()
-                                }
-                            }
+                    onMouseEnterExit {
+                        if (originalIndex != index) {
+                            col.hovered = !col.hovered
+                            col.outline.animate(0.25.seconds, style = Animation.Style.EaseOutQuint)
                         }
+                    }
 
-                        onMouseEnterExit {
-                            if (originalIndex != index) {
-                                col.hovered = !col.hovered
-                                col.outline.animate(0.25.seconds, style = Animation.Style.EaseOutQuint)
-                            }
-                        }
-
-                        onClick {
-                            index = originalIndex
-                            element.moveToTop()
-                            true
-                        }
+                    onClick {
+                        index = originalIndex
+                        element.moveToTop()
+                        true
                     }
                 }
             }
         }
+    }
 
     private inner class Cols(i: Int) {
         var hovered = false
@@ -187,5 +184,4 @@ inline fun <reified E : Enum<E>> SegmentedComponent(
     name: String,
     default: E,
     desc: String = ""
-): SegmentedComponent<E> =
-    SegmentedComponent(name, default, default.declaringJavaClass.enumConstants.toList(), desc)
+): SegmentedComponent<E> = SegmentedComponent(name, default, default.declaringJavaClass.enumConstants.toList(), desc)

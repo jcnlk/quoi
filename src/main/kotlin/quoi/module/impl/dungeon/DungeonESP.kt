@@ -131,14 +131,16 @@ object DungeonESP : Module(
                         )
                     ) return@on
                     val roomName = ScanUtils.getRoomFromPos(entity.x, entity.z)?.name ?: return@on
-                    if (roomName in fakeMinibossRooms || roomName == "Stairs" && entity.y > 80) return@on
+                    if (roomName in fakeMinibossRooms || (roomName == "Stairs" && entity.y > 80)) return@on
                     starMobs.add(entity.id)
                 }
             }
         }
 
         on<RenderEvent.World> {
-            if (teammateEsp && teammateHighlight.style != "Glow" && teammateHighlight.style != "Overlay") dungeonTeammates.forEach { teammate ->
+            if (teammateEsp && teammateHighlight.style != "Glow" &&
+                teammateHighlight.style != "Overlay"
+            ) dungeonTeammates.forEach { teammate ->
                 teammate.entity?.takeIf { it != player }?.let { entity ->
                     teammateHighlight.draw(
                         ctx,
@@ -162,12 +164,17 @@ object DungeonESP : Module(
                 bats.forEach { id ->
                     val bat = getEntity(id) as? Bat ?: return@forEach
                     if (bat.id !in starMobs && bat.isAlive && bat.isDungeonBat) starHighlight.draw(
-                        ctx, bat.interpolatedBox, colour = colourBat, overrideFillColour = colourBatFill,
+                        ctx,
+                        bat.interpolatedBox,
+                        colour = colourBat,
+                        overrideFillColour = colourBatFill,
                     )
                 }
             }
 
-            if (bossEsp && inWitherBoss && bossHighlight.style != "Glow" && bossHighlight.style != "Overlay") currentWither?.let {
+            if (bossEsp && inWitherBoss && bossHighlight.style != "Glow" &&
+                bossHighlight.style != "Overlay"
+            ) currentWither?.let {
                 bossHighlight.draw(ctx, it.interpolatedBox)
             }
         }

@@ -3,8 +3,8 @@
 package quoi.utils.ui.rendering
 
 import com.mojang.blaze3d.platform.NativeImage
-import java.io.FileNotFoundException
 import net.minecraft.client.renderer.texture.DynamicTexture
+import java.io.FileNotFoundException
 
 /**
  * Image storage for the Minecraft-native UI backend: decodes PNG/JPEG bytes through

@@ -196,10 +196,12 @@ class NodeCanvas(constraints: Constraints, private val host: Host) : Element(con
         val d = t * t * t
         return if (link.horizontal) {
             val bend = max(30f, abs(link.x2 - link.x1) * 0.5f)
-            (a * link.x1 + b * (link.x1 + bend) + c * (link.x2 - bend) + d * link.x2) to (a * link.y1 + b * link.y1 + c * link.y2 + d * link.y2)
+            (a * link.x1 + b * (link.x1 + bend) + c * (link.x2 - bend) + d * link.x2) to
+                (a * link.y1 + b * link.y1 + c * link.y2 + d * link.y2)
         } else {
             val bend = max(20f, abs(link.y2 - link.y1) * 0.5f)
-            (a * link.x1 + b * link.x1 + c * link.x2 + d * link.x2) to (a * link.y1 + b * (link.y1 + bend) + c * (link.y2 - bend) + d * link.y2)
+            (a * link.x1 + b * link.x1 + c * link.x2 + d * link.x2) to
+                (a * link.y1 + b * (link.y1 + bend) + c * (link.y2 - bend) + d * link.y2)
         }
     }
 
@@ -436,7 +438,10 @@ class NodeCanvas(constraints: Constraints, private val host: Host) : Element(con
         layout.ands.forEach { (ax, ay) -> drawAnd(view, ax, ay) }
         drawAdd(view, layout.addCondition, "Add condition", hoverAddCondition, emphasise = false)
         drawAdd(
-            view, layout.addAction, if (graph.rule.actions.isEmpty()) "Add an action" else "Add action", hoverAddAction,
+            view,
+            layout.addAction,
+            if (graph.rule.actions.isEmpty()) "Add an action" else "Add action",
+            hoverAddAction,
             emphasise = graph.rule.actions.isEmpty()
         )
 
@@ -567,7 +572,13 @@ class NodeCanvas(constraints: Constraints, private val host: Host) : Element(con
         val headerH = HEADER_H * z
 
         UIRenderer.dropShadow(
-            nx, ny + 2f * z, w, h, (if (lifted) 28f else 12f) * z, 0f, radius,
+            nx,
+            ny + 2f * z,
+            w,
+            h,
+            (if (lifted) 28f else 12f) * z,
+            0f,
+            radius,
             Colour.RGB(0, 0, 0, if (lifted) 0.45f else 0.25f).rgb
         )
         UIRenderer.rect(nx, ny, w, h, (if (hovered) theme.surfaceContainerHigh else theme.surfaceContainer).rgb, radius)

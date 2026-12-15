@@ -26,7 +26,12 @@ enum class Structure( // todo cleanup some day
 //            null,
             Blocks.FIRE
         ),
-        StructureType.CH_CRYSTALS, CrystalHollowsQuarter.GOBLIN_HOLDOUT, "Goblin Queen", 0, 5, 0
+        StructureType.CH_CRYSTALS,
+        CrystalHollowsQuarter.GOBLIN_HOLDOUT,
+        "Goblin Queen",
+        0,
+        5,
+        0
     ),
 
     DIVAN(
@@ -37,7 +42,12 @@ enum class Structure( // todo cleanup some day
             Blocks.STONE_BRICK_STAIRS,
             Blocks.CHISELED_STONE_BRICKS
         ),
-        StructureType.CH_CRYSTALS, CrystalHollowsQuarter.MITHRIL_DEPOSITS, "Mines of Divan", 0, 5, 0
+        StructureType.CH_CRYSTALS,
+        CrystalHollowsQuarter.MITHRIL_DEPOSITS,
+        "Mines of Divan",
+        0,
+        5,
+        0
     ),
 
     CITY(
@@ -52,7 +62,12 @@ enum class Structure( // todo cleanup some day
             Blocks.POLISHED_ANDESITE,
             Blocks.DARK_OAK_STAIRS
         ),
-        StructureType.CH_CRYSTALS, CrystalHollowsQuarter.PRECURSOR_REMNANTS, "Precursor City", 24, 0, -17
+        StructureType.CH_CRYSTALS,
+        CrystalHollowsQuarter.PRECURSOR_REMNANTS,
+        "Precursor City",
+        24,
+        0,
+        -17
     ),
 
     TEMPLE(
@@ -67,7 +82,12 @@ enum class Structure( // todo cleanup some day
 //            Blocks.OAK_LEAVES,
 //            Blocks.OAK_LEAVES
         ),
-        StructureType.CH_CRYSTALS, CrystalHollowsQuarter.JUNGLE, "Jungle Temple", -45, 47, -18
+        StructureType.CH_CRYSTALS,
+        CrystalHollowsQuarter.JUNGLE,
+        "Jungle Temple",
+        -45,
+        47,
+        -18
     ),
 
     KING(
@@ -78,7 +98,12 @@ enum class Structure( // todo cleanup some day
             Blocks.DARK_OAK_STAIRS,
             Blocks.DARK_OAK_STAIRS
         ),
-        StructureType.CH_CRYSTALS, CrystalHollowsQuarter.GOBLIN_HOLDOUT, "Goblin King", 1, -1, 2
+        StructureType.CH_CRYSTALS,
+        CrystalHollowsQuarter.GOBLIN_HOLDOUT,
+        "Goblin King",
+        1,
+        -1,
+        2
     ),
 
     BAL(
@@ -96,7 +121,12 @@ enum class Structure( // todo cleanup some day
             Blocks.BARRIER,
             Blocks.BARRIER
         ),
-        StructureType.CH_CRYSTALS, CrystalHollowsQuarter.MAGMA_FIELDS, "Bal", 0, 1, 0
+        StructureType.CH_CRYSTALS,
+        CrystalHollowsQuarter.MAGMA_FIELDS,
+        "Bal",
+        0,
+        1,
+        0
     ),
 
     FAIRY_GROTTO( // todo figure specific types of grottos
@@ -224,7 +254,12 @@ enum class Structure( // todo cleanup some day
             null,
             Blocks.SPRUCE_PLANKS
         ),
-        StructureType.CH_MOB_SPOTS, CrystalHollowsQuarter.GOBLIN_HOLDOUT, "Goblin Hall", 0, 7, 0
+        StructureType.CH_MOB_SPOTS,
+        CrystalHollowsQuarter.GOBLIN_HOLDOUT,
+        "Goblin Hall",
+        0,
+        7,
+        0
     ),
 
     GOBLIN_RING(
@@ -238,7 +273,12 @@ enum class Structure( // todo cleanup some day
             null, null, null,
             Blocks.SPRUCE_PLANKS
         ),
-        StructureType.CH_MOB_SPOTS, CrystalHollowsQuarter.GOBLIN_HOLDOUT, "Goblin Ring", 0, 11, 0
+        StructureType.CH_MOB_SPOTS,
+        CrystalHollowsQuarter.GOBLIN_HOLDOUT,
+        "Goblin Ring",
+        0,
+        11,
+        0
     ),
 
     GRUNT_BRIDGE(
@@ -255,7 +295,12 @@ enum class Structure( // todo cleanup some day
             Blocks.STONE_BRICKS,
             Blocks.SMOOTH_STONE_SLAB
         ),
-        StructureType.CH_MOB_SPOTS, CrystalHollowsQuarter.MITHRIL_DEPOSITS, "Grunt Bridge", 0, -1, -45
+        StructureType.CH_MOB_SPOTS,
+        CrystalHollowsQuarter.MITHRIL_DEPOSITS,
+        "Grunt Bridge",
+        0,
+        -1,
+        -45
     ),
 
     CORLEONE_DOCK(
@@ -271,7 +316,12 @@ enum class Structure( // todo cleanup some day
             Blocks.STONE,
             Blocks.FIRE
         ),
-        StructureType.CH_MOB_SPOTS, CrystalHollowsQuarter.MITHRIL_DEPOSITS, "Corleone Dock", 23, 11, 17
+        StructureType.CH_MOB_SPOTS,
+        CrystalHollowsQuarter.MITHRIL_DEPOSITS,
+        "Corleone Dock",
+        23,
+        11,
+        17
     ),
 
     CORLEONE_HOLE( // todo fix some day
@@ -285,7 +335,12 @@ enum class Structure( // todo cleanup some day
             Blocks.SMOOTH_STONE_SLAB,
             Blocks.STONE_BRICKS
         ),
-        StructureType.CH_MOB_SPOTS, CrystalHollowsQuarter.MITHRIL_DEPOSITS, "Corleone Hole", 0, -3, 34
+        StructureType.CH_MOB_SPOTS,
+        CrystalHollowsQuarter.MITHRIL_DEPOSITS,
+        "Corleone Hole",
+        0,
+        -3,
+        34
     ),
 
     GRUNT_RAILS_1(
@@ -298,7 +353,12 @@ enum class Structure( // todo cleanup some day
             Blocks.SPRUCE_PLANKS,
             Blocks.TNT
         ),
-        StructureType.CH_MOB_SPOTS, CrystalHollowsQuarter.MITHRIL_DEPOSITS, "Grunt Rails 1", 0, 0, 0
+        StructureType.CH_MOB_SPOTS,
+        CrystalHollowsQuarter.MITHRIL_DEPOSITS,
+        "Grunt Rails 1",
+        0,
+        0,
+        0
     ),
 
     GRUNT_HERO_STATUE(
@@ -314,7 +374,12 @@ enum class Structure( // todo cleanup some day
             Blocks.COBBLESTONE,
             Blocks.STONE_STAIRS
         ),
-        StructureType.CH_MOB_SPOTS, CrystalHollowsQuarter.MITHRIL_DEPOSITS, "Grunt Hero Statue", 0, 0, 0
+        StructureType.CH_MOB_SPOTS,
+        CrystalHollowsQuarter.MITHRIL_DEPOSITS,
+        "Grunt Hero Statue",
+        0,
+        0,
+        0
     ),
 
     SMALL_GRUNT_BRIDGE(
@@ -328,7 +393,12 @@ enum class Structure( // todo cleanup some day
             Blocks.OAK_FENCE,
             Blocks.TORCH
         ),
-        StructureType.CH_MOB_SPOTS, CrystalHollowsQuarter.MITHRIL_DEPOSITS, "Small Grunt Bridge", 0, 0, 0
+        StructureType.CH_MOB_SPOTS,
+        CrystalHollowsQuarter.MITHRIL_DEPOSITS,
+        "Small Grunt Bridge",
+        0,
+        0,
+        0
     ),
 
     KEY_GUARDIAN_SPIRAL(
@@ -346,7 +416,12 @@ enum class Structure( // todo cleanup some day
             Blocks.STONE,
             Blocks.STONE
         ),
-        StructureType.CH_MOB_SPOTS, CrystalHollowsQuarter.JUNGLE, "Key Guardian Spiral", 0, 0, 0
+        StructureType.CH_MOB_SPOTS,
+        CrystalHollowsQuarter.JUNGLE,
+        "Key Guardian Spiral",
+        0,
+        0,
+        0
     ),
 
     SLUDGE_WATERFALLS(
@@ -362,7 +437,12 @@ enum class Structure( // todo cleanup some day
             Blocks.AIR,
             Blocks.AIR
         ),
-        StructureType.CH_MOB_SPOTS, CrystalHollowsQuarter.JUNGLE, "Sludge Waterfalls", 0, 0, 0
+        StructureType.CH_MOB_SPOTS,
+        CrystalHollowsQuarter.JUNGLE,
+        "Sludge Waterfalls",
+        0,
+        0,
+        0
     ),
 
     SLUDGE_BRIDGES(
@@ -380,7 +460,12 @@ enum class Structure( // todo cleanup some day
             Blocks.GRANITE,
             Blocks.GRANITE
         ),
-        StructureType.CH_MOB_SPOTS, CrystalHollowsQuarter.JUNGLE, "Sludge Bridges", 0, 0, 0
+        StructureType.CH_MOB_SPOTS,
+        CrystalHollowsQuarter.JUNGLE,
+        "Sludge Bridges",
+        0,
+        0,
+        0
     ),
 
     YOG_BRIDGE(
@@ -402,7 +487,12 @@ enum class Structure( // todo cleanup some day
             Blocks.STONE_BRICKS,
             Blocks.RAIL
         ),
-        StructureType.CH_MOB_SPOTS, CrystalHollowsQuarter.MAGMA_FIELDS, "Yog Bridge", 0, 15, 0
+        StructureType.CH_MOB_SPOTS,
+        CrystalHollowsQuarter.MAGMA_FIELDS,
+        "Yog Bridge",
+        0,
+        15,
+        0
     ),
 
     ODAWA(
@@ -420,7 +510,12 @@ enum class Structure( // todo cleanup some day
             Blocks.HAY_BLOCK,
             Blocks.DYED_TERRACOTTA.yellow()
         ),
-        StructureType.CH_MOB_SPOTS, CrystalHollowsQuarter.JUNGLE, "Odawa", 0, 0, 0
+        StructureType.CH_MOB_SPOTS,
+        CrystalHollowsQuarter.JUNGLE,
+        "Odawa",
+        0,
+        0,
+        0
     ),
 
     MINI_JUNGLE_TEMPLE(
@@ -441,7 +536,12 @@ enum class Structure( // todo cleanup some day
             Blocks.STONE,
             Blocks.ANDESITE
         ),
-        StructureType.CH_MOB_SPOTS, CrystalHollowsQuarter.JUNGLE, "Mini Jungle Temple", 0, 0, 0
+        StructureType.CH_MOB_SPOTS,
+        CrystalHollowsQuarter.JUNGLE,
+        "Mini Jungle Temple",
+        0,
+        0,
+        0
     ),
 
     PRECURSOR_TRIPWIRE_CHAMBER(
@@ -462,7 +562,12 @@ enum class Structure( // todo cleanup some day
             Blocks.SMOOTH_STONE_SLAB,
             Blocks.SMOOTH_STONE_SLAB
         ),
-        StructureType.CH_MOB_SPOTS, CrystalHollowsQuarter.PRECURSOR_REMNANTS, "Precursor Tripwire", 0, 0, 0
+        StructureType.CH_MOB_SPOTS,
+        CrystalHollowsQuarter.PRECURSOR_REMNANTS,
+        "Precursor Tripwire",
+        0,
+        0,
+        0
     ),
 
     PRECURSOR_TALL_PILLARS(
@@ -489,7 +594,12 @@ enum class Structure( // todo cleanup some day
             Blocks.DIORITE,
             Blocks.POLISHED_DIORITE
         ),
-        StructureType.CH_MOB_SPOTS, CrystalHollowsQuarter.PRECURSOR_REMNANTS, "Precursor Pillars", 0, 0, 0
+        StructureType.CH_MOB_SPOTS,
+        CrystalHollowsQuarter.PRECURSOR_REMNANTS,
+        "Precursor Pillars",
+        0,
+        0,
+        0
     ),
 
     GOBLIN_HOLE_CAMP(
@@ -502,7 +612,12 @@ enum class Structure( // todo cleanup some day
             Blocks.OAK_LOG,
             Blocks.OAK_LOG
         ),
-        StructureType.CH_MOB_SPOTS, CrystalHollowsQuarter.GOBLIN_HOLDOUT, "Goblin Hole Camp", 0, 0, 0
+        StructureType.CH_MOB_SPOTS,
+        CrystalHollowsQuarter.GOBLIN_HOLDOUT,
+        "Goblin Hole Camp",
+        0,
+        0,
+        0
     ),
 
     GOLDEN_DRAGON(
@@ -515,7 +630,12 @@ enum class Structure( // todo cleanup some day
             Blocks.SKELETON_SKULL,
             Blocks.WOOL.red()
         ),
-        StructureType.GOLDEN_DRAGON, CrystalHollowsQuarter.ANY, "Golden Dragon", 0, -3, 5
+        StructureType.GOLDEN_DRAGON,
+        CrystalHollowsQuarter.ANY,
+        "Golden Dragon",
+        0,
+        -3,
+        5
     );
 
     companion object {

@@ -5,11 +5,8 @@ import quoi.api.abobaui.elements.Element
 import kotlin.math.max
 import kotlin.math.min
 
-class Coercing(
-    private val constraint: Constraint,
-    private val limit: Constraint,
-    private val isAtMost: Boolean
-) : Constraint.Measurement {
+class Coercing(private val constraint: Constraint, private val limit: Constraint, private val isAtMost: Boolean) :
+    Constraint.Measurement {
 
     override fun calculate(element: Element, type: Int): Float {
         val value = constraint.calculate(element, type)

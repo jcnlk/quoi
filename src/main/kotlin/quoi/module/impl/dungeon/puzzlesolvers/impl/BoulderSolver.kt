@@ -89,7 +89,9 @@ object BoulderSolver : SettingGroup(PuzzleSolvers, "Boulder") {
         }
 
         on<PlayerEvent.UseBlock.Post> {
-            if ((solver || triggerbot) && hand == InteractionHand.MAIN_HAND && interactionResult.consumesAction()) onInteract(
+            if ((solver || triggerbot) && hand == InteractionHand.MAIN_HAND &&
+                interactionResult.consumesAction()
+            ) onInteract(
                 hitResult.blockPos
             )
         }

@@ -12,10 +12,8 @@ open class Group(constraints: Constraints) : BlankElement(constraints) {
     }
 }
 
-open class RefreshableGroup(
-    constraints: Constraints,
-    private val builder: ElementScope<RefreshableGroup>.() -> Unit
-) : Group(constraints) {
+open class RefreshableGroup(constraints: Constraints, private val builder: ElementScope<RefreshableGroup>.() -> Unit) :
+    Group(constraints) {
 
     // callbacks from the builder expire on refresh even though the group stays attached
     private var contentScope: ContentScope? = null

@@ -1,7 +1,7 @@
 package quoi.module.impl.render
 
-import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.blaze3d.vertex.PoseStack
+import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.math.Axis
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.core.registries.Registries
@@ -79,7 +79,9 @@ object VisualBlocking : Module(
             if (skyblock) stack.skyblockId?.takeIf(String::isNotBlank)
             else BuiltInRegistries.ITEM.getKey(stack.item).toString()
         }
-        ?: return modMessage("&cHold a matching item or provide its ${if (skyblock) "SkyBlock ID" else "vanilla name"}.")
+            ?: return modMessage(
+                "&cHold a matching item or provide its ${if (skyblock) "SkyBlock ID" else "vanilla name"}."
+            )
         val id = BlockingItemFilter.normalizeEntry(if (skyblock) "skyblock:$raw" else raw)
             ?.takeIf { it.startsWith("skyblock:") == skyblock }
             ?: return modMessage("&cInvalid $type entry.")

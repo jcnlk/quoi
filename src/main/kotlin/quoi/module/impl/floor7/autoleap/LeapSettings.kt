@@ -12,7 +12,8 @@ import quoi.module.settings.group.SettingGroup
 abstract class LeapSettings(parent: Module, name: String, val automatic: Boolean) : SettingGroup(parent, name) {
     protected val doorOpenerLeap by switch(
         "Door opener leap",
-        desc = if (automatic) "Leap when a teammate opens a Wither or Blood door." else "Leap to the last Wither or Blood door opener during clear."
+        desc = if (automatic) "Leap when a teammate opens a Wither or Blood door."
+        else "Leap to the last Wither or Blood door opener during clear."
     )
     private val disableAfterBloodOpen by switch(
         "Disable after Blood Open",
@@ -20,7 +21,10 @@ abstract class LeapSettings(parent: Module, name: String, val automatic: Boolean
     ).childOf(::doorOpenerLeap)
 
     protected val crystal = LeapTarget(
-        this, "Crystal leap", "Leap from either P1 crystal platform.", "Leap on Energy Crystal pickup."
+        this,
+        "Crystal leap",
+        "Leap from either P1 crystal platform.",
+        "Leap on Energy Crystal pickup."
     ) { Floor7.inPhase(Phase.P1) && crystalPlatforms.any { at(it) } }
     protected val p1 = LeapTarget( // TODO: split auto and fast leap
         this,
@@ -36,7 +40,10 @@ abstract class LeapSettings(parent: Module, name: String, val automatic: Boolean
         "Leap on Storm's lightning dialogue while in P3."
     ) { Floor7.inPhaseAt(Phase.P3) && Floor7.inPhase(Phase.P1, Phase.P2) }
     protected val i4: LeapTarget = LeapTarget(
-        this, "I4 leap", "Leap from the I4 device.", "Leap after completing I4 during section 1 or 2.",
+        this,
+        "I4 leap",
+        "Leap from the I4 device.",
+        "Leap after completing I4 during section 1 or 2.",
         nameOverride = { Leaps.melodyTarget.takeIf { i4LeapMelody } }
     ) { Floor7.inPhase(Phase.P3) && at(AABB(62.0, 127.0, 34.0, 65.0, 130.0, 37.0)) }
     private val i4LeapMelody by switch(
@@ -46,7 +53,8 @@ abstract class LeapSettings(parent: Module, name: String, val automatic: Boolean
 
     protected val p3 = +switch(
         "P3 leap",
-        desc = if (automatic) "Leap when a section's objectives finish, unless you are ahead or at I4." else "Leap to your P3 section's target when no other leap applies."
+        desc = if (automatic) "Leap when a section's objectives finish, unless you are ahead or at I4."
+        else "Leap to your P3 section's target when no other leap applies."
     )
     private val sections = (1..4).map {
         LeapTarget(this, "S$it leap", "Target when leaving or completing section $it.", parent = p3) {
@@ -63,10 +71,16 @@ abstract class LeapSettings(parent: Module, name: String, val automatic: Boolean
         "Leap on Necron's 'Goodbye.' while outside middle in P4."
     ) { Floor7.inPhase(Phase.P4) && Floor7.inPhaseAt(Phase.P4) && !at(middlePlatform) }
     protected val p4 = LeapTarget(
-        this, "P4 leap", "Leap from the P4 middle platform.", "Leap once at about 5% Necron HP while in P4."
+        this,
+        "P4 leap",
+        "Leap from the P4 middle platform.",
+        "Leap once at about 5% Necron HP while in P4."
     ) { Floor7.inPhase(Phase.P4) && Floor7.inPhaseAt(Phase.P4) && (automatic || at(middlePlatform)) }
     protected val relic = LeapTarget(
-        this, "Relic leap", "Leap during M7 P5.", "Leap once per run after picking up a relic in P5."
+        this,
+        "Relic leap",
+        "Leap during M7 P5.",
+        "Leap once per run after picking up a relic in P5."
     ) { Floor7.inPhase(Phase.P5) && Floor7.inPhaseAt(Phase.P5) }
 
     private val middlePlatform = AABB(47.0, 64.0, 69.0, 62.0, 75.0, 84.0)
@@ -76,7 +90,7 @@ abstract class LeapSettings(parent: Module, name: String, val automatic: Boolean
     )
 
     protected fun leapToDoorOpener(name: String): Boolean {
-        if (!doorOpenerLeap || name == player.name.string || disableAfterBloodOpen && Dungeon.bloodOpen) return false
+        if (!doorOpenerLeap || name == player.name.string || (disableAfterBloodOpen && Dungeon.bloodOpen)) return false
         Leaps.leap(name)
         return true
     }

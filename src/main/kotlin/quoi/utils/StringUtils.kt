@@ -95,14 +95,11 @@ object StringUtils {
     fun String.equalsOneOf(vararg options: String, ignoreCase: Boolean = false): Boolean =
         options.any { this.equals(it, ignoreCase) }
 
-    fun String.matchesOneOf(vararg patterns: Regex): Boolean =
-        patterns.any { it.matches(this) }
+    fun String.matchesOneOf(vararg patterns: Regex): Boolean = patterns.any { it.matches(this) }
 
-    fun String.remove(vararg parts: String): String =
-        parts.fold(this) { acc, part -> acc.replace(part, "") }
+    fun String.remove(vararg parts: String): String = parts.fold(this) { acc, part -> acc.replace(part, "") }
 
-    fun String.remove(vararg patterns: Regex): String =
-        patterns.fold(this) { acc, pattern -> acc.replace(pattern, "") }
+    fun String.remove(vararg patterns: Regex): String = patterns.fold(this) { acc, pattern -> acc.replace(pattern, "") }
 
     /**
      * HYPERION_ULTIMATE -> Hyperion Ultimate
@@ -120,8 +117,7 @@ object StringUtils {
     fun Number.pluralise(singular: String, plural: String = singular + "s"): String =
         "$this ${if (toDouble() == 1.0) singular else plural}"
 
-    fun Number.toFixed(decimals: Int = 2): String =
-        "%.${decimals}f".format(Locale.US, this)
+    fun Number.toFixed(decimals: Int = 2): String = "%.${decimals}f".format(Locale.US, this)
 
     /**
      * Safer implementation of [substring], which doesn't crash.

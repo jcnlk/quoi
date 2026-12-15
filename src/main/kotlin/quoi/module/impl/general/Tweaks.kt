@@ -81,7 +81,6 @@ object Tweaks : Module(
             } else if (wasNotNull && mc.gui.screen() == null) {
                 wasNotNull = false
                 time = System.currentTimeMillis()
-
             }
         }
     }

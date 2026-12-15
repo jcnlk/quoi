@@ -24,8 +24,11 @@ class ResizableHud(
 
     class Scope(
         parent: Hud.Scope,
-        val width: Pixel, val height: Pixel, val colour: Colour,
-        val outline: Colour, val thickness: Pixel
+        val width: Pixel,
+        val height: Pixel,
+        val colour: Colour,
+        val outline: Colour,
+        val thickness: Pixel
     ) : Hud.Scope(parent.element, parent.preview)
 
     override fun createScope(base: Hud.Scope): Scope {
@@ -38,7 +41,6 @@ class ResizableHud(
             thickness = thickness?.value?.px ?: 0.px
         )
     }
-
 
     fun resize(scope: ElementScope<*>, element: Element) = with(scope) {
         group(

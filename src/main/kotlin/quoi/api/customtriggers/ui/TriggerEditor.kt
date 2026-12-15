@@ -126,7 +126,8 @@ class TriggerEditor : NodeCanvas.Host {
         val focused = root.ui.eventManager.focused
         if (focused != null && generateSequence(focused) { it.parent }.any {
                 (!sidebarShown && it === sidebarElement) || (!inspectorShown && it === inspectorElement)
-            }) root.ui.unfocus()
+            }
+        ) root.ui.unfocus()
         sidebarElement.enabled = sidebarShown
         scrimElement.enabled = sidebarFloating
         inspectorElement.enabled = inspectorShown
@@ -191,13 +192,19 @@ class TriggerEditor : NodeCanvas.Host {
         if (slot !in graph.slots(kind)) return
         val (title, sections) = if (kind == TriggerGraph.Kind.ACTION) "Add an action" to listOf(
             PickerSection(
-                "Action", "Then do…", kind,
+                "Action",
+                "Then do…",
+                kind,
                 TriggerManager.actionEntries.filter { it.second().supports(rule.trigger) }.map { it.first to it.second }
-            )) else "Add a condition" to listOf(
+            )
+        ) else "Add a condition" to listOf(
             PickerSection(
-                "Condition", "Only continue if…", kind,
+                "Condition",
+                "Only continue if…",
+                kind,
                 TriggerManager.conditionEntries.map { it.first to it.second }
-            ))
+            )
+        )
         root.picker(x, y, title, sections) { component ->
             canvas.cancelDrag()
             val index = graph.insert(slot, component) ?: return@picker
@@ -242,7 +249,9 @@ class TriggerEditor : NodeCanvas.Host {
                 } else {
                     // name field gets replaced, unfocus first so typing stays visible
                     val focused = root.ui.eventManager.focused
-                    if (focused != null && generateSequence(focused) { it.parent }.any { it === header }) root.ui.unfocus()
+                    if (focused != null &&
+                        generateSequence(focused) { it.parent }.any { it === header }
+                    ) root.ui.unfocus()
                     syncPanels()
                     header.refresh()
                     true
@@ -397,12 +406,15 @@ class TriggerEditor : NodeCanvas.Host {
     }
 
     private fun ElementScope<*>.moduleBanner() = block(
-        constrain(0.px, 65.px, Copying, BANNER_H.px), colour = NodeCanvas.CONDITION_ACCENT.withAlpha(0.12f)
+        constrain(0.px, 65.px, Copying, BANNER_H.px),
+        colour = NodeCanvas.CONDITION_ACCENT.withAlpha(0.12f)
     ) {
         block(constrain(0.px, 0.px.alignOpposite, Copying, 1.px), colour = NodeCanvas.CONDITION_ACCENT.withAlpha(0.35f))
         block(constrain(24.px, Centre, 8.px, 8.px), colour = NodeCanvas.CONDITION_ACCENT, radius = 4.radius())
         label(
-            { "The Custom Triggers module is off, so no trigger runs." }, 13.5f, { theme.onSurface },
+            { "The Custom Triggers module is off, so no trigger runs." },
+            13.5f,
+            { theme.onSurface },
             constrain(42.px, Centre, Copying - 210.px)
         )
         button(
@@ -480,7 +492,8 @@ class TriggerEditor : NodeCanvas.Host {
     }
 
     private fun ElementScope<*>.sidebarPanel() = block(
-        constrain(0.px, 0.px, SIDEBAR_W.px, Copying), colour = theme.surfaceContainerLow
+        constrain(0.px, 0.px, SIDEBAR_W.px, Copying),
+        colour = theme.surfaceContainerLow
     ) {
         block(constrain(0.px.alignOpposite, 0.px, 1.px, Copying), colour = theme.outlineVariant)
         iconButton(
@@ -499,8 +512,13 @@ class TriggerEditor : NodeCanvas.Host {
         ) {
             outline(theme.outlineVariant, 1.px)
             textInput(
-                string = search, placeholder = "Search triggers", pos = at(12.px, Centre), size = 13.5.px,
-                colour = theme.onSurface, placeHolderColour = theme.onSurfaceVariant, caretColour = theme.primary
+                string = search,
+                placeholder = "Search triggers",
+                pos = at(12.px, Centre),
+                size = 13.5.px,
+                colour = theme.onSurface,
+                placeHolderColour = theme.onSurfaceVariant,
+                caretColour = theme.primary
             ) {
                 searchInput = element
                 maxWidth(Copying - 24.px)
@@ -581,11 +599,16 @@ class TriggerEditor : NodeCanvas.Host {
         }
         listScroll = list.element
         if (offset > 0f) list.scroll(offset, duration = 0f)
-        onScroll { (amount) -> list.scroll(amount * -48f); true }
+        onScroll { (amount) ->
+            list.scroll(amount * -48f)
+            true
+        }
     }
 
     private fun ElementScope<*>.groupRow(group: String, count: Int, open: Boolean) = block(
-        size(Copying, 32.px), colour = theme.surfaceContainerLow, radius = 7.radius()
+        size(Copying, 32.px),
+        colour = theme.surfaceContainerLow,
+        radius = 7.radius()
     ) {
         image(theme.chevronImage, constrain(10.px, Centre, 11.px, 11.px), colour = theme.onSurfaceVariant) {
             rotation(if (open) 90f else 0f)
@@ -599,7 +622,9 @@ class TriggerEditor : NodeCanvas.Host {
         )
         iconButton(MORE, constrain(6.px.alignOpposite, Centre, 26.px, 24.px), fill = theme.surfaceContainerLow) {
             menu(
-                element.x, element.y + element.height + 4f, listOf(
+                element.x,
+                element.y + element.height + 4f,
+                listOf(
                     "New trigger here" to { newTrigger(group) },
                     "Rename group" to { renameGroupDialog(group) },
                     "Delete group" to {
@@ -676,30 +701,42 @@ class TriggerEditor : NodeCanvas.Host {
 
     private fun ElementScope<*>.ruleMenu(group: String, rule: TriggerRule, x: Float, y: Float) {
         val others = triggers.keys.filter { it != group }
-        menu(x, y, buildList {
-            add("Duplicate" to { duplicate(group, rule) })
-            if (others.isNotEmpty()) add("Move to group…" to {
-                menu(x, y, others.map { target ->
-                    "Move to \"$target\"" to {
-                        triggers[group]?.remove(rule)
-                        triggers.getOrPut(target) { mutableListOf() }.add(rule)
-                        collapsed.remove(target)
-                        commit()
-                        openRule(target, rule.id)
+        menu(
+            x,
+            y,
+            buildList {
+                add("Duplicate" to { duplicate(group, rule) })
+                if (others.isNotEmpty()) add(
+                    "Move to group…" to {
+                        menu(
+                            x,
+                            y,
+                            others.map { target ->
+                                "Move to \"$target\"" to {
+                                    triggers[group]?.remove(rule)
+                                    triggers.getOrPut(target) { mutableListOf() }.add(rule)
+                                    collapsed.remove(target)
+                                    commit()
+                                    openRule(target, rule.id)
+                                }
+                            }
+                        )
                     }
-                })
-            })
-            add("Delete trigger" to {
-                confirm("Delete \"${rule.name}\"?", "This trigger and all of its steps will be removed.") {
-                    triggers[group]?.remove(rule)
-                    commit()
-                    if (rule.id == selectedId) openRule(
-                        group,
-                        triggers[group]?.firstOrNull()?.id
-                    ) else sidebar.refresh()
-                }
-            })
-        })
+                )
+                add(
+                    "Delete trigger" to {
+                        confirm("Delete \"${rule.name}\"?", "This trigger and all of its steps will be removed.") {
+                            triggers[group]?.remove(rule)
+                            commit()
+                            if (rule.id == selectedId) openRule(
+                                group,
+                                triggers[group]?.firstOrNull()?.id
+                            ) else sidebar.refresh()
+                        }
+                    }
+                )
+            }
+        )
     }
 
     private fun newTrigger(group: String) {
@@ -747,8 +784,12 @@ class TriggerEditor : NodeCanvas.Host {
         val reserved = left + if (tiny) 130 else if (compact) 250 else 340
         column(constrain(left.px, Centre, Copying - reserved.px, Bounding), gap = 5.px) {
             textInput(
-                string = rule.name, placeholder = "Trigger name", size = 19.px,
-                colour = theme.onSurface, placeHolderColour = theme.onSurfaceVariant, caretColour = theme.primary
+                string = rule.name,
+                placeholder = "Trigger name",
+                size = 19.px,
+                colour = theme.onSurface,
+                placeHolderColour = theme.onSurfaceVariant,
+                caretColour = theme.primary
             ) {
                 maxWidth(Copying)
                 cursor(CursorTypes.IBEAM)
@@ -765,7 +806,9 @@ class TriggerEditor : NodeCanvas.Host {
             }
             statusLine(
                 { status(rule).let { it.label to it.colour } },
-                { "   ·   $selectedGroup   ·   ${saveState().first}" }, 12.5f, size(Copying)
+                { "   ·   $selectedGroup   ·   ${saveState().first}" },
+                12.5f,
+                size(Copying)
             ) {
                 cursor(CursorTypes.POINTING_HAND)
                 onClick {
@@ -799,10 +842,17 @@ class TriggerEditor : NodeCanvas.Host {
             ) {
                 outline(theme.outlineVariant, 1.px)
                 centredLabel(
-                    { if (TriggerManager.testRunning(rule)) "Running…" else if (compact) "Run once" else "Run actions once" },
+                    {
+                        if (TriggerManager.testRunning(
+                                rule
+                            )
+                        ) "Running…" else if (compact) "Run once" else "Run actions once"
+                    },
                     13.5f,
                     {
-                        if (TriggerManager.testError(rule) == null) theme.onSurface else theme.onSurfaceVariant.withAlpha(
+                        if (TriggerManager.testError(rule) ==
+                            null
+                        ) theme.onSurface else theme.onSurfaceVariant.withAlpha(
                             0.6f
                         )
                     },
@@ -825,7 +875,8 @@ class TriggerEditor : NodeCanvas.Host {
     }
 
     private fun canvasToolbar(scope: ElementScope<NodeCanvas>) = scope.row(
-        constrain(Computed { it.parent!!.width - it.width - 14f - coveredRight }, 14.px, Bounding, 32.px), gap = 6.px
+        constrain(Computed { it.parent!!.width - it.width - 14f - coveredRight }, 14.px, Bounding, 32.px),
+        gap = 6.px
     ) {
         block(size(Bounding, 32.px), colour = theme.surfaceContainer, radius = 8.radius()) {
             outline(theme.outlineVariant, 1.px)
@@ -889,9 +940,12 @@ class TriggerEditor : NodeCanvas.Host {
                 block(size(Copying, 38.px), colour = theme.surfaceContainerHigh, radius = 8.radius()) {
                     outline(theme.outlineVariant, 1.px)
                     centredLabel(
-                        { if (TriggerManager.testRunning(rule)) "Running…" else "Run actions once" }, 14f,
+                        { if (TriggerManager.testRunning(rule)) "Running…" else "Run actions once" },
+                        14f,
                         {
-                            if (TriggerManager.testError(rule) == null) theme.onSurface else theme.onSurfaceVariant.withAlpha(
+                            if (TriggerManager.testError(rule) ==
+                                null
+                            ) theme.onSurface else theme.onSurfaceVariant.withAlpha(
                                 0.6f
                             )
                         },
@@ -910,7 +964,9 @@ class TriggerEditor : NodeCanvas.Host {
                         TriggerManager.testError(rule)
                             ?: "Runs the actions one time now and skips the event and conditions."
                     },
-                    13f, { theme.onSurfaceVariant }, size(Copying)
+                    13f,
+                    { theme.onSurfaceVariant },
+                    size(Copying)
                 )
 
                 val placeholders = NodeCatalog.info(rule.trigger.typeNameOf()).placeholders
@@ -936,7 +992,10 @@ class TriggerEditor : NodeCanvas.Host {
                 }
             }
         }
-        onScroll { (amount) -> list.scroll(amount * -48f); true }
+        onScroll { (amount) ->
+            list.scroll(amount * -48f)
+            true
+        }
     }
 
     private fun runText(rule: TriggerRule): String {
@@ -957,7 +1016,9 @@ class TriggerEditor : NodeCanvas.Host {
     }
 
     private fun ElementScope<*>.problemRow(title: String, error: String, onClick: (() -> Unit)?) = block(
-        size(Copying, 52.px), colour = theme.surfaceContainer, radius = 8.radius()
+        size(Copying, 52.px),
+        colour = theme.surfaceContainer,
+        radius = 8.radius()
     ) {
         outline(theme.error.withAlpha(0.45f), 1.px)
         block(constrain(12.px, 15.px, 7.px, 7.px), colour = theme.error, radius = 4.radius())
@@ -998,7 +1059,10 @@ class TriggerEditor : NodeCanvas.Host {
                             TriggerGraph.Kind.EVENT -> "Starts the trigger"
                             TriggerGraph.Kind.CONDITION -> "Condition, checked before the actions"
                             TriggerGraph.Kind.ACTION -> "Action $step of ${rule.actions.size}"
-                        }, size = 13.px, colour = theme.onSurfaceVariant, pos = at(y = Centre)
+                        },
+                        size = 13.px,
+                        colour = theme.onSurfaceVariant,
+                        pos = at(y = Centre)
                     )
                 }
                 text(string = info.name, size = 20.px, colour = theme.onSurface)
@@ -1014,11 +1078,18 @@ class TriggerEditor : NodeCanvas.Host {
                         val anchorX = element.x
                         val anchorY = element.y + element.height + 6f
                         root.picker(
-                            anchorX, anchorY, "Start this trigger when…", listOf(
+                            anchorX,
+                            anchorY,
+                            "Start this trigger when…",
+                            listOf(
                                 PickerSection(
-                                    "Event", "Starts the trigger", TriggerGraph.Kind.EVENT,
+                                    "Event",
+                                    "Starts the trigger",
+                                    TriggerGraph.Kind.EVENT,
                                     TriggerManager.triggerEntries.map { it.first to it.second }
-                                ))) { picked ->
+                                )
+                            )
+                        ) { picked ->
                             rule.trigger = picked as quoi.api.customtriggers.triggers.Trigger
                             commit()
                             refreshAll()
@@ -1055,7 +1126,9 @@ class TriggerEditor : NodeCanvas.Host {
                     }
                     if (rule.conditions.size > 1) paragraph(
                         { "All ${rule.conditions.size} conditions must pass before the actions run." },
-                        12.5f, { theme.onSurfaceVariant }, size(Copying)
+                        12.5f,
+                        { theme.onSurfaceVariant },
+                        size(Copying)
                     )
                 }
 
@@ -1064,20 +1137,32 @@ class TriggerEditor : NodeCanvas.Host {
                     paragraph(
                         {
                             "Values you can use in text: ${placeholders.joinToString(", ")}" +
-                                if (rule.trigger.typeNameOf() == "chat_received") "\nWith Regex matching, %1%, %2%… insert the matched groups." else ""
+                                if (rule.trigger.typeNameOf() ==
+                                    "chat_received"
+                                ) "\nWith Regex matching, %1%, %2%… insert the matched groups." else ""
                         },
-                        12.5f, { theme.onSurfaceVariant }, size(Copying), background = theme.surfaceContainer
+                        12.5f,
+                        { theme.onSurfaceVariant },
+                        size(Copying),
+                        background = theme.surfaceContainer
                     )
                 }
 
                 // live problem box, zero height while the node is valid
                 paragraph(
-                    { graph.error(index).orEmpty() }, 13f, { theme.error }, size(Copying),
-                    background = theme.errorContainer.withAlpha(0.35f), border = theme.error.withAlpha(0.5f)
+                    { graph.error(index).orEmpty() },
+                    13f,
+                    { theme.error },
+                    size(Copying),
+                    background = theme.errorContainer.withAlpha(0.35f),
+                    border = theme.error.withAlpha(0.5f)
                 )
             }
         }
-        onScroll { (amount) -> list.scroll(amount * -48f); true }
+        onScroll { (amount) ->
+            list.scroll(amount * -48f)
+            true
+        }
 
         group(constrain(0.px, 0.px.alignOpposite, Copying, 38.px)) {
             if (kind == TriggerGraph.Kind.EVENT) {
@@ -1142,7 +1227,8 @@ class TriggerEditor : NodeCanvas.Host {
         showOverlay {
             block(
                 constrain(ScreenClamp(x, width), ScreenClamp(y, height), width.px, height.px),
-                colour = theme.surfaceContainer, radius = 12.radius()
+                colour = theme.surfaceContainer,
+                radius = 12.radius()
             ) {
                 outline(theme.outlineVariant, 1.px)
                 dropShadow(
@@ -1163,8 +1249,12 @@ class TriggerEditor : NodeCanvas.Host {
                 ) {
                     outline(theme.primary.withAlpha(0.6f), 1.px)
                     input = textInput(
-                        placeholder = "Search…", pos = at(12.px, Centre), size = 13.5.px, colour = theme.onSurface,
-                        placeHolderColour = theme.onSurfaceVariant, caretColour = theme.primary
+                        placeholder = "Search…",
+                        pos = at(12.px, Centre),
+                        size = 13.5.px,
+                        colour = theme.onSurface,
+                        placeHolderColour = theme.onSurfaceVariant,
+                        caretColour = theme.primary
                     ) {
                         maxWidth(Copying - 24.px)
                         onTextChanged {
@@ -1174,7 +1264,8 @@ class TriggerEditor : NodeCanvas.Host {
                         onKeyPressed { (key, _) ->
                             when (key) {
                                 Keybinds.KEY_ESCAPE -> {
-                                    closeOverlay(); true
+                                    closeOverlay()
+                                    true
                                 }
 
                                 Keybinds.KEY_ENTER -> {
@@ -1259,7 +1350,10 @@ class TriggerEditor : NodeCanvas.Host {
                             }
                         }
                     }
-                    onScroll { (amount) -> list.scroll(amount * -50f); true }
+                    onScroll { (amount) ->
+                        list.scroll(amount * -50f)
+                        true
+                    }
                 }
                 ui.focus(input.element)
             }
@@ -1272,7 +1366,8 @@ class TriggerEditor : NodeCanvas.Host {
         showOverlay {
             block(
                 constrain(ScreenClamp(x, width), ScreenClamp(y, height), width.px, height.px),
-                colour = theme.surfaceContainer, radius = 10.radius()
+                colour = theme.surfaceContainer,
+                radius = 10.radius()
             ) {
                 outline(theme.outlineVariant, 1.px)
                 dropShadow(
@@ -1309,7 +1404,12 @@ class TriggerEditor : NodeCanvas.Host {
 
     private fun ElementScope<*>.dialog(title: String, content: ElementScope<*>.() -> Unit) {
         showOverlay {
-            block(copies(), colour = Colour.BLACK.withAlpha(0.45f)) { onClick { closeOverlay(); true } }
+            block(copies(), colour = Colour.BLACK.withAlpha(0.45f)) {
+                onClick {
+                    closeOverlay()
+                    true
+                }
+            }
             block(size(420.px, Bounding + 22.px), colour = theme.surfaceContainer, radius = 14.radius()) {
                 outline(theme.outlineVariant, 1.px)
                 onClick { true }
@@ -1368,11 +1468,13 @@ class TriggerEditor : NodeCanvas.Host {
                     onKeyPressed { (key, _) ->
                         when (key) {
                             Keybinds.KEY_ESCAPE -> {
-                                closeOverlay(); true
+                                closeOverlay()
+                                true
                             }
 
                             Keybinds.KEY_ENTER -> {
-                                save(); true
+                                save()
+                                true
                             }
 
                             else -> false

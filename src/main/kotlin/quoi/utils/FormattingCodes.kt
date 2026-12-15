@@ -20,9 +20,10 @@ object FormattingCodes {
     }
 
     internal fun isCodeAt(text: String, index: Int, ampersandCodes: Boolean = true): Boolean {
-        return (text[index] == '§' || ampersandCodes && text[index] == '&') && when (text[index + 1].lowercaseChar()) {
-            in '0'..'9', in 'a'..'f', in 'k'..'o', 'r' -> true
-            else -> false
-        }
+        return (text[index] == '§' || (ampersandCodes && text[index] == '&')) &&
+            when (text[index + 1].lowercaseChar()) {
+                in '0'..'9', in 'a'..'f', in 'k'..'o', 'r' -> true
+                else -> false
+            }
     }
 }

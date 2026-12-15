@@ -1,8 +1,8 @@
 package quoi.module.impl.general.chat.impl
 
 import net.minecraft.client.gui.components.ChatComponent
-import quoi.api.input.Keyboard
 import quoi.api.input.Keybinds
+import quoi.api.input.Keyboard
 import quoi.module.impl.general.chat.Chat
 import quoi.module.settings.group.ToggleableGroup
 

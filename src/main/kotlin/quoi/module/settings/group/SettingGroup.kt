@@ -32,7 +32,10 @@ open class SettingGroup(
     val component: UIComponent<*>,
     override val area: Area? = null,
     override val subarea: String? = null
-) : SettingsDSL(), HudDSL, Shortcuts, AreaBoundListener {
+) : SettingsDSL(),
+    HudDSL,
+    Shortcuts,
+    AreaBoundListener {
 
     /**
      * Creates a [SettingGroup] with a [TextComponent] as the header
@@ -50,7 +53,6 @@ open class SettingGroup(
         ?: error("parent must be a module or a settinggroup. got ${parent::class.simpleName}")
 
     private val settings: ArrayList<Setting<*>> = ArrayList()
-
 
     init {
         component.apply {

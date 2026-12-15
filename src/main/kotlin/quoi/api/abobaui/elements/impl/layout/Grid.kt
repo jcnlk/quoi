@@ -16,10 +16,7 @@ import quoi.api.abobaui.elements.Layout
  *  element <gap> element
  */
 
-class Grid(
-    constraints: Constraints,
-    gap: Constraint.Size? = null,
-) : Layout(constraints, gap) {
+class Grid(constraints: Constraints, gap: Constraint.Size? = null,) : Layout(constraints, gap) {
 
     override fun prePosition() {
         val padding = gap?.calculateSize(this, horizontal = true) ?: 0f

@@ -1,6 +1,5 @@
 package quoi.module.impl.mining
 
-import java.util.*
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.resources.Identifier
 import quoi.QuoiMod.MOD_ID
@@ -14,7 +13,6 @@ import quoi.api.events.WorldEvent
 import quoi.api.events.core.on
 import quoi.api.skyblock.location.Island
 import quoi.module.Module
-import quoi.module.impl.mining.CrystalHollowsScanner.enabled as chScanner
 import quoi.module.impl.mining.CrystalHollowsScanner.foundRouteBlocks
 import quoi.module.impl.mining.CrystalHollowsScanner.foundStructures
 import quoi.module.impl.mining.CrystalHollowsScanner.routeScanner
@@ -33,6 +31,8 @@ import quoi.utils.render.DrawContextUtils.drawText
 import quoi.utils.render.DrawContextUtils.rect
 import quoi.utils.render.DrawContextUtils.withMatrix
 import quoi.utils.ui.rendering.UIRenderer.image
+import java.util.*
+import quoi.module.impl.mining.CrystalHollowsScanner.enabled as chScanner
 
 object CrystalHollowsMap : Module(
     "Crystal Hollows Map",
@@ -54,7 +54,8 @@ object CrystalHollowsMap : Module(
     private val drawRouteBlocks by switch("Draw route blocks").childOf(::other) { routeScanner }
     private val drawStructures by switch("Draw structures").childOf(::other) { structureScanner }
 
-    private val hollowsMap by hud("Hollows map", toggleable = false) { // todo add more stuff
+    private val hollowsMap by hud("Hollows map", toggleable = false) {
+        // todo add more stuff
         if (preview) image(
             "crystalhollowsmap.png".image(),
             size(MAP_SIZE.px, MAP_SIZE.px)

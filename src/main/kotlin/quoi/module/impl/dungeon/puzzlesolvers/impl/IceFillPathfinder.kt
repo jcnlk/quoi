@@ -17,9 +17,13 @@ internal object IceFillPathfinder {
 
     fun scan(isWalkableIce: (BlockPos) -> Boolean?): Set<BlockPos>? {
         val spaces = HashSet<BlockPos>()
-        for (x in 0..30) for (z in 0..30) for (y in 70..72) {
-            val pos = BlockPos(x, y, z)
-            if (isWalkableIce(pos) ?: return null) spaces.add(pos)
+        for (x in 0..30) {
+            for (z in 0..30) {
+                for (y in 70..72) {
+                    val pos = BlockPos(x, y, z)
+                    if (isWalkableIce(pos) ?: return null) spaces.add(pos)
+                }
+            }
         }
         return spaces
     }
@@ -108,7 +112,8 @@ internal object IceFillPathfinder {
                             compareBy(
                                 { (_, pos) -> graph.getValue(pos).count { (_, next) -> next !in visited } },
                                 { (dir, _) -> if (dir == lastDir) 0 else 1 }
-                            ))
+                            )
+                        )
 
                     for ((dir, next) in candidates) {
                         val turned = lastDir != null && dir != lastDir

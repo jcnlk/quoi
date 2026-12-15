@@ -37,19 +37,10 @@ object LeapManager : EventListener, Shortcuts {
     private val cooldowns = mutableMapOf<String, DualTime>()
     private val leapTargets = mutableMapOf<Int, String>()
 
-    private data class LeapRequest(
-        val target: DungeonPlayer,
-        val settings: IContainerSettings,
-        val swapBack: Boolean,
-    )
+    private data class LeapRequest(val target: DungeonPlayer, val settings: IContainerSettings, val swapBack: Boolean,)
 
     private data class MenuUse(val itemId: String, val expiresAt: Int)
-    private data class LeapClick(
-        val target: String,
-        val itemId: String?,
-        val baseTicks: Long,
-        val expiresAtMs: Long,
-    )
+    private data class LeapClick(val target: String, val itemId: String?, val baseTicks: Long, val expiresAtMs: Long,)
 
     private var activeLeap: LeapRequest? = null
     private var pendingLeap: LeapRequest? = null
@@ -101,7 +92,9 @@ object LeapManager : EventListener, Shortcuts {
         }
 
         on<PacketEvent.Sent, ServerboundContainerClickPacket>(Priority.LOWEST) {
-            if (leapMenu?.menu?.containerId != packet.containerId || packet.containerInput() != ContainerInput.PICKUP) return@on
+            if (leapMenu?.menu?.containerId != packet.containerId ||
+                packet.containerInput() != ContainerInput.PICKUP
+            ) return@on
 
             val targetName = leapTargets[packet.slotNum.toInt()] ?: return@on
             val target =
@@ -160,7 +153,9 @@ object LeapManager : EventListener, Shortcuts {
 
         on<TickEvent.Start>(Priority.LOWEST) {
             val pending = pendingLeap ?: return@on
-            if (mc.gui.screen() != null || ContainerUtils.containerId != 0 || ContainerManager.activeTask != null) return@on
+            if (mc.gui.screen() != null || ContainerUtils.containerId != 0 ||
+                ContainerManager.activeTask != null
+            ) return@on
 
             when (doLeap(pending)) {
                 LeapStartResult.Started,
@@ -182,11 +177,7 @@ object LeapManager : EventListener, Shortcuts {
         else leapTargets[slot] = stack.hoverName.string.noControlCodes.trim().substringAfterLast(' ')
     }
 
-    fun leap(
-        name: String,
-        settings: IContainerSettings = CONTAINER_MENU,
-        swapBack: Boolean = false,
-    ) {
+    fun leap(name: String, settings: IContainerSettings = CONTAINER_MENU, swapBack: Boolean = false,) {
         check(mc.isSameThread) { "Leap requests must be submitted on the client thread" }
         if (name == "" || !inDungeons) return
 
@@ -194,11 +185,7 @@ object LeapManager : EventListener, Shortcuts {
         startLeap(teammate, formatName(name), settings, swapBack)
     }
 
-    fun leap(
-        clazz: DungeonClass,
-        settings: IContainerSettings = CONTAINER_MENU,
-        swapBack: Boolean = false,
-    ) {
+    fun leap(clazz: DungeonClass, settings: IContainerSettings = CONTAINER_MENU, swapBack: Boolean = false,) {
         check(mc.isSameThread) { "Leap requests must be submitted on the client thread" }
         if (clazz == DungeonClass.Unknown || !inDungeons) return
 
@@ -298,7 +285,9 @@ object LeapManager : EventListener, Shortcuts {
             ContainerTaskResult.Success -> modMessage("&aLeaping to ${formatName(leap.target)}")
             ContainerTaskResult.Busy -> modMessage("&cFailed to leap: another container action is active")
             ContainerTaskResult.Cancelled -> Unit
-            is ContainerTaskResult.Failure -> modMessage("&cFailed to leap to ${formatName(leap.target)}&c: ${result.message}")
+            is ContainerTaskResult.Failure -> modMessage(
+                "&cFailed to leap to ${formatName(leap.target)}&c: ${result.message}"
+            )
         }
 
         previousSlot?.let(SwapManager::swapToSlot)
@@ -338,6 +327,8 @@ object LeapManager : EventListener, Shortcuts {
     }
 
     private enum class LeapStartResult {
-        Started, Retry, Rejected
+        Started,
+        Retry,
+        Rejected
     }
 }

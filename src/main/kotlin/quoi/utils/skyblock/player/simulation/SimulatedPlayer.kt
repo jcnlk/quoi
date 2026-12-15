@@ -167,7 +167,7 @@ class SimulatedPlayer(
         val collidedY = movement.y != adjustedMovement.y
         val collidedZ = movement.z != adjustedMovement.z
 
-        val onGroundOrFalling = onGround || collidedY && movement.y < 0.0
+        val onGroundOrFalling = onGround || (collidedY && movement.y < 0.0)
 
         if (this.player.maxUpStep() > 0.0f && onGroundOrFalling && (collidedX || collidedZ)) {
             var steppedMovement = Entity.collideBoundingBox(
@@ -232,14 +232,14 @@ class SimulatedPlayer(
         BlockPos.containing(this.pos.x, this.pos.y - 0.5000001, this.pos.z)
 
     private fun getJumpPower(): Double =
-        this.player.getAttributeValue(Attributes.JUMP_STRENGTH) * this.getJumpVelocityMultiplier() + this.getJumpBoostPower()
+        this.player.getAttributeValue(Attributes.JUMP_STRENGTH) * this.getJumpVelocityMultiplier() +
+            this.getJumpBoostPower()
 
-    private fun getJumpBoostPower(): Double =
-        if (hasStatusEffect(MobEffects.JUMP_BOOST)) {
-            0.1 * (getStatusEffect(MobEffects.JUMP_BOOST)!!.amplifier + 1.0)
-        } else {
-            0.0
-        }
+    private fun getJumpBoostPower(): Double = if (hasStatusEffect(MobEffects.JUMP_BOOST)) {
+        0.1 * (getStatusEffect(MobEffects.JUMP_BOOST)!!.amplifier + 1.0)
+    } else {
+        0.0
+    }
 
     private fun getJumpVelocityMultiplier(): Float {
         val f = pos.blockPos.state.block.jumpFactor

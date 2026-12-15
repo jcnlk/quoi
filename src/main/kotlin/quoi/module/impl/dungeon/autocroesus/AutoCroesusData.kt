@@ -59,11 +59,7 @@ internal data class LoggedRun(
     val time: Long = System.currentTimeMillis(),
 )
 
-internal data class LootFilters(
-    val score: Int = 0,
-    val floor: String? = null,
-    val limit: Int? = null,
-)
+internal data class LootFilters(val score: Int = 0, val floor: String? = null, val limit: Int? = null,)
 
 internal data class LootSummaryItem(val id: String, val amount: Long, val unitValue: Double) {
     val totalValue: Double get() = amount * unitValue

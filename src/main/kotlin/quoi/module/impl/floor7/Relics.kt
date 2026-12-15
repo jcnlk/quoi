@@ -35,7 +35,6 @@ import quoi.utils.skyblock.player.interact.AuraManager
 import kotlin.math.cos
 import kotlin.math.sin
 
-
 //based on: https://github.com/Noamm9/NoammAddons/blob/b2880a52ab5342e48b17f5e0a89c62d13199eaf5/src/main/kotlin/com/github/noamm9/features/impl/floor7/M7Relics.kt
 object Relics : Module(
     "Relics",
@@ -53,11 +52,13 @@ object Relics : Module(
     ).childOf(::relicLook).asParent()
     private val relicTriggerbot by switch(
         "Relic triggerbot",
-        desc = "Picks up nearby relics and places your carried relic when aiming at its cauldron or the anvil below it. Automatically selects hotbar slot 9 for placement."
+        desc = "Picks up nearby relics and places your carried relic when aiming at its cauldron or the anvil " +
+            "below it. Automatically selects hotbar slot 9 for placement."
     )
     private val relicAura by switch(
         "Relic aura",
-        desc = "Automatically picks up and places relics within the configured range. Selects hotbar slot 9 for placement."
+        desc = "Automatically picks up and places relics within the configured range. " +
+            "Selects hotbar slot 9 for placement."
     )
     private val auraRange by slider(
         "Aura range",
@@ -101,7 +102,9 @@ object Relics : Module(
             }
             updateRelicLook()
             runningRelic?.let {
-                if (!relicLook || !relicRun || carriedRelic != it || reachedCauldron(it) || ++runTicks > 200) runningRelic =
+                if (!relicLook || !relicRun || carriedRelic != it || reachedCauldron(it) ||
+                    ++runTicks > 200
+                ) runningRelic =
                     null
                 else SwapManager.swapToSlot(8)
             }
@@ -130,7 +133,9 @@ object Relics : Module(
 
         on<KeyEvent.Input>(Priority.LOWEST - 1) {
             val relic = runningRelic ?: return@on
-            if (Dungeon.floor != Floor.M7 || !relicLook || !relicRun || Dungeon.isDead || mc.gui.screen() != null || carriedRelic != relic || reachedCauldron(
+            if (Dungeon.floor != Floor.M7 || !relicLook || !relicRun || Dungeon.isDead || mc.gui.screen() != null ||
+                carriedRelic != relic ||
+                reachedCauldron(
                     relic
                 )
             ) {
@@ -199,13 +204,12 @@ object Relics : Module(
         return player.position().distanceTo2DSqr(target) <= 3.0 * 3.0
     }
 
-    private fun isRelicStand(stand: ArmorStand): Boolean =
-        !stand.isRemoved && stand.isAlive &&
-            stand.getItemBySlot(EquipmentSlot.HEAD).cleanName.contains("Relic")
+    private fun isRelicStand(stand: ArmorStand): Boolean = !stand.isRemoved && stand.isAlive &&
+        stand.getItemBySlot(EquipmentSlot.HEAD).cleanName.contains("Relic")
 
-    private fun canPickUp(stand: ArmorStand, range: Double = 3.0): Boolean =
-        stand.position()
-            .distanceToSqr(player.position()) <= range * range && Relic.entries.none { it.isAtCauldron(stand.position()) }
+    private fun canPickUp(stand: ArmorStand, range: Double = 3.0): Boolean = stand.position()
+        .distanceToSqr(player.position()) <= range * range &&
+        Relic.entries.none { it.isAtCauldron(stand.position()) }
 
     private enum class Relic(
         val formalName: String,

@@ -538,11 +538,7 @@ object LegacyIdMapper {
         }
     }
 
-    data class PropertyRequirement(
-        val block: Block,
-        val properties: Map<Property<*>, Comparable<*>>,
-        val legacyId: Int
-    )
+    data class PropertyRequirement(val block: Block, val properties: Map<Property<*>, Comparable<*>>, val legacyId: Int)
 
     fun getId(state: BlockState): Int {
         if (state.isAir) return 0

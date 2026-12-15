@@ -2,6 +2,8 @@
 //~ texture_resources
 //~ gui_extraction
 
+@file:Suppress("ktlint:standard:import-ordering") // Stonecutter directives are part of the import list.
+
 package quoi.ui
 
 import com.mojang.blaze3d.platform.NativeImage
@@ -18,13 +20,15 @@ import net.minecraft.client.input.InputWithModifiers
 import net.minecraft.client.multiplayer.ServerData
 import net.minecraft.client.multiplayer.resolver.ServerAddress
 import net.minecraft.client.renderer.texture.DynamicTexture
-//? if >=26.4 {
-/*import net.minecraft.client.renderer.texture.TextureContents
-import net.minecraft.client.renderer.texture.TextureProvider2d
-import net.minecraft.server.packs.resources.ResourceManager
-*///? }
+//? if >=26.4
+//import net.minecraft.client.renderer.texture.TextureContents
+//? if >=26.4
+//import net.minecraft.client.renderer.texture.TextureProvider2d
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
+//? if >=26.4
+//import net.minecraft.server.packs.resources.ResourceManager
+import net.minecraft.util.Util
 import quoi.QuoiMod
 import quoi.api.colour.Colour
 import quoi.api.colour.withAlpha
@@ -39,11 +43,8 @@ import java.net.URI
 import javax.imageio.ImageIO
 import kotlin.math.max
 
-import net.minecraft.util.Util
-
-class CustomMainMenuScreen(
-    private val externalTitleButtons: List<AbstractButton> = emptyList(),
-) : Screen(Component.literal("Quoi Main Menu")) {
+class CustomMainMenuScreen(private val externalTitleButtons: List<AbstractButton> = emptyList(),) :
+    Screen(Component.literal("Quoi Main Menu")) {
     private var loadedSource: Pair<File, Long>? = null
     private var loadedImage: DynamicTexture? = null
     private var loadedImageWidth = 256
@@ -103,15 +104,20 @@ class CustomMainMenuScreen(
                         label
                     ) {
                         Util.getPlatform().openUri(URI(url))
-                    })
+                    }
+                )
             }
     }
 
     override fun extractRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, deltaTicks: Float) {
         extractBackground(guiGraphics, mouseX, mouseY, deltaTicks)
         guiGraphics.text(
-            font, "${SharedConstants.getCurrentVersion().name()} - Fabric",
-            12, height - BUTTON_HEIGHT - 27, theme.onSurface.withAlpha(220).rgb, true
+            font,
+            "${SharedConstants.getCurrentVersion().name()} - Fabric",
+            12,
+            height - BUTTON_HEIGHT - 27,
+            theme.onSurface.withAlpha(220).rgb,
+            true
         )
         super.extractRenderState(guiGraphics, mouseX, mouseY, deltaTicks)
     }
@@ -148,9 +154,14 @@ class CustomMainMenuScreen(
     private fun loadBackground() {
         val file = CustomMainMenu.selectedBackgroundFile()
         val source = file?.let { it to it.lastModified() }
-        if (source == loadedSource && (file == null || loadedImage != null && minecraft.textureManager.getTexture(
-                BACKGROUND_ID
-            ) === loadedImage)
+        if (source == loadedSource &&
+            (
+                file == null || (
+                    loadedImage != null && minecraft.textureManager.getTexture(
+                        BACKGROUND_ID
+                    ) === loadedImage
+                    )
+                )
         ) return
         loadedSource = source
         sampledMenuColour = null
@@ -226,8 +237,12 @@ class CustomMainMenuScreen(
             if (highlighted) guiGraphics.fill(x + 2, y + 2, x + 4, y + height - 2, outline)
 
             guiGraphics.text(
-                font, message, x + (width - font.width(message)) / 2,
-                y + (height - 8) / 2, theme.onSurface.rgb, true
+                font,
+                message,
+                x + (width - font.width(message)) / 2,
+                y + (height - 8) / 2,
+                theme.onSurface.rgb,
+                true
             )
         }
 

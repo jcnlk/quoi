@@ -5,12 +5,12 @@ package quoi.utils.ui.rendering
 import com.mojang.blaze3d.platform.NativeImage
 import com.mojang.blaze3d.systems.RenderSystem
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap
-import java.nio.ByteBuffer
-import kotlin.math.floor
 import net.minecraft.client.renderer.texture.DynamicTexture
 import org.lwjgl.stb.STBTTFontinfo
 import org.lwjgl.stb.STBTruetype.*
 import org.lwjgl.system.MemoryStack
+import java.nio.ByteBuffer
+import kotlin.math.floor
 
 /**
  * CPU-side TrueType glyph rasterizer + atlas for the Minecraft-native UI backend.
@@ -37,16 +37,21 @@ class McFonts {
 
     class GlyphQuad(
         val texture: DynamicTexture,
-        val x0: Float, val y0: Float, val x1: Float, val y1: Float,
-        val u0: Float, val v0: Float, val u1: Float, val v1: Float,
+        val x0: Float,
+        val y0: Float,
+        val x1: Float,
+        val y1: Float,
+        val u0: Float,
+        val v0: Float,
+        val u1: Float,
+        val v1: Float,
     )
 
     private val loadedFonts = HashMap<Font, LoadedFont>()
     private val sizedFonts = HashMap<Pair<Font, Int>, SizedFont>()
     private val pages = ArrayList<AtlasPage>()
 
-    private fun loaded(font: Font): LoadedFont =
-        loadedFonts.getOrPut(font) { LoadedFont(font) }
+    private fun loaded(font: Font): LoadedFont = loadedFonts.getOrPut(font) { LoadedFont(font) }
 
     private fun sized(font: Font, bucket: Int): SizedFont =
         sizedFonts.getOrPut(font to bucket) { SizedFont(loaded(font), bucket) }
@@ -56,8 +61,7 @@ class McFonts {
      * on HiDPI displays: NanoVG rasterized at size * devicePixelRatio (and transformed
      * text scale), then scaled the atlas quad back into UI coordinates.
      */
-    private fun bucketFor(size: Float, rasterScale: Float): Int =
-        (size * rasterScale * 10f).toInt()
+    private fun bucketFor(size: Float, rasterScale: Float): Int = (size * rasterScale * 10f).toInt()
 
     /** Fontstash measures in quantized raster space, then NanoVG divides by the raster scale. */
     fun width(font: Font, text: String, size: Float, rasterScale: Float = 1f): Float {
@@ -86,7 +90,7 @@ class McFonts {
     }
 
     /**
-     * Lays out [text] top-left anchored at ([x],[y]) and invokes [emit] for every visible
+     * Lays out [text] top-left anchored at ([x], [y]) and invokes [emit] for every visible
      * glyph with atlas texture + geometry in window-pixel coordinates.
      */
     fun layout(
@@ -226,8 +230,14 @@ class McFonts {
 
     private class GlyphSprite(
         val page: AtlasPage,
-        val u0: Float, val v0: Float, val u1: Float, val v1: Float,
-        val w: Int, val h: Int, val xoff: Int, val yoff: Int,
+        val u0: Float,
+        val v0: Float,
+        val u1: Float,
+        val v1: Float,
+        val w: Int,
+        val h: Int,
+        val xoff: Int,
+        val yoff: Int,
     )
 
     private inner class SizedFont(val loaded: LoadedFont, val bucket: Int) {

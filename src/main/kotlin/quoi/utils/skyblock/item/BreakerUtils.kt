@@ -45,7 +45,8 @@ object BreakerUtils : EventListener, Shortcuts {
             lastRegen = System.currentTimeMillis()
         }
 
-        on<PacketEvent.Sent, ServerboundPlayerActionPacket>(Priority.LOWEST) { // lowest so cancelled packets don't count
+        on<PacketEvent.Sent, ServerboundPlayerActionPacket>(Priority.LOWEST) {
+            // lowest so cancelled packets don't count
             if (packet.action != ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK) return@on
             if (!Dungeon.inDungeons || !Dungeon.hasStarted) return@on
             if (player.mainHandItem.skyblockId != "DUNGEONBREAKER") return@on

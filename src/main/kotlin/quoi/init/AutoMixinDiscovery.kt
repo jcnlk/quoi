@@ -61,9 +61,8 @@ class AutoMixinDiscovery : IMixinConfigPlugin {
         name.startsWith("$basePath/") && name.endsWith(".class") &&
             '$' !in name && name.substringAfterLast('/') !in setOf("module-info.class", "package-info.class")
 
-    private fun isRelativeMixinClass(name: String) =
-        name.endsWith(".class") && '$' !in name &&
-            name.substringAfterLast('/') !in setOf("module-info.class", "package-info.class")
+    private fun isRelativeMixinClass(name: String) = name.endsWith(".class") && '$' !in name &&
+        name.substringAfterLast('/') !in setOf("module-info.class", "package-info.class")
 
     override fun getMixins() = mixins.toMutableList()
     override fun getRefMapperConfig() = null

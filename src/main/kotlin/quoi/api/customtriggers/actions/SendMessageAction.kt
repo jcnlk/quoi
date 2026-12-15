@@ -2,9 +2,9 @@ package quoi.api.customtriggers.actions
 
 import quoi.api.abobaui.elements.ElementScope
 import quoi.api.customtriggers.TriggerContext
-import quoi.api.customtriggers.textField
 import quoi.api.customtriggers.choiceField
 import quoi.api.customtriggers.settingRow
+import quoi.api.customtriggers.textField
 import quoi.config.TypeName
 import quoi.utils.ChatUtils
 

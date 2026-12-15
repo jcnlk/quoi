@@ -12,7 +12,10 @@ object AnnotationLoader {
                     clazz.getField("INSTANCE").get(null)
                 }.recoverCatching {
                     Class.forName(clazz.name, true, clazz.classLoader)
-                }.getOrElse { e -> logger.error("Failed to load ${clazz.name}"); e.printStackTrace() }
+                }.getOrElse { e ->
+                    logger.error("Failed to load ${clazz.name}")
+                    e.printStackTrace()
+                }
             }
     }
 }

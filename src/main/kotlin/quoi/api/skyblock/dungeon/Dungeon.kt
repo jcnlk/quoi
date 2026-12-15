@@ -77,7 +77,9 @@ object Dungeon : EventListener, Shortcuts {
         get() = dungeonStats.percentCleared
 
     inline val totalRooms: Int
-        get() = if (completedRoomCount == 0 || percentCleared == 0) 0 else floor((completedRoomCount / (percentCleared * 0.01).toFloat()) + 0.4).toInt()
+        get() = if (completedRoomCount == 0 ||
+            percentCleared == 0
+        ) 0 else floor((completedRoomCount / (percentCleared * 0.01).toFloat()) + 0.4).toInt()
 
     var puzzles = ArrayList<Puzzle>()
         private set
@@ -198,7 +200,8 @@ object Dungeon : EventListener, Shortcuts {
                         ClientboundPlayerInfoUpdatePacket.Action.UPDATE_DISPLAY_NAME,
                         ClientboundPlayerInfoUpdatePacket.Action.ADD_PLAYER
                     )
-                }) return@on
+                }
+            ) return@on
             val tabListEntries = packet.entries()
                 .mapNotNull { it.displayName }
                 .ifEmpty { return@on }
@@ -265,16 +268,18 @@ object Dungeon : EventListener, Shortcuts {
                             chatDeaths++
                             dungeonStats.deaths = maxOf(dungeonStats.deaths, chatDeaths)
                             dungeonTeammates.find { teammate ->
-                                teammate.name == (match.groupValues[1].takeUnless { it.isEmpty() || it == "You" }
-                                    ?: player.name.string)
+                                teammate.name == (
+                                    match.groupValues[1].takeUnless { it.isEmpty() || it == "You" }
+                                        ?: player.name.string
+                                    )
                             }?.let { it.deaths++ }
                         }
 
                         if (inDungeons) updateBonusScore(message)
 
                         when (message) {
-                            "[NPC] Mort: Here, I found this map when I first entered the dungeon." -> if (!hasStarted) DungeonEvent.Start()
-                                .post()
+                            "[NPC] Mort: Here, I found this map when I first entered the dungeon." ->
+                                if (!hasStarted) DungeonEvent.Start().post()
 
                             "The BLOOD DOOR has been opened!" -> dungeonStats.bloodOpen = true
                         }
@@ -294,7 +299,6 @@ object Dungeon : EventListener, Shortcuts {
                     is ClientboundSetTimePacket -> {
                         if (inClear) deathTick = 40 - (gameTime % 40).toInt()
                     }
-
                 }
             }
         }
@@ -312,7 +316,9 @@ object Dungeon : EventListener, Shortcuts {
 
     fun getMageCooldownMultiplier(): Double {
         return if (currentDungeonPlayer.clazz != DungeonClass.Mage) 1.0
-        else 1 - 0.25 - (floor(currentDungeonPlayer.clazzLvl / 2.0) / 100) * if (dungeonTeammates.count { it.clazz == DungeonClass.Mage } == 1) 2 else 1
+        else 1 - 0.25 -
+            (floor(currentDungeonPlayer.clazzLvl / 2.0) / 100) *
+            if (dungeonTeammates.count { it.clazz == DungeonClass.Mage } == 1) 2 else 1
     }
 
     private val tablistRegex = Regex("^\\[(\\d+)] (?:\\[\\w+] )*(\\w+) .*?\\((\\w+)(?: (\\w+))*\\)$")
@@ -385,11 +391,15 @@ object Dungeon : EventListener, Shortcuts {
     fun isBossLever(pos: BlockPos, state: BlockState): Boolean {
         if (state.block != Blocks.LEVER) return false
         val p3Lever =
-            pos in bossLevers && getEntities<ArmorStand>(pos.above().vec3.aabb(1.5)) { it.displayName.string == "Not Activated" }.isNotEmpty()
+            pos in bossLevers &&
+                getEntities<ArmorStand>(pos.above().vec3.aabb(1.5)) {
+                    it.displayName.string == "Not Activated"
+                }.isNotEmpty()
         val deviceLever =
             pos in deviceLevers && state.hasProperty(LeverBlock.POWERED) && !state.getValue(LeverBlock.POWERED)
         val extraDeviceLever =
-            pos == EXTRA_DEVICE_LEVER && !deviceLever && getEntities<ArmorStand>(pos.vec3.aabb(2.0)) { it.displayName.string == "Inactive" }.isNotEmpty()
+            pos == EXTRA_DEVICE_LEVER && !deviceLever &&
+                getEntities<ArmorStand>(pos.vec3.aabb(2.0)) { it.displayName.string == "Inactive" }.isNotEmpty()
         return p3Lever || deviceLever || extraDeviceLever
     }
 
@@ -401,7 +411,9 @@ object Dungeon : EventListener, Shortcuts {
 
         if (allowInteractions) {
             if (inBoss && state.block.equalsOneOf(Blocks.LEVER, Blocks.STONE_BUTTON)) return false
-            if (blockEntity is SkullBlockEntity && isRedstoneKey(blockEntity.ownerProfile?.partialProfile()?.id)) return false
+            if (blockEntity is SkullBlockEntity &&
+                isRedstoneKey(blockEntity.ownerProfile?.partialProfile()?.id)
+            ) return false
         }
 
         return state.block in blacklistedDBBlocks
@@ -486,8 +498,10 @@ object Dungeon : EventListener, Shortcuts {
 
         leapTeammates =
             when (LeapMenu.sorting.selected) {
-                "Class" -> dungeonTeammatesNoSelf.sortedWith(LeapMenu.classOrder.comparator<DungeonPlayer> { it.clazz }
-                    .thenBy { it.name })
+                "Class" -> dungeonTeammatesNoSelf.sortedWith(
+                    LeapMenu.classOrder.comparator<DungeonPlayer> { it.clazz }
+                        .thenBy { it.name }
+                )
 
                 "Name" -> dungeonTeammatesNoSelf.sortedBy { it.name }
                 "Custom" -> {
@@ -562,8 +576,18 @@ object Dungeon : EventListener, Shortcuts {
         Blocks.LEVER, Blocks.STONE_BUTTON, Blocks.DISPENSER, Blocks.HOPPER, Blocks.DROPPER
     )
 
-    val BLOOD_START_REGEX =
-        Regex("^\\[BOSS] The Watcher: (Congratulations, you made it through the Entrance\\.|Ah, you've finally arrived\\.|Ah, we meet again\\.\\.\\.|So you made it this far\\.\\.\\. interesting\\.|You've managed to scratch and claw your way here, eh\\?|I'm starting to get tired of seeing you around here\\.\\.\\.|Oh\\.\\. hello\\?|Things feel a little more roomy now, eh\\?)$")
+    val BLOOD_START_REGEX = Regex(
+        "^\\[BOSS] The Watcher: (" +
+            "Congratulations, you made it through the Entrance\\.|" +
+            "Ah, you've finally arrived\\.|" +
+            "Ah, we meet again\\.\\.\\.|" +
+            "So you made it this far\\.\\.\\. interesting\\.|" +
+            "You've managed to scratch and claw your way here, eh\\?|" +
+            "I'm starting to get tired of seeing you around here\\.\\.\\.|" +
+            "Oh\\.\\. hello\\?|" +
+            "Things feel a little more roomy now, eh\\?" +
+            ")$"
+    )
 
     private val enterRegex = Regex("^-*\\n\\[[^]]+] (\\w+) entered (?:MM )?\\w+ Catacombs, Floor (\\w+)!\\n-*$")
     private val puzzleRegex = Regex("^ (\\w+(?: \\w+)*|\\?\\?\\?): \\[([✖✔✦])] ?(?:\\((\\w+)\\))?$")

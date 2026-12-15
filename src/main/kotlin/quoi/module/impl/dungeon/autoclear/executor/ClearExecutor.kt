@@ -41,7 +41,8 @@ object ClearExecutor : EventListener {
         private set
 
     val routing: Boolean
-        get() = pathJob?.isActive == true || !nodes.isNullOrEmpty() || pendingInteract != null || active || pendingCompletion != null
+        get() = pathJob?.isActive == true || !nodes.isNullOrEmpty() || pendingInteract != null || active ||
+            pendingCompletion != null
 
     private var pathJob: Job? = null
     private var pendingInteract: Direction? = null
@@ -91,7 +92,10 @@ object ClearExecutor : EventListener {
             if (onFailure != null && (syncDelay != 0 || !nodes.isNullOrEmpty()) &&
                 ++ticksWithoutProgress >= STALL_TIMEOUT_TICKS
             ) {
-                fail(if (syncDelay != 0) "Timed out waiting for a response from the server." else "Travel stalled. Stand still and try again.")
+                fail(
+                    if (syncDelay != 0) "Timed out waiting for a response from the server."
+                    else "Travel stalled. Stand still and try again."
+                )
                 return@on
             }
 
@@ -237,7 +241,8 @@ object ClearExecutor : EventListener {
         travel = null
         val travel = run.arrived - run.calculated
         modMessage(
-            "&aArrived &8| &7total &f${ms(run.arrived - run.requested)} &8| &7calc &f${ms(run.calculated - run.requested)} " +
+            "&aArrived &8| &7total &f${ms(run.arrived - run.requested)} " +
+                "&8| &7calc &f${ms(run.calculated - run.requested)} " +
                 "&8| &7travel &f${ms(travel)} &8| &f${ms(travel / run.teleports)} &7per TP"
         )
     }
@@ -245,7 +250,10 @@ object ClearExecutor : EventListener {
     private fun reportStop(run: Travel) {
         travel = null
         val done = run.teleports - (nodes?.size ?: 0)
-        modMessage("&cTravel stopped &8| &7at TP &f$done/${run.teleports} &8| &7after &f${ms(System.nanoTime() - run.calculated)}")
+        modMessage(
+            "&cTravel stopped &8| &7at TP &f$done/${run.teleports} " +
+                "&8| &7after &f${ms(System.nanoTime() - run.calculated)}"
+        )
     }
 
     private fun ms(nanos: Long): String = EtherwarpPathfinder.formatMillis(nanos)

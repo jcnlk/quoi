@@ -83,8 +83,7 @@ inline fun <T> ElementScope<*>.watch(
     property: KProperty0<T>,
     immediate: Boolean = false,
     crossinline block: (T) -> Unit
-) =
-    watch(property::get, immediate, block)
+) = watch(property::get, immediate, block)
 
 inline fun ElementScope<*>.textPair(
     string: String,

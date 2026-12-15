@@ -16,10 +16,7 @@ class Rotation(override var amount: Float) : Transform.Mutable {
      *
      * This transformation rotates an element by an amount, which can be animated.
      */
-    class Animated(
-        from: Float,
-        to: Float,
-    ) : Transform.Animated(from, to) {
+    class Animated(from: Float, to: Float,) : Transform.Animated(from, to) {
         override fun apply(element: Element) {
             rotate(element, get())
         }

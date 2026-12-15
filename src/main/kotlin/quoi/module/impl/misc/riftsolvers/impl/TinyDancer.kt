@@ -38,7 +38,6 @@ object TinyDancer : ToggleableGroup(MirrorverseSolvers, "Tiny dancer") {
             val segment = segments[currentSegment]
             val playerPos = if (segment.axis == "x") player.x else player.z
 
-
             if (within(segment.target, playerPos)) {
                 setDirection(null)
 

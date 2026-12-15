@@ -216,11 +216,7 @@ object PetUtils : EventListener, Shortcuts {
 
     private fun isPetSlot(slot: Int): Boolean = slot in 10..43 && slot % 9 in 1..7
 
-    private fun resolvePet(
-        name: String,
-        level: Int? = null,
-        rarity: PetRarity = PetRarity.UNKNOWN,
-    ): Pet {
+    private fun resolvePet(name: String, level: Int? = null, rarity: PetRarity = PetRarity.UNKNOWN,): Pet {
         val base = knownPets.values.singleOrNull { it.matches(name, rarity) }
 
         return Pet(

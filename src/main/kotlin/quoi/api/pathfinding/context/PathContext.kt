@@ -7,10 +7,7 @@ import quoi.api.pathfinding.PathNode
 import java.util.*
 import java.util.concurrent.atomic.AtomicInteger
 
-open class PathContext<N : PathNode>(
-    val goal: BlockPos,
-    val timeout: Long
-) {
+open class PathContext<N : PathNode>(val goal: BlockPos, val timeout: Long) {
     val startTime = System.currentTimeMillis()
     val endTime = startTime + timeout
 

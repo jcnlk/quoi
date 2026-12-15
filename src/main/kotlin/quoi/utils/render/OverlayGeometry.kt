@@ -14,7 +14,9 @@ internal fun SubmitNodeCollector.submitOverlayGeometry(
     if (depth) {
         submitCustomGeometry(stack, CustomRenderLayer.TRIANGLE_STRIP, renderer)
     } else {
-        submitAlwaysOnTop(CustomFeatureRenderer.Submit(stack.last().copy(), CustomRenderLayer.TRIANGLE_STRIP_ESP, renderer))
+        submitAlwaysOnTop(
+            CustomFeatureRenderer.Submit(stack.last().copy(), CustomRenderLayer.TRIANGLE_STRIP_ESP, renderer)
+        )
     }
 }
 

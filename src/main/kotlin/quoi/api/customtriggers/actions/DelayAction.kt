@@ -16,7 +16,8 @@ class DelayAction(var ticks: Int = 20, var server: Boolean = false) : TriggerAct
                 "Clock",
                 { server },
                 listOf(false, true),
-                { if (it) "Server ticks" else "Client ticks" }) { server = it }
+                { if (it) "Server ticks" else "Client ticks" }
+            ) { server = it }
         }
     )
 }

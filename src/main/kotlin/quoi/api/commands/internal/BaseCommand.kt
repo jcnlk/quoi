@@ -1,15 +1,11 @@
 package quoi.api.commands.internal
 
-
-import quoi.utils.ChatUtils.modMessage
-import net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
+import net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal
+import quoi.utils.ChatUtils.modMessage
 
-class BaseCommand(
-    name: String,
-    vararg aliases: String = emptyArray(),
-    private val cb: (() -> Unit)? = null
-) : CommandNode<BaseCommand>(name) {
+class BaseCommand(name: String, vararg aliases: String = emptyArray(), private val cb: (() -> Unit)? = null) :
+    CommandNode<BaseCommand>(name) {
     private val aliases = aliases.toList()
 
     override fun path() = name

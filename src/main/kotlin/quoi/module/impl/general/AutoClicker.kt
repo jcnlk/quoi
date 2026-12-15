@@ -27,7 +27,8 @@ import kotlin.time.Duration.Companion.milliseconds
 // https://github.com/Noamm9/CatgirlAddons/blob/main/src/main/kotlin/catgirlroutes/module/impl/misc/AutoClicker.kt
 object AutoClicker : Module(
     "Auto Clicker",
-    desc = "A simple auto clicker for both left and right click. Activates when the corresponding key is being held down."
+    desc = "A simple auto clicker for both left and right click. " +
+        "Activates when the corresponding key is being held down."
 ) {
     private val breakBlocks by switch(
         "Allow breaking blocks",

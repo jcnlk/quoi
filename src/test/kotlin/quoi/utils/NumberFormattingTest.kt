@@ -11,7 +11,12 @@ import kotlin.test.assertNull
 class NumberFormattingTest {
     @ParameterizedTest
     @CsvSource(
-        "999, 999", "1000, 1k", "1250, 1.3k", "999949, 999.9k", "999950, 1m", "-1234, -1.2k",
+        "999, 999",
+        "1000, 1k",
+        "1250, 1.3k",
+        "999949, 999.9k",
+        "999950, 1m",
+        "-1234, -1.2k",
         "1500000000000000000, 1500q",
     )
     fun `short format uses compact suffixes`(value: Double, expected: String) {
@@ -34,7 +39,11 @@ class NumberFormattingTest {
 
     @ParameterizedTest
     @CsvSource(
-        "'1,234', 1234.0", "2.3M, 2300000.0", "-4.2k, -4200.0", "' 7 ', 7.0", "0.5t, 500000000000.0",
+        "'1,234', 1234.0",
+        "2.3M, 2300000.0",
+        "-4.2k, -4200.0",
+        "' 7 ', 7.0",
+        "0.5t, 500000000000.0",
     )
     fun `parses short numbers`(input: String, expected: Double) {
         assertEquals(expected, input.parseShortNumberOrNull()!!, 1e-6)

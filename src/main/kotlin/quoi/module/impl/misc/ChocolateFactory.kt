@@ -24,7 +24,7 @@ import quoi.utils.skyblock.item.ItemUtils.getCleanLore
 import quoi.utils.skyblock.item.ItemUtils.texture
 import kotlin.math.max
 
-/**
+/*
  * TODO:
  *  - make this less shit
  */
@@ -329,8 +329,10 @@ object ChocolateFactory : Module(
     }
 
     private fun isTimeTowerActive(item: ItemStack?): Boolean {
-        return (item.getCleanLore()
-            .firstNotNullOfOrNull { line -> timeTowerStatusPattern.find(line)?.groupValues?.getOrNull(1) }) == "ACTIVE"
+        return (
+            item.getCleanLore()
+                .firstNotNullOfOrNull { line -> timeTowerStatusPattern.find(line)?.groupValues?.getOrNull(1) }
+            ) == "ACTIVE"
     }
 
     private fun shouldActivateTimeTower(item: ItemStack?): Boolean {
@@ -375,19 +377,11 @@ object ChocolateFactory : Module(
     private fun isInChocolateFactory(): Boolean =
         (mc.gui.screen() as? AbstractContainerScreen<*>)?.title?.string == "Chocolate Factory"
 
-    private data class Egg(
-        val entity: ArmorStand,
-        var type: ChocolateEgg,
-        var isClaimed: Boolean = false
-    )
+    private data class Egg(val entity: ArmorStand, var type: ChocolateEgg, var isClaimed: Boolean = false)
 
     private data class EggCandidate(val entity: ArmorStand, val texture: String)
 
-    private data class UpgradeCandidate(
-        val slot: Int,
-        val cost: Long,
-        val effectiveCost: Double
-    )
+    private data class UpgradeCandidate(val slot: Int, val cost: Long, val effectiveCost: Double)
 
     private enum class ChocolateEgg(
         val texture: String,

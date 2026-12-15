@@ -1,5 +1,7 @@
 package quoi.module.settings.impl
 
+import com.google.gson.JsonElement
+import com.google.gson.JsonPrimitive
 import quoi.api.abobaui.constraints.impl.positions.Centre
 import quoi.api.abobaui.constraints.impl.size.AspectRatio
 import quoi.api.abobaui.constraints.impl.size.Copying
@@ -12,16 +14,11 @@ import quoi.module.settings.Saving
 import quoi.module.settings.UIComponent
 import quoi.utils.ThemeManager.theme
 import quoi.utils.ui.elements.switch
-import com.google.gson.JsonElement
-import com.google.gson.JsonPrimitive
 import quoi.utils.ui.watch
 
-
-class SwitchComponent(
-    name: String,
-    override val default: Boolean = false,
-    desc: String = "",
-) : UIComponent<Boolean>(name, desc), Saving {
+class SwitchComponent(name: String, override val default: Boolean = false, desc: String = "",) :
+    UIComponent<Boolean>(name, desc),
+    Saving {
 
     override var value: Boolean = default
     var enabled: Boolean by this::value
@@ -78,5 +75,4 @@ class SwitchComponent(
             switch(::value, size = 20.px, pos = at(x = 0.px.alignOpposite, y = Centre))
         }
     }
-
 }

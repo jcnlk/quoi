@@ -121,21 +121,28 @@ object AutoCroesus : Module(
     )
         .childOf(::useKismets)
     private val alwaysBuy by stringList(
-        "Always buy", mutableListOf(), desc = "Item ids that are always claimed.",
-        placeholder = "Add item id...", defaults = defaultAutoCroesusAlwaysBuy
+        "Always buy",
+        mutableListOf(),
+        desc = "Item ids that are always claimed.",
+        placeholder = "Add item id...",
+        defaults = defaultAutoCroesusAlwaysBuy
     ).normalises { it.uppercase() }
     private val worthless by stringList(
-        "Worthless", mutableListOf(), desc = "Item ids counted as worth nothing.",
-        placeholder = "Add item id...", defaults = defaultAutoCroesusWorthless
+        "Worthless",
+        mutableListOf(),
+        desc = "Item ids counted as worth nothing.",
+        placeholder = "Add item id...",
+        defaults = defaultAutoCroesusWorthless
     ).normalises { it.uppercase() }
 
     // keep loot history shared across configs
     private val runLoot by configList<LoggedRun>("autocroesus_loot.json", directory = configPath)
 
-    private val croesusRegex =
-        Regex("""^(?:\(\d/\d\) )?Croesus$""") // https://github.com/Noamm9/NoammAddons/blob/771d2702200bcdabf2bdc7d5256ec327b6d5a2c7/src/main/kotlin/com/github/noamm9/features/impl/dungeon/ChestProfit.kt#L46
-    private val runChestRegex =
-        Regex("^(Master )?Catacombs - Flo(or (IV|V?I{0,3}))?$") // https://github.com/Noamm9/NoammAddons/blob/771d2702200bcdabf2bdc7d5256ec327b6d5a2c7/src/main/kotlin/com/github/noamm9/features/impl/dungeon/ChestProfit.kt#L45
+    // https://github.com/Noamm9/NoammAddons/blob/771d2702200bcdabf2bdc7d5256ec327b6d5a2c7/src/main/kotlin/com/github/noamm9/features/impl/dungeon/ChestProfit.kt#L46
+    private val croesusRegex = Regex("""^(?:\(\d/\d\) )?Croesus$""")
+
+    // https://github.com/Noamm9/NoammAddons/blob/771d2702200bcdabf2bdc7d5256ec327b6d5a2c7/src/main/kotlin/com/github/noamm9/features/impl/dungeon/ChestProfit.kt#L45
+    private val runChestRegex = Regex("^(Master )?Catacombs - Flo(or (IV|V?I{0,3}))?$")
     private val rewardChestRegex = Regex("^(?:${autoCroesusChestNames.joinToString("|")})$")
     private val chestParser = AutoCroesusChestParser(worthless) { bazaarPriceType.selected }
 
@@ -154,14 +161,16 @@ object AutoCroesus : Module(
     init {
         registerCommands()
 
-        ScreenEvents.AFTER_INIT.register { _, screen, width, height -> // TODO: use a proper event for this or other shit
+        // TODO: use a proper event for this or other shit
+        ScreenEvents.AFTER_INIT.register { _, screen, width, height ->
             if (!active || screen !is ContainerScreen || !screen.title.string.matches(croesusRegex)) return@register
 
             val chestRight = (width + 176) / 2
             val chestTop = (height - 114 - 18 * screen.menu.rowCount) / 2
             val buttonWidth = 64
+            // TODO: use apply instead (someday)
             val button =
-                Button.builder(Component.literal("Start Auto")) { startWithPriceUpdate(screen) } // TODO: use use apply instead (someday)
+                Button.builder(Component.literal("Start Auto")) { startWithPriceUpdate(screen) }
                     .bounds(chestRight - buttonWidth - 6, chestTop + 2, buttonWidth, 14)
                     .tooltip(Tooltip.create(Component.literal("Start Auto Croesus")))
                     .build()
@@ -247,7 +256,7 @@ object AutoCroesus : Module(
 
     private fun canStartFrom(screen: ContainerScreen?): Boolean =
         enabled && !claiming && pendingStart == null && pendingClaim?.isActive != true &&
-            (screen == null || active && mc.gui.screen() === screen)
+            (screen == null || (active && mc.gui.screen() === screen))
 
     private fun startWithPriceUpdate(screen: ContainerScreen? = null) {
         if (!canStartFrom(screen)) return
@@ -286,7 +295,10 @@ object AutoCroesus : Module(
             }
             awaitContainer(croesusRegex, waitForItems = true, failureMessage = "Croesus did not open.")
             repeat(2) {
-                pickup(53.menu).onlyIf { findRun() == null && player.containerMenu.slots.getOrNull(53)?.item?.item == Items.ARROW }
+                pickup(53.menu).onlyIf {
+                    findRun() == null &&
+                        player.containerMenu.slots.getOrNull(53)?.item?.item == Items.ARROW
+                }
                 awaitContainer(croesusRegex, waitForItems = true)
             }
             check("All chests looted") { cycle.selectRun() }
@@ -314,7 +326,9 @@ object AutoCroesus : Module(
         when (result) {
             ContainerTaskResult.Success -> claimNext()
             ContainerTaskResult.Cancelled -> reset()
-            is ContainerTaskResult.Failure if (result.message == "Next run" || result.message == "All chests looted" && cycle.keyMissing) -> claimNext()
+            is ContainerTaskResult.Failure if (
+                result.message == "Next run" || (result.message == "All chests looted" && cycle.keyMissing)
+                ) -> claimNext()
             is ContainerTaskResult.Failure if result.message == "All chests looted" -> {
                 modMessage("&aAuto Croesus finished. All chests looted.")
                 reset()
@@ -383,7 +397,11 @@ object AutoCroesus : Module(
             if (parsed.error != null || data.isEmpty()) return false
 
             val sorted =
-                data.sortedWith(compareByDescending<ChestData> { it.items.any { item -> alwaysBuy.containsId(item.id) } }.thenByDescending { it.profit })
+                data.sortedWith(
+                    compareByDescending<ChestData> {
+                        it.items.any { item -> alwaysBuy.containsId(item.id) }
+                    }.thenByDescending { it.profit }
+                )
             val bedrock = data.firstOrNull { it.name == "Bedrock" }
 
             if (bedrock != null && shouldKismet(run, bedrock)) {
@@ -400,7 +418,9 @@ object AutoCroesus : Module(
             val second =
                 sorted.getOrNull(1)?.takeIf { useChestKeys && it.profit >= chestKeyMinProfit.coinsFromMillions() }
             if (second != null) {
-                modMessage("Using a Dungeon Chest Key on the ${second.name} Chest (${formatCoins(second.profit)} profit).")
+                modMessage(
+                    "Using a Dungeon Chest Key on the ${second.name} Chest (${formatCoins(second.profit)} profit)."
+                )
                 keyChest = run to second
             }
 
@@ -416,7 +436,9 @@ object AutoCroesus : Module(
             rerolledRuns.add(run!!.index)
             val kismetItem = player.containerMenu.slots.getOrNull(50)?.item
             val lore = kismetItem.getCleanLore()
-            if (kismetItem == null || kismetItem.cleanName != "Reroll Chest" || lore.any { it.contains("Bring a Kismet Feather") }) {
+            if (kismetItem == null || kismetItem.cleanName != "Reroll Chest" ||
+                lore.any { it.contains("Bring a Kismet Feather") }
+            ) {
                 canKismet = false
                 modMessage("&cNo Kismet Feather found. Auto Croesus skips kismet floors for this session.")
                 return false
@@ -427,13 +449,12 @@ object AutoCroesus : Module(
         }
     }
 
-    private fun shouldKismet(run: Run, bedrock: ChestData): Boolean =
-        useKismets &&
-            canKismet &&
-            run.index !in rerolledRuns &&
-            kismetFloors.any { it.equals(run.floor, true) } &&
-            bedrock.items.none { alwaysBuy.containsId(it.id) } &&
-            bedrock.profit < kismetMinProfit.coinsFromMillions()
+    private fun shouldKismet(run: Run, bedrock: ChestData): Boolean = useKismets &&
+        canKismet &&
+        run.index !in rerolledRuns &&
+        kismetFloors.any { it.equals(run.floor, true) } &&
+        bedrock.items.none { alwaysBuy.containsId(it.id) } &&
+        bedrock.profit < kismetMinProfit.coinsFromMillions()
 
     private fun toggleListEntry(name: String, list: MutableList<String>, arg: String?, defaults: Set<String>) {
         val value = arg?.trim()?.uppercase()
@@ -503,7 +524,9 @@ object AutoCroesus : Module(
             add("&aLoot from &e${filtered.size} &aruns on &b$floorText&a:")
             itemInfo.take(10).forEach {
                 add(
-                    "&b${it.amount}x &a${displayNameFromId(it.id)} &7(${formatCoins(it.unitValue.roundToLong())} each) = &6${
+                    "&b${it.amount}x &a${displayNameFromId(
+                        it.id
+                    )} &7(${formatCoins(it.unitValue.roundToLong())} each) = &6${
                         formatCoins(
                             it.totalValue.roundToLong()
                         )
@@ -521,7 +544,9 @@ object AutoCroesus : Module(
 
     private fun clickCroesus(): Boolean {
         val nameTag =
-            getEntities<Entity>(4.0) { it.customName?.string == "Croesus" && it.distanceTo(player) <= 4.0 }.firstOrNull()
+            getEntities<Entity>(4.0) {
+                it.customName?.string == "Croesus" && it.distanceTo(player) <= 4.0
+            }.firstOrNull()
                 ?: return false
         val croesus = getEntities<Player>(
             nameTag.position(),

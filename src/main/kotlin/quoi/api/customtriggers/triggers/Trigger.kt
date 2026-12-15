@@ -7,7 +7,9 @@ import quoi.config.TypeNamed
 /**
  * Filters one [eventKind] and creates the context passed to conditions and actions.
  */
-sealed interface Trigger : TypeNamed, Abobable {
+sealed interface Trigger :
+    TypeNamed,
+    Abobable {
     val eventKind: TriggerContext.Kind
     fun matches(ctx: TriggerContext): Boolean
 

@@ -26,8 +26,11 @@ fun ElementScope<*>.textField(label: String, value: String, update: (String) -> 
         text(string = label, size = 14.px, colour = theme.onSurfaceVariant)
         themedInput(size = size(Copying, 28.px)) {
             textInput(
-                string = value, pos = at(x = 8.px, y = Centre), size = 14.px,
-                colour = theme.onSurface, caretColour = theme.primary
+                string = value,
+                pos = at(x = 8.px, y = Centre),
+                size = 14.px,
+                colour = theme.onSurface,
+                caretColour = theme.primary
             ) {
                 maxWidth(Copying - 16.px)
                 escapeLeavesField()
@@ -86,8 +89,11 @@ fun ElementScope<*>.numberField(
     text(string = label, size = 14.px, colour = theme.onSurfaceVariant)
     themedInput(size = size(Copying, 28.px)) {
         textInput(
-            string = value().toString(), pos = at(x = 8.px, y = Centre), size = 14.px,
-            colour = theme.onSurface, caretColour = theme.primary
+            string = value().toString(),
+            pos = at(x = 8.px, y = Centre),
+            size = 14.px,
+            colour = theme.onSurface,
+            caretColour = theme.primary
         ) {
             maxWidth(Copying - 16.px)
             escapeLeavesField()
@@ -144,8 +150,11 @@ fun ElementScope<*>.intField(label: String, value: () -> Int, min: Int, max: Int
         text(string = label, size = 14.px, colour = theme.onSurfaceVariant)
         themedInput(size = size(Copying, 28.px)) {
             textInput(
-                string = value().toString(), pos = at(x = 8.px, y = Centre), size = 14.px,
-                colour = theme.onSurface, caretColour = theme.primary
+                string = value().toString(),
+                pos = at(x = 8.px, y = Centre),
+                size = 14.px,
+                colour = theme.onSurface,
+                caretColour = theme.primary
             ) {
                 maxWidth(Copying - 16.px)
                 escapeLeavesField()

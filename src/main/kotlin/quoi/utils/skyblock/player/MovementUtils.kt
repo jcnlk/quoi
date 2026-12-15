@@ -1,13 +1,5 @@
 package quoi.utils.skyblock.player
 
-import kotlin.math.atan2
-import kotlin.math.ceil
-import kotlin.math.cos
-import kotlin.math.floor
-import kotlin.math.hypot
-import kotlin.math.ln
-import kotlin.math.pow
-import kotlin.math.sin
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.player.LocalPlayer
 import net.minecraft.core.BlockPos
@@ -25,11 +17,19 @@ import quoi.utils.Shortcuts
 import quoi.utils.WorldUtils.airLike
 import quoi.utils.WorldUtils.solid
 import quoi.utils.WorldUtils.ticksUntilCollision
+import quoi.utils.center
 import quoi.utils.distanceTo2D
 import quoi.utils.rad
 import quoi.utils.skyblock.player.RotationUtils.yaw
 import quoi.utils.skyblock.player.simulation.PlayerSimulation
-import quoi.utils.center
+import kotlin.math.atan2
+import kotlin.math.ceil
+import kotlin.math.cos
+import kotlin.math.floor
+import kotlin.math.hypot
+import kotlin.math.ln
+import kotlin.math.pow
+import kotlin.math.sin
 
 @Init
 object MovementUtils : EventListener, Shortcuts {
@@ -101,7 +101,8 @@ object MovementUtils : EventListener, Shortcuts {
     }
 
     @JvmName("moveTo_")
-    fun LocalPlayer.moveTo(path: List<Vec3>, onFinish: (() -> Unit)? = null) = movementTask { // todo recode
+    fun LocalPlayer.moveTo(path: List<Vec3>, onFinish: (() -> Unit)? = null) = movementTask {
+        // todo recode
         if (path.isEmpty()) {
             onFinish?.invoke()
             return@movementTask true
@@ -189,7 +190,8 @@ object MovementUtils : EventListener, Shortcuts {
 
                 val clear = blockPosition().above(1).airLike && blockPosition().above(2).airLike
 
-                val gap = !stuck && run { // todo make it not shit
+                val gap = !stuck && run {
+                    // todo make it not shit
                     if (dist <= 1.1) return@run false
 
                     val gapBlock = (1..3).firstNotNullOfOrNull { step ->
@@ -285,6 +287,5 @@ object MovementUtils : EventListener, Shortcuts {
         return if (m < 1.0E-6f) Vec2.ZERO else vel.scale((slideDist(vel).toFloat() / m))
     }
 
-    fun slideVec(vx: Number, vz: Number) =
-        slideVec(Vec2(vx.toFloat(), vz.toFloat()))
+    fun slideVec(vx: Number, vz: Number) = slideVec(Vec2(vx.toFloat(), vz.toFloat()))
 }

@@ -76,8 +76,14 @@ object TeleportUtils : Shortcuts {
      * @author unclambomb6
      */
     fun traverseVoxels(
-        x0: Double, y0: Double, z0: Double, x1: Double, y1: Double, z1: Double,
-        etherwarp: Boolean, world: BlockGetter = level
+        x0: Double,
+        y0: Double,
+        z0: Double,
+        x1: Double,
+        y1: Double,
+        z1: Double,
+        etherwarp: Boolean,
+        world: BlockGetter = level
     ): RaycastResult {
         var x = floor(x0)
         var y = floor(y0)

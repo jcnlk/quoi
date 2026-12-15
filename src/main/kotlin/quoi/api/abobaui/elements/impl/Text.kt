@@ -17,13 +17,8 @@ import quoi.utils.render.DrawContextUtils.drawText
 import quoi.utils.ui.rendering.Font
 import quoi.utils.ui.rendering.UIRenderer
 
-open class Text(
-    string: String,
-    val font: Font,
-    colour: Colour,
-    constraints: Positions,
-    size: Constraint.Size
-) : Element(constraints, colour) {
+open class Text(string: String, val font: Font, colour: Colour, constraints: Positions, size: Constraint.Size) :
+    Element(constraints, colour) {
 
     protected var maxWidth: Constraint.Size? = null
 
@@ -45,9 +40,7 @@ open class Text(
     protected var previousHeight = 0f
 
     override fun prePosition() {
-
         if (maxWidth != null) {
-
             val limit = maxWidth!!.calculateSize(this, horizontal = true)
             val w = getTextWidth()
 

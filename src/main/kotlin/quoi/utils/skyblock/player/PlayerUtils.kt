@@ -1,3 +1,5 @@
+@file:Suppress("ktlint:standard:import-ordering") // Stonecutter directives are part of the import list.
+
 package quoi.utils.skyblock.player
 
 import com.google.gson.JsonParser
@@ -6,15 +8,15 @@ import com.mojang.authlib.properties.Property
 import net.minecraft.client.KeyMapping
 import net.minecraft.client.player.LocalPlayer
 import net.minecraft.core.BlockPos
+//? if >=26.3
+//import net.minecraft.network.protocol.game.ServerboundPunchPacket
 import net.minecraft.network.protocol.game.ServerboundUseItemPacket
-//? if >=26.3 {
-/*import net.minecraft.network.protocol.game.ServerboundPunchPacket
-import net.minecraft.world.item.component.SwingAnimation
-*///?}
 import net.minecraft.sounds.SoundEvent
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.item.ItemStack
+//? if >=26.3
+//import net.minecraft.world.item.component.SwingAnimation
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.HitResult
 import net.minecraft.world.phys.Vec3
@@ -384,15 +386,9 @@ object PlayerUtils {
         data class Denicked(val name: String) : NickResult
     }
 
-    private data class TexturePayload(
-        val profileId: String?,
-        val profileName: String?,
-        val skinHash: String?,
-    )
+    private data class TexturePayload(val profileId: String?, val profileName: String?, val skinHash: String?,)
 
-    internal fun GameProfile.nickResult(
-        textureProperty: Property? = this.textureProperty,
-    ): NickResult {
+    internal fun GameProfile.nickResult(textureProperty: Property? = this.textureProperty,): NickResult {
         if (id.version() == 2) return NickResult.NotNicked
 
         val payload = textureProperty?.value?.let(::decodeTexturePayload)
@@ -402,10 +398,11 @@ object PlayerUtils {
         return when {
             !invalidUuid && !mismatchedSkinId -> NickResult.NotNicked
             payload?.skinHash in knownNickSkinHashes -> NickResult.Nicked
-            mismatchedSkinId && textureProperty.hasSignature() -> payload.profileName
-                ?.takeUnless { it.equals(name, ignoreCase = true) }
-                ?.let(NickResult::Denicked)
-                ?: NickResult.Nicked
+            mismatchedSkinId && textureProperty.hasSignature() ->
+                payload.profileName
+                    ?.takeUnless { it.equals(name, ignoreCase = true) }
+                    ?.let(NickResult::Denicked)
+                    ?: NickResult.Nicked
 
             else -> NickResult.Nicked
         }

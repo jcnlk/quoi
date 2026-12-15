@@ -18,9 +18,9 @@ import quoi.module.impl.dungeon.puzzlesolvers.PuzzleSolvers
 import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.module.settings.group.SettingGroup
 import quoi.utils.EntityUtils.getEntities
+import quoi.utils.StringUtils.startsWithOneOf
 import quoi.utils.StringUtils.toFixed
 import quoi.utils.ThemeManager.theme
-import quoi.utils.StringUtils.startsWithOneOf
 import quoi.utils.aabb
 import quoi.utils.render.drawFilledBox
 import quoi.utils.skyblock.player.interact.AuraManager
@@ -161,12 +161,14 @@ object QuizSolver : SettingGroup(PuzzleSolvers, "Quiz") {
 
     private fun handleMessage(msg: String) {
         when (msg) {
-            "[STATUE] Oruo the Omniscient: I am Oruo the Omniscient. I have lived many lives. I have learned all there is to know." -> startTimer(
+            "[STATUE] Oruo the Omniscient: I am Oruo the Omniscient. " +
+                "I have lived many lives. I have learned all there is to know." -> startTimer(
                 START_DURATION,
                 1
             )
 
-            "[STATUE] Oruo the Omniscient: 2 questions left... Then you will have proven your worth to me!" -> startTimer(
+            "[STATUE] Oruo the Omniscient: 2 questions left... " +
+                "Then you will have proven your worth to me!" -> startTimer(
                 QUESTION_DURATION,
                 2
             )
@@ -188,7 +190,9 @@ object QuizSolver : SettingGroup(PuzzleSolvers, "Quiz") {
         }
 
         triviaAnswers = when {
-            msg == "What SkyBlock year is it?" -> listOf("Year ${(((System.currentTimeMillis() / 1000) - 1560276000) / 446400).toInt() + 1}")
+            msg == "What SkyBlock year is it?" -> listOf(
+                "Year ${(((System.currentTimeMillis() / 1000) - 1560276000) / 446400).toInt() + 1}"
+            )
             else -> answers.entries.find { msg.contains(it.key) }?.value ?: return
         }
     }

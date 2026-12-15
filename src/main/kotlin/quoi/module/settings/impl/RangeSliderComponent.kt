@@ -1,19 +1,19 @@
 package quoi.module.settings.impl
 
+import com.google.gson.JsonArray
+import com.google.gson.JsonElement
+import com.google.gson.JsonPrimitive
 import quoi.api.abobaui.constraints.impl.measurements.Undefined
 import quoi.api.abobaui.constraints.impl.size.Copying
 import quoi.api.abobaui.dsl.*
 import quoi.api.abobaui.elements.ElementScope
 import quoi.api.abobaui.elements.impl.Text.Companion.string
-import quoi.utils.ThemeManager.theme
 import quoi.module.settings.Saving
 import quoi.module.settings.UIComponent
+import quoi.utils.ThemeManager.theme
+import quoi.utils.clean
 import quoi.utils.round
 import quoi.utils.ui.elements.rangeSlider
-import com.google.gson.JsonArray
-import com.google.gson.JsonElement
-import com.google.gson.JsonPrimitive
-import quoi.utils.clean
 import kotlin.math.floor
 import kotlin.math.round
 
@@ -26,7 +26,8 @@ class RangeSliderComponent<E>(
     val increment: Number = 1,
     desc: String = "",
     val unit: String = "",
-) : UIComponent<Pair<E, E>>(name, desc), Saving where E : Number, E : Comparable<E> {
+) : UIComponent<Pair<E, E>>(name, desc),
+    Saving where E : Number, E : Comparable<E> {
 
     override var value: Pair<E, E> = default
 

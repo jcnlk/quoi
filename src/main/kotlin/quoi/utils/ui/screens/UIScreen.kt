@@ -10,8 +10,8 @@ import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.network.chat.Component
 import quoi.QuoiMod.mc
 import quoi.api.abobaui.AbobaUI
-import quoi.api.input.Keyboard.Modifier.isCtrlDown
 import quoi.api.input.Keybinds
+import quoi.api.input.Keyboard.Modifier.isCtrlDown
 import quoi.utils.sf
 import quoi.utils.ui.rendering.UIRenderer
 
@@ -66,7 +66,9 @@ class UIScreen(val instance: AbobaUI.Instance, val background: Boolean = true) :
     override fun keyReleased(keyEvent: KeyEvent) = instance.eventManager.onKeyReleased(keyEvent.key)
 
     override fun charTyped(characterEvent: CharacterEvent) =
-        if (characterEvent.isAllowedChatCharacter) instance.eventManager.onKeyTyped(characterEvent.codepoint.toChar()) else false
+        if (characterEvent.isAllowedChatCharacter) instance.eventManager.onKeyTyped(
+            characterEvent.codepoint.toChar()
+        ) else false
 
     override fun mouseScrolled(mouseX: Double, mouseY: Double, horizontalAmount: Double, verticalAmount: Double) =
         instance.eventManager.onMouseScroll(verticalAmount.toFloat())

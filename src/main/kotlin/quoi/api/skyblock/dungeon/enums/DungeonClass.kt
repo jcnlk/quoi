@@ -3,7 +3,7 @@ package quoi.api.skyblock.dungeon.enums
 import quoi.api.colour.Colour
 import quoi.module.impl.render.clickgui.impl.VisualsSettings.classColors
 
-/**
+/*
  * from OdinFabric (BSD 3-Clause)
  * copyright (c) 2025-2026 odtheking
  * original: https://github.com/odtheking/OdinFabric/blob/main/src/main/kotlin/com/odtheking/odin/utils/skyblock/dungeon/DungeonEnums.kt

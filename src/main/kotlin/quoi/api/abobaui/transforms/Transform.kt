@@ -21,10 +21,7 @@ fun interface Transform {
         }
     }
 
-    abstract class Animated(
-        private var from: Float,
-        private var to: Float,
-    ) : Transform {
+    abstract class Animated(private var from: Float, private var to: Float,) : Transform {
 
         var animation: Animation? = null
             private set

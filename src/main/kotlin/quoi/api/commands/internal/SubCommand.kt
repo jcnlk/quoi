@@ -12,11 +12,7 @@ import quoi.api.commands.parsers.TypeParser
 import quoi.utils.ChatUtils.modMessage
 import java.lang.reflect.Type
 
-class SubCommand(
-    name: String,
-    private val path: String,
-    lambda: Function<*>
-) : CommandNode<SubCommand>(name) {
+class SubCommand(name: String, private val path: String, lambda: Function<*>) : CommandNode<SubCommand>(name) {
 
     private val staticSuggestions = mutableMapOf<String, () -> List<String>>()
     private val ctxSuggestions = mutableMapOf<String, (CommandContext<FabricClientCommandSource>) -> List<String>>()

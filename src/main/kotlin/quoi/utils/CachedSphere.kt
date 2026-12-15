@@ -38,11 +38,7 @@ object CachedSphere {
         }
     }
 
-    inline fun forEachInRadius(
-        x: Int, y: Int, z: Int,
-        radius: Float,
-        block: (x: Int, y: Int, z: Int) -> Unit
-    ) {
+    inline fun forEachInRadius(x: Int, y: Int, z: Int, radius: Float, block: (x: Int, y: Int, z: Int) -> Unit) {
         val r = radius.sq.toInt().coerceAtMost(RADIUS_SQ)
         val end = indices[r + 1]
 

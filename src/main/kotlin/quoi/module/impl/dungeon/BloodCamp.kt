@@ -21,10 +21,10 @@ import quoi.api.skyblock.location.invoke
 import quoi.module.Module
 import quoi.utils.ChatUtils.literal
 import quoi.utils.StringUtils.toFixed
+import quoi.utils.center
 import quoi.utils.render.drawText
 import quoi.utils.render.drawWireFrameBox
 import quoi.utils.skyblock.item.ItemUtils.texture
-import quoi.utils.center
 
 // based on https://github.com/soshimee/soshimeeaddons/blob/main/features/bloodHelper/index.js
 object BloodCamp : Module( // todo auto

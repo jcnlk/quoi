@@ -17,9 +17,7 @@ import quoi.api.animations.Animation
  * If height is [Bounding], you will be able to scroll until the size is 0,
  * otherwise it will scroll until there isn't more elements to show.
  */
-class Scrollable(
-    constraints: Constraints
-) : BlankElement(constraints) {
+class Scrollable(constraints: Constraints) : BlankElement(constraints) {
 
     init {
         scissors = true
@@ -76,7 +74,6 @@ class Scrollable(
         element.x = element.internalX + newX
         element.y = element.internalY + newY
     }
-
 
     override fun getDefaultPositions() = 0.px to 0.px
 

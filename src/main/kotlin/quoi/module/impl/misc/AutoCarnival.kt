@@ -13,10 +13,10 @@ import quoi.api.events.core.on
 import quoi.module.Module
 import quoi.utils.EntityUtils.getEntities
 import quoi.utils.EntityUtils.helmet
+import quoi.utils.center
 import quoi.utils.getDirection
 import quoi.utils.skyblock.item.ItemUtils.skyblockId
 import quoi.utils.skyblock.player.PlayerUtils.useItem
-import quoi.utils.center
 
 object AutoCarnival : Module(
     "Auto Carnival",

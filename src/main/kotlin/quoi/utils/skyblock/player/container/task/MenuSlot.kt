@@ -1,9 +1,9 @@
 package quoi.utils.skyblock.player.container.task
 
-import net.minecraft.world.item.ItemStack
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.Slot
+import net.minecraft.world.item.ItemStack
 
 /**
  * Represents a target slot for [ContainerTask]s

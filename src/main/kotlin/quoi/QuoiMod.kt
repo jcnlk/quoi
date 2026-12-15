@@ -1,6 +1,5 @@
 package quoi
 
-import kotlin.coroutines.EmptyCoroutineContext
 import kotlinx.coroutines.CoroutineScope
 import net.fabricmc.api.ClientModInitializer
 import net.minecraft.client.Minecraft
@@ -14,6 +13,7 @@ import quoi.api.events.core.once
 import quoi.config.Config
 import quoi.module.ModuleManager
 import quoi.utils.ui.hud.HudManager
+import kotlin.coroutines.EmptyCoroutineContext
 
 // todo add docs to some utils and apis
 object QuoiMod : ClientModInitializer, EventListener {

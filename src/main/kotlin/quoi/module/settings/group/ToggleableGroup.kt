@@ -4,9 +4,9 @@ import quoi.api.events.core.AreaBoundListener
 import quoi.api.events.core.EventListener
 import quoi.api.events.core.removeAsyncScope
 import quoi.api.skyblock.location.Area
+import quoi.api.skyblock.location.Location
 import quoi.module.Module
 import quoi.module.settings.impl.SwitchComponent
-import quoi.api.skyblock.location.Location
 
 /**
  * Unlike a [SettingGroup], a [ToggleableGroup] has a state that can be toggled on and off

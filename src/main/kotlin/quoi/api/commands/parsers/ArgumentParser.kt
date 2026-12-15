@@ -10,11 +10,7 @@ import kotlin.reflect.KParameter
 import kotlin.reflect.jvm.ExperimentalReflectionOnLambdas
 import kotlin.reflect.jvm.reflect
 
-data class Argument(
-    val name: String,
-    val isOptional: Boolean,
-    val type: Type
-)
+data class Argument(val name: String, val isOptional: Boolean, val type: Type)
 
 class ArgumentParser(lambda: Function<*>) {
     val arguments: List<Argument>

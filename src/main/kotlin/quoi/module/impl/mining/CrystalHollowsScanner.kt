@@ -56,7 +56,10 @@ object CrystalHollowsScanner : Module(
     ).visibleIf { routeScanner }
     private val distCols by switch("Distance colours").visibleIf { routeScanner }
     val colour by colourPicker("Colour", Colour.WHITE, allowAlpha = true).visibleIf { routeScanner && !distCols }
-    private val fillDistCols by switch("Fill distance colours").visibleIf { style.selected == "Filled box" && routeScanner }
+    private val fillDistCols by switch("Fill distance colours").visibleIf {
+        style.selected == "Filled box" &&
+            routeScanner
+    }
     private val fillColour by colourPicker(
         "Fill colour",
         Colour.WHITE.withAlpha(0.33f),
@@ -96,12 +99,15 @@ object CrystalHollowsScanner : Module(
                     positions.forEach position@{ realPos ->
                         val pos = realPos.offset(-structure.xOffset, -structure.yOffset, -structure.zOffset)
                         val existing = foundStructures.getOrPut(structure) { mutableListOf() }
-                        if (existing.isNotEmpty() && (!structure.canBeMultiple || existing.any {
-                                it.isWithinChunks(
-                                    pos,
-                                    4
+                        if (existing.isNotEmpty() && (
+                                !structure.canBeMultiple || existing.any {
+                                    it.isWithinChunks(
+                                        pos,
+                                        4
+                                    )
+                                }
                                 )
-                            })) return@position
+                        ) return@position
                         existing.add(realPos)
                         ChatUtils.modMessage("Found ${structure.displayName} at ${pos.x}, ${pos.y}, ${pos.z}")
                     }
@@ -131,7 +137,9 @@ object CrystalHollowsScanner : Module(
 
                 val c = if (distCols && currentDistCol != null) currentDistCol else colour
                 val fc =
-                    if (fillDistCols && currentDistCol != null) currentDistCol.withAlpha(fillColour.alpha) else fillColour
+                    if (fillDistCols &&
+                        currentDistCol != null
+                    ) currentDistCol.withAlpha(fillColour.alpha) else fillColour
 
                 ctx.drawStyledBox(style.selected, blockPos.aabb, c, fc, thickness, false)
             }
@@ -161,11 +169,17 @@ private fun snapshot(chunk: LevelChunk, scanRoutes: Boolean): (BlockPos) -> Bloc
     val minZ = chunk.pos.minBlockZ
     val borders = mutableMapOf<BlockPos, BlockState>()
     if (scanRoutes) {
-        for (y in 0..70) for (i in 0..15) {
-            for (pos in listOf(
-                BlockPos(minX - 1, y, minZ + i), BlockPos(minX + 16, y, minZ + i),
-                BlockPos(minX + i, y, minZ - 1), BlockPos(minX + i, y, minZ + 16),
-            )) borders[pos] = chunk.level.getBlockState(pos)
+        for (y in 0..70) {
+            for (i in 0..15) {
+                for (pos in listOf(
+                    BlockPos(minX - 1, y, minZ + i),
+                    BlockPos(minX + 16, y, minZ + i),
+                    BlockPos(minX + i, y, minZ - 1),
+                    BlockPos(minX + i, y, minZ + 16),
+                )) {
+                    borders[pos] = chunk.level.getBlockState(pos)
+                }
+            }
         }
     }
     return { pos ->

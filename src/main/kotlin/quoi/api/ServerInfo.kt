@@ -1,15 +1,15 @@
 package quoi.api
 
+import net.minecraft.network.protocol.ping.ClientboundPongResponsePacket
+import net.minecraft.network.protocol.ping.ServerboundPingRequestPacket
+import net.minecraft.util.Util
+import quoi.annotations.Init
 import quoi.api.events.PacketEvent
 import quoi.api.events.TickEvent
 import quoi.api.events.WorldEvent
-import quoi.utils.Scheduler.scheduleLoop
-import net.minecraft.util.Util
-import net.minecraft.network.protocol.ping.ClientboundPongResponsePacket
-import net.minecraft.network.protocol.ping.ServerboundPingRequestPacket
-import quoi.annotations.Init
 import quoi.api.events.core.EventListener
 import quoi.api.events.core.on
+import quoi.utils.Scheduler.scheduleLoop
 import quoi.utils.connection
 import java.util.TreeSet
 

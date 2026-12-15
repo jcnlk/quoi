@@ -1,18 +1,16 @@
 package quoi.api.customtriggers.conditions
 
+import quoi.QuoiMod.mc
 import quoi.api.abobaui.dsl.*
 import quoi.api.abobaui.elements.ElementScope
 import quoi.api.customtriggers.*
 import quoi.config.TypeName
-import quoi.QuoiMod.mc
 import quoi.utils.skyblock.item.ItemUtils.cleanName
 import quoi.utils.skyblock.item.ItemUtils.skyblockId
 
 @TypeName("holding_item")
-class HoldingItemCondition(
-    var field: Field = Field.NAME,
-    var matcher: TextMatcher = TextMatcher()
-) : TriggerCondition() {
+class HoldingItemCondition(var field: Field = Field.NAME, var matcher: TextMatcher = TextMatcher()) :
+    TriggerCondition() {
     enum class Field(val label: String) { NAME("Item name"), SKYBLOCK_ID("SkyBlock ID") }
 
     override fun validationError() = matcher.validationError()
@@ -31,7 +29,8 @@ class HoldingItemCondition(
                 "Match",
                 { matcher.mode },
                 TextMatchMode.entries,
-                { if (it == TextMatchMode.INCLUDES) "Contains" else it.label }) { matcher.mode = it }
+                { if (it == TextMatchMode.INCLUDES) "Contains" else it.label }
+            ) { matcher.mode = it }
         },
         { textField("Value", matcher.pattern) { matcher.pattern = it } },
     )

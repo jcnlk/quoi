@@ -175,7 +175,9 @@ object ChatReplacements : ToggleableGroup(
         MessageReplacement(Regex("^(.+) has obtained Blood Key!$"), "§cBlood Key picked up!"),
         MessageReplacement(Regex("^A Blood Key was picked up!$"), "§cBlood Key picked up"),
         MessageReplacement(
-            Regex("^◕ You picked up a (.+) from (.+) healing you for (.+) and granting you \\+(.+)% (.+) for 10 seconds.$"),
+            Regex(
+                "^◕ You picked up a (.+) from (.+) healing you for (.+) and granting you \\+(.+)% (.+) for 10 seconds.$"
+            ),
             "§e$1 picked up §7(§e+§c$3§7)§e!"
         )
     )
@@ -217,7 +219,9 @@ object ChatReplacements : ToggleableGroup(
         Regex("DUPLICATE RABBIT! .+"),
         Regex("Putting item in escrow..."),
         Regex("Setting up the auction..."),
-        Regex("You are not allowed to use Potion Effects while in Dungeon, therefore all active effects have been paused and stored. They will be restored when you leave Dungeon!"),
+        Regex(
+            "You are not allowed to use Potion Effects while in Dungeon, therefore all active effects have been paused and stored. They will be restored when you leave Dungeon!"
+        ),
         Regex("The BLOOD DOOR has been opened!"),
         Regex("A shiver runs down your spine..."),
         Regex("Moved .+ from your Sacks to your inventory."),
@@ -334,7 +338,9 @@ object ChatReplacements : ToggleableGroup(
         Regex("You cannot move the silverfish in that direction!"),
         Regex("You cannot hit the silverfish while it's moving!"),
         Regex("Your Kill Combo has expired! You reached a .+ Kill Combo!"),
-        Regex("Your active Potion Effects have been paused and stored. They will be restored when you leave Dungeons! You are not allowed to use existing Potion Effects while in Dungeons."),
+        Regex(
+            "Your active Potion Effects have been paused and stored. They will be restored when you leave Dungeons! You are not allowed to use existing Potion Effects while in Dungeons."
+        ),
         Regex(".+ has obtained Blood Key!"),
         Regex("The Flamethrower hit you for .+ damage!"),
         Regex(".+ found a Wither Essence! Everyone gains an extra essence!"),
@@ -429,7 +435,9 @@ object ChatReplacements : ToggleableGroup(
         Regex("A CLICK HERE to get your SPECIAL new year cake!"),
         Regex("RARE DROP! .+"),
         Regex("HOPPITY'S HUNT You found a .+"),
-        Regex("Hoppity's Hunt has begun! Help Hoppity find his Chocolate Rabbit Eggs across SkyBlock each day during the Spring!"),
+        Regex(
+            "Hoppity's Hunt has begun! Help Hoppity find his Chocolate Rabbit Eggs across SkyBlock each day during the Spring!"
+        ),
         Regex("HOPPITY'S HUNT"),
         Regex("You found a journal .+"),
         Regex("You have already collected this .+ Try again when it respawns!"),

@@ -30,7 +30,10 @@ object FallingCats : ToggleableGroup(CatMode, "Falling cats", desc = "THEY'RE EV
 
     @Suppress("unused")
     private enum class CatImage {
-        Flushed, Bread, Cut, Toast;
+        Flushed,
+        Bread,
+        Cut,
+        Toast;
 
         val path = Identifier.parse("quoi:ui/fallingkittens/${name.lowercase()}.png")
     }
@@ -88,12 +91,7 @@ object FallingCats : ToggleableGroup(CatMode, "Falling cats", desc = "THEY'RE EV
             if (y - 50 > height) resetPosition(width, height, isOffscreen = true)
         }
 
-        fun draw(
-            ctx: GuiGraphicsExtractor,
-            texture: Identifier,
-            size: Int,
-            darken: Boolean,
-        ) {
+        fun draw(ctx: GuiGraphicsExtractor, texture: Identifier, size: Int, darken: Boolean,) {
             val offset = size / 2f
 
             ctx.withMatrix(x - offset, y - offset) {

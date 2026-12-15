@@ -1,9 +1,9 @@
 package quoi.api.commands.parsers
 
-import quoi.api.commands.internal.GreedyString
 import com.mojang.brigadier.arguments.*
 import com.mojang.brigadier.context.CommandContext
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
+import quoi.api.commands.internal.GreedyString
 import java.lang.reflect.Type
 
 @Suppress("platform_class_mapped_to_kotlin")

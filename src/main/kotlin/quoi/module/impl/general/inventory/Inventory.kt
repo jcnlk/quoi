@@ -10,6 +10,7 @@ object Inventory : Module(
 ) {
     @Suppress("unused")
     private val feat = listOf(
-        InventorySearch, InventoryHud
+        InventorySearch,
+        InventoryHud
     )
 }

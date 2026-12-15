@@ -57,8 +57,12 @@ object EtherwarpRaycaster {
      */
     fun cast(
         world: BlockGetter,
-        x0: Double, y0: Double, z0: Double,
-        x1: Double, y1: Double, z1: Double,
+        x0: Double,
+        y0: Double,
+        z0: Double,
+        x1: Double,
+        y1: Double,
+        z1: Double,
         mut: BlockPos.MutableBlockPos = BlockPos.MutableBlockPos(),
     ): Long {
         var x = floor(x0).toInt()

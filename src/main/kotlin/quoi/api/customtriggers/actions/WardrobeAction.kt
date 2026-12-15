@@ -14,24 +14,24 @@ class WardrobeAction(
     var preventMove: Boolean = true,
     var blockInput: Boolean = false,
     var disableUnequip: Boolean = true,
-) : TriggerAction, ContainerTaskAction {
+) : TriggerAction,
+    ContainerTaskAction {
     override fun validationError() = if (slot !in 1..9) "Wardrobe slot must be between 1 and 9." else null
 
     override fun execute(ctx: TriggerContext) {
         createTask(ctx).run()
     }
 
-    override fun createTask(ctx: TriggerContext) =
-        containerTask(
-            name = "Wardrobe $slot",
-            reportErrors = false,
-            settings = object : IContainerSettings by CONTAINER_MENU {
-                override val invWalk = !preventMove
-                override val blockInput = this@WardrobeAction.blockInput
-            },
-        ) {
-            equipWardrobe(slot, toggle = !disableUnequip)
-        }
+    override fun createTask(ctx: TriggerContext) = containerTask(
+        name = "Wardrobe $slot",
+        reportErrors = false,
+        settings = object : IContainerSettings by CONTAINER_MENU {
+            override val invWalk = !preventMove
+            override val blockInput = this@WardrobeAction.blockInput
+        },
+    ) {
+        equipWardrobe(slot, toggle = !disableUnequip)
+    }
 
     override fun displayString() = "Equip wardrobe slot $slot"
 

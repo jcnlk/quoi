@@ -12,12 +12,12 @@ import quoi.module.impl.misc.dojo.DojoType
 import quoi.module.settings.group.ToggleableGroup
 import quoi.utils.Scheduler.scheduleTask
 import quoi.utils.addVec
+import quoi.utils.center
 import quoi.utils.getDirection
 import quoi.utils.skyblock.player.MovementUtils.cancelMovementTask
 import quoi.utils.skyblock.player.MovementUtils.fullStop
 import quoi.utils.skyblock.player.MovementUtils.moveTo
 import quoi.utils.skyblock.player.RotationUtils.rotateSmoothly
-import quoi.utils.center
 
 // parkour shit
 

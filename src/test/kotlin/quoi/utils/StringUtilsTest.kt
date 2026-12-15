@@ -60,7 +60,12 @@ class StringUtilsTest {
 
     @ParameterizedTest
     @CsvSource(
-        "4, 1, bcd", "-2, 3, abc", "99, 3, def", "2, 2, ''", "7, 99, ''", "-99, 99, abcdef",
+        "4, 1, bcd",
+        "-2, 3, abc",
+        "99, 3, def",
+        "2, 2, ''",
+        "7, 99, ''",
+        "-99, 99, abcdef",
     )
     fun `safe substring handles reversed and out of bounds indices`(from: Int, to: Int, expected: String) {
         assertEquals(expected, "abcdef".substringSafe(from, to))
@@ -68,7 +73,12 @@ class StringUtilsTest {
 
     @ParameterizedTest
     @CsvSource(
-        "4, 1, aef", "-2, 3, def", "3, 99, abc", "7, 99, abcdef", "-99, 99, ''", "2, 2, abcdef",
+        "4, 1, aef",
+        "-2, 3, def",
+        "3, 99, abc",
+        "7, 99, abcdef",
+        "-99, 99, ''",
+        "2, 2, abcdef",
     )
     fun `safe range removal handles reversed and out of bounds indices`(from: Int, to: Int, expected: String) {
         assertEquals(expected, "abcdef".removeRangeSafe(from, to))

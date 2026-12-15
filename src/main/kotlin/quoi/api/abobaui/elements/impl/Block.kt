@@ -5,15 +5,11 @@ import quoi.api.abobaui.constraints.Constraints
 import quoi.api.abobaui.elements.Element
 import quoi.api.abobaui.elements.ElementScope
 import quoi.api.colour.Colour
-import quoi.utils.ui.data.Gradient as GradientType
 import quoi.utils.ui.data.Radii
 import quoi.utils.ui.rendering.UIRenderer
+import quoi.utils.ui.data.Gradient as GradientType
 
-open class Block(
-    constraints: Constraints,
-    colour: Colour,
-    radii: Radii?
-) : Element(constraints, colour) {
+open class Block(constraints: Constraints, colour: Colour, radii: Radii?) : Element(constraints, colour) {
 
     protected val radii = radii ?: EMPTY_RADIUS
 

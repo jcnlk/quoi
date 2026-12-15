@@ -1,7 +1,7 @@
 package quoi.api.events
 
-import quoi.api.events.core.CancellableEvent
 import net.minecraft.network.chat.Component
+import quoi.api.events.core.CancellableEvent
 
 abstract class ChatEvent {
     class Receive(val message: String, val text: Component, val id: Int) : CancellableEvent()

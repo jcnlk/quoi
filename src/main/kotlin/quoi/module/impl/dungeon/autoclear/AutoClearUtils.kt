@@ -73,7 +73,7 @@ private fun pathBlockedReason(): String? {
     if (!player.onGround()) return "Land on the ground before travelling."
     val room = Dungeon.currentRoom ?: return null
     if (room.name.containsOneOf("Maze", "Boulder") ||
-        room.name.contains("Trap") && room.getRelativeCoords(player.blockPosition()).z >= 0
+        (room.name.contains("Trap") && room.getRelativeCoords(player.blockPosition()).z >= 0)
     ) return "Move out of ${room.name} before travelling."
     return null
 }
@@ -137,7 +137,7 @@ fun pathToRoom(room: OdonRoom, tile: RoomTile? = null, type: Int) {
     if (type !in 0..2) return
     pathBlockedReason()?.let { return Notifications.warning(InteractiveMap.name, it) }
     val targetTile = tile ?: room.tiles.firstOrNull()
-    ?: return Notifications.warning(InteractiveMap.name, "${room.name} hasn't been mapped yet.")
+        ?: return Notifications.warning(InteractiveMap.name, "${room.name} hasn't been mapped yet.")
 
     val enterRoomFirst = type == 2 && Dungeon.currentRoom != room
     if (type == 0 || enterRoomFirst) {
@@ -175,7 +175,10 @@ fun pathToRoom(room: OdonRoom, tile: RoomTile? = null, type: Int) {
 
     val landingSpots = starts.map { room.getRealCoords(it.relative.floorPos) }.filter { it.etherwarpable }
     val goal = landingSpots.find { it.distanceToSqr(targetTile.blockPos) < 225 } ?: landingSpots.firstOrNull()
-    ?: return Notifications.error(InteractiveMap.name, "No route start in ${room.name} can be reached with Etherwarp.")
+        ?: return Notifications.error(
+            InteractiveMap.name,
+            "No route start in ${room.name} can be reached with Etherwarp."
+        )
 
     pathToMapTarget(goal, "the route start in ${room.name}")
 }

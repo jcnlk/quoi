@@ -14,10 +14,9 @@ data class MutableVec3(var x: Double, var y: Double, var z: Double) {
 
     fun immutable() = Vec3(x, y, z)
 
-    fun inside(aabb: AABB): Boolean =
-        x >= aabb.minX && x <= aabb.maxX &&
-            y >= aabb.minY && y <= aabb.maxY &&
-            z >= aabb.minZ && z <= aabb.maxZ
+    fun inside(aabb: AABB): Boolean = x >= aabb.minX && x <= aabb.maxX &&
+        y >= aabb.minY && y <= aabb.maxY &&
+        z >= aabb.minZ && z <= aabb.maxZ
 
     fun distanceToSqr(x: Number, y: Number, z: Number): Double {
         val dx = (this.x - x.toDouble())
@@ -26,11 +25,9 @@ data class MutableVec3(var x: Double, var y: Double, var z: Double) {
         return dx.sq + dy.sq + dz.sq
     }
 
-    fun distanceTo(x: Number, y: Number, z: Number): Double =
-        sqrt(distanceToSqr(x, y, z))
+    fun distanceTo(x: Number, y: Number, z: Number): Double = sqrt(distanceToSqr(x, y, z))
 
-    fun distanceToSqr(to: Vec3): Double =
-        distanceToSqr(to.x, to.y, to.z)
+    fun distanceToSqr(to: Vec3): Double = distanceToSqr(to.x, to.y, to.z)
 
     fun add(x: Number = 0, y: Number = 0, z: Number = 0): MutableVec3 =
         MutableVec3(this.x + x.toDouble(), this.y + y.toDouble(), this.z + z.toDouble())

@@ -24,6 +24,10 @@ class DragonTrigger(var spawned: Boolean = true, var dragon: WitherDragon? = nul
 
     override fun ElementScope<*>.draw() = settingRow(
         { choiceField("When", { spawned }, listOf(true, false), { if (it) "Spawned" else "Killed" }) { spawned = it } },
-        { choiceField("Dragon", { dragon }, listOf(null) + WitherDragon.entries, { it?.name ?: "Any" }) { dragon = it } },
+        {
+            choiceField("Dragon", {
+                dragon
+            }, listOf(null) + WitherDragon.entries, { it?.name ?: "Any" }) { dragon = it }
+        },
     )
 }

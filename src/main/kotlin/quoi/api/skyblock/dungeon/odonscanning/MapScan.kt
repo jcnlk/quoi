@@ -98,23 +98,25 @@ object MapScan {
         val centreColours = IntArray(36)
         val half = roomSize / 2
 
-        for (z in 0 until mapSize.z) for (x in 0 until mapSize.x) {
-            val index = z * 6 + x
-            val px = start.x + x * gap
-            val pz = start.z + z * gap
-            roomColours[index] = pixel(px, pz)
-            types[index] = RoomType.fromMapColour(roomColours[index])
-            centreColours[index] = pixel(px + half, pz + half)
+        for (z in 0 until mapSize.z) {
+            for (x in 0 until mapSize.x) {
+                val index = z * 6 + x
+                val px = start.x + x * gap
+                val pz = start.z + z * gap
+                roomColours[index] = pixel(px, pz)
+                types[index] = RoomType.fromMapColour(roomColours[index])
+                centreColours[index] = pixel(px + half, pz + half)
 
-            if (x + 1 < mapSize.x) {
-                val door = pixel(px + roomSize + 2, pz + half)
-                if (door != 0 && pixel(px + roomSize + 2, pz + half - 4) == 0)
-                    ScanUtils.addMapDoor(z * 22 + x * 2 + 1, door)
-            }
-            if (z + 1 < mapSize.z) {
-                val door = pixel(px + half, pz + roomSize + 2)
-                if (door != 0 && pixel(px + half - 4, pz + roomSize + 2) == 0)
-                    ScanUtils.addMapDoor(z * 22 + x * 2 + 11, door)
+                if (x + 1 < mapSize.x) {
+                    val door = pixel(px + roomSize + 2, pz + half)
+                    if (door != 0 && pixel(px + roomSize + 2, pz + half - 4) == 0)
+                        ScanUtils.addMapDoor(z * 22 + x * 2 + 1, door)
+                }
+                if (z + 1 < mapSize.z) {
+                    val door = pixel(px + half, pz + roomSize + 2)
+                    if (door != 0 && pixel(px + half - 4, pz + roomSize + 2) == 0)
+                        ScanUtils.addMapDoor(z * 22 + x * 2 + 11, door)
+                }
             }
         }
 
@@ -157,18 +159,22 @@ object MapScan {
             room.updateState(centreColours[marked], roomColours[marked])
         }
 
-        for (z in 0..10) for (x in 0..10) {
-            if (x % 2 == z % 2) continue
-            val left = ScanUtils.grid[z * 11 + x - if (x % 2 != 0) 1 else 11] as? OdonRoom ?: continue
-            val right = ScanUtils.grid[z * 11 + x + if (x % 2 != 0) 1 else 11] as? OdonRoom ?: continue
-            if (left === right) ScanUtils.grid[z * 11 + x] = left
+        for (z in 0..10) {
+            for (x in 0..10) {
+                if (x % 2 == z % 2) continue
+                val left = ScanUtils.grid[z * 11 + x - if (x % 2 != 0) 1 else 11] as? OdonRoom ?: continue
+                val right = ScanUtils.grid[z * 11 + x + if (x % 2 != 0) 1 else 11] as? OdonRoom ?: continue
+                if (left === right) ScanUtils.grid[z * 11 + x] = left
+            }
         }
-        for (z in 1..9 step 2) for (x in 1..9 step 2) {
-            val room = ScanUtils.grid[(z - 1) * 11 + x - 1] as? OdonRoom ?: continue
-            if (ScanUtils.grid[(z - 1) * 11 + x + 1] === room &&
-                ScanUtils.grid[(z + 1) * 11 + x - 1] === room &&
-                ScanUtils.grid[(z + 1) * 11 + x + 1] === room
-            ) ScanUtils.grid[z * 11 + x] = room
+        for (z in 1..9 step 2) {
+            for (x in 1..9 step 2) {
+                val room = ScanUtils.grid[(z - 1) * 11 + x - 1] as? OdonRoom ?: continue
+                if (ScanUtils.grid[(z - 1) * 11 + x + 1] === room &&
+                    ScanUtils.grid[(z + 1) * 11 + x - 1] === room &&
+                    ScanUtils.grid[(z + 1) * 11 + x + 1] === room
+                ) ScanUtils.grid[z * 11 + x] = room
+            }
         }
     }
 

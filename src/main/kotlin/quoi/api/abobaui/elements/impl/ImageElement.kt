@@ -7,12 +7,8 @@ import quoi.utils.ui.data.Radii
 import quoi.utils.ui.rendering.Image
 import quoi.utils.ui.rendering.UIRenderer
 
-class ImageElement(
-    private val image: Image,
-    constraints: Constraints,
-    colour: Colour?,
-    radius: Radii?,
-) : Element(constraints, colour) {
+class ImageElement(private val image: Image, constraints: Constraints, colour: Colour?, radius: Radii?,) :
+    Element(constraints, colour) {
 
     private val radius: Radii = radius ?: Block.EMPTY_RADIUS
 

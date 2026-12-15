@@ -10,14 +10,11 @@ import quoi.config.TypeName
  * A blank [name] pattern matches any pet, including despawns.
  */
 @TypeName("pet_changed")
-class PetChangeTrigger(
-    var name: TextMatcher = TextMatcher(),
-    var cause: PetEvent.Cause? = null
-) : Trigger {
+class PetChangeTrigger(var name: TextMatcher = TextMatcher(), var cause: PetEvent.Cause? = null) : Trigger {
     override val eventKind get() = TriggerContext.Kind.PET
     override fun validationError() = if (name.pattern.isBlank()) null else name.validationError()
     override fun matches(ctx: TriggerContext): Boolean {
-        if (ctx !is TriggerContext.Pet || cause != null && ctx.cause != cause) return false
+        if (ctx !is TriggerContext.Pet || (cause != null && ctx.cause != cause)) return false
         val pet = ctx.name.orEmpty()
         val captures = if (name.pattern.isBlank()) emptyMap() else name.captures(pet) ?: return false
         ctx.data["%pet%"] = pet
@@ -35,7 +32,11 @@ class PetChangeTrigger(
     override fun ElementScope<*>.draw() = settingRow(
         { textField("Pet name (optional)", name.pattern) { name.pattern = it } },
         { choiceField("Match", { name.mode }, TextMatchMode.entries, { it.label }) { name.mode = it } },
-        { choiceField("Cause", { cause }, listOf(null) + PetEvent.Cause.entries, { it?.label() ?: "Any" }) { cause = it } },
+        {
+            choiceField("Cause", {
+                cause
+            }, listOf(null) + PetEvent.Cause.entries, { it?.label() ?: "Any" }) { cause = it }
+        },
     )
 
     private fun PetEvent.Cause.label() = when (this) {

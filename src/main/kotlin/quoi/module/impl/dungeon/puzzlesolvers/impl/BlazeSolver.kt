@@ -155,7 +155,9 @@ object BlazeSolver : SettingGroup(PuzzleSolvers, "Blaze"), Repositionable { // t
             if (!auto) stopRepositioning()
             if (!solver && !auto && !triggerbot) return@on
             pruneBlazes()
-            if ((!auto && !triggerbot) || ClearExecutor.active || blazes.isEmpty() || PuzzleSolvers.screenBlocksAuto || Dungeon.isDead) return@on
+            if ((!auto && !triggerbot) || ClearExecutor.active || blazes.isEmpty() || PuzzleSolvers.screenBlocksAuto ||
+                Dungeon.isDead
+            ) return@on
             if (!auto && mc.gui.screen() != null) return@on
             val room = Dungeon.currentRoom ?: return@on
 
@@ -194,13 +196,15 @@ object BlazeSolver : SettingGroup(PuzzleSolvers, "Blaze"), Repositionable { // t
                 val dir = Direction(player.yRot, player.xRot)
                 val origin = getArrowOrigin(player.eyePosition, dir.yaw, isTerminator)
                 if (!isSafe(origin, dir.yaw, dir.pitch, hitboxes, false)) return@on
-                if (isTerminator && (!isSafe(origin, dir.yaw + 5f, dir.pitch, hitboxes, true) || !isSafe(
-                        origin,
-                        dir.yaw - 5f,
-                        dir.pitch,
-                        hitboxes,
-                        true
-                    ))
+                if (isTerminator && (
+                        !isSafe(origin, dir.yaw + 5f, dir.pitch, hitboxes, true) || !isSafe(
+                            origin,
+                            dir.yaw - 5f,
+                            dir.pitch,
+                            hitboxes,
+                            true
+                        )
+                        )
                 ) return@on
                 dir
             }
@@ -280,14 +284,15 @@ object BlazeSolver : SettingGroup(PuzzleSolvers, "Blaze"), Repositionable { // t
             val origin = getArrowOrigin(eyePos, yaw, isTerminator)
 
             if (isSafe(origin, yaw, pitch, hitboxes, false)) {
-
-                if (!isTerminator || (isSafe(origin, yaw + 5f, pitch, hitboxes, true) && isSafe(
-                        origin,
-                        yaw - 5f,
-                        pitch,
-                        hitboxes,
-                        true
-                    ))
+                if (!isTerminator || (
+                        isSafe(origin, yaw + 5f, pitch, hitboxes, true) && isSafe(
+                            origin,
+                            yaw - 5f,
+                            pitch,
+                            hitboxes,
+                            true
+                        )
+                        )
                 ) {
                     return dir
                 }
@@ -306,8 +311,12 @@ object BlazeSolver : SettingGroup(PuzzleSolvers, "Blaze"), Repositionable { // t
         val height = if (isTarget) 0.8 else 1.45
 
         return AABB(
-            cx - width, cy - height, cz - width,
-            cx + width, cy + height, cz + width
+            cx - width,
+            cy - height,
+            cz - width,
+            cx + width,
+            cy + height,
+            cz + width
         )
     }
 
@@ -346,7 +355,9 @@ object BlazeSolver : SettingGroup(PuzzleSolvers, "Blaze"), Repositionable { // t
             }
             val blockHit =
                 level.clip(ClipContext(currPos, nextPos, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player))
-            if (blockHit.type == HitResult.Type.BLOCK && currPos.distanceToSqr(blockHit.location) <= nearestDistance) return sideArrow
+            if (blockHit.type == HitResult.Type.BLOCK &&
+                currPos.distanceToSqr(blockHit.location) <= nearestDistance
+            ) return sideArrow
             if (nearest != null) return nearest.isTarget
 
             px = nextX

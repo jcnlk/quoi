@@ -23,12 +23,9 @@ import quoi.utils.ui.popupX
 import quoi.utils.ui.popupY
 import java.util.Objects
 
-class SelectorComponent<T>(
-    name: String,
-    val defaultSelected: T,
-    var options: List<T>,
-    desc: String = ""
-) : UIComponent<SelectorComponent<T>>(name, desc), Saving {
+class SelectorComponent<T>(name: String, val defaultSelected: T, var options: List<T>, desc: String = "") :
+    UIComponent<SelectorComponent<T>>(name, desc),
+    Saving {
 
     override val default: SelectorComponent<T> = this
 
@@ -84,62 +81,62 @@ class SelectorComponent<T>(
     }
 
     var popup: Popup? = null
-    override fun ElementScope<*>.draw(asSub: Boolean): ElementScope<*> =
-        group(size(w = Copying)) { // will suck with long names..
+    override fun ElementScope<*>.draw(asSub: Boolean): ElementScope<*> = group(size(w = Copying)) {
+        // will suck with long names..
+        text(
+            string = name,
+            size = theme.textSize,
+            colour = theme.onSurfaceVariant,
+            pos = at(x = 0.px, y = Centre)
+        )
+
+        val outlineCol = Colour.Animated(
+            from = theme.outline,
+            to = theme.primary
+        )
+
+        block(
+            constrain(x = 0.px.alignOpposite, w = Bounding + 5.px, h = if (asSub) Bounding else 20.px),
+            colour = theme.surfaceContainerHighest,
+            if (asSub) 4.radius() else 5.radius()
+        ) {
+            outline(outlineCol, thickness = 2.px)
+            cursor(CursorTypes.POINTING_HAND)
+
             text(
-                string = name,
+                string = selectedName,
                 size = theme.textSize,
-                colour = theme.onSurfaceVariant,
-                pos = at(x = 0.px, y = Centre)
-            )
-
-            val outlineCol = Colour.Animated(
-                from = theme.outline,
-                to = theme.primary
-            )
-
-            block(
-                constrain(x = 0.px.alignOpposite, w = Bounding + 5.px, h = if (asSub) Bounding else 20.px),
-                colour = theme.surfaceContainerHighest,
-                if (asSub) 4.radius() else 5.radius()
+                colour = theme.onSurface
             ) {
-                outline(outlineCol, thickness = 2.px)
-                cursor(CursorTypes.POINTING_HAND)
-
-                text(
-                    string = selectedName,
-                    size = theme.textSize,
-                    colour = theme.onSurface
-                ) {
-                    onValueChanged {
-                        string = selectedName
-                    }
-                }
-
-                onMouseEnterExit {
-                    outlineCol.animate(0.25.seconds, Animation.Style.Linear)
-                }
-
-                onClick {
-                    popup?.closePopup()
-                    val (x, y) = popupX(gap = -130f) to popupY(gap = 5f, corner = true)
-                    popup = selector(
-                        entries = options,
-                        selected = index,
-                        displayString = { nameOf(it) },
-                        pos = at(x, y)
-                    ) { new ->
-                        selected = new
-                    }
-                    true
-                }
-
-                onClick(MOUSE_BUTTON_RIGHT) {
-                    index++
-                    true
+                onValueChanged {
+                    string = selectedName
                 }
             }
+
+            onMouseEnterExit {
+                outlineCol.animate(0.25.seconds, Animation.Style.Linear)
+            }
+
+            onClick {
+                popup?.closePopup()
+                val (x, y) = popupX(gap = -130f) to popupY(gap = 5f, corner = true)
+                popup = selector(
+                    entries = options,
+                    selected = index,
+                    displayString = { nameOf(it) },
+                    pos = at(x, y)
+                ) { new ->
+                    selected = new
+                }
+                true
+            }
+
+            onClick(MOUSE_BUTTON_RIGHT) {
+                index++
+                true
+            }
         }
+    }
 }
 
 inline fun <reified E : Enum<E>> SelectorComponent(name: String, default: E, desc: String = ""): SelectorComponent<E> =

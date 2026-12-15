@@ -2,7 +2,6 @@
 
 package quoi.module.impl.general
 
-import kotlin.reflect.KProperty0
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Style
 import net.minecraft.world.item.ItemStack
@@ -34,6 +33,7 @@ import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.utils.commas
 import quoi.utils.ui.rendering.UIRenderer.minecraftFont
 import java.util.Optional
+import kotlin.reflect.KProperty0
 
 object PlayerDisplay : Module(
     "Player Display",
@@ -63,7 +63,9 @@ object PlayerDisplay : Module(
     private val health by text(
         name = "Health",
         defaultColour = Colour.MINECRAFT_RED,
-        text = { "${(SkyblockPlayer.health + SkyblockPlayer.absorption).commas()}/${SkyblockPlayer.maxHealth.commas()}" },
+        text = {
+            "${(SkyblockPlayer.health + SkyblockPlayer.absorption).commas()}/${SkyblockPlayer.maxHealth.commas()}"
+        },
         previewText = { "1,200/10,900" }
     ).childOf(::healthDropdown)
 
@@ -209,7 +211,6 @@ object PlayerDisplay : Module(
                 ).shadow = shadow
             }
         }
-
     }.withSettings(::sbaStyle).setting().childOf(::otherDropdown)
 
     @JvmStatic
@@ -255,7 +256,12 @@ object PlayerDisplay : Module(
     }
 
     enum class HudType {
-        HEALTH, ABSORPTION, MOUNT_HEALTH, REGEN_BOUNCE, ARMOUR, FOOD
+        HEALTH,
+        ABSORPTION,
+        MOUNT_HEALTH,
+        REGEN_BOUNCE,
+        ARMOUR,
+        FOOD
     }
 
     @JvmStatic
@@ -270,33 +276,29 @@ object PlayerDisplay : Module(
         }
     }
 
-    fun bar(
-        name: String,
-        defaultColour: Colour,
-        current: () -> Int,
-        max: () -> Int
-    ) = resizableHud(name, BAR_WIDTH, BAR_HEIGHT, defaultColour, Colour.RGB(208, 208, 208), 1f) {
-        visibleIf { inSkyblock }
-        block(
-            size(width, height),
-            Colour.RGB(35, 35, 35),
-            5.radius()
-        )
+    fun bar(name: String, defaultColour: Colour, current: () -> Int, max: () -> Int) =
+        resizableHud(name, BAR_WIDTH, BAR_HEIGHT, defaultColour, Colour.RGB(208, 208, 208), 1f) {
+            visibleIf { inSkyblock }
+            block(
+                size(width, height),
+                Colour.RGB(35, 35, 35),
+                5.radius()
+            )
 
-        object : Block(size(width, height), colour, 5.radius()) {
-            override fun draw() {
-                width = if (preview) 50f else (current().toFloat() / max().toFloat() * BAR_WIDTH)
-                super.draw()
-            }
-        }.add()
+            object : Block(size(width, height), colour, 5.radius()) {
+                override fun draw() {
+                    width = if (preview) 50f else (current().toFloat() / max().toFloat() * BAR_WIDTH)
+                    super.draw()
+                }
+            }.add()
 
-        outlineBlock( // idkman
-            size(width, height),
-            colour = outline,
-            thickness = thickness,
-            5.radius()
-        )
-    }.setting()
+            outlineBlock( // idkman
+                size(width, height),
+                colour = outline,
+                thickness = thickness,
+                5.radius()
+            )
+        }.setting()
 
     fun text(
         name: String,

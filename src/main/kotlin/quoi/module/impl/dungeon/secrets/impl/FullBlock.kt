@@ -22,8 +22,7 @@ object FullBlock : ToggleableGroup(
     private val skulls by switch("Skulls")
 
     @JvmStatic
-    fun shouldExpandHitbox(blockType: BlockType): Boolean =
-        Secrets.active && enabled && blockType.isEnabled
+    fun shouldExpandHitbox(blockType: BlockType): Boolean = Secrets.active && enabled && blockType.isEnabled
 
     @JvmStatic
     fun shouldUseFullBlockButtonHitbox(): Boolean = buttonHitbox.selected == ButtonHitbox.FullBlock
@@ -38,10 +37,15 @@ object FullBlock : ToggleableGroup(
         }
 
     private enum class ButtonHitbox {
-        Expanded, FullBlock
+        Expanded,
+        FullBlock
     }
 
     enum class BlockType {
-        Buttons, Chests, Levers, Mushrooms, Skulls
+        Buttons,
+        Chests,
+        Levers,
+        Mushrooms,
+        Skulls
     }
 }

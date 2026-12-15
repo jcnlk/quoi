@@ -1,11 +1,9 @@
 package quoi.utils
 
 object RegexUtils {
-    inline fun <T> Regex.ifMatches(text: CharSequence, block: MatchResult.() -> T): T? =
-        matchEntire(text)?.let(block)
+    inline fun <T> Regex.ifMatches(text: CharSequence, block: MatchResult.() -> T): T? = matchEntire(text)?.let(block)
 
-    inline fun <T> Regex.ifFound(text: CharSequence, block: MatchResult.() -> T): T? =
-        find(text)?.let(block)
+    inline fun <T> Regex.ifFound(text: CharSequence, block: MatchResult.() -> T): T? = find(text)?.let(block)
 
     inline fun <T> Regex.firstMatch(lines: Iterable<CharSequence>, block: MatchResult.() -> T): T? {
         for (line in lines) {
@@ -22,8 +20,7 @@ object RegexUtils {
     fun Regex.findGroup(text: CharSequence, index: Int = 1): String? =
         find(text)?.groups?.takeIf { index in it.indices }?.get(index)?.value
 
-    fun Regex.findGroup(text: CharSequence, group: String): String? =
-        find(text)?.groupOrNull(group)
+    fun Regex.findGroup(text: CharSequence, group: String): String? = find(text)?.groupOrNull(group)
 
     fun Regex.firstGroup(lines: Iterable<CharSequence>, index: Int = 1): String? =
         lines.firstNotNullOfOrNull { findGroup(it, index) }
@@ -38,8 +35,7 @@ object RegexUtils {
     /**
      * Also `null` if the group doesn't exist.
      */
-    fun MatchResult.groupOrNull(name: String): String? =
-        runCatching { groups[name]?.value }.getOrNull()
+    fun MatchResult.groupOrNull(name: String): String? = runCatching { groups[name]?.value }.getOrNull()
 
     fun MatchResult.groupOrEmpty(name: String): String = groupOrNull(name).orEmpty()
 }

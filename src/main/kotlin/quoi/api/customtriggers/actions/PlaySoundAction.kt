@@ -1,10 +1,10 @@
 package quoi.api.customtriggers.actions
 
+import net.minecraft.resources.Identifier
+import net.minecraft.sounds.SoundEvent
 import quoi.api.abobaui.elements.ElementScope
 import quoi.api.customtriggers.*
 import quoi.config.TypeName
-import net.minecraft.resources.Identifier
-import net.minecraft.sounds.SoundEvent
 import quoi.utils.SoundUtils
 
 @TypeName("play_sound")

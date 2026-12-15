@@ -321,7 +321,9 @@ object AutoHotbar : Module(
             val current = Dungeon.floor?.name?.lowercase()
             if (current != required.lowercase()) {
                 if (reportMismatch) {
-                    modMessage("&cPreset &e${preset.name} &crequires floor &4$required &cbut you're on &4${current ?: "unknown"}&c.")
+                    modMessage(
+                        "&cPreset &e${preset.name} &crequires floor &4$required &cbut you're on &4${current ?: "unknown"}&c."
+                    )
                 }
                 return false
             }
@@ -331,7 +333,9 @@ object AutoHotbar : Module(
             val current = Dungeon.currentDungeonPlayer.clazz.name.lowercase()
             if (current != required.lowercase()) {
                 if (reportMismatch) {
-                    modMessage("&cPreset &e${preset.name} &crequires class &4$required &cbut you're playing &4$current&c.")
+                    modMessage(
+                        "&cPreset &e${preset.name} &crequires class &4$required &cbut you're playing &4$current&c."
+                    )
                 }
                 return false
             }
@@ -346,12 +350,15 @@ object AutoHotbar : Module(
             return
         }
 
-        modMessage(presets.joinToString("\n") { preset ->
-            val trigger = preset.message ?: "None"
-            val floor = preset.requiredFloor ?: "None"
-            val clazz = preset.requiredClass ?: "None"
-            "&e${preset.name} &7- trigger: &f$trigger&7, floor: &f$floor&7, class: &f$clazz"
-        }, id = "hotbar_presets".hashCode())
+        modMessage(
+            presets.joinToString("\n") { preset ->
+                val trigger = preset.message ?: "None"
+                val floor = preset.requiredFloor ?: "None"
+                val clazz = preset.requiredClass ?: "None"
+                "&e${preset.name} &7- trigger: &f$trigger&7, floor: &f$floor&7, class: &f$clazz"
+            },
+            id = "hotbar_presets".hashCode()
+        )
     }
 
     private fun delete(presetName: String) {

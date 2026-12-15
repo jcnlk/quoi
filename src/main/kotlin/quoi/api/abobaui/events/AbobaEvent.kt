@@ -1,8 +1,8 @@
 package quoi.api.abobaui.events
 
+import quoi.api.input.Keybinds
 import quoi.api.input.Keyboard.ModState
 import quoi.api.input.Keyboard.Modifier
-import quoi.api.input.Keybinds
 
 interface AbobaEvent {
     interface NonSpecific : AbobaEvent
@@ -10,12 +10,16 @@ interface AbobaEvent {
 
 sealed interface Mouse : AbobaEvent {
     data class Clicked(val button: Int) : Mouse {
-        data class NonSpecific(val button: Int) : Mouse, AbobaEvent.NonSpecific
+        data class NonSpecific(val button: Int) :
+            Mouse,
+            AbobaEvent.NonSpecific
     }
 
     data class Released(val button: Int) : Mouse
 
-    data class Scrolled(val amount: Int) : Mouse, AbobaEvent.NonSpecific
+    data class Scrolled(val amount: Int) :
+        Mouse,
+        AbobaEvent.NonSpecific
 
     data object Moved : Mouse
 

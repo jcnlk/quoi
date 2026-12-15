@@ -1,9 +1,9 @@
 package quoi.module.impl.dungeon
 
 import quoi.api.colour.Colour
-import quoi.api.skyblock.location.Island
 import quoi.api.skyblock.dungeon.odonscanning.MapRenderer.MapConfig
 import quoi.api.skyblock.dungeon.odonscanning.MapRenderer.renderMap
+import quoi.api.skyblock.location.Island
 import quoi.api.skyblock.location.invoke
 import quoi.module.Module
 import quoi.module.settings.Setting.Companion.json
@@ -24,9 +24,11 @@ object DungeonMap : Module(
         desc = "Shows found secrets / secrets needed for 300 / total secrets, score, deaths and bonuses."
     )
     val checkmarkStyle by selector(
-        "Checkmark style", "Room Name",
+        "Checkmark style",
+        "Room Name",
         listOf("Checkmarks", "Secrets", "Room Name", "Room Name + Secrets", "Secrets + Puzzle Name"),
-        desc = "Chooses the information shown in each room. Checkmarks appear after clearing or failing a room. Unknown secret progress defaults to 0 found."
+        desc = "Chooses the information shown in each room. Checkmarks appear after clearing or failing a room. " +
+            "Unknown secret progress defaults to 0 found."
     )
     val limitRoomNameSize by switch(
         "Limit room name size",

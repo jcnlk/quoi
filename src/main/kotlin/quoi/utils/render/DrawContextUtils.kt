@@ -2,9 +2,6 @@
 
 package quoi.utils.render
 
-import java.util.Optional
-import java.util.UUID
-import kotlin.math.*
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.components.PlayerFaceExtractor
 import net.minecraft.client.renderer.RenderPipelines
@@ -15,6 +12,7 @@ import net.minecraft.client.resources.DefaultPlayerSkin
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 import net.minecraft.util.FormattedCharSequence
+import net.minecraft.util.Mth.wrapDegrees
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.player.PlayerSkin
 import org.joml.Matrix3x2f
@@ -25,7 +23,9 @@ import quoi.api.colour.Colour
 import quoi.utils.ChatUtils.literal
 import quoi.utils.connection
 import quoi.utils.rad
-import net.minecraft.util.Mth.wrapDegrees
+import java.util.Optional
+import java.util.UUID
+import kotlin.math.*
 
 object DrawContextUtils {
 
@@ -57,14 +57,7 @@ object DrawContextUtils {
         }
     }
 
-    fun GuiGraphicsExtractor.drawLine(
-        x1: Float,
-        y1: Float,
-        x2: Float,
-        y2: Float,
-        color: Int,
-        lineWidth: Float = 1f
-    ) {
+    fun GuiGraphicsExtractor.drawLine(x1: Float, y1: Float, x2: Float, y2: Float, color: Int, lineWidth: Float = 1f) {
         val dx = x2 - x1
         val dy = y2 - y1
 
@@ -173,7 +166,8 @@ object DrawContextUtils {
         val prevYHeadRot = entity.yHeadRot
         val prevYHeadRotO = entity.yHeadRotO
 
-        yaw?.let { (min, max) -> // kinda ass but seems to be working.
+        yaw?.let { (min, max) ->
+            // kinda ass but seems to be working.
             val mid = (min + max) / 2f
             val dev = (max - min) / 2f
             entity.yHeadRot = mid + wrapDegrees(entity.yHeadRot - entity.yBodyRot).coerceIn(-dev, dev)

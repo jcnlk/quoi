@@ -80,7 +80,9 @@ object SkyblockPlayer : EventListener, Shortcuts {
     val STACKS_REGEX = Regex("§6([0-9]+[ᝐ⁑Ѫ])") // §610⁑
     val SALVATION_REGEX = Regex("T([1-3])!") // no idea
     val VITALITY_REGEX =
-        Regex("§4([\\d.,]+)/([\\d,.]+)[♨\uE028]( Vitality)?") // https://regex101.com/r/tLHZYG/1 // https://github.com/Noamm9/NoammAddons/blob/fd000be897fd2facf1b8dfbfd28416206c544860/src/main/kotlin/com/github/noamm9/utils/ActionBarParser.kt#L25
+        // https://regex101.com/r/tLHZYG/1
+        // https://github.com/Noamm9/NoammAddons/blob/fd000be897fd2facf1b8dfbfd28416206c544860/src/main/kotlin/com/github/noamm9/utils/ActionBarParser.kt#L25
+        Regex("§4([\\d.,]+)/([\\d,.]+)[♨\uE028]( Vitality)?")
 
     val MANA_USAGE_REGEX =
         Regex("§b-[\\d,]+ Mana \\(§6.+?§b\\)|§c§lNOT ENOUGH MANA") // §b-50 Mana (§6Speed Boost§b) , §c§lNOT ENOUGH MANA
@@ -166,10 +168,7 @@ object SkyblockPlayer : EventListener, Shortcuts {
      * copyright (c) 2025-2026 odtheking
      * original: https://github.com/odtheking/OdinFabric/blob/main/src/main/kotlin/com/odtheking/odin/features/impl/dungeon/InvincibilityTimer.kt
      */
-    enum class InvincibilityType(
-        val regex: Regex,
-        val cooldownTime: Int
-    ) {
+    enum class InvincibilityType(val regex: Regex, val cooldownTime: Int) {
         BONZO(Regex("^Your (?:. )?Bonzo's Mask saved your life!$"), 3600),
         SPIRIT(Regex("^Second Wind Activated! Your Spirit Mask saved your life!$"), 600),
         PHOENIX(Regex("^Your Phoenix Pet saved you from certain death!$"), 1200);
@@ -218,8 +217,8 @@ object SkyblockPlayer : EventListener, Shortcuts {
             val highlight = PetUtils.currentPet?.matches("Phoenix") == true && when (this) {
                 BONZO -> currentMask == Mask.BONZO && PHOENIX.currentCooldown <= 0
                 SPIRIT -> currentMask == Mask.SPIRIT && PHOENIX.currentCooldown <= 0
-                PHOENIX -> (currentMask == Mask.SPIRIT && SPIRIT.currentCooldown <= 0)
-                    || (currentMask == Mask.BONZO && BONZO.currentCooldown <= 0)
+                PHOENIX -> (currentMask == Mask.SPIRIT && SPIRIT.currentCooldown <= 0) ||
+                    (currentMask == Mask.BONZO && BONZO.currentCooldown <= 0)
             }
 
             val col = if (!highlight && currentCooldown <= 0) "&a" else "&c"
@@ -235,6 +234,8 @@ object SkyblockPlayer : EventListener, Shortcuts {
     }
 
     enum class Mask {
-        BONZO, SPIRIT, NONE;
+        BONZO,
+        SPIRIT,
+        NONE
     }
 }

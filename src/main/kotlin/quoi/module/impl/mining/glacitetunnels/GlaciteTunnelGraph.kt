@@ -6,12 +6,7 @@ import net.minecraft.world.phys.Vec3
 import quoi.utils.StringUtils.noControlCodes
 import java.util.PriorityQueue
 
-internal data class TunnelNode(
-    val id: Int,
-    val position: Vec3,
-    val name: String?,
-    val neighbours: Map<Int, Double>,
-)
+internal data class TunnelNode(val id: Int, val position: Vec3, val name: String?, val neighbours: Map<Int, Double>,)
 
 internal class TargetSearch(
     private val distances: Map<Int, Double>,

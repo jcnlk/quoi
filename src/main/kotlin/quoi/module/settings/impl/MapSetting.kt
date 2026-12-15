@@ -1,9 +1,9 @@
 package quoi.module.settings.impl
 
-import quoi.module.settings.Saving
-import quoi.module.settings.Setting
 import com.google.gson.JsonElement
 import com.google.gson.reflect.TypeToken
+import quoi.module.settings.Saving
+import quoi.module.settings.Setting
 import java.lang.reflect.Type
 
 /**
@@ -19,7 +19,8 @@ class MapSetting<K : Any, V : Any, T : MutableMap<K, V>>(
     name: String,
     override val default: T,
     private val type: Type,
-) : Setting<T>(name, description = ""), Saving {
+) : Setting<T>(name, description = ""),
+    Saving {
 
     private val initialContents = default.toMap()
 

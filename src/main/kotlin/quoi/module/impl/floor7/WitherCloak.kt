@@ -83,7 +83,9 @@ object WitherCloak : Module(
         }
 
         on<PacketEvent.Received, ClientboundSetTitleTextPacket> {
-            if (!inF7Boss || !autoBossCloak || inCloak || swapBackSlot != -1 || packet.text.string.noControlCodes != "2") return@on
+            if (!inF7Boss || !autoBossCloak || inCloak || swapBackSlot != -1 ||
+                packet.text.string.noControlCodes != "2"
+            ) return@on
 
             val originalSlot = player.inventory.selectedSlot
             if (!SwapManager.swapById("WITHER_CLOAK").success) return@on
@@ -109,7 +111,9 @@ object WitherCloak : Module(
         on<RenderEvent.Entity> {
             if (!hideCloak) return@on
             val creeper = entity as? Creeper ?: return@on
-            if (creeper.health != 20f || !creeper.isInvisible || !creeper.isPowered || creeper.distanceTo(player) > 10f) return@on
+            if (creeper.health != 20f || !creeper.isInvisible || !creeper.isPowered ||
+                creeper.distanceTo(player) > 10f
+            ) return@on
             cancel()
         }
 
@@ -126,8 +130,7 @@ object WitherCloak : Module(
 
     private fun displayTitle() = title.ifBlank { "Wither Cloak" }
 
-    private fun remainingCloakMillis(): Long? =
-        (cloakCooldownEnd - System.currentTimeMillis()).takeIf { it > 0 }
+    private fun remainingCloakMillis(): Long? = (cloakCooldownEnd - System.currentTimeMillis()).takeIf { it > 0 }
 
     private fun disableCloak(baseCooldown: Long) {
         inCloak = false

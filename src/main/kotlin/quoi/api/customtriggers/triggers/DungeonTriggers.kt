@@ -20,7 +20,10 @@ class DungeonEnteredTrigger(var floor: Floor? = null) : Trigger {
 
     override fun displayString() = "Dungeon entered${floor?.let { ": ${it.name}" }.orEmpty()}"
     override fun ElementScope<*>.draw() = choiceField(
-        "Floor", { floor }, listOf(null) + Floor.entries, { it?.name ?: "Any" }
+        "Floor",
+        { floor },
+        listOf(null) + Floor.entries,
+        { it?.name ?: "Any" }
     ) { floor = it }
 }
 
@@ -49,7 +52,10 @@ class DungeonPhaseCompletedTrigger(var phase: Phase? = null) : Trigger {
 
     override fun displayString() = "Phase completed${phase?.let { ": ${it.name}" }.orEmpty()}"
     override fun ElementScope<*>.draw() = choiceField(
-        "Phase", { phase }, listOf(null) + Phase.entries.filter { it != Phase.Unknown }, { it?.name ?: "Any" }
+        "Phase",
+        { phase },
+        listOf(null) + Phase.entries.filter { it != Phase.Unknown },
+        { it?.name ?: "Any" }
     ) { phase = it }
 }
 
@@ -65,7 +71,10 @@ class DungeonStageCompletedTrigger(var stage: Stage? = null) : Trigger {
 
     override fun displayString() = "Stage completed${stage?.let { ": ${it.name}" }.orEmpty()}"
     override fun ElementScope<*>.draw() = choiceField(
-        "Stage", { stage }, listOf(null) + Stage.entries.filter { it != Stage.Unknown }, { it?.name ?: "Any" }
+        "Stage",
+        { stage },
+        listOf(null) + Stage.entries.filter { it != Stage.Unknown },
+        { it?.name ?: "Any" }
     ) { stage = it }
 }
 
@@ -103,6 +112,9 @@ class DungeonSecretTrigger(var type: SecretType? = null) : Trigger {
 
     override fun displayString() = "Secret found${type?.let { ": ${it.label}" }.orEmpty()}"
     override fun ElementScope<*>.draw() = choiceField(
-        "Type", { type }, listOf(null) + SecretType.entries, { it?.label ?: "Any" }
+        "Type",
+        { type },
+        listOf(null) + SecretType.entries,
+        { it?.label ?: "Any" }
     ) { type = it }
 }

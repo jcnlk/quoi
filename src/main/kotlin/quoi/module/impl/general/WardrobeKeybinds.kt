@@ -27,7 +27,8 @@ object WardrobeKeybinds : Module(
     private val previousPageKeybind by keybind("Previous page", desc = "Goes to the previous page.")
     private val noUnequip by switch(
         "Disable unequip",
-        desc = "Prevents using a wardrobe keybind to unequip a wardrobe. Does not prevent unequip keybind or normal clicking."
+        desc = "Prevents using a wardrobe keybind to unequip a wardrobe. " +
+            "Does not prevent unequip keybind or normal clicking."
     )
 
     private val advanced by text("Keybinds")

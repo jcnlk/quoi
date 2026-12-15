@@ -1,16 +1,18 @@
+@file:Suppress("ktlint:standard:import-ordering") // Stonecutter directives are part of the import list.
+
 package quoi.utils.render
 
+import com.mojang.blaze3d.PrimitiveTopology
 import com.mojang.blaze3d.pipeline.BlendFunction
 import com.mojang.blaze3d.pipeline.ColorTargetState
 import com.mojang.blaze3d.pipeline.DepthStencilState
 import com.mojang.blaze3d.pipeline.RenderPipeline
 import com.mojang.blaze3d.platform.CompareOp
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
-import net.minecraft.client.renderer.RenderPipelines
-import net.minecraft.resources.Identifier
 //? if >=26.4
 //import net.minecraft.client.renderer.BindGroupLayouts
-import com.mojang.blaze3d.PrimitiveTopology
+import net.minecraft.client.renderer.RenderPipelines
+import net.minecraft.resources.Identifier
 
 /**
  * from OdinFabric (BSD 3-Clause)

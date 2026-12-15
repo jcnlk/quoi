@@ -1,9 +1,6 @@
 package quoi.module.impl.dungeon.puzzlesolvers
 
 import com.google.gson.reflect.TypeToken
-import quoi.utils.skyblock.player.PlayerUtils.swingHand
-import java.io.InputStreamReader
-import java.nio.charset.StandardCharsets
 import net.minecraft.core.BlockPos
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.level.block.ButtonBlock
@@ -29,11 +26,15 @@ import quoi.module.impl.dungeon.puzzlesolvers.impl.TicTacToeSolver
 import quoi.module.impl.dungeon.puzzlesolvers.impl.WaterBoardSolver
 import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.module.settings.UIComponent.Companion.visibleIf
+import quoi.utils.skyblock.player.PlayerUtils.swingHand
+import java.io.InputStreamReader
+import java.nio.charset.StandardCharsets
 
 @Suppress("unused_expression")
 object PuzzleSolvers : Module(
     "Puzzle Solvers",
-    desc = "Displays solutions and automatically completes dungeon puzzles: Ice Fill, Teleport Maze, Quiz, Three Weirdos, Tic Tac Toe, Water Board, Creeper Beams, Blaze, Ice Path, and Boulder.",
+    desc = "Displays solutions and automatically completes dungeon puzzles: Ice Fill, Teleport Maze, " +
+        "Quiz, Three Weirdos, Tic Tac Toe, Water Board, Creeper Beams, Blaze, Ice Path, and Boulder.",
     area = Island.Dungeon(inClear = true)
 ) {
     init {
@@ -49,7 +50,12 @@ object PuzzleSolvers : Module(
         BoulderSolver
     }
 
-    private val bowDropdown by text("Bow settings").visibleIf { CreeperBeamsSolver.auto || CreeperBeamsSolver.triggerbot || BlazeSolver.auto || BlazeSolver.triggerbot || IcePathSolver.auto }
+    private val bowDropdown by text("Bow settings").visibleIf {
+        CreeperBeamsSolver.auto || CreeperBeamsSolver.triggerbot ||
+            BlazeSolver.auto ||
+            BlazeSolver.triggerbot ||
+            IcePathSolver.auto
+    }
     val shootCd by slider("Shoot cooldown", 500L, 250L, 1000L, 50L, unit = "ms").childOf(::bowDropdown)
     val missCd by slider("Miss cooldown", 550L, 300L, 1050L, 50L, unit = "ms").childOf(::bowDropdown)
 

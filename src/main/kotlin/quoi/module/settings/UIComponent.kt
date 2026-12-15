@@ -15,10 +15,7 @@ import quoi.utils.ui.settingFromK0
 import quoi.utils.ui.watch
 import kotlin.reflect.KProperty0
 
-abstract class UIComponent<T>(
-    name: String,
-    desc: String,
-) : Setting<T>(name, desc) {
+abstract class UIComponent<T>(name: String, desc: String,) : Setting<T>(name, desc) {
 
     abstract fun ElementScope<*>.draw(asSub: Boolean = parent != null): ElementScope<*>
 
@@ -80,10 +77,8 @@ abstract class UIComponent<T>(
         this.onValueChanged = action
     }
 
-    fun render(
-        scope: ElementScope<*>,
-        asSub: Boolean = parent != null
-    ): ElementScope<*> { // todo recode this mess some day
+    // todo recode this mess some day
+    fun render(scope: ElementScope<*>, asSub: Boolean = parent != null): ElementScope<*> {
         var chevronImage: ElementScope<*>? = null
 
         var gapAnim: Animatable? = null
@@ -93,7 +88,6 @@ abstract class UIComponent<T>(
         var hasVisible = false
 
         val rendering = if (children.isNotEmpty()) {
-
             hasVisible = children.any { it.isLocallyVisible }
             val showing = !collapsed && hasVisible
 
@@ -104,13 +98,14 @@ abstract class UIComponent<T>(
             if (hasVisible) chevronAlphaAnim.swap()
 
             scope.column(size(w = Copying)) {
-
                 group(size(w = Copying - chevronSpaceAnim)) {
                     this.draw(asSub)
                 }
 
                 chevronImage = settingChevron(
-                    y = if (this@UIComponent.value is Boolean || this@UIComponent.value is SelectorComponent<*>) 2.px else 0.px,
+                    y = if (this@UIComponent.value is Boolean ||
+                        this@UIComponent.value is SelectorComponent<*>
+                    ) 2.px else 0.px,
                     expanded = { !collapsed },
                 ) {
                     if (!hasVisible) return@settingChevron false
@@ -152,7 +147,6 @@ abstract class UIComponent<T>(
                 description(description)
             }
         }
-
 
         val element = rendering.element
         var oldValue = value

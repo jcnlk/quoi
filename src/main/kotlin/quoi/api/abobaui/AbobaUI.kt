@@ -127,10 +127,7 @@ class AbobaUI(val title: String) {
         operations.removeIf { !it.isCurrent() }
     }
 
-    class Instance(
-        val title: String,
-        private val block: ElementScope<Group>.() -> Unit
-    ) {
+    class Instance(val title: String, private val block: ElementScope<Group>.() -> Unit) {
         private var _ui: AbobaUI? = null
 
         internal constructor(ui: AbobaUI) : this(ui.title, {}) {

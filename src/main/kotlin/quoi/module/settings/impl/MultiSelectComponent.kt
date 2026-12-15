@@ -24,12 +24,9 @@ import quoi.utils.ui.popupX
 import quoi.utils.ui.popupY
 import java.util.Objects
 
-class MultiSelectComponent<T>(
-    name: String,
-    defaultSelected: Set<T>,
-    val options: List<T>,
-    desc: String = "",
-) : UIComponent<MultiSelectComponent<T>>(name, desc), Saving {
+class MultiSelectComponent<T>(name: String, defaultSelected: Set<T>, val options: List<T>, desc: String = "",) :
+    UIComponent<MultiSelectComponent<T>>(name, desc),
+    Saving {
 
     override val default: MultiSelectComponent<T> = this
 

@@ -1,15 +1,15 @@
 package quoi.api.customtriggers.conditions
 
+import net.minecraft.core.BlockPos
+import net.minecraft.world.phys.AABB
 import quoi.QuoiMod.mc
 import quoi.api.abobaui.constraints.impl.size.Copying
 import quoi.api.abobaui.dsl.*
 import quoi.api.abobaui.elements.ElementScope
 import quoi.api.customtriggers.TriggerContext
-import quoi.config.TypeName
-import net.minecraft.core.BlockPos
-import net.minecraft.world.phys.AABB
 import quoi.api.customtriggers.numberField
 import quoi.api.customtriggers.settingRow
+import quoi.config.TypeName
 
 @TypeName("player_position")
 class PositionCondition(var aabb: AABB = AABB(BlockPos(0, 0, 0))) : TriggerCondition() {
@@ -41,16 +41,18 @@ class PositionCondition(var aabb: AABB = AABB(BlockPos(0, 0, 0))) : TriggerCondi
     override fun ElementScope<*>.draw() = column(size(w = Copying), gap = 8.px) {
         val values = doubleArrayOf(aabb.minX, aabb.minY, aabb.minZ, aabb.maxX, aabb.maxY, aabb.maxZ)
         listOf("Min", "Max").forEachIndexed { row, prefix ->
-            settingRow(*listOf("X", "Y", "Z").mapIndexed { axis, label ->
-                val index = row * 3 + axis
-                val field: ElementScope<*>.() -> Unit = {
-                    numberField("$prefix $label", { values[index] }) {
-                        values[index] = it
-                        aabb = AABB(values[0], values[1], values[2], values[3], values[4], values[5])
+            settingRow(
+                *listOf("X", "Y", "Z").mapIndexed { axis, label ->
+                    val index = row * 3 + axis
+                    val field: ElementScope<*>.() -> Unit = {
+                        numberField("$prefix $label", { values[index] }) {
+                            values[index] = it
+                            aabb = AABB(values[0], values[1], values[2], values[3], values[4], values[5])
+                        }
                     }
-                }
-                field
-            }.toTypedArray())
+                    field
+                }.toTypedArray()
+            )
         }
     }
 }

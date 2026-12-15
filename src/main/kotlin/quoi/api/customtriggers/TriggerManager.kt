@@ -2,6 +2,7 @@ package quoi.api.customtriggers
 
 import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket
 import net.minecraft.network.protocol.game.ClientboundSoundPacket
+import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.projectile.FishingHook
 import quoi.QuoiMod.logger
 import quoi.QuoiMod.mc
@@ -9,12 +10,11 @@ import quoi.api.customtriggers.actions.TriggerAction
 import quoi.api.customtriggers.conditions.TriggerCondition
 import quoi.api.customtriggers.triggers.DungeonSecretTrigger
 import quoi.api.customtriggers.triggers.Trigger
-import net.minecraft.world.entity.Entity
-import quoi.api.skyblock.Pet
 import quoi.api.events.*
 import quoi.api.events.core.EventListener
 import quoi.api.events.core.on
 import quoi.api.input.Keyboard
+import quoi.api.skyblock.Pet
 import quoi.api.skyblock.location.Location
 import quoi.config.ConfigChange
 import quoi.config.ConfigMap
@@ -253,7 +253,10 @@ object TriggerManager : EventListener {
         if (!editing || mc.player == null || mc.level == null) return "Join a world to run actions."
         if (!Location.inSkyblock) return "Actions only run in SkyBlock."
         trigger.validationError()?.let { return it }
-        if (trigger.actions.any { it.requiredEvent != null }) return "Hide and replace actions need a real chat message."
+        if (trigger.actions.any {
+                it.requiredEvent != null
+            }
+        ) return "Hide and replace actions need a real chat message."
         return null
     }
 

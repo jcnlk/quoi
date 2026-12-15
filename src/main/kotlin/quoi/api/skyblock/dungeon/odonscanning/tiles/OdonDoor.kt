@@ -6,8 +6,8 @@ import quoi.QuoiMod.mc
 import quoi.api.colour.Colour
 import quoi.api.colour.multiply
 import quoi.api.skyblock.dungeon.odonscanning.ScanUtils
-import quoi.module.impl.dungeon.DungeonMap
 import quoi.api.vec.Vec2i
+import quoi.module.impl.dungeon.DungeonMap
 import quoi.utils.equalsOneOf
 
 class OdonDoor(val pos: Vec2i, var type: DoorType) {
@@ -19,9 +19,11 @@ class OdonDoor(val pos: Vec2i, var type: DoorType) {
         get() {
             if (!type.equalsOneOf(DoorType.WITHER, DoorType.BLOOD)) return false
             val chunk = mc.level?.chunkSource?.getChunk(pos.x shr 4, pos.z shr 4, false)
-                ?: return mapLocked && (type != DoorType.BLOOD || ScanUtils.scannedRooms.none {
-                    it.data.type == RoomType.BLOOD && it.data.state.ordinal < RoomState.UNOPENED.ordinal
-                })
+                ?: return mapLocked && (
+                    type != DoorType.BLOOD || ScanUtils.scannedRooms.none {
+                        it.data.type == RoomType.BLOOD && it.data.state.ordinal < RoomState.UNOPENED.ordinal
+                    }
+                    )
             val block = chunk.getBlockState(BlockPos(pos.x, 69, pos.z))
             return !block.isAir && !block.`is`(Blocks.BARRIER)
         }
@@ -62,6 +64,6 @@ class OdonDoor(val pos: Vec2i, var type: DoorType) {
             else -> RoomState.DISCOVERED
         }
 
-        mapLocked = type == DoorType.BLOOD || type == DoorType.WITHER && state == RoomState.UNOPENED
+        mapLocked = type == DoorType.BLOOD || (type == DoorType.WITHER && state == RoomState.UNOPENED)
     }
 }

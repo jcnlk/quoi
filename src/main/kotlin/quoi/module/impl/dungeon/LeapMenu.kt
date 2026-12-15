@@ -41,7 +41,8 @@ object LeapMenu : Module(
 ) {
     val sorting by selector("Sorting", "Class", arrayListOf("Class", "Name", "Custom", "No sorting"))
     val classOrder by order(
-        "Class order", DungeonClass.entries - DungeonClass.Unknown,
+        "Class order",
+        DungeonClass.entries - DungeonClass.Unknown,
         desc = "Order of classes in the leap menu. Drag to reorder.",
         collapsible = false,
     ).childOf(::sorting) { it.selected == "Class" }

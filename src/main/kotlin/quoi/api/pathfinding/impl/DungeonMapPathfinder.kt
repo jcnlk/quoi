@@ -149,7 +149,8 @@ object DungeonMapPathfinder {
                             val door = grid[doorZ * 11 + doorX]
                             val nextRoomTile = grid[nextRoomZ * 11 + nextRoomX]
 
-                            if (door is OdonDoor && nextRoomTile is OdonRoom && nextRoomTile !== this) { // check if it's actually a door and there's a room next to it. jic check if it's not het same room
+                            // Check if it's actually a door and there's a room next to it (not the same room).
+                            if (door is OdonDoor && nextRoomTile is OdonRoom && nextRoomTile !== this) {
                                 if (!door.locked || ignoreLocked) { // wither/blood doors is a big no no
                                     block(nextRoomTile, door)
                                 }

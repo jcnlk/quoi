@@ -8,7 +8,7 @@ import quoi.api.skyblock.dungeon.odonscanning.MapScan
 import quoi.api.vec.Vec2i
 import quoi.utils.EntityUtils.playerEntities
 
-/**
+/*
  * from OdinFabric (BSD 3-Clause)
  * copyright (c) 2025-2026 odtheking
  * original: https://github.com/odtheking/OdinFabric/blob/main/src/main/kotlin/com/odtheking/odin/utils/skyblock/dungeon/DungeonEnums.kt
@@ -36,11 +36,10 @@ data class DungeonPlayer(
 ) {
     private var cachedEntity: Player? = null
 
-    fun position(partialTick: Float): Pair<Float, Float>? =
-        entity?.let {
-            val pos = it.getPosition(partialTick)
-            MapScan.worldPosition(pos.x, pos.z)
-        } ?: mapPos?.let(MapScan::mapPosition)
+    fun position(partialTick: Float): Pair<Float, Float>? = entity?.let {
+        val pos = it.getPosition(partialTick)
+        MapScan.worldPosition(pos.x, pos.z)
+    } ?: mapPos?.let(MapScan::mapPosition)
 
     fun yaw(partialTick: Float): Float = entity?.let { Mth.rotLerp(partialTick, it.yRotO, it.yRot) } ?: yaw
 
@@ -60,11 +59,7 @@ data class DungeonPlayer(
     }
 }
 
-data class P3Stats(
-    var terminals: Int = 0,
-    var levers: Int = 0,
-    var devices: Int = 0
-) {
+data class P3Stats(var terminals: Int = 0, var levers: Int = 0, var devices: Int = 0) {
     fun reset() {
         terminals = 0
         levers = 0

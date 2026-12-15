@@ -156,20 +156,26 @@ fun ellipsize(text: String, maxWidth: Float, size: Float): String {
 }
 
 fun ElementScope<*>.statusLine(
-    status: () -> Pair<String, Colour>, detail: () -> String, size: Float, constraints: Constraints,
+    status: () -> Pair<String, Colour>,
+    detail: () -> String,
+    size: Float,
+    constraints: Constraints,
     block: ElementScope<StatusLine>.() -> Unit = {},
 ) = StatusLine(status, detail, size, constraints).scope(block)
 
 fun ElementScope<*>.centredLabel(text: () -> String, size: Float, colour: () -> Colour, constraints: Constraints) =
     CentredLabel(text, size, colour, constraints).scope {}
 
-fun ElementScope<*>.label(
-    text: () -> String, size: Float, colour: () -> Colour, constraints: Constraints
-) = Label(text, size, colour, constraints).scope {}
+fun ElementScope<*>.label(text: () -> String, size: Float, colour: () -> Colour, constraints: Constraints) =
+    Label(text, size, colour, constraints).scope {}
 
 fun ElementScope<*>.paragraph(
-    text: () -> String, size: Float, colour: () -> Colour, constraints: Constraints,
-    background: Colour? = null, border: Colour? = null,
+    text: () -> String,
+    size: Float,
+    colour: () -> Colour,
+    constraints: Constraints,
+    background: Colour? = null,
+    border: Colour? = null,
 ) = Paragraph(text, size, colour, constraints, background, border).scope {}
 
 enum class ButtonStyle { PRIMARY, OUTLINE, GHOST, DANGER }

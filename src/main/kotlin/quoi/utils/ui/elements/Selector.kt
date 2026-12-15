@@ -28,14 +28,14 @@ inline fun <T> ElementScope<*>.selector(
     closeOnSelect: Boolean = true,
     crossinline onSelect: (T) -> Unit,
 ) = popup(copies(), smooth = false) {
-
     onClick {
         closePopup()
     }
 
     block(
         constrain(
-            pos.x, pos.y,
+            pos.x,
+            pos.y,
             w = Bounding + thickness - 0.5.px,
             h = Bounding + thickness - 0.5.px
         ),
@@ -62,7 +62,11 @@ inline fun <T> ElementScope<*>.selector(
 
                         text(
                             string = displayString(comp),
-                            colour = colour { if (i in selectedIndices()) theme.onPrimaryContainer.rgb else theme.onSurface.rgb }
+                            colour = colour {
+                                if (i in
+                                    selectedIndices()
+                                ) theme.onPrimaryContainer.rgb else theme.onSurface.rgb
+                            }
                         )
 
                         onClick {

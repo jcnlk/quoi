@@ -8,10 +8,7 @@ import quoi.api.abobaui.dsl.size
 import quoi.api.abobaui.elements.ElementScope
 import quoi.api.abobaui.elements.Layout
 
-class Column(
-    constraints: Constraints,
-    gap: Constraint.Size? = null,
-) : Layout(constraints, gap) {
+class Column(constraints: Constraints, gap: Constraint.Size? = null,) : Layout(constraints, gap) {
 
     override fun prePosition() {
         val gap = gap?.calculateSize(this, horizontal = false) ?: 0f

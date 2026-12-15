@@ -12,11 +12,11 @@ import quoi.module.impl.misc.dojo.Dojo
 import quoi.module.impl.misc.dojo.DojoType
 import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.module.settings.group.ToggleableGroup
+import quoi.utils.center
 import quoi.utils.distanceToSqr
 import quoi.utils.getArrowDirection
 import quoi.utils.skyblock.player.RotationUtils.rotateSmoothly
 import quoi.utils.skyblock.player.SwapManager
-import quoi.utils.center
 
 // bow shit
 object Mastery : ToggleableGroup(Dojo, "Mastery", subarea = "dojo arena") {
@@ -54,7 +54,8 @@ object Mastery : ToggleableGroup(Dojo, "Mastery", subarea = "dojo arena") {
             }
         }
 
-        on<TickEvent.End> { // maybe use ticker
+        on<TickEvent.End> {
+            // maybe use ticker
             val currentTime = System.currentTimeMillis()
             blocks.entries.removeIf { it.value < currentTime }
             if (!auto) return@on

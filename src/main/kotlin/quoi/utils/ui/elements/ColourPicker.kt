@@ -39,7 +39,6 @@ fun ElementScope<*>.colourPicker(
     pos: Positions = at(),
     isRainbow: KMutableProperty0<Boolean>? = null,
 ) = popup(copies(), smooth = false) {
-
     var value by ref
 
     val width = 295.0f
@@ -48,11 +47,7 @@ fun ElementScope<*>.colourPicker(
 
     val colourOnlyHue = colour { HSBtoRGB(value.hue, 1f, 1f) }
 
-    fun ElementScope<*>.pointer(
-        onlyX: Boolean,
-        w: Float = width,
-        block: () -> Pair<Float, Float>,
-    ) {
+    fun ElementScope<*>.pointer(onlyX: Boolean, w: Float = width, block: () -> Pair<Float, Float>,) {
         val (sx, sy) = block()
 
         val size = 16f
@@ -67,7 +62,8 @@ fun ElementScope<*>.colourPicker(
         val constraints = constrain(
             x = pointerX.alignCentre,
             y = pointerY?.alignCentre ?: Centre,
-            w = size.px, h = size.px
+            w = size.px,
+            h = size.px
         )
 
         object : Element(constraints, colour) {
@@ -108,7 +104,8 @@ fun ElementScope<*>.colourPicker(
 
     block(
         constrain(
-            x = pos.x, y = pos.y,
+            x = pos.x,
+            y = pos.y,
             w = Bounding + thickness,
             h = Bounding + thickness
         ),
@@ -229,7 +226,6 @@ fun ElementScope<*>.colourPicker(
                                 }
                             }
                         }
-
                     }
                 }
 
@@ -242,7 +238,6 @@ fun ElementScope<*>.colourPicker(
                 } else 0
 
                 refreshableGroup(size(w = Copying, h = 30.px)) {
-
                     row(copies()) {
                         val endRadius = if (allowAlpha) 0.radius() else radius(tr = 6, br = 6)
                         val centreWidth = if (allowAlpha) 50.percent else 75.percent
@@ -337,7 +332,8 @@ fun ElementScope<*>.colourPicker(
                                 }
                             }
 
-                            3 -> cell(centreWidth, endRadius) { // rainbow speed
+                            3 -> cell(centreWidth, endRadius) {
+                                // rainbow speed
                                 slider(
                                     ::rainbowSpeed,
                                     min = 0.05f,

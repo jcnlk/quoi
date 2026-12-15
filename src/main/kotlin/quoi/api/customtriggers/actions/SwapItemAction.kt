@@ -10,13 +10,12 @@ import quoi.utils.skyblock.player.SwapManager
 import quoi.utils.skyblock.player.SwapResult
 
 @TypeName("swap_item")
-class SwapItemAction(
-    var field: Field = Field.SKYBLOCK_ID,
-    var item: String = "",
-    var slot: Int = 1,
-) : TriggerAction {
+class SwapItemAction(var field: Field = Field.SKYBLOCK_ID, var item: String = "", var slot: Int = 1,) : TriggerAction {
     enum class Field(val label: String) {
-        SKYBLOCK_ID("SkyBlock ID"), NAME("Item name"), LORE("Item lore"), SLOT("Hotbar slot")
+        SKYBLOCK_ID("SkyBlock ID"),
+        NAME("Item name"),
+        LORE("Item lore"),
+        SLOT("Hotbar slot")
     }
 
     override fun validationError() = when {

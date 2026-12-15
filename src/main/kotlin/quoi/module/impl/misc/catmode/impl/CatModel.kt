@@ -12,9 +12,9 @@ import net.minecraft.client.renderer.entity.LivingEntityRenderer
 import net.minecraft.client.renderer.entity.state.CatRenderState
 import net.minecraft.client.renderer.state.level.CameraRenderState
 import net.minecraft.resources.Identifier
-import net.minecraft.world.entity.EntityTypes as EntityType
 import quoi.module.impl.misc.catmode.CatMode
 import quoi.module.settings.group.ToggleableGroup
+import net.minecraft.world.entity.EntityTypes as EntityType
 
 object CatModel : ToggleableGroup(
     CatMode,
@@ -26,14 +26,15 @@ object CatModel : ToggleableGroup(
     private val baby by switch("Baby cat")
 
     @JvmStatic
-    fun shouldRender(player: AbstractClientPlayer): Boolean =
-        running && if (player == mc.player) self else others
+    fun shouldRender(player: AbstractClientPlayer): Boolean = running && if (player == mc.player) self else others
 
     class RenderState : CatRenderState()
 
     class Renderer(context: EntityRendererProvider.Context) :
         LivingEntityRenderer<AbstractClientPlayer, RenderState, AbstractFelineModel<CatRenderState>>(
-            context, AdultCatModel(context.bakeLayer(ModelLayers.CAT)), 0.4f
+            context,
+            AdultCatModel(context.bakeLayer(ModelLayers.CAT)),
+            0.4f
         ) {
         private val adultModel = model
         private val babyModel = BabyCatModel(context.bakeLayer(ModelLayers.CAT_BABY))

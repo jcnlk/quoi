@@ -1,8 +1,8 @@
 package quoi.module.impl.general
 
-import quoi.api.events.core.on
 import quoi.api.events.ServerEvent
 import quoi.api.events.TickEvent
+import quoi.api.events.core.on
 import quoi.api.skyblock.location.Location
 import quoi.module.Module
 import quoi.utils.ChatUtils

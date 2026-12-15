@@ -25,11 +25,9 @@ import quoi.utils.ui.popupX
 import quoi.utils.ui.popupY
 import quoi.utils.ui.screens.UIScreen.Companion.open
 
-class HudComponent<T : Hud>(
-    name: String,
-    hud: T,
-    desc: String = ""
-) : UIComponent<T>(name, desc), Saving {
+class HudComponent<T : Hud>(name: String, hud: T, desc: String = "") :
+    UIComponent<T>(name, desc),
+    Saving {
 
     var hud: T = hud
         set(value) {
@@ -116,8 +114,8 @@ class HudComponent<T : Hud>(
 
         fun ElementScope<*>.checkbox() = block(
             constraints =
-                if (asSub) size(w = AspectRatio(1f), h = 15.px)
-                else constrain(y = Centre, w = AspectRatio(1f), h = 20.px),
+            if (asSub) size(w = AspectRatio(1f), h = 15.px)
+            else constrain(y = Centre, w = AspectRatio(1f), h = 20.px),
             colour = col,
             radius = 4.radius()
         ) {

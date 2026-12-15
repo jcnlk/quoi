@@ -80,7 +80,6 @@ object SecretTriggerbot : ToggleableGroup(
             if (isTriggerable && !clickedBlocks.contains(pos)) {
                 tBotTicker = triggerBotTicker(pos)
             }
-
         }
     }
 

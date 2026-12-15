@@ -26,7 +26,10 @@ import kotlin.math.max
 object Notifications : EventListener {
 
     enum class Type {
-        INFO, SUCCESS, WARNING, ERROR;
+        INFO,
+        SUCCESS,
+        WARNING,
+        ERROR;
 
         val accent: Colour
             get() = when (this) {
@@ -58,12 +61,7 @@ object Notifications : EventListener {
     private val EXIT = 250.ms
     private val MOVE = 300.ms
 
-    private class Toast(
-        val title: String,
-        val message: String,
-        val type: Type,
-        val duration: Long,
-    ) {
+    private class Toast(val title: String, val message: String, val type: Type, val duration: Long,) {
         var lines: List<String>? = null
         var height = 0f
         var createdAt = 0L

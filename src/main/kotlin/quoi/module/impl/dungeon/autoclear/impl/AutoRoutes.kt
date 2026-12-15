@@ -112,7 +112,9 @@ object AutoRoutes : Module(
         on<TickEvent.Start> {
             if (interactDelay > 0) interactDelay--
             if (editMode || breakerRing != null || roomNodes.isEmpty() || ClearExecutor.routing) {
-                if (position != null || activeNode != null || pendingInteract != null || mimicNode != null) resetExecution()
+                if (position != null || activeNode != null || pendingInteract != null ||
+                    mimicNode != null
+                ) resetExecution()
                 return@on
             }
             if (mimicNode != null) return@on
@@ -200,7 +202,8 @@ object AutoRoutes : Module(
         val unavailable = when {
             !active -> "Enable Auto Routes before continuing a route."
             editMode || breakerRing != null -> "Exit the route editor before continuing a route."
-            ClearExecutor.routing || pendingInteract != null -> "Wait for the current action to finish before continuing the route."
+            ClearExecutor.routing || pendingInteract != null ->
+                "Wait for the current action to finish before continuing the route."
             else -> null
         }
         if (unavailable != null) {
@@ -253,7 +256,6 @@ object AutoRoutes : Module(
                 c.name == lastChainName && c.index == lastChainIndex + 1
             }
             .maxByOrNull { it.priority } ?: run {
-
             activeNode?.takeIf { !it.triggered }?.reset()
             activeNode = null
             executing = false

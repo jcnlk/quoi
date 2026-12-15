@@ -51,8 +51,7 @@ abstract class CommandNode<T : CommandNode<T>>(val name: String) {
                 id = this.name.hashCode()
             )
         }
-    ) =
-        sub(name, lambda as Function<*>)
+    ) = sub(name, lambda as Function<*>)
 
     operator fun String.invoke(action: Function<*>): SubCommand = sub(this, action)
     operator fun String.invoke(action: () -> Unit): SubCommand = sub(this, action)

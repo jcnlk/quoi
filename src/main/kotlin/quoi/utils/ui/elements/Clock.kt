@@ -112,8 +112,7 @@ private class Digit(val cells: List<Cell>) {
     }
 }
 
-private fun time() =
-    LocalTime.now().format(if (format) d12 else d24)
+private fun time() = LocalTime.now().format(if (format) d12 else d24)
 
 private val rotations = mapOf(
     ' ' to (135f to 135f),

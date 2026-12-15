@@ -9,12 +9,6 @@ import com.mojang.blaze3d.textures.FilterMode
 import com.mojang.blaze3d.vertex.VertexConsumer
 import it.unimi.dsi.fastutil.floats.FloatArrayList
 import it.unimi.dsi.fastutil.ints.IntArrayList
-import kotlin.math.ceil
-import kotlin.math.floor
-import kotlin.math.max
-import kotlin.math.min
-import kotlin.math.round
-import kotlin.math.sqrt
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.navigation.ScreenRectangle
 import net.minecraft.client.gui.render.TextureSetup
@@ -26,6 +20,12 @@ import org.joml.Vector2f
 import quoi.QuoiMod.mc
 import quoi.mixins.accessors.GuiGraphicsExtractorAccessor
 import quoi.utils.ui.data.Gradient
+import kotlin.math.ceil
+import kotlin.math.floor
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.round
+import kotlin.math.sqrt
 
 /**
  * Minecraft-native [RendererBackend]: tessellates all primitives CPU-side ([UIGeometry])
@@ -207,14 +207,16 @@ class McBackend : RendererBackend {
         emitBandFade(
             outerCore,
             roundedRectContour(x, y, w, h, tl, bl, br, tr, half + AA_FRINGE * 0.5f),
-            color, transparent,
+            color,
+            transparent,
         )
         // The inner fringe runs towards the shape interior. Swap both contours and
         // colours so bandToQuads keeps its outward winding and survives GUI backface culling.
         emitBandFade(
             roundedRectContour(x, y, w, h, tl, bl, br, tr, -half - AA_FRINGE * 0.5f),
             innerCore,
-            transparent, color,
+            transparent,
+            color,
         )
     }
 
@@ -297,7 +299,10 @@ class McBackend : RendererBackend {
     override fun circle(x: Float, y: Float, radius: Float, color: Int) {
         val segments = max(8, UIGeometry.arcSegments(radius + AA_FRINGE * 0.5f) * 4)
         val inner = UIGeometry.circleOutlineFixedSegments(
-            x, y, (radius - AA_FRINGE * 0.5f).coerceAtLeast(0f), segments
+            x,
+            y,
+            (radius - AA_FRINGE * 0.5f).coerceAtLeast(0f),
+            segments
         )
         val outer = UIGeometry.circleOutlineFixedSegments(x, y, radius + AA_FRINGE * 0.5f, segments)
         emitQuads(UIGeometry.fanToQuads(inner), color)
@@ -335,8 +340,14 @@ class McBackend : RendererBackend {
 
     /** Exact concentric rounded-rect contour; avoids miter noise on tiny pill controls. */
     private fun roundedRectContour(
-        x: Float, y: Float, w: Float, h: Float,
-        tl: Float, bl: Float, br: Float, tr: Float,
+        x: Float,
+        y: Float,
+        w: Float,
+        h: Float,
+        tl: Float,
+        bl: Float,
+        br: Float,
+        tr: Float,
         amount: Float,
     ): FloatArray {
         val segments = intArrayOf(
@@ -451,9 +462,15 @@ class McBackend : RendererBackend {
     }
 
     private fun emitGradientFringe(
-        inner: FloatArray, outer: FloatArray,
-        x: Float, y: Float, w: Float, h: Float,
-        color1: Int, color2: Int, direction: Gradient,
+        inner: FloatArray,
+        outer: FloatArray,
+        x: Float,
+        y: Float,
+        w: Float,
+        h: Float,
+        color1: Int,
+        color2: Int,
+        direction: Gradient,
     ) {
         val quads = UIGeometry.bandToQuads(inner, outer)
         if (quads.isEmpty()) return
@@ -477,8 +494,14 @@ class McBackend : RendererBackend {
 
     private fun emitTexturedQuad(
         texture: DynamicTexture,
-        x0: Float, y0: Float, x1: Float, y1: Float,
-        u0: Float, v0: Float, u1: Float, v1: Float,
+        x0: Float,
+        y0: Float,
+        x1: Float,
+        y1: Float,
+        u0: Float,
+        v0: Float,
+        u1: Float,
+        v1: Float,
         color: Int,
     ) {
         beginBatch(RenderPipelines.GUI_TEXTURED, texture, scissorStack.lastOrNull())
@@ -518,7 +541,10 @@ class McBackend : RendererBackend {
             resetBatch()
             return
         }
-        val ctx = this.ctx ?: run { resetBatch(); return }
+        val ctx = this.ctx ?: run {
+            resetBatch()
+            return
+        }
 
         val scissor = pendingScissor
         val localScissor = scissor?.screenRect
@@ -533,11 +559,15 @@ class McBackend : RendererBackend {
         if (bounds != null && bounds.width > 0 && bounds.height > 0) {
             val clipRect = scissor?.rect
             val clipped = if (clipRect != null &&
-                (pendingMinX < clipRect[0] || pendingMinY < clipRect[1] || pendingMaxX > clipRect[2] || pendingMaxY > clipRect[3])
+                (
+                    pendingMinX < clipRect[0] || pendingMinY < clipRect[1] || pendingMaxX > clipRect[2] ||
+                        pendingMaxY > clipRect[3]
+                    )
             ) UIGeometry.clipQuads(pendingVerts.elements(), pendingCols.elements(), clipRect, pendingCols.size)
             else pendingVerts.toFloatArray() to pendingCols.toIntArray()
             if (clipped.first.isEmpty()) {
-                resetBatch(); return
+                resetBatch()
+                return
             }
             val textureSetup = pendingTexture?.let {
                 TextureSetup.singleTexture(

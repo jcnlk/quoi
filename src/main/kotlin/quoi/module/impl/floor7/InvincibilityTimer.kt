@@ -59,7 +59,9 @@ object InvincibilityTimer : Module(
             if (bossOnly && !inBoss) return@on
 
             val used = InvincibilityType.entries.count { it.currentCooldown > 0 }
-            if (invincibilityAnnounce) sendCommand("pc ${type.displayName} Procced! ($used/${InvincibilityType.entries.size})")
+            if (invincibilityAnnounce) sendCommand(
+                "pc ${type.displayName} Procced! ($used/${InvincibilityType.entries.size})"
+            )
         }
     }
 }

@@ -1,9 +1,9 @@
 package quoi.module.impl.general
 
 import net.minecraft.network.protocol.game.ClientboundInitializeBorderPacket
-import quoi.api.events.SkyblockPlayerEvent
 import quoi.api.events.PacketEvent
 import quoi.api.events.PetEvent
+import quoi.api.events.SkyblockPlayerEvent
 import quoi.api.events.core.on
 import quoi.api.skyblock.SkyblockPlayer.InvincibilityType
 import quoi.api.skyblock.dungeon.Dungeon

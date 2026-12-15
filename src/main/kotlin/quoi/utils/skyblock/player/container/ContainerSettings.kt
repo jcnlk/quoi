@@ -22,7 +22,8 @@ class ContainerSettings(
     silent: Boolean = CONTAINER_MENU.silent,
     blockInput: Boolean = CONTAINER_MENU.blockInput,
     showProgress: Boolean = CONTAINER_MENU.showProgress,
-) : SettingGroup(parent, "Settings"), IContainerSettings {
+) : SettingGroup(parent, "Settings"),
+    IContainerSettings {
     init {
         for (range in listOf(startDelay, clickDelay, endDelay)) {
             require(range.first >= 0 && range.second >= range.first) { "Invalid container delay: $range" }

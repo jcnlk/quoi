@@ -8,8 +8,23 @@ import com.mojang.blaze3d.platform.InputConstants
  */
 sealed class TriggerContext(val kind: Kind) {
     enum class Kind {
-        PREVIEW, CHAT, SOUND, KEY, COMMAND, AREA, DUNGEON, PARTY_MESSAGE, CONTAINER,
-        FISHING, ITEM_USE, PET, TERMINAL, DRAGON, LEAP, INVINCIBILITY, PARTY
+        PREVIEW,
+        CHAT,
+        SOUND,
+        KEY,
+        COMMAND,
+        AREA,
+        DUNGEON,
+        PARTY_MESSAGE,
+        CONTAINER,
+        FISHING,
+        ITEM_USE,
+        PET,
+        TERMINAL,
+        DRAGON,
+        LEAP,
+        INVINCIBILITY,
+        PARTY
     }
 
     val data = mutableMapOf<String, String>()
@@ -51,7 +66,8 @@ sealed class TriggerContext(val kind: Kind) {
     /**
      * Party member change. [name] is `null` when the party was disbanded.
      */
-    class Party(val name: String?, val clazz: quoi.api.skyblock.dungeon.enums.DungeonClass?) : TriggerContext(Kind.PARTY)
+    class Party(val name: String?, val clazz: quoi.api.skyblock.dungeon.enums.DungeonClass?) :
+        TriggerContext(Kind.PARTY)
 
     /**
      * Copies event values and placeholders for an independent execution context.

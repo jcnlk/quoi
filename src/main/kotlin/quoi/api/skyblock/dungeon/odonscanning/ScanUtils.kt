@@ -66,8 +66,10 @@ object ScanUtils : EventListener, Shortcuts {
             GsonBuilder()
                 .registerTypeAdapter(RoomData::class.java, RoomDataDeserializer())
                 .create().fromJson(
-                    (ScanUtils::class.java.getResourceAsStream("/assets/quoi/odon_rooms.json")
-                        ?: throw FileNotFoundException()).bufferedReader(),
+                    (
+                        ScanUtils::class.java.getResourceAsStream("/assets/quoi/odon_rooms.json")
+                            ?: throw FileNotFoundException()
+                        ).bufferedReader(),
                     object : TypeToken<Set<RoomData>>() {}.type
                 )
         } catch (e: Exception) {
@@ -112,7 +114,9 @@ object ScanUtils : EventListener, Shortcuts {
 
         on<WorldEvent.Chunk.Load> {
             MapScan.initFloor()
-            if (Dungeon.inBoss || !Dungeon.inDungeons && !Location.currentArea.isArea(Island.SinglePlayer)) return@on
+            if (Dungeon.inBoss || (!Dungeon.inDungeons && !Location.currentArea.isArea(Island.SinglePlayer))) {
+                return@on
+            }
             val x = chunk.pos.x + 12
             val z = chunk.pos.z + 12
             if (x in 0..10 && z in 0..10) scanGridTile(x, z, chunk)
@@ -239,7 +243,7 @@ object ScanUtils : EventListener, Shortcuts {
     internal fun mergeRooms(room: OdonRoom, other: OdonRoom) {
         for (tile in other.tiles) {
             val existing = room.tiles.find { it.x == tile.x && it.z == tile.z }
-            if (existing == null || existing.core == 0 && tile.core != 0) {
+            if (existing == null || (existing.core == 0 && tile.core != 0)) {
                 room.tiles.remove(existing)
                 room.tiles.add(tile)
                 room.rotation = Rotations.NONE
@@ -260,10 +264,10 @@ object ScanUtils : EventListener, Shortcuts {
         var changed = false
         val existing = indices.mapNotNull { grid[it] as? OdonRoom }.distinct()
         val room = existing.firstOrNull { it.identified } ?: existing.firstOrNull()
-        ?: OdonRoom(data = RoomData("Unknown", type, emptyList(), 0, 0, 0), tiles = mutableSetOf()).also {
-            scannedRooms.add(it)
-            changed = true
-        }
+            ?: OdonRoom(data = RoomData("Unknown", type, emptyList(), 0, 0, 0), tiles = mutableSetOf()).also {
+                scannedRooms.add(it)
+                changed = true
+            }
         existing.filter { it !== room }.forEach {
             mergeRooms(room, it)
             changed = true
@@ -360,7 +364,8 @@ object ScanUtils : EventListener, Shortcuts {
                             Blocks.AIR,
                             Blocks.DYED_TERRACOTTA.blue()
                         )
-                    }) continue
+                    }
+                ) continue
                 room.clayPos = pos
                 room.rotation = rotation
                 return

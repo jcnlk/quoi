@@ -12,7 +12,9 @@ class PartyMessageTrigger(
     override val eventKind get() = TriggerContext.Kind.PARTY_MESSAGE
     override fun validationError() = message.validationError()
     override fun matches(ctx: TriggerContext): Boolean {
-        if (ctx !is TriggerContext.PartyMessage || sender.pattern.isNotBlank() && !sender.matches(ctx.sender)) return false
+        if (ctx !is TriggerContext.PartyMessage || (sender.pattern.isNotBlank() && !sender.matches(ctx.sender))) {
+            return false
+        }
         val captures = message.captures(ctx.message) ?: return false
         ctx.data["%sender%"] = ctx.sender
         ctx.data["%message%"] = ctx.message

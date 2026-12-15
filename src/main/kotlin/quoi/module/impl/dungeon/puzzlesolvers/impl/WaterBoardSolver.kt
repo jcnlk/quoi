@@ -87,7 +87,8 @@ object WaterBoardSolver : SettingGroup(PuzzleSolvers, "Water board"), Reposition
                             Vec3(firstSolution.leverPos).add(.5, .5, .5),
                             Vec3(solutionList[1].first.leverPos).add(.5, .5, .5)
                         ),
-                        colour = tracerSecond, depth = false
+                        colour = tracerSecond,
+                        depth = false
                     )
                 }
             }
@@ -222,7 +223,9 @@ object WaterBoardSolver : SettingGroup(PuzzleSolvers, "Water board"), Reposition
             getRealCoords(BlockPos(16, 78, 27)).state.block == Blocks.EMERALD_BLOCK -> 1 // left block == emerald
             getRealCoords(BlockPos(14, 78, 27)).state.block == Blocks.DIAMOND_BLOCK -> 2 // right block == diamond
             getRealCoords(BlockPos(14, 78, 27)).state.block == Blocks.QUARTZ_BLOCK -> 3 // right block == quartz
-            else -> return@with ChatUtils.modMessage("§cFailed to get Water Board pattern. Was the puzzle already started?")
+            else -> return@with ChatUtils.modMessage(
+                "§cFailed to get Water Board pattern. Was the puzzle already started?"
+            )
         }
 
         ChatUtils.modMessage(
@@ -232,7 +235,11 @@ object WaterBoardSolver : SettingGroup(PuzzleSolvers, "Water board"), Reposition
         )
 
         solutions.clear()
-        waterSolutions[optimized.toString()].asJsonObject[patternIdentifier.toString()].asJsonObject[extendedSlots].asJsonObject.entrySet()
+        waterSolutions[optimized.toString()]
+            .asJsonObject[patternIdentifier.toString()]
+            .asJsonObject[extendedSlots]
+            .asJsonObject
+            .entrySet()
             .forEach { entry ->
                 solutions[
                     when (entry.key) {

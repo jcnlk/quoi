@@ -10,11 +10,7 @@ import quoi.api.customtriggers.textField
 import quoi.config.TypeName
 
 @TypeName("sound_played")
-class SoundTrigger(
-    var soundName: String = "",
-    var volume: Float? = null,
-    var pitch: Float? = null
-) : Trigger {
+class SoundTrigger(var soundName: String = "", var volume: Float? = null, var pitch: Float? = null) : Trigger {
     override val eventKind get() = TriggerContext.Kind.SOUND
 
     override fun validationError(): String? = when {

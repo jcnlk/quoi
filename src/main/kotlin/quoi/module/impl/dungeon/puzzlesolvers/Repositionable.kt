@@ -14,12 +14,7 @@ import quoi.utils.ticker
 interface Repositionable {
     var repositionTicker: Ticker?
 
-    fun reposition(
-        spot: BlockPos,
-        bow: Boolean = true,
-        stand: Boolean = false,
-        awaitStand: Boolean = false
-    ) {
+    fun reposition(spot: BlockPos, bow: Boolean = true, stand: Boolean = false, awaitStand: Boolean = false) {
         if (repositionTicker != null) return
         if (stand && player.isMoving) return
 

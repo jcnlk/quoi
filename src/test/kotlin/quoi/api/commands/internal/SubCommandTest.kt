@@ -11,9 +11,11 @@ import kotlin.test.assertFailsWith
 
 class SubCommandTest {
     private val source = FabricClientCommandSource::class.java.let { type ->
-        type.cast(Proxy.newProxyInstance(type.classLoader, arrayOf(type)) { _, method, _ ->
-            error("Unexpected call to command source: ${method.name}")
-        })
+        type.cast(
+            Proxy.newProxyInstance(type.classLoader, arrayOf(type)) { _, method, _ ->
+                error("Unexpected call to command source: ${method.name}")
+            }
+        )
     }
 
     @Test

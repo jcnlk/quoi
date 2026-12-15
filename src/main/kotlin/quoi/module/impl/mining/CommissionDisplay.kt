@@ -81,7 +81,8 @@ object CommissionDisplay : Module(
             if (packet.actions().none {
                     it == ClientboundPlayerInfoUpdatePacket.Action.ADD_PLAYER ||
                         it == ClientboundPlayerInfoUpdatePacket.Action.UPDATE_DISPLAY_NAME
-                }) return@on
+                }
+            ) return@on
 
             refreshCommissions()
         }
@@ -161,8 +162,5 @@ object CommissionDisplay : Module(
         return "&7- &f${entry.name}: $colour${percentage.toString().removeSuffix(".0")}%"
     }
 
-    private data class CommissionEntry(
-        val name: String,
-        val percentage: Float,
-    )
+    private data class CommissionEntry(val name: String, val percentage: Float,)
 }

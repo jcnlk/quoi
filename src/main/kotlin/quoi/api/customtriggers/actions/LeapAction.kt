@@ -2,11 +2,11 @@ package quoi.api.customtriggers.actions
 
 import quoi.api.abobaui.constraints.impl.size.Copying
 import quoi.api.abobaui.dsl.*
-import quoi.api.abobaui.elements.impl.refreshableGroup
 import quoi.api.abobaui.elements.ElementScope
+import quoi.api.abobaui.elements.impl.refreshableGroup
 import quoi.api.customtriggers.*
-import quoi.config.TypeName
 import quoi.api.skyblock.dungeon.enums.DungeonClass
+import quoi.config.TypeName
 import quoi.utils.skyblock.player.LeapManager
 import quoi.utils.skyblock.player.container.CONTAINER_MENU
 import quoi.utils.skyblock.player.container.IContainerSettings
@@ -44,7 +44,8 @@ class LeapAction(
                         "Target by",
                         { dungeonClass != DungeonClass.Unknown },
                         listOf(false, true),
-                        { if (it) "Class" else "Name" }) { byClass ->
+                        { if (it) "Class" else "Name" }
+                    ) { byClass ->
                         ui.unfocus()
                         dungeonClass = if (byClass) selectedClass else DungeonClass.Unknown
                         targetFields.refresh()
@@ -57,7 +58,8 @@ class LeapAction(
                         choiceField(
                             "Class",
                             { dungeonClass },
-                            DungeonClass.entries.filter { it != DungeonClass.Unknown }) {
+                            DungeonClass.entries.filter { it != DungeonClass.Unknown }
+                        ) {
                             dungeonClass = it
                             selectedClass = it
                         }

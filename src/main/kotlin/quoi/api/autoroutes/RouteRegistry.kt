@@ -13,7 +13,7 @@ import kotlin.reflect.full.createInstance
 import kotlin.reflect.full.findAnnotation
 
 object RouteRegistry {
-    val _nodeTypes = listOf(
+    val registeredNodeTypes = listOf(
         RotateNode::class,
         BoomNode::class,
         BreakerNode::class,
@@ -30,14 +30,13 @@ object RouteRegistry {
     val nodeTypes by lazy { nodeEntries.map { it.first } }
 
     @JvmName("getNodeEntries_")
-    private fun getNodeEntries(): List<Pair<String, () -> RouteNode>> =
-        _nodeTypes.map { kClass ->
-            val name = kClass.findAnnotation<TypeName>()?.value ?: error("this should never happen")
-            val instance = {
-                runCatching {
-                    kClass.createInstance()
-                }.getOrNull() ?: error("no good. ensure all constructors have default params (x: Int = 0, etc)")
-            }
-            name to instance
+    private fun getNodeEntries(): List<Pair<String, () -> RouteNode>> = registeredNodeTypes.map { kClass ->
+        val name = kClass.findAnnotation<TypeName>()?.value ?: error("this should never happen")
+        val instance = {
+            runCatching {
+                kClass.createInstance()
+            }.getOrNull() ?: error("no good. ensure all constructors have default params (x: Int = 0, etc)")
         }
+        name to instance
+    }
 }

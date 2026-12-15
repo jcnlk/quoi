@@ -17,7 +17,7 @@ import quoi.utils.equalsOneOf
 
 // Kyleen
 
-/**
+/*
  * TODO:
  *  - optimise ts or whatever
  */
@@ -103,7 +103,9 @@ object FuckDiorite : Module(
         on<BlockEvent.Update> {
             if (updated.block != Blocks.DIORITE && updated.block != Blocks.POLISHED_DIORITE) return@on
             pillars.forEachIndexed { index, pillar ->
-                if (pos.x in pillar.x - 3..pillar.x + 3 && pos.y in pillar.y..pillar.y + 37 && pos.z in pillar.z - 3..pillar.z + 3) {
+                if (pos.x in pillar.x - 3..pillar.x + 3 && pos.y in pillar.y..pillar.y + 37 &&
+                    pos.z in pillar.z - 3..pillar.z + 3
+                ) {
                     dirtyPillars[index] = true
                 }
             }

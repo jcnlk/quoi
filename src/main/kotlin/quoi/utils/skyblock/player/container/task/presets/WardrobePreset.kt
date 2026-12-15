@@ -7,7 +7,7 @@ import quoi.utils.skyblock.item.ItemUtils.cleanName
 import quoi.utils.skyblock.player.container.task.ContainerTaskBuilder
 import quoi.utils.skyblock.player.container.task.menu
 
-private const val wardrobeMenu = "(1/3) Armor Sets"
+private const val WARDROBE_MENU = "(1/3) Armor Sets"
 
 /**
  * Equips a wardrobe slot from 1 to 9, skipping an already equipped set unless [toggle] is true
@@ -23,13 +23,13 @@ fun ContainerTaskBuilder.equipWardrobe(slot: Int, toggle: Boolean = false, annou
     val state = { mc.player?.containerMenu?.items?.getOrNull(targetSlot)?.wardrobeState() ?: WardrobeState.UNKNOWN }
     fun unequipping() = toggle && initialState == WardrobeState.EQUIPPED
 
-    openContainer("wardrobe", wardrobeMenu)
+    openContainer("wardrobe", WARDROBE_MENU)
     action { initialState = state() }
     check("Wardrobe slot $slot is empty") { initialState != WardrobeState.EMPTY }
     check("Wardrobe slot $slot is locked") { initialState != WardrobeState.LOCKED }
     check("Wardrobe slot $slot is not ready") { initialState != WardrobeState.UNKNOWN }
     pickup(targetSlot.menu).unless { !toggle && it.wardrobeState() == WardrobeState.EQUIPPED }
-    awaitContainer(wardrobeMenu, waitForItems = true, failureMessage = "Wardrobe swap was not confirmed: $slot")
+    awaitContainer(WARDROBE_MENU, waitForItems = true, failureMessage = "Wardrobe swap was not confirmed: $slot")
     check("Wardrobe slot $slot did not change to the requested state") {
         state() == if (unequipping()) WardrobeState.READY else WardrobeState.EQUIPPED
     }

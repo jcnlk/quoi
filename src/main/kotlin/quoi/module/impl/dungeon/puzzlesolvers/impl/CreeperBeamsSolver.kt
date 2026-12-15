@@ -130,7 +130,10 @@ object CreeperBeamsSolver : SettingGroup(PuzzleSolvers, "Creeper beams"), Reposi
         }
 
         on<TickEvent.End> {
-            if (!triggerbot || auto || ClearExecutor.active || mc.gui.screen() != null || Dungeon.isDead || progress.solvedPairs >= 4 || currentLanternPairs.isEmpty()) return@on
+            if (!triggerbot || auto || ClearExecutor.active || mc.gui.screen() != null || Dungeon.isDead ||
+                progress.solvedPairs >= 4 ||
+                currentLanternPairs.isEmpty()
+            ) return@on
             if (!player.mainHandItem.isShortbow) return@on
             val now = System.currentTimeMillis()
             if (now - lastShotTime < PuzzleSolvers.shootCd) return@on
@@ -160,7 +163,9 @@ object CreeperBeamsSolver : SettingGroup(PuzzleSolvers, "Creeper beams"), Reposi
         }
 
         on<TickEvent.End> {
-            if (!auto || ClearExecutor.active || PuzzleSolvers.screenBlocksAuto || progress.solvedPairs >= 4 || currentLanternPairs.isEmpty()) return@on
+            if (!auto || ClearExecutor.active || PuzzleSolvers.screenBlocksAuto || progress.solvedPairs >= 4 ||
+                currentLanternPairs.isEmpty()
+            ) return@on
             val room = Dungeon.currentRoom ?: return@on
 
             val start = room.getRealCoords(BlockPos(16, 74, 14))
@@ -294,9 +299,14 @@ object CreeperBeamsSolver : SettingGroup(PuzzleSolvers, "Creeper beams"), Reposi
         }
 
     private val platformSpots = listOf(
-        BlockPos(14, 74, 14), BlockPos(14, 74, 15), BlockPos(14, 74, 16),
-        BlockPos(15, 74, 14), BlockPos(15, 74, 16),
-        BlockPos(16, 74, 14), BlockPos(16, 74, 15), BlockPos(16, 74, 16)
+        BlockPos(14, 74, 14),
+        BlockPos(14, 74, 15),
+        BlockPos(14, 74, 16),
+        BlockPos(15, 74, 14),
+        BlockPos(15, 74, 16),
+        BlockPos(16, 74, 14),
+        BlockPos(16, 74, 15),
+        BlockPos(16, 74, 16)
     )
 
     private val colours = listOf(

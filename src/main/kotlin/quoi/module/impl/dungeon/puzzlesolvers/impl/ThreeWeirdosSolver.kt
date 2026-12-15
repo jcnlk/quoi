@@ -98,7 +98,9 @@ object ThreeWeirdosSolver : SettingGroup(PuzzleSolvers, "Three weirdos") {
         }
 
         on<TickEvent.End> {
-            if ((!auto && !triggerbot) || clickedChest || ClearExecutor.active || PuzzleSolvers.screenBlocksAuto) return@on
+            if ((!auto && !triggerbot) || clickedChest || ClearExecutor.active ||
+                PuzzleSolvers.screenBlocksAuto
+            ) return@on
             if (!auto && (mc.gui.screen() != null || Dungeon.isDead)) return@on
 
             val currentTime = System.currentTimeMillis()
@@ -130,7 +132,9 @@ object ThreeWeirdosSolver : SettingGroup(PuzzleSolvers, "Three weirdos") {
             if (clickedNPCs.size < 3) {
                 getEntities<ArmorStand>(10.0).any { entity ->
                     if ("CLICK" !in entity.name.string) return@any false
-                    if (entity.id in clickedNPCs || entity.distanceToSqr(player) > 30 || currentTime - lastClick < 200L) return@any false
+                    if (entity.id in clickedNPCs || entity.distanceToSqr(player) > 30 ||
+                        currentTime - lastClick < 200L
+                    ) return@any false
 
                     AuraManager.interactEntity(entity, AuraAction.INTERACT_AT)
                     clickedNPCs.add(entity.id)
@@ -141,7 +145,9 @@ object ThreeWeirdosSolver : SettingGroup(PuzzleSolvers, "Three weirdos") {
             }
 
             val pos = correctPos ?: return@on
-            if (wrongPositions.size == 2 && player.eyePosition.distanceToSqr(pos.vec3) < 30 && currentTime - lastClick >= 150L) {
+            if (wrongPositions.size == 2 && player.eyePosition.distanceToSqr(pos.vec3) < 30 &&
+                currentTime - lastClick >= 150L
+            ) {
                 AuraManager.interactBlock(pos)
                 clickedChest = true
                 lastClick = currentTime

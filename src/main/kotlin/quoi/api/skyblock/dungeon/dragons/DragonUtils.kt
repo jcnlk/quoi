@@ -83,7 +83,11 @@ object DragonUtils : EventListener {
         if (packet.x % 1 != 0.0 || packet.z % 1 != 0.0) return
         if (packet.xDist != 2f || packet.yDist != 3f || packet.zDist != 2f) return
         //? if >=26.3 {
-        /*if (!packet.overrideLimiter || packet.xMaxSpeed != 0f || packet.yMaxSpeed != 0f || packet.zMaxSpeed != 0f) return
+        /*if (!packet.overrideLimiter ||
+            packet.xMaxSpeed != 0f ||
+            packet.yMaxSpeed != 0f ||
+            packet.zMaxSpeed != 0f
+        ) return
         *///?} else {
         if (!packet.isOverrideLimiter || packet.maxSpeed != 0f) return
         //?}
@@ -102,7 +106,7 @@ object DragonUtils : EventListener {
         }
 
         val selected = when {
-            !priorityEnabled || firstDragonOnly && dragonSpawnCount >= 2 -> best
+            !priorityEnabled || (firstDragonOnly && dragonSpawnCount >= 2) -> best
             Dungeon.currentDungeonPlayer.clazz == soloPriorityClass && worse != null -> worse
             else -> best
         }

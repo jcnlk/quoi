@@ -300,5 +300,4 @@ object WiltedBerberis : ToggleableGroup(DreadFarm, "Wilted berberis") {
 
         fun isAtCurrent(location: BlockPos) = currentTarget?.blockPos == location
     }
-
 }

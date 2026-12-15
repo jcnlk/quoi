@@ -11,14 +11,12 @@ import quoi.config.TypeName
  * A blank [target] pattern matches any teammate.
  */
 @TypeName("leaped")
-class LeapTrigger(
-    var target: TextMatcher = TextMatcher(mode = TextMatchMode.EQUALS),
-    var clazz: DungeonClass? = null
-) : Trigger {
+class LeapTrigger(var target: TextMatcher = TextMatcher(mode = TextMatchMode.EQUALS), var clazz: DungeonClass? = null) :
+    Trigger {
     override val eventKind get() = TriggerContext.Kind.LEAP
     override fun validationError() = if (target.pattern.isBlank()) null else target.validationError()
     override fun matches(ctx: TriggerContext): Boolean {
-        if (ctx !is TriggerContext.Leap || clazz != null && ctx.clazz != clazz) return false
+        if (ctx !is TriggerContext.Leap || (clazz != null && ctx.clazz != clazz)) return false
         val captures = if (target.pattern.isBlank()) emptyMap() else target.captures(ctx.name) ?: return false
         ctx.data["%target%"] = ctx.name
         ctx.data["%class%"] = ctx.clazz.name
@@ -40,13 +38,16 @@ class LeapTrigger(
 class InvincibilityTrigger(var type: InvincibilityType? = null) : Trigger {
     override val eventKind get() = TriggerContext.Kind.INVINCIBILITY
     override fun matches(ctx: TriggerContext): Boolean {
-        if (ctx !is TriggerContext.Invincibility || type != null && ctx.type != type) return false
+        if (ctx !is TriggerContext.Invincibility || (type != null && ctx.type != type)) return false
         ctx.data["%type%"] = ctx.type.displayName
         return true
     }
 
     override fun displayString() = "${type?.displayName ?: "Invincibility"} proc"
     override fun ElementScope<*>.draw() = choiceField(
-        "Item", { type }, listOf(null) + InvincibilityType.entries, { it?.displayName ?: "Any" }
+        "Item",
+        { type },
+        listOf(null) + InvincibilityType.entries,
+        { it?.displayName ?: "Any" }
     ) { type = it }
 }

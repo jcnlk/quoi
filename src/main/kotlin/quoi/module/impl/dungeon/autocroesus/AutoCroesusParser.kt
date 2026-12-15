@@ -79,8 +79,9 @@ internal class AutoCroesusChestParser(
                     }
 
                     line == "FREE" -> chest.cost = 0
-                    costRegex.matches(line) -> chest.cost =
-                        costRegex.matchEntire(line)!!.groupValues[1].replace(",", "").toInt()
+                    costRegex.matches(line) ->
+                        chest.cost =
+                            costRegex.matchEntire(line)!!.groupValues[1].replace(",", "").toInt()
 
                     line == "Dungeon Chest Key" -> {
                         val keyPrice = SkyblockPrices.buyPrice("DUNGEON_CHEST_KEY", bazaarPriceType())
@@ -142,8 +143,10 @@ internal class AutoCroesusChestParser(
 
             else -> {
                 val itemName = line.trim()
-                (itemReplacements[itemName] ?: SkyblockPrices.itemIdByName(itemName)
-                ?: return ParsedReward.Error("Could not find item id for \"$line\"")) to 1
+                (
+                    itemReplacements[itemName] ?: SkyblockPrices.itemIdByName(itemName)
+                        ?: return ParsedReward.Error("Could not find item id for \"$line\"")
+                    ) to 1
             }
         }
 

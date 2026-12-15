@@ -11,7 +11,6 @@ enum class DojoType {
     NONE;
 
     companion object {
-        fun fromString(string: String): DojoType =
-            entries.firstOrNull { string.contains(it.name) } ?: NONE
+        fun fromString(string: String): DojoType = entries.firstOrNull { string.contains(it.name) } ?: NONE
     }
 }

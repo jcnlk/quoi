@@ -54,7 +54,9 @@ private fun ItemStack.matchesPet(name: String, heldItem: String?): Boolean {
 }
 
 private enum class PetState {
-    SUMMONABLE, EQUIPPED, UNAVAILABLE;
+    SUMMONABLE,
+    EQUIPPED,
+    UNAVAILABLE;
 
     companion object {
         fun fromLore(lore: List<String>): PetState = when {

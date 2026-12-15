@@ -21,15 +21,15 @@ import quoi.utils.ChatUtils.modMessage
 import quoi.utils.Scheduler.scheduleTask
 import quoi.utils.StringUtils.containsOneOf
 import quoi.utils.WorldUtils.blocksAtFeet
-import quoi.utils.WorldUtils.nearbyBlocks
 import quoi.utils.WorldUtils.firstNearbyBlock
+import quoi.utils.WorldUtils.nearbyBlocks
 import quoi.utils.WorldUtils.registryName
 import quoi.utils.WorldUtils.state
 import quoi.utils.WorldUtils.ticksUntilCollision
+import quoi.utils.center
 import quoi.utils.distanceToSqr
 import quoi.utils.skyblock.player.MovementUtils.cancelMovementTask
 import quoi.utils.skyblock.player.MovementUtils.moveTo
-import quoi.utils.center
 
 // todo improve fire dodge shit. make it walk away from pigman and out of fire similar to ddr
 object DamageDodge : ToggleableGroup(BlazeSlayer, "Damage dodge", desc = "Automatically dodges or prevents damage.") {
@@ -54,7 +54,6 @@ object DamageDodge : ToggleableGroup(BlazeSlayer, "Damage dodge", desc = "Automa
                 val safe = safePos.add(dir.scale(0.3))
                 player.moveTo(safe)
             }
-
         }
 
         on<BlockEvent.Update> {
@@ -101,7 +100,6 @@ object DamageDodge : ToggleableGroup(BlazeSlayer, "Damage dodge", desc = "Automa
                 input.stop()
             }
         }
-
 
         on<SlayerEvent.State> {
             if (new == QuestState.SLAIN) onDisable()

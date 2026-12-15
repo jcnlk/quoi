@@ -1,15 +1,20 @@
+@file:Suppress("ktlint:standard:import-ordering") // Stonecutter directives are part of the import list.
+
 package quoi.api.input
 
 import com.mojang.blaze3d.platform.InputConstants
-import quoi.QuoiMod.mc
 //? if <26.3
 import org.lwjgl.glfw.GLFW
+import quoi.QuoiMod.mc
 
 object Keyboard {
     val modifierKeys = intArrayOf(
-        Keybinds.KEY_LEFT_CONTROL, Keybinds.KEY_RIGHT_CONTROL,
-        Keybinds.KEY_LEFT_SHIFT, Keybinds.KEY_RIGHT_SHIFT,
-        Keybinds.KEY_LEFT_ALT, Keybinds.KEY_RIGHT_ALT
+        Keybinds.KEY_LEFT_CONTROL,
+        Keybinds.KEY_RIGHT_CONTROL,
+        Keybinds.KEY_LEFT_SHIFT,
+        Keybinds.KEY_RIGHT_SHIFT,
+        Keybinds.KEY_LEFT_ALT,
+        Keybinds.KEY_RIGHT_ALT
     ).map(::key).toTypedArray()
 
     interface ModState {

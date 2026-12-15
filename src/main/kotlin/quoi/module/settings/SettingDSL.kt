@@ -68,12 +68,16 @@ abstract class SettingsDSL {
         defaults: Collection<String> = emptyList(),
         collapsible: Boolean = true,
     ) = StringListComponent(
-        name, default, desc, placeholder, maxLength,
-        defaults = defaults, collapsible = collapsible,
+        name,
+        default,
+        desc,
+        placeholder,
+        maxLength,
+        defaults = defaults,
+        collapsible = collapsible,
     )
 
-    protected fun text(value: String, desc: String = "") =
-        TextComponent(value, desc)
+    protected fun text(value: String, desc: String = "") = TextComponent(value, desc)
 
     protected fun textInput(
         name: String,
@@ -81,11 +85,9 @@ abstract class SettingsDSL {
         length: Int = 20,
         desc: String = "",
         placeholder: String = ""
-    ) =
-        TextInputComponent(name, default, length, desc, placeholder)
+    ) = TextInputComponent(name, default, length, desc, placeholder)
 
-    protected fun button(name: String, desc: String = "", block: () -> Unit = {}) =
-        ButtonComponent(name, desc, block)
+    protected fun button(name: String, desc: String = "", block: () -> Unit = {}) = ButtonComponent(name, desc, block)
 
     protected fun <E> rangeSlider(
         name: String,

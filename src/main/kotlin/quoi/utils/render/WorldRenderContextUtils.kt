@@ -1,18 +1,18 @@
+@file:Suppress("ktlint:standard:import-ordering") // Stonecutter directives are part of the import list.
+
 package quoi.utils.render
 
 import com.mojang.blaze3d.vertex.VertexConsumer
-import kotlin.math.max
-import kotlin.math.pow
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext
 import net.minecraft.client.gui.Font
-//? if <26.3 {
+//? if <26.3
 import net.minecraft.client.renderer.feature.TextFeatureRenderer
-import org.joml.Matrix4f
-//?}
 import net.minecraft.network.chat.Component
 import net.minecraft.util.LightCoordsUtil
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
+//? if <26.3
+import org.joml.Matrix4f
 import org.joml.Vector3fc
 import quoi.QuoiMod.mc
 import quoi.api.colour.Colour
@@ -20,6 +20,8 @@ import quoi.utils.EntityUtils.renderPos
 import quoi.utils.player
 import quoi.utils.skyblock.player.PlayerUtils.eyeHeight
 import quoi.utils.unaryMinus
+import kotlin.math.max
+import kotlin.math.pow
 
 private fun camera() = mc.gameRenderer.mainCamera()
 
@@ -42,8 +44,12 @@ private fun Vector3fc.toVec3() = Vec3(x().toDouble(), y().toDouble(), z().toDoub
 private fun lineGeometry(cameraPos: Vec3): LineGeometry {
     val camera = camera()
     return LineGeometry(
-        cameraPos, camera.forwardVector().toVec3(), camera.leftVector().toVec3(), camera.upVector().toVec3(),
-        camera.fov.toDouble(), mc.window.height.toDouble()
+        cameraPos,
+        camera.forwardVector().toVec3(),
+        camera.leftVector().toVec3(),
+        camera.upVector().toVec3(),
+        camera.fov.toDouble(),
+        mc.window.height.toDouble()
     )
 }
 

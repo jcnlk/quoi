@@ -30,18 +30,24 @@ internal class PlayerMarkers(var config: MapRenderer.MapConfig) : Element(size(C
         if (!config.icons) return@withScale
         val localPlayer = mc.player ?: return@withScale
         val partialTick = mc.deltaTracker.getGameTimeDeltaPartialTick(false)
-        val showNames = config.icon.name && (!config.icon.whenLeap || localPlayer.mainHandItem.skyblockId.equalsOneOf(
-            "SPIRIT_LEAP",
-            "INFINITE_SPIRIT_LEAP"
-        ))
+        val showNames = config.icon.name && (
+            !config.icon.whenLeap || localPlayer.mainHandItem.skyblockId.equalsOneOf(
+                "SPIRIT_LEAP",
+                "INFINITE_SPIRIT_LEAP"
+            )
+            )
 
         ctx.pose().scale(config.scale)
         for (player in Dungeon.dungeonTeammatesNoSelf) {
             if (player.isDead) continue
             val position = player.position(partialTick) ?: continue
             drawMarker(
-                position, player.yaw(partialTick), player.playerSkin, player.clazz.colour,
-                if (showNames) player.name else null, config.icon.heads
+                position,
+                player.yaw(partialTick),
+                player.playerSkin,
+                player.clazz.colour,
+                if (showNames) player.name else null,
+                config.icon.heads
             )
         }
 
@@ -51,7 +57,10 @@ internal class PlayerMarkers(var config: MapRenderer.MapConfig) : Element(size(C
             drawMarker(
                 MapScan.worldPosition(position.x, position.z),
                 Mth.rotLerp(partialTick, localPlayer.yRotO, localPlayer.yRot),
-                localPlayer.skin, self.clazz.colour, null, config.icon.ownHead
+                localPlayer.skin,
+                self.clazz.colour,
+                null,
+                config.icon.ownHead
             )
         }
     }

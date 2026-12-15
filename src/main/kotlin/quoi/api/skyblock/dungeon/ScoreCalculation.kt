@@ -83,10 +83,12 @@ object ScoreCalculation {
             val total = Dungeon.totalRooms
             val ratio = if (total > 0) (completed.toDouble() / total).coerceIn(0.0, 1.0) else 0.0
             val secrets = floor(stats.secretsPercent / dungeonFloor.secretPercentage * 0.4).toInt().coerceIn(0, 40)
-            val puzzlePenalty = (maxOf(
-                stats.puzzleCount,
-                Dungeon.puzzles.size
-            ) - Dungeon.puzzles.count { it.status == PuzzleStatus.Completed }) * 10
+            val puzzlePenalty = (
+                maxOf(
+                    stats.puzzleCount,
+                    Dungeon.puzzles.size
+                ) - Dungeon.puzzles.count { it.status == PuzzleStatus.Completed }
+                ) * 10
             val deathPenalty = (stats.deaths * 2 - 1).coerceAtLeast(0)
             val skill = (20 + floor(ratio * 80).toInt() - puzzlePenalty - deathPenalty).coerceIn(20, 100)
 

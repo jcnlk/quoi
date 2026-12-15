@@ -1,7 +1,7 @@
 package quoi.api.events
 
-import quoi.api.events.core.UnfilteredEvent
 import net.minecraft.world.level.chunk.LevelChunk
+import quoi.api.events.core.UnfilteredEvent
 
 abstract class WorldEvent {
     abstract class Chunk {

@@ -20,8 +20,7 @@ class TerminalTrigger(var opened: Boolean = true, var type: TerminalType? = null
         return true
     }
 
-    override fun displayString() =
-        "${type?.displayName ?: "Terminal"} ${if (opened) "opened" else "closed"}"
+    override fun displayString() = "${type?.displayName ?: "Terminal"} ${if (opened) "opened" else "closed"}"
 
     override fun ElementScope<*>.draw() = settingRow(
         { choiceField("When", { opened }, listOf(true, false), { if (it) "Opened" else "Closed" }) { opened = it } },

@@ -32,13 +32,21 @@ object AutoGFS : Module( // untested
     private val twilightInCore by switch("Refill in Core").childOf(::twilight)
     private val twilightAfterRelics by switch("Refill after M7 relics", true).childOf(::twilight)
     private val twilightAmount by slider(
-        "Twilight Amount", 8, 4, 32, 1,
+        "Twilight Amount",
+        8,
+        4,
+        32,
+        1,
         desc = "Amount to withdraw at each enabled Twilight trigger."
     ).childOf(::twilight)
     private val toxic by switch("Toxic Arrow Poison").childOf(::itemsDropdown)
     private val toxicAfterBuild by switch("Refill after Kuudra build", true).childOf(::toxic)
     private val toxicAmount by slider(
-        "Toxic Amount", 8, 1, 64, 1,
+        "Toxic Amount",
+        8,
+        1,
+        64,
+        1,
         desc = "Amount to withdraw when Kuudra's Ballista is ready."
     ).childOf(::toxic)
 
@@ -65,7 +73,9 @@ object AutoGFS : Module( // untested
                 emptySacks.add(it.groupValues[1])
             }
             if (Location.currentArea == Island.Kuudra) {
-                if (toxic && toxicAfterBuild && unformatted == "[NPC] Elle: Phew! The Ballista is finally ready! It should be strong enough to tank Kuudra's blows now!") {
+                val ballistaReady = "[NPC] Elle: Phew! The Ballista is finally ready! " +
+                    "It should be strong enough to tank Kuudra's blows now!"
+                if (toxic && toxicAfterBuild && unformatted == ballistaReady) {
                     pendingPoisonArea = Island.Kuudra
                 }
                 return@on
@@ -78,14 +88,20 @@ object AutoGFS : Module( // untested
 
             // based on: https://github.com/Noamm9/NoammAddons/blob/58975d7df18cba5323c427a31fc8596524ef1a58/src/main/kotlin/com/github/noamm9/features/impl/dungeon/AutoGFS.kt
             when {
-                twilightInCore && dps && unformatted == "The Core entrance is opening!" -> pendingPoisonArea =
-                    Island.Dungeon
+                twilightInCore && dps && unformatted == "The Core entrance is opening!" ->
+                    pendingPoisonArea =
+                        Island.Dungeon
 
-                twilightAfterRelics && !dps && unformatted == "[BOSS] Wither King: I no longer wish to fight, but I know that will not stop you." -> pendingPoisonArea =
-                    Island.Dungeon
+                twilightAfterRelics && !dps &&
+                    unformatted ==
+                    "[BOSS] Wither King: I no longer wish to fight, but I know that will not stop you." ->
+                    pendingPoisonArea = Island.Dungeon
 
                 twilightAfterLightning && !lightningRefilled && clazz == DungeonClass.Archer &&
-                    (unformatted == "[BOSS] Storm: ENERGY HEED MY CALL!" || unformatted == "[BOSS] Storm: THUNDER LET ME BE YOUR CATALYST!") -> {
+                    (
+                        unformatted == "[BOSS] Storm: ENERGY HEED MY CALL!" ||
+                            unformatted == "[BOSS] Storm: THUNDER LET ME BE YOUR CATALYST!"
+                        ) -> {
                     pendingPoisonArea = Island.Dungeon
                     lightningRefilled = true
                 }
@@ -157,12 +173,7 @@ object AutoGFS : Module( // untested
         return false
     }
 
-    private enum class RefillItem(
-        val maxStack: Int,
-        val itemId: String,
-        val sackName: String,
-        val itemName: String
-    ) {
+    private enum class RefillItem(val maxStack: Int, val itemId: String, val sackName: String, val itemName: String) {
         PEARL(16, "ENDER_PEARL", "ender_pearl", "Ender Pearls"),
         BOOM(64, "SUPERBOOM_TNT", "superboom_tnt", "Superboom TNT"),
         JERRY(64, "INFLATABLE_JERRY", "inflatable_jerry", "Inflatable Jerries"),

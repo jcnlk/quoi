@@ -9,7 +9,4 @@ import net.minecraft.world.entity.LivingEntity
  * @param pos Position where the hyperion should land
  * @param mobs All mobs within [HYPE_AOE] of [pos]
  */
-data class MobCluster(
-    var pos: BlockPos,
-    val mobs: MutableList<LivingEntity>
-)
+data class MobCluster(var pos: BlockPos, val mobs: MutableList<LivingEntity>)

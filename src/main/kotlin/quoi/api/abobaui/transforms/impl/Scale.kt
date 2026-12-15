@@ -13,10 +13,7 @@ import quoi.utils.ui.rendering.UIRenderer
  *
  * @param centered If scaling should scale from center or from top-left corner
  */
-class Scale(
-    override var amount: Float,
-    private val centered: Boolean = true
-) : Transform.Mutable {
+class Scale(override var amount: Float, private val centered: Boolean = true) : Transform.Mutable {
 
     override fun apply(element: Element) {
         scale(element, amount, amount, centered)
@@ -29,11 +26,7 @@ class Scale(
      *
      * @param centered If scaling should scale from center or from top-left corner
      */
-    class Animated(
-        from: Float,
-        to: Float,
-        private val centered: Boolean = true
-    ) : Transform.Animated(from, to) {
+    class Animated(from: Float, to: Float, private val centered: Boolean = true) : Transform.Animated(from, to) {
         override fun apply(element: Element) {
             val amount = get()
             scale(element, amount, amount, centered)

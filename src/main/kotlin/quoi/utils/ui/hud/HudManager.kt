@@ -62,23 +62,27 @@ object HudManager : EventListener {
             if (screen !is AbstractContainerScreen<*>) return@on
 
             if (container == null) {
-                container = UIContainer(aloba {
-                    huds.forEach { hud ->
-                        if (!hud.inContainer) return@forEach
-                        val element = hud.Element()
-                        hud.element = element
-                        element.add()
-                        val scope = Hud.Scope(element, preview = false)
-                        hud.scope = scope
-                        hud.build(scope)
-                    }
-                }, cancelling = false).apply { open() }
+                container = UIContainer(
+                    aloba {
+                        huds.forEach { hud ->
+                            if (!hud.inContainer) return@forEach
+                            val element = hud.Element()
+                            hud.element = element
+                            element.add()
+                            val scope = Hud.Scope(element, preview = false)
+                            hud.scope = scope
+                            hud.build(scope)
+                        }
+                    },
+                    cancelling = false
+                ).apply { open() }
             }
 
             container?.open()
         }
 
-        on<WorldEvent.Load.Start> { // fixes visibleIf {} shit. todo find an actual fix
+        on<WorldEvent.Load.Start> {
+            // fixes visibleIf {} shit. todo find an actual fix
             reinit()
         }
     }
@@ -100,17 +104,19 @@ object HudManager : EventListener {
         // huds can access the player while building, WorldEvent.Load.Start reinits once in game
         if (!inGame) return
 
-        overlay = UIOverlay(aloba {
-            huds.forEach { hud ->
-                if (hud.inContainer) return@forEach
-                val element = hud.Element()
-                hud.element = element
-                element.add()
-                val scope = Hud.Scope(element, preview = false)
-                hud.scope = scope
-                hud.build(scope)
+        overlay = UIOverlay(
+            aloba {
+                huds.forEach { hud ->
+                    if (hud.inContainer) return@forEach
+                    val element = hud.Element()
+                    hud.element = element
+                    element.add()
+                    val scope = Hud.Scope(element, preview = false)
+                    hud.scope = scope
+                    hud.build(scope)
+                }
             }
-        }).apply { open() }
+        ).apply { open() }
     }
 
     fun reinit(immediately: Boolean = true) {
@@ -528,11 +534,12 @@ object HudManager : EventListener {
 
         group(
             constrain(
-                x = pos.x, y = pos.y,
-                w = 260.px, h = GroupHeight
+                x = pos.x,
+                y = pos.y,
+                w = 260.px,
+                h = GroupHeight
             )
         ) {
-
             column {
                 onClick {
                     true
@@ -562,7 +569,8 @@ object HudManager : EventListener {
                         copies(),
                         colour = theme.surface.withAlpha(0.7f)
                     )
-                    column(constrain(x = 5.px, w = Copying - 10.px, h = ColumnHeight), gap = 5.px) { // fixme
+                    column(constrain(x = 5.px, w = Copying - 10.px, h = ColumnHeight), gap = 5.px) {
+                        // fixme
                         divider(5.px)
                         hud.settings.forEach { setting ->
                             if (setting !is UIComponent) return@forEach
@@ -604,7 +612,8 @@ object HudManager : EventListener {
                             }
 
                             onClick {
-                                hud.settings.drop(if (hudElement == null) 0 else 3).forEach { // schizo, idc
+                                hud.settings.drop(if (hudElement == null) 0 else 3).forEach {
+                                    // schizo, idc
                                     it.reset()
                                 }
                                 onValue()

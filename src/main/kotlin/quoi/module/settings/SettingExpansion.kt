@@ -40,14 +40,12 @@ internal fun ElementScope<*>.settingChevron(
     onClick { toggleExpansion() }
 }
 
-internal fun ElementScope<*>.indentedSettings(
-    gap: Constraint.Size? = null,
-    content: ElementScope<Column>.() -> Unit,
-) = row(size(w = Copying, h = Bounding)) {
-    block(size(w = 2.5.px, h = Copying), colour = theme.primary)
-    divider(6.px)
-    column(size(w = Fill), gap = gap, block = content)
-}
+internal fun ElementScope<*>.indentedSettings(gap: Constraint.Size? = null, content: ElementScope<Column>.() -> Unit,) =
+    row(size(w = Copying, h = Bounding)) {
+        block(size(w = 2.5.px, h = Copying), colour = theme.primary)
+        divider(6.px)
+        column(size(w = Fill), gap = gap, block = content)
+    }
 
 internal fun ElementScope<*>.animateSettingVisibility(isVisible: () -> Boolean) {
     val alpha = Alpha.Animated(from = 1f, to = 0f)

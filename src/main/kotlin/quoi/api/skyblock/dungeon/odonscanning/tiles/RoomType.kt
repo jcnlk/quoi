@@ -1,7 +1,15 @@
 package quoi.api.skyblock.dungeon.odonscanning.tiles
 
 enum class RoomType {
-    BLOOD, CHAMPION, ENTRANCE, FAIRY, NORMAL, PUZZLE, RARE, TRAP, UNKNOWN;
+    BLOOD,
+    CHAMPION,
+    ENTRANCE,
+    FAIRY,
+    NORMAL,
+    PUZZLE,
+    RARE,
+    TRAP,
+    UNKNOWN;
 
     companion object {
         fun fromMapColour(colour: Int): RoomType? = when (colour) {

@@ -25,7 +25,9 @@ class MineTarget(
     private var direction: Direction,
     val custom: Boolean,
     private val swing: Boolean,
-    private val rotate: Boolean // sometimes when actively moving flags aimmodulo360 for whatever reason.. idc enough to figure it out. hypixel doesn't care about rotations anyway.
+    // sometimes when actively moving flags aimmodulo360 for whatever reason.. idc enough to figure it out.
+    // hypixel doesn't care about rotations anyway.
+    private val rotate: Boolean
 ) {
     private var started = false
     var finished = false

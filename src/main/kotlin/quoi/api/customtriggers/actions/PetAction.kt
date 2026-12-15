@@ -9,27 +9,24 @@ import quoi.utils.skyblock.player.container.task.containerTask
 import quoi.utils.skyblock.player.container.task.presets.equipPet
 
 @TypeName("pet")
-class PetAction(
-    var name: String = "",
-    var item: String = "",
-    var blockInput: Boolean = false,
-) : TriggerAction, ContainerTaskAction {
+class PetAction(var name: String = "", var item: String = "", var blockInput: Boolean = false,) :
+    TriggerAction,
+    ContainerTaskAction {
     override fun validationError() = if (name.isBlank()) "Enter a pet name." else null
 
     override fun execute(ctx: TriggerContext) {
         createTask(ctx).run()
     }
 
-    override fun createTask(ctx: TriggerContext) =
-        containerTask(
-            name = "Pet: ${ctx.expand(name).trim()}",
-            reportErrors = false,
-            settings = object : IContainerSettings by CONTAINER_MENU {
-                override val blockInput = this@PetAction.blockInput
-            },
-        ) {
-            equipPet(ctx.expand(name).trim(), heldItem = ctx.expand(item).trim().takeIf { it.isNotEmpty() })
-        }
+    override fun createTask(ctx: TriggerContext) = containerTask(
+        name = "Pet: ${ctx.expand(name).trim()}",
+        reportErrors = false,
+        settings = object : IContainerSettings by CONTAINER_MENU {
+            override val blockInput = this@PetAction.blockInput
+        },
+    ) {
+        equipPet(ctx.expand(name).trim(), heldItem = ctx.expand(item).trim().takeIf { it.isNotEmpty() })
+    }
 
     override fun displayString() = "Equip pet: $name"
 

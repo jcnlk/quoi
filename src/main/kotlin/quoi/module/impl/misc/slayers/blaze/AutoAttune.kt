@@ -2,6 +2,7 @@
 
 package quoi.module.impl.misc.slayers.blaze
 
+import net.minecraft.network.protocol.game.ServerboundSwingPacket
 import net.minecraft.world.InteractionHand
 import quoi.api.events.*
 import quoi.api.events.core.Subscription
@@ -13,8 +14,6 @@ import quoi.module.settings.group.ToggleableGroup
 import quoi.utils.skyblock.item.ItemUtils.getCleanLore
 import quoi.utils.skyblock.player.PlayerUtils.rightClick
 import quoi.utils.skyblock.player.SwapManager
-
-import net.minecraft.network.protocol.game.ServerboundSwingPacket
 
 object AutoAttune : ToggleableGroup(BlazeSlayer, "Auto attune") {
     private var swapTask: Subscription<TickEvent.Start>? = null
@@ -58,7 +57,9 @@ object AutoAttune : ToggleableGroup(BlazeSlayer, "Auto attune") {
         Slayers.on<WorldEvent.Change> { onDisable() }
 
         on<ChatEvent.Packet> {
-            if (unformatted.startsWith("Strike using the") || unformatted.startsWith("Your hit was reduced by Hellion Shield!")) cancel()
+            if (unformatted.startsWith("Strike using the") ||
+                unformatted.startsWith("Your hit was reduced by Hellion Shield!")
+            ) cancel()
         }
     }
 

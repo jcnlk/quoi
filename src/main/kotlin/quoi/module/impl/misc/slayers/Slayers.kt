@@ -55,7 +55,8 @@ object Slayers : Module(
     private var finishedBossId: Int? = null
 
     @Suppress("unused")
-    private val debug by textHud("Debug") { // TODO: make proper debugging
+    private val debug by textHud("Debug") {
+        // TODO: make proper debugging
         column {
             debugStrings.forEach { (name, str) ->
                 textPair(
@@ -246,9 +247,11 @@ object Slayers : Module(
     private val debugStrings = buildList {
         add("Boss" to { currentBoss?.displayName?.string })
         add("Tier" to { questTier })
-        addAll(slayers.map {
-            (it::class.simpleName ?: "Slayer") to { it.debugString }
-        })
+        addAll(
+            slayers.map {
+                (it::class.simpleName ?: "Slayer") to { it.debugString }
+            }
+        )
     }
 
     private val tierRegex = Regex(".* (I{1,3}|IV|V) \\d+.*❤$")

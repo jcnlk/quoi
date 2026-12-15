@@ -19,13 +19,7 @@ import quoi.utils.skyblock.player.PlayerUtils.getEyeHeight
 import quoi.utils.skyblock.player.SwapManager
 import quoi.utils.skyblock.player.SwapResult
 
-abstract class ClearNode(
-    val pos: Vec3,
-    val yaw: Float,
-    val pitch: Float,
-    val colour: Colour,
-    val points: List<Vec3>,
-) {
+abstract class ClearNode(val pos: Vec3, val yaw: Float, val pitch: Float, val colour: Colour, val points: List<Vec3>,) {
     open val priority: Int = 0
 
     abstract fun execute(playerPos: MutableVec3): Boolean
@@ -79,7 +73,8 @@ abstract class ClearNode(
                         &eYaw&7:&r $yaw
                         &ePitch&7:&r $pitch
                         &eResult&7:&r $res
-                    """.trimIndent(), prefix = "[&cAutoClear&r]"
+                    """.trimIndent(),
+                    prefix = "[&cAutoClear&r]"
                 )
             }
             return ClearExecutor.fail("The next Etherwarp landing spot is blocked or out of range.")
@@ -92,5 +87,4 @@ abstract class ClearNode(
         playerPos.z = res.pos.z + 0.5
         return true
     }
-
 }

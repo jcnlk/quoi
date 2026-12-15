@@ -317,7 +317,6 @@ object ArrowAlign : Module(
     }
 
     private fun handleAuto(currentFrames: Array<CachedFrame?>, solution: List<Int?>) {
-
         val skippedFrame = if (!Floor7.inPhase(Phase.P3)) {
             (0 until 25).filter { i ->
                 val frame = currentFrames[i] ?: return@filter false
@@ -351,7 +350,9 @@ object ArrowAlign : Module(
     }
 
     private fun handleTriggerbot(currentFrames: Array<CachedFrame?>, solution: List<Int?>) {
-        if ((sneakToDisableTriggerbot && player.isShiftKeyDown) || System.currentTimeMillis() - lastTriggerbotClick < triggerbotDelay) return
+        if ((sneakToDisableTriggerbot && player.isShiftKeyDown) ||
+            System.currentTimeMillis() - lastTriggerbotClick < triggerbotDelay
+        ) return
 
         val targetFrame = (mc.hitResult as? EntityHitResult)?.entity as? ItemFrame ?: return
         val frameIndex = getFrameIndex(targetFrame.blockPosition())
@@ -410,7 +411,9 @@ object ArrowAlign : Module(
     }
 
     private fun getFrameIndex(pos: BlockPos): Int {
-        if (pos.x != deviceCorner.x || pos.y !in deviceCorner.y..deviceCorner.y + 4 || pos.z !in deviceCorner.z..deviceCorner.z + 4) {
+        if (pos.x != deviceCorner.x || pos.y !in deviceCorner.y..deviceCorner.y + 4 ||
+            pos.z !in deviceCorner.z..deviceCorner.z + 4
+        ) {
             return -1
         }
 

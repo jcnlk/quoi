@@ -32,7 +32,10 @@ object RenderOptimiser : Module(
 
     @JvmStatic
     val containerBackgroundOpacity by slider(
-        "Container dim", 100, 0, 100,
+        "Container dim",
+        100,
+        0,
+        100,
         desc = "Controls the dark overlay behind inventory and container menus. 0% removes it.",
         unit = "%"
     )
@@ -76,7 +79,10 @@ object RenderOptimiser : Module(
             when (packet) {
                 is ClientboundAddEntityPacket -> {
                     val entityPath = getKey(packet.type).path
-                    if (hideFallingBlocks && entityPath == "falling_block" || hideLightning && entityPath == "lightning_bolt") cancel()
+                    if (
+                        (hideFallingBlocks && entityPath == "falling_block") ||
+                        (hideLightning && entityPath == "lightning_bolt")
+                    ) cancel()
                 }
 
                 is ClientboundUpdateMobEffectPacket -> {

@@ -33,7 +33,6 @@ object MapRenderer {
     var layoutRevision = 0
         private set
 
-
     fun refresh() {
         layoutRevision++
     }
@@ -118,7 +117,9 @@ object MapRenderer {
                             }
                         }
                     }
-                    if (!resized && !overlayChanged && view.tiles == room.tiles && view.label == label && view.state == room.data.state) continue
+                    if (!resized && !overlayChanged && view.tiles == room.tiles && view.label == label &&
+                        view.state == room.data.state
+                    ) continue
                     view.element.removeAll()
                     ElementScope(view.element).apply {
                         renderTiles(new, room)

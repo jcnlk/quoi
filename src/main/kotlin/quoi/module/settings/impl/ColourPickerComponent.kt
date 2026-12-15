@@ -20,12 +20,9 @@ import quoi.utils.ui.elements.colourPicker
 import quoi.utils.ui.popupX
 import quoi.utils.ui.popupY
 
-class ColourPickerComponent(
-    name: String,
-    colour: Colour,
-    private var allowAlpha: Boolean = false,
-    desc: String = ""
-) : UIComponent<Colour.HSB>(name, desc), Saving {
+class ColourPickerComponent(name: String, colour: Colour, private var allowAlpha: Boolean = false, desc: String = "") :
+    UIComponent<Colour.HSB>(name, desc),
+    Saving {
 
     override val default: Colour.HSB = colour.toHSB()
 

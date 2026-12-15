@@ -1,6 +1,5 @@
 package quoi.module.impl.floor7
 
-import kotlin.random.Random
 import net.minecraft.core.BlockPos
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket
 import net.minecraft.world.InteractionHand
@@ -26,6 +25,7 @@ import quoi.utils.ChatUtils.modMessage
 import quoi.utils.EntityUtils
 import quoi.utils.StringUtils
 import quoi.utils.WorldUtils.state
+import quoi.utils.center
 import quoi.utils.getDirection
 import quoi.utils.render.drawFilledBox
 import quoi.utils.skyblock.player.PlayerUtils.swingHand
@@ -33,7 +33,7 @@ import quoi.utils.skyblock.player.RotationAnimation
 import quoi.utils.skyblock.player.RotationUtils.rotate
 import quoi.utils.skyblock.player.RotationUtils.rotationTask
 import quoi.utils.skyblock.player.interact.AuraManager
-import quoi.utils.center
+import kotlin.random.Random
 
 @Suppress("UNNECESSARY_SAFE_CALL")
 object SimonSays : Module(
@@ -184,7 +184,8 @@ object SimonSays : Module(
             }
 
             if (pos.x == 110) {
-                if (updated.block == Blocks.STONE_BUTTON && updated.hasProperty(BlockStateProperties.POWERED) && updated.getValue(
+                if (updated.block == Blocks.STONE_BUTTON && updated.hasProperty(BlockStateProperties.POWERED) &&
+                    updated.getValue(
                         BlockStateProperties.POWERED
                     )
                 ) {
@@ -199,7 +200,10 @@ object SimonSays : Module(
         on<TickEvent.Start> {
             if (startActive) {
                 if (Dungeon.isDead || player.distanceToSqr(startButton.center) > 25 ||
-                    (auto && rotationMode.selected != RotationAnimation.Mode.None && startUsesCrosshair && (mc.hitResult as? BlockHitResult)?.blockPos != startButton)
+                    (
+                        auto && rotationMode.selected != RotationAnimation.Mode.None && startUsesCrosshair &&
+                            (mc.hitResult as? BlockHitResult)?.blockPos != startButton
+                        )
                 ) {
                     fullReset()
                     return@on
@@ -250,7 +254,9 @@ object SimonSays : Module(
                 if (target != null) aimAtButton(target)
             } else aim = null
 
-            if (!canClick || next == null || next.state.block != Blocks.STONE_BUTTON || now - lastClickTime < delay) return@on
+            if (!canClick || next == null || next.state.block != Blocks.STONE_BUTTON ||
+                now - lastClickTime < delay
+            ) return@on
             if (rotationMode.selected != RotationAnimation.Mode.None) {
                 if (aim?.pos != next || aim?.ready != true) return@on
                 val hit = player.pick(5.0, 1.0f, false) as? BlockHitResult
@@ -298,8 +304,12 @@ object SimonSays : Module(
                 }
 
                 val box = AABB(
-                    pos.x + 0.875, pos.y + 0.375, pos.z + 0.3125,
-                    pos.x + 1.0, pos.y + 0.625, pos.z + 0.6875
+                    pos.x + 0.875,
+                    pos.y + 0.375,
+                    pos.z + 0.3125,
+                    pos.x + 1.0,
+                    pos.y + 0.625,
+                    pos.z + 0.6875
                 )
                 ctx.drawFilledBox(box, col)
             }
@@ -329,7 +339,9 @@ object SimonSays : Module(
 
     private fun start(usingCrosshair: Boolean = false) {
         if (Dungeon.isDead || player.distanceToSqr(startButton.center) > 25 || startActive || doingSS) return
-        if (auto && rotationMode.selected != RotationAnimation.Mode.None && usingCrosshair && (mc.hitResult as? BlockHitResult)?.blockPos != startButton) return
+        if (auto && rotationMode.selected != RotationAnimation.Mode.None && usingCrosshair &&
+            (mc.hitResult as? BlockHitResult)?.blockPos != startButton
+        ) return
 
         reset()
         startActive = true
@@ -353,14 +365,18 @@ object SimonSays : Module(
 
     private fun aimAtButton(pos: BlockPos) {
         aim?.let {
-            if (it.pos == pos && it.mode == rotationMode.selected && System.currentTimeMillis() - it.startedAt < 2000) return
+            if (it.pos == pos && it.mode == rotationMode.selected &&
+                System.currentTimeMillis() - it.startedAt < 2000
+            ) return
         }
         val target = Aim(
-            pos, Vec3(
+            pos,
+            Vec3(
                 pos.x + 0.9375,
                 pos.y + 0.5 + Random.nextDouble(-0.045, 0.045),
                 pos.z + 0.5 + Random.nextDouble(-0.075, 0.075),
-            ), rotationMode.selected
+            ),
+            rotationMode.selected
         )
         aim = target
         val currentHit = player.pick(5.0, 1.0f, false) as? BlockHitResult

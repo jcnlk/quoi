@@ -153,15 +153,17 @@ object SecretAura : ToggleableGroup(
                 when (room.name) {
                     "Three Weirdos" -> return@on
                     "Ice Path" if (!room.getRealCoords(BlockPos(15, 68, 25)).state.isAir) -> return@on
-                    "Water Board" if ((15..19).any {
-                        !room.getRealCoords(
-                            BlockPos(
-                                15,
-                                57,
-                                it
-                            )
-                        ).state.isAir
-                    }) -> return@on
+                    "Water Board" if (
+                        (15..19).any {
+                            !room.getRealCoords(
+                                BlockPos(
+                                    15,
+                                    57,
+                                    it
+                                )
+                            ).state.isAir
+                        }
+                        ) -> return@on
 
                     "Teleport Maze" -> {
                         val min = room.getRealCoords(Vec3(12, 68, 14))
@@ -169,13 +171,15 @@ object SecretAura : ToggleableGroup(
                         if (!AABB(min, max).intersects(player.blockPosition().aabb)) return@on
                     }
 
-                    "Ice Fill" if (room.getRealCoords(
-                        BlockPos(
-                            15,
-                            71,
-                            26
-                        )
-                    ).state.block != Blocks.PACKED_ICE) -> return@on
+                    "Ice Fill" if (
+                        room.getRealCoords(
+                            BlockPos(
+                                15,
+                                71,
+                                26
+                            )
+                        ).state.block != Blocks.PACKED_ICE
+                        ) -> return@on
                 }
             }
 

@@ -1,6 +1,5 @@
 package quoi.utils
 
-import kotlin.math.sqrt
 import net.minecraft.core.BlockPos
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EquipmentSlot
@@ -13,6 +12,7 @@ import quoi.QuoiMod.mc
 import quoi.annotations.Init
 import quoi.api.colour.Colour
 import quoi.api.colour.lerpColour
+import kotlin.math.sqrt
 
 @Init
 object EntityUtils {
@@ -71,12 +71,10 @@ object EntityUtils {
     }
 
     @JvmName("getAllEntities")
-    fun getEntities() =
-        mc.level?.entitiesForRendering()?.asSequence().orEmpty()
+    fun getEntities() = mc.level?.entitiesForRendering()?.asSequence().orEmpty()
 
     @JvmName("getAllEntitiesByClass")
-    inline fun <reified E : Entity> getEntities() =
-        getEntities().filterIsInstance<E>()
+    inline fun <reified E : Entity> getEntities() = getEntities().filterIsInstance<E>()
 
     @JvmName("getPlayerEntities_")
     private fun getPlayerEntities(noSelf: Boolean = false): List<Player> {
@@ -101,8 +99,7 @@ object EntityUtils {
         vec: Vec3,
         radius: Double,
         noinline predicate: (E) -> Boolean = { true }
-    ) =
-        getEntities<E>(vec.aabb(radius), predicate)
+    ) = getEntities<E>(vec.aabb(radius), predicate)
 
     inline fun <reified E : Entity> getEntities(aabb: AABB, noinline predicate: (E) -> Boolean = { true }) =
         mc.level?.getEntitiesOfClass<E>(E::class.java, aabb, predicate).orEmpty()

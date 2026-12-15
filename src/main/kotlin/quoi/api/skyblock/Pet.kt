@@ -15,9 +15,8 @@ data class Pet(
     val normalizedName: String
         get() = normalizeName(name)
 
-    fun matches(name: String, rarity: PetRarity = PetRarity.UNKNOWN): Boolean =
-        normalizedName == normalizeName(name) &&
-            (rarity == PetRarity.UNKNOWN || this.rarity == rarity)
+    fun matches(name: String, rarity: PetRarity = PetRarity.UNKNOWN): Boolean = normalizedName == normalizeName(name) &&
+        (rarity == PetRarity.UNKNOWN || this.rarity == rarity)
 
     companion object {
         private val levelPattern = Regex("""^\[Lvl\s+\d+]\s*""")

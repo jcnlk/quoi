@@ -11,7 +11,8 @@ import quoi.module.impl.misc.riftsolvers.impl.Tubulator
 @Suppress("unused_expression")
 object MirrorverseSolvers : Module(
     "Mirrorverse Solvers",
-    desc = "Automatically completes Mirrorverse puzzles: Lava Maze, Lava Parkour, Craft Room, Red Green, Tiny Dancer, and Tubulator.",
+    desc = "Automatically completes Mirrorverse puzzles: Lava Maze, Lava Parkour, " +
+        "Craft Room, Red Green, Tiny Dancer, and Tubulator.",
     subarea = "Mirrorverse"
 ) {
     override fun onDisable() {

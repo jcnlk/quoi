@@ -9,7 +9,7 @@ import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.enums.DungeonClass
 import quoi.utils.Shortcuts
 
-/**
+/*
  * TODO:
  *  make stuff regexless
  */
@@ -29,12 +29,16 @@ object PartyUtils : EventListener, Shortcuts {
     private val kickedDisconnected =
         Regex("^((?:\\[[^]]*?])? ?)?(\\w{1,16}) was removed from your party because they disconnected\\.$")
     private val transferLeave =
-        Regex("^The party was transferred to ((?:\\[[^]]*?])? ?)?(\\w{1,16}) because ((?:\\[[^]]*?])? ?)?(\\w{1,16}) left$")
+        Regex(
+            "^The party was transferred to ((?:\\[[^]]*?])? ?)?(\\w{1,16}) because ((?:\\[[^]]*?])? ?)?(\\w{1,16}) left$"
+        )
     private val transferBy =
         Regex("^The party was transferred to ((?:\\[[^]]*?])? ?)?(\\w{1,16}) by ((?:\\[[^]]*?])? ?)?(\\w{1,16})$")
     private val partyChat = Regex("^Party > ((?:\\[[^]]*?])? ?)?(\\w{1,16}): (.+)$")
     private val leaderDisconnected =
-        Regex("^The party leader, ((?:\\[[^]]*?])? ?)?(\\w{1,16}) has disconnected, they have 5 minutes to rejoin before the party is disbanded\\.$")
+        Regex(
+            "^The party leader, ((?:\\[[^]]*?])? ?)?(\\w{1,16}) has disconnected, they have 5 minutes to rejoin before the party is disbanded\\.$"
+        )
     private val leaderRejoined = Regex("^The party leader ((?:\\[[^]]*?])? ?)?(\\w{1,16}) has rejoined\\.$")
     private val memberFormat = Regex("^((?:\\[[^]]*?])? ?)?(\\w{1,16})$")
     private val partyWith = Regex("^You'll be partying with: (.+)$")
