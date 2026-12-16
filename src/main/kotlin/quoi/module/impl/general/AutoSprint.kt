@@ -1,5 +1,6 @@
 package quoi.module.impl.general
 
+import quoi.api.events.KeyEvent
 import quoi.api.events.TickEvent
 import quoi.api.events.core.on
 import quoi.api.input.Keyboard
@@ -10,16 +11,33 @@ object AutoSprint : Module(
     desc = "Automatically sprints.",
     area = null
 ) {
-    private var wasUnderWater = false
+    private val preventSwimming by switch(
+        "Prevent swimming",
+        desc = "Blocks sprinting in water so you never start swimming, even when the sprint key is pressed manually."
+    )
+
+    private var wasInWater = false
+
+    private val inWater get() = player.isInWater || player.isUnderWater
 
     init {
+        on<KeyEvent.Input> {
+            if (!preventSwimming || !inWater) return@on
+            input.sprint = false
+            if (player.isSprinting) player.isSprinting = false
+        }
+
         on<TickEvent.End> {
-            if (player.isInWater || player.isUnderWater) {
-                if (!wasUnderWater) mc.options.keySprint.isDown = false
-                wasUnderWater = true
+            if (inWater) {
+                if (preventSwimming) {
+                    if (player.isSprinting) player.isSprinting = false
+                } else if (!wasInWater) {
+                    mc.options.keySprint.isDown = false
+                }
+                wasInWater = true
             } else {
                 mc.options.keySprint.isDown = true
-                wasUnderWater = false
+                wasInWater = false
             }
         }
     }
