@@ -17,6 +17,10 @@ data class TriggerRule(
     var name: String = "New trigger",
     var enabled: Boolean = true,
     var trigger: Trigger = ChatTrigger(),
+    /**
+     * Minimum time between two runs, in seconds. `0` disables the cooldown.
+     */
+    var cooldownSeconds: Double = 0.0,
     val conditions: MutableList<TriggerCondition> = mutableListOf(),
     val actions: MutableList<TriggerAction> = mutableListOf()
 ) {
@@ -29,6 +33,8 @@ data class TriggerRule(
      */
     fun validationError(): String? {
         trigger.validationError()?.let { return it }
+        if (!cooldownSeconds.isFinite() || cooldownSeconds !in 0.0..MAX_COOLDOWN_SECONDS)
+            return "Cooldown must be between 0 and ${MAX_COOLDOWN_SECONDS.toInt()} seconds."
         conditions.forEach { it.validationError()?.let { error -> return error } }
         if (actions.isEmpty()) return "Add at least one action."
         var delayed = false
@@ -39,5 +45,9 @@ data class TriggerRule(
             if (it is ContainerTaskAction || (it is DelayAction && it.ticks > 0)) delayed = true
         }
         return null
+    }
+
+    companion object {
+        const val MAX_COOLDOWN_SECONDS = 3600.0
     }
 }

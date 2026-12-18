@@ -169,6 +169,35 @@ class TriggerEngineTest {
         assertFalse(engine.busy)
     }
 
+    @Test
+    fun `run cooldown skips matches until it expires and survives resets`() {
+        val action = NotificationAction(text = "Ran")
+        val limited = TriggerRule(
+            trigger = ChatTrigger(TextMatcher("Go")),
+            cooldownSeconds = 1.5,
+            actions = mutableListOf(action),
+        )
+        val unlimited = TriggerRule(trigger = ChatTrigger(TextMatcher("Go")), actions = mutableListOf(action))
+        val runs = mutableListOf<TriggerRule>()
+        var now = 0L
+        val engine = TriggerEngine(
+            triggers = { listOf(limited, unlimited) },
+            execute = { _, _ -> },
+            onRun = { runs.add(it) },
+            currentTimeMillis = { now },
+        )
+
+        engine.handle(TriggerContext.Chat("Go"))
+        now = 1499L
+        engine.reset()
+        engine.tick()
+        engine.handle(TriggerContext.Chat("Go"))
+        now = 1500L
+        engine.handle(TriggerContext.Chat("Go"))
+
+        assertEquals(listOf(limited, unlimited, unlimited, limited, unlimited), runs)
+    }
+
     private class FakeHandle : ActionHandle {
         override var done = false
         var cancelled = false

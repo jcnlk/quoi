@@ -8,6 +8,7 @@ import quoi.api.customtriggers.optionalSliderField
 import quoi.api.customtriggers.settingRow
 import quoi.api.customtriggers.textField
 import quoi.config.TypeName
+import kotlin.math.abs
 
 @TypeName("sound_played")
 class SoundTrigger(var soundName: String = "", var volume: Float? = null, var pitch: Float? = null) : Trigger {
@@ -24,11 +25,13 @@ class SoundTrigger(var soundName: String = "", var volume: Float? = null, var pi
         if (ctx !is TriggerContext.Sound) return false
 
         if (ctx.name != net.minecraft.resources.Identifier.tryParse(soundName)?.toString()) return false
-        if (volume != null && ctx.volume != volume) return false
-        if (pitch != null && ctx.pitch != pitch) return false
+        if (!volume.matches(ctx.volume) || !pitch.matches(ctx.pitch)) return false
 
         return true
     }
+
+    // packets send values like 1.4983 for a typed 1.5
+    private fun Float?.matches(actual: Float) = this == null || abs(actual - this) < TOLERANCE
 
     override fun displayString() = buildString {
         append("Sound \"$soundName\"")
@@ -51,5 +54,9 @@ class SoundTrigger(var soundName: String = "", var volume: Float? = null, var pi
             { optionalSliderField("Volume", ::volume, 10f) },
             { optionalSliderField("Pitch", ::pitch, 2f) }
         )
+    }
+
+    private companion object {
+        const val TOLERANCE = 0.005f
     }
 }

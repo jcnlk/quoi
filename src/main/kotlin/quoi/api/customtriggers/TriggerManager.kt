@@ -204,7 +204,7 @@ object TriggerManager : EventListener {
         }
         on<SkyblockPlayerEvent.HealthChange> {
             if (canRun && health < previous) {
-                engine.handle(TriggerContext.Health(previous - health, health, SkyblockPlayer.maxHealth))
+                engine.handle(TriggerContext.Health(previous - health, health, SkyblockPlayer.effectiveMaxHealth))
             }
         }
         on<SkyblockPlayerEvent.Invincibility.Proc> {

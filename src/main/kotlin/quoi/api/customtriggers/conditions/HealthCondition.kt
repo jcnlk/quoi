@@ -11,8 +11,9 @@ class HealthCondition(var comparison: Comparison = Comparison.BELOW, var percent
 
     override fun validationError() = if (percent !in 0..100) "Health percentage must be between 0 and 100." else null
     override fun matches(ctx: TriggerContext): Boolean {
-        if (SkyblockPlayer.maxHealth <= 0) return false
-        val current = SkyblockPlayer.health * 100.0 / SkyblockPlayer.maxHealth
+        val max = SkyblockPlayer.effectiveMaxHealth
+        if (max <= 0) return false
+        val current = SkyblockPlayer.health * 100.0 / max
         return if (comparison == Comparison.BELOW) current <= percent else current >= percent
     }
 

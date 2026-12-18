@@ -64,7 +64,7 @@ object PlayerDisplay : Module(
         name = "Health",
         defaultColour = Colour.MINECRAFT_RED,
         text = {
-            "${(SkyblockPlayer.health + SkyblockPlayer.absorption).commas()}/${SkyblockPlayer.maxHealth.commas()}"
+            "${(SkyblockPlayer.health + SkyblockPlayer.absorption).commas()}/${SkyblockPlayer.effectiveMaxHealth.commas()}"
         },
         previewText = { "1,200/10,900" }
     ).childOf(::healthDropdown)
@@ -74,7 +74,7 @@ object PlayerDisplay : Module(
         name = "Bar",
         defaultColour = Colour.MINECRAFT_RED,
         current = { SkyblockPlayer.health },
-        max = { SkyblockPlayer.maxHealth }
+        max = { SkyblockPlayer.effectiveMaxHealth }
     ).json("Health bar").childOf(::healthDropdown)
 
     @Suppress("unused")

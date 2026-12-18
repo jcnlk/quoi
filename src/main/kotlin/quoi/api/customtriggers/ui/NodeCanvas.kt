@@ -635,7 +635,13 @@ class NodeCanvas(constraints: Constraints, private val host: Host) : Element(con
         val bodyW = w - 24f * z
         val lineH = bodySize * 1.4f
         var lineY = ny + headerH + 9f * z
-        val summary = if (component is TriggerCondition) component.summary() else component.displayString()
+        val summary = when {
+            component is TriggerCondition -> component.summary()
+            kind == TriggerGraph.Kind.EVENT && graph.rule.cooldownSeconds > 0 ->
+                "${component.displayString()} · ${graph.rule.cooldownSeconds.toBigDecimal().stripTrailingZeros().toPlainString()}s cooldown"
+
+            else -> component.displayString()
+        }
         wrap(summary, bodyW, bodySize, if (error != null) 1 else 2).forEach { line ->
             UIRenderer.text(line, bodyX, lineY, bodySize, theme.onSurfaceVariant.rgb, font)
             lineY += lineH

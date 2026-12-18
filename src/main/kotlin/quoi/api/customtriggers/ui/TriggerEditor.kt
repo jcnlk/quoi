@@ -28,6 +28,7 @@ import quoi.api.customtriggers.TriggerManager
 import quoi.api.customtriggers.TriggerManager.triggers
 import quoi.api.customtriggers.TriggerRule
 import quoi.api.customtriggers.conditions.TriggerCondition
+import quoi.api.customtriggers.numberField
 import quoi.api.input.Keybinds
 import quoi.config.Config
 import quoi.config.ConfigSystem
@@ -1157,6 +1158,22 @@ class TriggerEditor : NodeCanvas.Host {
                     background = theme.errorContainer.withAlpha(0.35f),
                     border = theme.error.withAlpha(0.5f)
                 )
+
+                if (kind == TriggerGraph.Kind.EVENT) {
+                    sectionTitle("Cooldown")
+                    numberField(
+                        "Seconds",
+                        { rule.cooldownSeconds },
+                        0.0,
+                        TriggerRule.MAX_COOLDOWN_SECONDS
+                    ) { rule.cooldownSeconds = it }
+                    paragraph(
+                        { "Minimum time between two runs of this trigger. 0 runs it on every match." },
+                        12.5f,
+                        { theme.onSurfaceVariant },
+                        size(Copying)
+                    )
+                }
             }
         }
         onScroll { (amount) ->

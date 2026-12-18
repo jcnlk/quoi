@@ -13,9 +13,9 @@ import quoi.api.abobaui.elements.impl.TextInput.Companion.maxWidth
 import quoi.api.abobaui.elements.impl.TextInput.Companion.onTextChanged
 import quoi.api.customtriggers.ui.escapeLeavesField
 import quoi.api.customtriggers.ui.triggerDropdown
-import quoi.utils.StringUtils.toFixed
 import quoi.utils.ThemeManager.theme
 import quoi.utils.ui.cursor
+import quoi.utils.ui.elements.numberInput
 import quoi.utils.ui.elements.slider
 import quoi.utils.ui.elements.switch
 import quoi.utils.ui.elements.themedInput
@@ -169,9 +169,26 @@ fun ElementScope<*>.intField(label: String, value: () -> Int, min: Int, max: Int
         }
     }
 
+/**
+ * Slider caption with a typeable value box.
+ */
+private fun <T : Number> ElementScope<*>.sliderLabel(label: String, value: KMutableProperty0<T>, min: T, max: T) =
+    group(size(Copying, 24.px)) {
+        text(string = label, size = 14.px, colour = theme.onSurfaceVariant, pos = at(0.px, Centre))
+        themedInput(pos = at(0.px.alignOpposite, Centre), size = size(64.px, 24.px)) {
+            numberInput(
+                value,
+                min = min,
+                max = max,
+                size = 13.px,
+                pos = at(x = 7.px, y = Centre),
+                maxWidth = Copying - 14.px
+            ).apply { escapeLeavesField() }
+        }
+    }
+
 fun ElementScope<*>.sliderField(label: String, value: KMutableProperty0<Float>, min: Float, max: Float) =
     column(size(w = 200.px.coerceAtMost(Copying)), gap = 4.px) {
-        textSupplied(supplier = { "$label: ${value.get().toFixed(2)}" }, size = 14.px, colour = theme.onSurfaceVariant)
         // The shared slider writes Double values. Bridge explicitly to the stored Float setting.
         val bridge = object {
             var number: Double
@@ -180,6 +197,7 @@ fun ElementScope<*>.sliderField(label: String, value: KMutableProperty0<Float>, 
                     value.set(new.toFloat())
                 }
         }
+        sliderLabel(label, value, min, max)
         group(size(Copying, 28.px)) {
             slider(
                 bridge::number,
@@ -194,7 +212,6 @@ fun ElementScope<*>.sliderField(label: String, value: KMutableProperty0<Float>, 
 
 fun ElementScope<*>.intSliderField(label: String, value: KMutableProperty0<Int>, min: Int, max: Int) =
     column(size(w = 200.px.coerceAtMost(Copying)), gap = 4.px) {
-        textSupplied(supplier = { "$label: ${value.get()}" }, size = 14.px, colour = theme.onSurfaceVariant)
         val bridge = object {
             var number: Double
                 get() = value.get().toDouble()
@@ -202,6 +219,7 @@ fun ElementScope<*>.intSliderField(label: String, value: KMutableProperty0<Int>,
                     value.set(new.toInt().coerceIn(min, max))
                 }
         }
+        sliderLabel(label, value, min, max)
         group(size(Copying, 28.px)) {
             slider(
                 bridge::number,

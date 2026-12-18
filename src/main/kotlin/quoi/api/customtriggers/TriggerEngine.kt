@@ -36,6 +36,11 @@ class TriggerEngine(
     /** Lasting actions not awaited by their sequence. */
     private val detached = mutableListOf<ActionHandle>()
     private val blockedUntil = mutableMapOf<String, DualTime>()
+
+    /**
+     * Real-time end of each rule's run cooldown, kept across [reset].
+     */
+    private val runCooldownUntil = mutableMapOf<String, Long>()
     private var clientTick = 0L
     private var dispatching = false
     private var generation = 0L
@@ -71,10 +76,12 @@ class TriggerEngine(
         triggers().forEach { trigger ->
             if (!isActive() || generation != started) return@forEach
             if (!trigger.enabled || blockedUntil[trigger.id]?.let(::isCooldownActive) == true) return@forEach
+            if ((runCooldownUntil[trigger.id] ?: 0L) > currentTimeMillis()) return@forEach
             safely(trigger) {
                 if (trigger.validationError() != null) return@safely
                 val local = trigger.trigger.createContext(context) ?: return@safely
                 if (!trigger.conditions.all { matches(it, local) == it.expected }) return@safely
+                startRunCooldown(trigger)
                 onRun(trigger)
                 resume(trigger, trigger.actions.toList(), 0, local, started)
                 when (context) {
@@ -156,6 +163,8 @@ class TriggerEngine(
         if (!server) {
             clientTick++
             blockedUntil.values.removeAll { !isCooldownActive(it) }
+            val now = currentTimeMillis()
+            runCooldownUntil.values.removeAll { it <= now }
             detached.removeAll { it.done }
         }
         val started = generation
@@ -234,6 +243,12 @@ class TriggerEngine(
     private fun startFailureCooldown(trigger: TriggerRule) {
         val ticks = failureCooldownTicks()
         if (ticks > 0) blockedUntil[trigger.id] = DualTime(clientTick, currentTimeMillis()).plusTicks(ticks.toLong())
+    }
+
+    private fun startRunCooldown(trigger: TriggerRule) {
+        val millis = (trigger.cooldownSeconds * 1000).toLong()
+        if (millis > 0) runCooldownUntil[trigger.id] = currentTimeMillis() + millis
+        else runCooldownUntil.remove(trigger.id)
     }
 
     private fun isCooldownActive(deadline: DualTime): Boolean =

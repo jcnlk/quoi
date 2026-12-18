@@ -25,10 +25,29 @@ import kotlin.math.roundToInt
 
 @Init
 object SkyblockPlayer : EventListener, Shortcuts {
+    /**
+     * SkyBlock health, or vanilla health while the action bar shows none.
+     */
     inline val health: Int
-        get() = player.let { (maxHealth * it.health / it.maxHealth).toInt() }
+        get() = player.let { scaleHealth(it.health, it.maxHealth) }
+
+    /**
+     * Max health from the action bar, or `0` until it shows one in this world.
+     */
     var maxHealth: Int = 0
         private set
+
+    /**
+     * [maxHealth], or vanilla max health while the action bar shows none.
+     */
+    val effectiveMaxHealth: Int
+        get() = if (maxHealth > 0) maxHealth else player.maxHealth.roundToInt()
+
+    fun scaleHealth(health: Float, vanillaMax: Float): Int = when {
+        vanillaMax <= 0f -> 0
+        maxHealth > 0 -> (maxHealth * health / vanillaMax).toInt()
+        else -> health.roundToInt()
+    }
     var absorption: Int = 0
         private set
 
@@ -143,9 +162,8 @@ object SkyblockPlayer : EventListener, Shortcuts {
 
         on<PacketEvent.Received, ClientboundSetHealthPacket>(Priority.LOWEST) {
             val player = mc.player ?: return@on
-            if (maxHealth <= 0) return@on
-            val previous = (maxHealth * player.health / player.maxHealth).toInt()
-            val current = (maxHealth * packet.health / player.maxHealth).toInt()
+            val previous = scaleHealth(player.health, player.maxHealth)
+            val current = scaleHealth(packet.health, player.maxHealth)
             if (previous != current) SkyblockPlayerEvent.HealthChange(previous, current).post()
         }
 
@@ -159,6 +177,9 @@ object SkyblockPlayer : EventListener, Shortcuts {
         }
 
         on<WorldEvent.Change> {
+            // the rift doesn't always show health, so old values would stick around
+            maxHealth = 0
+            absorption = 0
             InvincibilityType.entries.forEach { it.reset() }
             commandsTick = 80
         }
