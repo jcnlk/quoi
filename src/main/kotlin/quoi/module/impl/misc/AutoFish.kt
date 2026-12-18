@@ -1,7 +1,6 @@
 package quoi.module.impl.misc
 
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket
 import net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket
@@ -23,11 +22,11 @@ import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.utils.EntityUtils.getEntities
 import quoi.utils.EntityUtils.getEntity
 import quoi.utils.StringUtils.noControlCodes
+import quoi.utils.millis
 import quoi.utils.skyblock.item.ItemUtils.skyblockId
 import quoi.utils.skyblock.player.PlayerUtils.rightClick
+import quoi.utils.wait
 import kotlin.math.abs
-import kotlin.random.Random
-import kotlin.time.Duration.Companion.milliseconds
 
 object AutoFish : Module(
     "Auto Fish",
@@ -90,8 +89,7 @@ object AutoFish : Module(
     override fun onDisable() = reset()
 
     private suspend fun reelAndRecast(hookId: Int, slot: Int) {
-        val reelMs = randomDelay(reelDelay)
-        if (reelMs > 0L) delay(reelMs.milliseconds)
+        wait(reelDelay.millis())
         if (!canAct(slot) || activeHook?.id != hookId) return
 
         player.rightClick()
@@ -101,7 +99,7 @@ object AutoFish : Module(
         }
         if (!autoRecast || !canAct(slot) || activeHook != null) return
 
-        delay(randomDelay(recastDelay).milliseconds)
+        wait(recastDelay.millis())
         if (!canAct(slot) || activeHook != null) return
 
         player.rightClick()
@@ -133,12 +131,6 @@ object AutoFish : Module(
         val dx = a.x - b.x
         val dz = a.z - b.z
         return dx * dx + dz * dz
-    }
-
-    private fun randomDelay(range: Pair<Int, Int>): Long {
-        val low = minOf(range.first, range.second).coerceAtLeast(0).toLong()
-        val high = maxOf(range.first, range.second).coerceAtLeast(0).toLong()
-        return if (low >= high) low else (Random.nextLong(low, high + 1) + Random.nextLong(low, high + 1)) / 2L
     }
 
     private fun cancelReel() {

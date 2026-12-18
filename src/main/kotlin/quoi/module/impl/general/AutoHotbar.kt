@@ -32,8 +32,9 @@ import quoi.utils.skyblock.player.HotbarSwapperUtils.findPreset
 import quoi.utils.skyblock.player.HotbarSwapperUtils.isSwapping
 import quoi.utils.skyblock.player.HotbarSwapperUtils.swapWithHotbar
 import quoi.utils.skyblock.player.MovementUtils.stop
+import quoi.utils.ticks
 import quoi.utils.ui.hud.impl.TextHud
-import kotlin.random.Random
+import quoi.utils.wait
 
 /*
  * TODO:
@@ -247,8 +248,7 @@ object AutoHotbar : Module(
     }
 
     private suspend fun waitRandomDelay(baseDelay: Int, randomness: Int) {
-        val randomTicks = if (randomness <= 0) 0 else Random.nextInt(randomness + 1)
-        wait(baseDelay + randomTicks)
+        wait((baseDelay..baseDelay + randomness).ticks())
     }
 
     private suspend fun runSwapPasses(preset: HotbarPreset) {

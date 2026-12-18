@@ -17,6 +17,8 @@ import quoi.utils.scaledHeight
 import quoi.utils.scaledWidth
 import quoi.utils.skyblock.player.MovementUtils.stop
 import quoi.utils.skyblock.player.container.ContainerUtils
+import quoi.utils.ticks
+import quoi.utils.wait
 import kotlin.coroutines.coroutineContext
 
 /**
@@ -155,7 +157,7 @@ object ContainerManager : EventListener {
         @Suppress("TooGenericExceptionCaught")
         try {
             checkNotNull(player) { "Player is unavailable" }
-            wait(task.settings.startDelay.sample())
+            wait(task.settings.startDelay.ticks())
             for (action in task.actions) {
                 coroutineContext.ensureActive()
                 if (mc.player !== player) throw CancellationException("Player changed")
@@ -178,7 +180,7 @@ object ContainerManager : EventListener {
                 }
                 // subtract ticks already spent in other actions from the click delay
                 if (!task.force && action is ItemAction) {
-                    wait(maxOf(0, task.settings.clickDelay.sample() - task.ticksSinceLastClick))
+                    wait(maxOf(0, task.settings.clickDelay.ticks().next() - task.ticksSinceLastClick))
                 }
                 coroutineContext.ensureActive()
                 // don't click a replacement menu until an await action has accepted it
@@ -201,7 +203,7 @@ object ContainerManager : EventListener {
                     }
                 }
             }
-            wait(task.settings.endDelay.sample())
+            wait(task.settings.endDelay.ticks())
         } catch (_: CancellationException) {
             result = ContainerTaskResult.Cancelled
         } catch (e: Exception) {
@@ -252,6 +254,4 @@ object ContainerManager : EventListener {
         activeTask?.silentInventoryOpen = true
         return true
     }
-
-    private fun Pair<Int, Int>.sample(): Int = (first..second).random()
 }
