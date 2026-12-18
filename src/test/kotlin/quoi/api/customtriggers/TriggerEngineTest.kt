@@ -1,11 +1,15 @@
 package quoi.api.customtriggers
 
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import quoi.annotations.Internal
+import quoi.api.customtriggers.actions.ActionHandle
 import quoi.api.customtriggers.actions.DelayAction
 import quoi.api.customtriggers.actions.NotificationAction
 import quoi.api.customtriggers.actions.PetAction
+import quoi.api.customtriggers.actions.PlayerInputAction
+import quoi.api.customtriggers.actions.RotateAction
 import quoi.api.customtriggers.actions.TriggerAction
 import quoi.api.customtriggers.triggers.ChatTrigger
 import quoi.utils.skyblock.player.container.task.ContainerTask
@@ -111,5 +115,66 @@ class TriggerEngineTest {
         else listOf("Trigger after failure")
         assertEquals(expected, completed)
         assertFalse(engine.busy)
+    }
+
+    @ParameterizedTest
+    @CsvSource("true", "false")
+    fun `lasting actions hold the sequence only when it waits for them`(wait: Boolean) {
+        val held = PlayerInputAction(PlayerInputAction.Input.SNEAK, ticks = 10, waitUntilDone = wait)
+        val followUp = NotificationAction(text = "Released")
+        val rule = TriggerRule(
+            trigger = ChatTrigger(TextMatcher("Sneak now")),
+            actions = mutableListOf(held, followUp),
+        )
+        val handles = mutableListOf<FakeHandle>()
+        val executed = mutableListOf<TriggerAction>()
+        val engine = TriggerEngine(
+            triggers = { listOf(rule) },
+            execute = { action, _ -> executed.add(action) },
+            start = { _, _ -> FakeHandle().also(handles::add) },
+        )
+
+        engine.handle(TriggerContext.Chat("Sneak now"))
+        engine.tick()
+        assertEquals(if (wait) emptyList() else listOf<TriggerAction>(followUp), executed)
+        assertEquals(wait, engine.busy)
+
+        if (wait) {
+            handles.single().done = true
+            engine.tick(server = true)
+            assertTrue(executed.isEmpty())
+            engine.tick()
+            assertEquals(listOf<TriggerAction>(followUp), executed)
+        } else {
+            engine.reset()
+            assertTrue(handles.single().cancelled)
+        }
+        assertFalse(engine.busy)
+    }
+
+    @Test
+    fun `discarding a waiting sequence cancels its lasting action`() {
+        val rule = TriggerRule(
+            trigger = ChatTrigger(TextMatcher("Turn")),
+            actions = mutableListOf(RotateAction(duration = 500), NotificationAction(text = "Done")),
+        )
+        val handle = FakeHandle()
+        val engine = TriggerEngine(triggers = { listOf(rule) }, start = { _, _ -> handle })
+
+        engine.handle(TriggerContext.Chat("Turn"))
+        rule.actions.removeAt(1)
+        engine.tick()
+
+        assertTrue(handle.cancelled)
+        assertFalse(engine.busy)
+    }
+
+    private class FakeHandle : ActionHandle {
+        override var done = false
+        var cancelled = false
+        override fun cancel() {
+            cancelled = true
+            done = true
+        }
     }
 }

@@ -11,4 +11,6 @@ abstract class SkyblockPlayerEvent { // TODO: add more sb player related events 
     }
 
     class Leap(val target: DungeonPlayer) : Event()
+
+    class HealthChange(val previous: Int, val health: Int) : Event()
 }

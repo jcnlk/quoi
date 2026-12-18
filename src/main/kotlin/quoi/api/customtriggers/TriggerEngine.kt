@@ -1,7 +1,9 @@
 package quoi.api.customtriggers
 
+import quoi.api.customtriggers.actions.ActionHandle
 import quoi.api.customtriggers.actions.ContainerTaskAction
 import quoi.api.customtriggers.actions.DelayAction
+import quoi.api.customtriggers.actions.LastingAction
 import quoi.api.customtriggers.actions.TriggerAction
 import quoi.api.customtriggers.conditions.TriggerCondition
 import quoi.utils.DualTime
@@ -9,12 +11,13 @@ import quoi.utils.skyblock.player.container.task.ContainerTask
 import quoi.utils.skyblock.player.container.task.ContainerTaskResult
 
 /**
- * Runs [TriggerRule]s and resumes sequences after delays or container tasks on the client thread.
+ * Runs [TriggerRule]s and resumes sequences after delays, container tasks or [LastingAction]s on the client thread.
  * Event subscriptions and module state are managed by [TriggerManager].
  */
 class TriggerEngine(
     private val triggers: () -> List<TriggerRule>,
     private val execute: (TriggerAction, TriggerContext) -> Unit = { action, context -> action.execute(context) },
+    private val start: (LastingAction, TriggerContext) -> ActionHandle = { action, context -> action.start(context) },
     private val matches: (TriggerCondition, TriggerContext) -> Boolean = { condition, context ->
         condition.matches(
             context
@@ -29,6 +32,9 @@ class TriggerEngine(
     private val currentTimeMillis: () -> Long = System::currentTimeMillis,
 ) {
     private val pending = mutableListOf<PendingSequence>()
+
+    /** Lasting actions not awaited by their sequence. */
+    private val detached = mutableListOf<ActionHandle>()
     private val blockedUntil = mutableMapOf<String, DualTime>()
     private var clientTick = 0L
     private var dispatching = false
@@ -45,6 +51,7 @@ class TriggerEngine(
         var remaining: Int = 0,
         val server: Boolean = false,
         val task: ContainerTask? = null,
+        val handle: ActionHandle? = null,
     )
 
     /**
@@ -55,6 +62,8 @@ class TriggerEngine(
         generation++
         blockedUntil.clear()
         discard(pending.toList())
+        detached.toList().forEach(ActionHandle::cancel)
+        detached.clear()
     }
 
     fun handle(context: TriggerContext) = guarded {
@@ -125,6 +134,16 @@ class TriggerEngine(
                 // The manager releases the task before publishing its result.
                 pending.add(PendingSequence(trigger, actions, index + 1, context.snapshot(), task = task))
                 return
+            } else if (action is LastingAction) {
+                val handle = start(action, context)
+                if (handle.done) continue
+                if (!action.waitUntilDone) {
+                    detached.add(handle)
+                    continue
+                }
+                checkPendingLimit()
+                pending.add(PendingSequence(trigger, actions, index + 1, context.snapshot(), handle = handle))
+                return
             } else execute(action, context)
         }
     }
@@ -137,6 +156,7 @@ class TriggerEngine(
         if (!server) {
             clientTick++
             blockedUntil.values.removeAll { !isCooldownActive(it) }
+            detached.removeAll { it.done }
         }
         val started = generation
         val current = triggers()
@@ -149,6 +169,7 @@ class TriggerEngine(
         discard(pending.filterNot(::valid))
         val due = pending.filter { queued ->
             queued.task?.let { !server && it.completed }
+                ?: queued.handle?.let { !server && it.done }
                 ?: (queued.server == server && --queued.remaining <= 0)
         }
         pending.removeAll(due.toSet())
@@ -177,6 +198,7 @@ class TriggerEngine(
     private fun discard(sequences: List<PendingSequence>) {
         pending.removeAll(sequences.toSet())
         sequences.mapNotNull { it.task }.filterNot { it.completed }.forEach { it.cancel() }
+        sequences.mapNotNull { it.handle }.filterNot { it.done }.forEach { it.cancel() }
     }
 
     private inline fun guarded(block: () -> Unit) {

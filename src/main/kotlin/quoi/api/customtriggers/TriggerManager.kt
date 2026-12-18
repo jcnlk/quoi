@@ -1,5 +1,8 @@
 package quoi.api.customtriggers
 
+import net.minecraft.network.protocol.Packet
+import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket
 import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket
 import net.minecraft.network.protocol.game.ClientboundSoundPacket
 import net.minecraft.world.entity.Entity
@@ -15,6 +18,7 @@ import quoi.api.events.core.EventListener
 import quoi.api.events.core.on
 import quoi.api.input.Keyboard
 import quoi.api.skyblock.Pet
+import quoi.api.skyblock.SkyblockPlayer
 import quoi.api.skyblock.location.Location
 import quoi.config.ConfigChange
 import quoi.config.ConfigMap
@@ -140,7 +144,7 @@ object TriggerManager : EventListener {
                     sound.pitch
                 )
 
-                else -> return@on
+                else -> titleContext(packet) ?: return@on
             }
             engine.handle(context)
         }
@@ -198,6 +202,11 @@ object TriggerManager : EventListener {
         on<SkyblockPlayerEvent.Leap> {
             if (canRun) engine.handle(TriggerContext.Leap(target.name, target.clazz))
         }
+        on<SkyblockPlayerEvent.HealthChange> {
+            if (canRun && health < previous) {
+                engine.handle(TriggerContext.Health(previous - health, health, SkyblockPlayer.maxHealth))
+            }
+        }
         on<SkyblockPlayerEvent.Invincibility.Proc> {
             if (canRun) engine.handle(TriggerContext.Invincibility(type))
         }
@@ -237,6 +246,12 @@ object TriggerManager : EventListener {
 
     private fun handleSecret(type: DungeonSecretTrigger.SecretType) {
         if (canRun) engine.handle(TriggerContext.Dungeon(TriggerContext.Dungeon.Event.SECRET, detail = type.name))
+    }
+
+    private fun titleContext(packet: Packet<*>) = when (packet) {
+        is ClientboundSetTitleTextPacket -> TriggerContext.Title(packet.text.string.noControlCodes, subtitle = false)
+        is ClientboundSetSubtitleTextPacket -> TriggerContext.Title(packet.text.string.noControlCodes, subtitle = true)
+        else -> null
     }
 
     fun reset() {

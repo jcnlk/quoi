@@ -1,12 +1,15 @@
 package quoi.api.skyblock
 
+import net.minecraft.network.protocol.game.ClientboundSetHealthPacket
 import net.minecraft.world.entity.ai.attributes.Attributes
 import quoi.annotations.Init
 import quoi.api.events.ChatEvent
+import quoi.api.events.PacketEvent
 import quoi.api.events.SkyblockPlayerEvent
 import quoi.api.events.TickEvent
 import quoi.api.events.WorldEvent
 import quoi.api.events.core.EventListener
+import quoi.api.events.core.Priority
 import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.Dungeon.getMageCooldownMultiplier
@@ -136,6 +139,14 @@ object SkyblockPlayer : EventListener, Shortcuts {
 
         on<ChatEvent.Packet> {
             InvincibilityType.fromMessage(unformatted)?.proc()
+        }
+
+        on<PacketEvent.Received, ClientboundSetHealthPacket>(Priority.LOWEST) {
+            val player = mc.player ?: return@on
+            if (maxHealth <= 0) return@on
+            val previous = (maxHealth * player.health / player.maxHealth).toInt()
+            val current = (maxHealth * packet.health / player.maxHealth).toInt()
+            if (previous != current) SkyblockPlayerEvent.HealthChange(previous, current).post()
         }
 
         on<ChatEvent.Sent> {

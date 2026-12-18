@@ -69,6 +69,16 @@ object NodeCatalog {
         "dungeon_door_opened" to
             Info("Wither door opened", "Starts when someone opens a wither or blood door.", listOf("%opener%")),
         "dungeon_secret_found" to Info("Secret found", "Starts when you collect a dungeon secret.", listOf("%secret%")),
+        "title_shown" to Info(
+            "Title shown",
+            "Starts when the server shows a matching title or subtitle.",
+            listOf("%title%")
+        ),
+        "health_lost" to Info(
+            "Health lost",
+            "Starts when you lose at least a set amount of health in one tick.",
+            listOf("%lost%", "%health%", "%max_health%")
+        ),
         // conditions
         "location" to Info("Location", "Passes when you are on an island or in a sub-area."),
         "player_position" to Info("Position", "Passes when you stand inside a box of coordinates."),
@@ -96,6 +106,8 @@ object NodeCatalog {
         "pet" to Info("Equip pet", "Summons a pet by name."),
         "loadout" to Info("Equip loadout", "Switches to a SkyBlock loadout slot."),
         "wardrobe" to Info("Equip wardrobe", "Switches to a wardrobe slot."),
+        "rotate" to Info("Rotate", "Turns your view to an angle or by an amount over a set time."),
+        "player_input" to Info("Press key", "Jumps, sneaks or left clicks for a set number of ticks."),
     )
 
     private val eventNames = mapOf(
@@ -115,6 +127,8 @@ object NodeCatalog {
         TriggerContext.Kind.LEAP to "Leaped",
         TriggerContext.Kind.INVINCIBILITY to "Invincibility proc",
         TriggerContext.Kind.PARTY to "Party",
+        TriggerContext.Kind.TITLE to "Title shown",
+        TriggerContext.Kind.HEALTH to "Health lost",
     )
 
     fun info(type: String) = entries[type] ?: Info(humanize(type), "")

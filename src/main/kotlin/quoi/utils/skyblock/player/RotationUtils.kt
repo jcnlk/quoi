@@ -69,6 +69,8 @@ object RotationUtils : EventListener, Shortcuts { // todo cleanup
         return if (task != null) player.task() else true
     }
 
+    val rotating get() = rotationTask != null
+
     fun cancelRotationTask() {
         rotationTask = null
     }

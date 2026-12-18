@@ -24,7 +24,9 @@ sealed class TriggerContext(val kind: Kind) {
         DRAGON,
         LEAP,
         INVINCIBILITY,
-        PARTY
+        PARTY,
+        TITLE,
+        HEALTH
     }
 
     val data = mutableMapOf<String, String>()
@@ -69,6 +71,10 @@ sealed class TriggerContext(val kind: Kind) {
     class Party(val name: String?, val clazz: quoi.api.skyblock.dungeon.enums.DungeonClass?) :
         TriggerContext(Kind.PARTY)
 
+    class Title(val text: String, val subtitle: Boolean) : TriggerContext(Kind.TITLE)
+
+    class Health(val lost: Int, val health: Int, val maxHealth: Int) : TriggerContext(Kind.HEALTH)
+
     /**
      * Copies event values and placeholders for an independent execution context.
      */
@@ -90,6 +96,8 @@ sealed class TriggerContext(val kind: Kind) {
         is Leap -> Leap(name, clazz)
         is Invincibility -> Invincibility(type)
         is Party -> Party(name, clazz)
+        is Title -> Title(text, subtitle)
+        is Health -> Health(lost, health, maxHealth)
     }.also { it.data.putAll(data) }
 
     /**
