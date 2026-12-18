@@ -1,5 +1,6 @@
 package quoi.module
 
+import com.google.gson.JsonObject
 import quoi.api.commands.QuoiCommand
 import quoi.api.events.core.AreaBoundListener
 import quoi.api.events.core.removeAsyncScope
@@ -7,9 +8,11 @@ import quoi.api.input.Keybinds
 import quoi.api.skyblock.location.Area
 import quoi.api.skyblock.location.Island
 import quoi.api.skyblock.location.Location
+import quoi.module.settings.Saving
 import quoi.module.settings.Setting
 import quoi.module.settings.SettingsDSL
 import quoi.module.settings.impl.Keybinding
+import quoi.module.settings.impl.PresetComponent
 import quoi.utils.Shortcuts
 import quoi.utils.ui.hud.HudDSL
 import quoi.utils.ui.notifications.Notifications
@@ -102,6 +105,27 @@ abstract class Module(
     }
 
     fun getSettingByName(name: String?): Setting<*>? = settings.firstOrNull { it.jsonName.equals(name, true) }
+
+    /**
+     * Presets of this module's settings backed by [store]. See [PresetComponent].
+     */
+    protected fun presets(name: String, store: MutableMap<String, JsonObject>, desc: String = "", maxLength: Int = 32) =
+        PresetComponent(
+            name,
+            store,
+            desc,
+            maxLength,
+            capture = {
+                JsonObject().apply {
+                    settings.forEach { if (it is Saving) add(it.jsonName, it.write()) }
+                }
+            },
+            apply = { preset ->
+                preset.entrySet().forEach { (settingName, value) ->
+                    (getSettingByName(settingName) as? Saving)?.read(value)
+                }
+            },
+        )
 
     enum class Tag(val desc: String = "") {
         NONE,

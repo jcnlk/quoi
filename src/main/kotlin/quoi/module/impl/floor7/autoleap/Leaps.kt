@@ -11,8 +11,6 @@ import quoi.config.configMap
 import quoi.module.Module
 import quoi.module.impl.floor7.autoleap.impl.AutoLeap
 import quoi.module.impl.floor7.autoleap.impl.FastLeap
-import quoi.module.settings.Saving
-import quoi.utils.ChatUtils.modMessage
 import quoi.utils.skyblock.player.LeapManager
 import quoi.utils.skyblock.player.container.ContainerSettings
 
@@ -31,19 +29,12 @@ object Leaps : Module(
     private val swapBack by switch("Swap back", desc = "Restores your previous hotbar slot after leaping.")
     val byName get() = leapMode.selected == LeapMode.Name
 
-    private var presetName by textInput(
-        "Preset name",
-        length = 32,
-        desc = "Preset to save or load.",
-        placeholder = "My preset"
-    ).suggests { presets.keys.sorted() }
-
     init {
-        +button(
-            "Save preset",
-            desc = "Saves current settings. Overwrites presets with the same name."
-        ) { preset(save = true) }
-        +button("Load preset", desc = "Loads the selected preset.") { preset(save = false) }
+        +presets(
+            "Presets",
+            presets,
+            desc = "Saves and loads the current Auto Leap settings. Saving under an existing name overwrites it."
+        )
 
         FastLeap(this)
     }
@@ -74,25 +65,6 @@ object Leaps : Module(
 
     fun leap(name: String) = LeapManager.leap(name, settings = containerSettings, swapBack = swapBack)
     fun leap(clazz: DungeonClass) = LeapManager.leap(clazz, settings = containerSettings, swapBack = swapBack)
-
-    private fun preset(save: Boolean) {
-        val name = presetName.trim()
-        if (name.isEmpty()) return modMessage("&cEnter a preset name first.")
-        val key = presets.keys.firstOrNull { it.equals(name, ignoreCase = true) } ?: name
-        if (save) {
-            presets[key] = JsonObject().apply {
-                settings.forEach { setting ->
-                    if (setting is Saving && setting.jsonName != "Preset name") add(setting.jsonName, setting.write())
-                }
-            }
-        } else {
-            val preset = presets[key] ?: return modMessage("&cAuto Leap preset &e$name &cdoesn't exist.")
-            preset.entrySet()
-                .forEach { (settingName, value) -> (getSettingByName(settingName) as? Saving)?.read(value) }
-        }
-        presetName = key
-        modMessage("&a${if (save) "Saved" else "Loaded"} Auto Leap preset &e$key&a.")
-    }
 
     private fun reset() {
         melodyTarget = null
