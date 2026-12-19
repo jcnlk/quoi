@@ -23,7 +23,11 @@ import kotlin.reflect.KClass
 import kotlin.reflect.full.createInstance
 import kotlin.reflect.full.findAnnotation
 
-// https://github.com/Noamm9/CatgirlAddons/blob/main/src/main/kotlin/catgirlroutes/utils/ConfigSystem.kt
+/**
+ * based on CatgirlAddons (Unlicense)
+ * author: CatgirlAddons contributors
+ * original: https://github.com/Noamm9/CatgirlAddons/blob/main/src/main/kotlin/catgirlroutes/utils/ConfigSystem.kt
+ */
 val configPath = File("config/quoi!")
 
 @PublishedApi

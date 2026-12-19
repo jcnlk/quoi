@@ -8,7 +8,11 @@ import quoi.module.settings.group.ToggleableGroup
 import quoi.utils.ChatUtils.commandAny
 import quoi.utils.ChatUtils.say
 
-// based on: https://github.com/jcnlk/ChatFilterBypass/blob/main/index.js
+/**
+ * based on ChatFilterBypass (own project)
+ * author: jcnlk
+ * original: https://github.com/jcnlk/ChatFilterBypass/blob/main/index.js
+ */
 object ChatBypass : ToggleableGroup(
     Chat,
     "Chat bypass",

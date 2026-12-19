@@ -30,8 +30,10 @@ import quoi.utils.skyblock.player.PlayerUtils.at
 import quoi.utils.skyblock.player.PlayerUtils.useItem
 
 /**
- * modified Skyblocker (LGPL-3.0) (c) kevinthegreat1
- * original: https://github.com/SkyblockerMod/Skyblocker/blob/master/src/main/java/de/hysky/skyblocker/skyblock/dungeon/puzzle/IcePath.java
+ * modified Skyblocker (LGPL-3.0, used under GPL-3.0)
+ * copyright (c) kevinthegreat1
+ * distributed under GPL-3.0; the additional LGPL-3.0 permissions are removed per GPL-3.0 section 7
+ * original: https://github.com/SkyblockerMod/Skyblocker/blob/81d1d9e5020e764a5ace1268fc0979fb117786d7/src/main/java/de/hysky/skyblocker/skyblock/dungeon/puzzle/IcePath.java
  */
 object IcePathSolver : SettingGroup(PuzzleSolvers, "Ice path"), Repositionable {
 

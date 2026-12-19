@@ -59,7 +59,11 @@ object Floor7 : EventListener, Shortcuts {
             }
         }
 
-        // based on: https://github.com/Noamm9/NoammAddons/blob/3db81ee12ecca7c5beb84ed2824e1dd64a153018/src/main/kotlin/com/github/noamm9/features/impl/floor7/M7Relics.kt#L66-L72
+        /*
+         * based on NoammAddons (CC0-1.0)
+         * author: Noamm9
+         * original: https://github.com/Noamm9/NoammAddons/blob/3db81ee12ecca7c5beb84ed2824e1dd64a153018/src/main/kotlin/com/github/noamm9/features/impl/floor7/M7Relics.kt#L66-L72
+         */
         on<BossBarEvent.Update> {
             if (Dungeon.floor != Floor.M7 || !Dungeon.inBoss || phase == Phase.P5) return@on
 

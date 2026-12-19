@@ -18,7 +18,11 @@ import quoi.utils.skyblock.item.ItemUtils.skyblockId
 import quoi.utils.skyblock.player.container.ContainerUtils
 import quoi.utils.skyblock.player.container.ContainerUtils.clickSlot
 
-// Based on https://github.com/Noamm9/CatgirlAddons/blob/ac425312ab5437ef535fdca1eecf284ab2510925/src/main/kotlin/catgirlroutes/module/impl/misc/AutoExcavator.kt
+/**
+ * based on CatgirlAddons (Unlicense)
+ * author: CatgirlAddons contributors
+ * original: https://github.com/Noamm9/CatgirlAddons/blob/ac425312ab5437ef535fdca1eecf284ab2510925/src/main/kotlin/catgirlroutes/module/impl/misc/AutoExcavator.kt
+ */
 object AutoExcavator : Module(
     "Auto Excavator",
     area = Island.DwarvenMines,

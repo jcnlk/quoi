@@ -4,8 +4,10 @@ import quoi.api.events.DungeonEvent
 import quoi.api.events.core.EventDispatcher
 import quoi.api.skyblock.dungeon.Dungeon
 
-// https://github.com/jcnlk/quoi/blob/546fa869582965e8385b4950b8fb08aa8953f23c/src/main/kotlin/quoi/api/skyblock/dungeon/Floor7Utils.kt#L132
-// https://github.com/pigeonlover1998/quoi/blob/a55c960d17f136d9b67a252d5e892ad9f2e99a78/src/main/kotlin/quoi/api/skyblock/dungeon/DungeonEnums.kt#L206
+/**
+ * previous versions: https://github.com/jcnlk/quoi/blob/546fa869582965e8385b4950b8fb08aa8953f23c/src/main/kotlin/quoi/api/skyblock/dungeon/Floor7Utils.kt#L132
+ *                    https://github.com/pigeonlover1998/quoi/blob/a55c960d17f136d9b67a252d5e892ad9f2e99a78/src/main/kotlin/quoi/api/skyblock/dungeon/DungeonEnums.kt#L206
+ */
 enum class Stage(val number: Int, val reqTerminals: Int) {
     Unknown(0, 0),
     S1(1, 4),

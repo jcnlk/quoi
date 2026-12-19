@@ -18,6 +18,7 @@ import quoi.utils.skyblock.item.ItemUtils.skyblockId
 
 /**
  * modified NoammAddons (CC0-1.0)
+ * author: Noamm9
  * original: https://github.com/Noamm9/NoammAddons/blob/0923fdf7efdbbdded2e3eff989ecdbbb4e2f2649/src/main/kotlin/com/github/noamm9/features/impl/dungeon/BreakerHelper.kt
  */
 @Init

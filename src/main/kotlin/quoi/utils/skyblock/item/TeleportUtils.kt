@@ -17,6 +17,13 @@ import kotlin.math.*
 import net.minecraft.core.Direction as McDirection
 
 // todo cleanup
+
+/**
+ * getEtherwarpDirection and traverseVoxels: modified OdinLegacy (BSD-3-Clause)
+ * copyright (c) 2023-2025, odtheking
+ * original: https://github.com/odtheking/OdinLegacy/blob/main/src/main/kotlin/me/odinmain/utils/VecUtils.kt
+ *           https://github.com/odtheking/OdinLegacy/blob/main/src/main/kotlin/me/odinmain/utils/skyblock/EtherWarpHelper.kt
+ */
 object TeleportUtils : Shortcuts {
 
     fun Vec3.getEtherPos(yaw: Float, pitch: Float, distance: Double = 61.0): RaycastResult {
@@ -169,7 +176,11 @@ object TeleportUtils : Shortcuts {
         return traverseVoxels(x0, y0, z0, x1, y1, z1, etherwarp)
     }
 
-    // based on https://github.com/Noamm9/NoammAddons/blob/47781280ed21f85e9dc019e1556c46313c6eb69a/src/main/kotlin/com/github/noamm9/utils/items/EtherwarpHelper.kt
+    /**
+     * based on NoammAddons (CC0-1.0)
+     * author: Noamm9
+     * original: https://github.com/Noamm9/NoammAddons/blob/47781280ed21f85e9dc019e1556c46313c6eb69a/src/main/kotlin/com/github/noamm9/utils/items/EtherwarpHelper.kt
+     */
     fun isEtherwarpPassable(world: BlockGetter, pos: BlockPos, state: BlockState = world.getBlockState(pos)): Boolean {
         return when (state.block) {
             is SignBlock, is BannerBlock, is WallBannerBlock, is TripWireHookBlock,

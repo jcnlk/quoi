@@ -35,7 +35,11 @@ import quoi.utils.skyblock.player.interact.AuraManager
 import kotlin.math.cos
 import kotlin.math.sin
 
-//based on: https://github.com/Noamm9/NoammAddons/blob/b2880a52ab5342e48b17f5e0a89c62d13199eaf5/src/main/kotlin/com/github/noamm9/features/impl/floor7/M7Relics.kt
+/**
+ * based on NoammAddons (CC0-1.0)
+ * author: Noamm9
+ * original: https://github.com/Noamm9/NoammAddons/blob/b2880a52ab5342e48b17f5e0a89c62d13199eaf5/src/main/kotlin/com/github/noamm9/features/impl/floor7/M7Relics.kt
+ */
 object Relics : Module(
     "Relics",
     desc = "Relic pickup, placement and movement helpers for M7.",

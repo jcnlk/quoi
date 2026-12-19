@@ -71,8 +71,13 @@ object LavaMaze : ToggleableGroup(MirrorverseSolvers, "Lava maze") {
         current = 0
     }
 
+    /**
+     * from SkyHanni-REPO (MIT)
+     * copyright (c) 2022 hannibal2
+     * original: https://github.com/hannibal002/SkyHanni-REPO/blob/main/constants/RiftLavaMazeParkour.json
+     */
     private val points =
-        listOf( // https://github.com/hannibal002/SkyHanni-REPO/blob/main/constants/RiftLavaMazeParkour.json
+        listOf(
             BlockPos(-84.0, 51.0, -112.0), BlockPos(-86.0, 51.0, -112.0), BlockPos(-86.0, 51.0, -115.0),
             BlockPos(-88.0, 51.0, -115.0), BlockPos(-88.0, 51.0, -110.0), BlockPos(-86.0, 51.0, -110.0),
             BlockPos(-86.0, 51.0, -109.0), BlockPos(-84.0, 51.0, -109.0), BlockPos(-84.0, 51.0, -107.0),

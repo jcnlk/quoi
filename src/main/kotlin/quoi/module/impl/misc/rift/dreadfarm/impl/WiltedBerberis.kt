@@ -32,7 +32,9 @@ import quoi.utils.render.drawLine
 import quoi.utils.skyblock.item.ItemUtils.skyblockId
 
 /**
- * modified SkyHanni (LGPL-2.1) (c) hannibal002
+ * modified SkyHanni (LGPL-2.1, used under GPL-3.0)
+ * copyright (c) hannibal002
+ * distributed under GPL-3.0 per LGPL-2.1 section 3
  * original: https://github.com/hannibal002/SkyHanni/blob/beta/src/main/java/at/hannibal2/skyhanni/features/rift/area/dreadfarm/RiftWiltedBerberisHelper.kt
  */
 @Suppress("unused_expression")
@@ -84,7 +86,11 @@ object WiltedBerberis : ToggleableGroup(DreadFarm, "Wilted berberis") {
     // Wait until the next tick so the respawn's block updates have arrived
     private val pendingRespawns = mutableListOf<Vec3>()
 
-    // https://github.com/hannibal002/SkyHanni-REPO/blob/main/constants/rift/WiltedBerberisLocations.json
+    /**
+     * from SkyHanni-REPO (MIT)
+     * copyright (c) 2022 hannibal2
+     * original: https://github.com/hannibal002/SkyHanni-REPO/blob/main/constants/rift/WiltedBerberisLocations.json
+     */
     private val sequences = listOf(
         BerberisSequence(Vec3(-29.0, 71.0, -179.0), 12),
         BerberisSequence(Vec3(-65.0, 72.0, -184.0), 15),

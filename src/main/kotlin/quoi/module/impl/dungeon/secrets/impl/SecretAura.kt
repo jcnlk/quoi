@@ -39,7 +39,11 @@ import quoi.utils.skyblock.player.SwapManager
 import quoi.utils.skyblock.player.SwapResult
 import quoi.utils.skyblock.player.interact.AuraManager
 
-// modified https://github.com/Hypericat/NoobRoutes/blob/main/src/main/kotlin/noobroutes/features/dungeon/SecretAura.kt
+/**
+ * modified NoobRoutes (Unlicense)
+ * author: Hypericat
+ * original: https://github.com/Hypericat/NoobRoutes/blob/main/src/main/kotlin/noobroutes/features/dungeon/SecretAura.kt
+ */
 @Suppress("UNNECESSARY_SAFE_CALL")
 object SecretAura : ToggleableGroup(
     Secrets,

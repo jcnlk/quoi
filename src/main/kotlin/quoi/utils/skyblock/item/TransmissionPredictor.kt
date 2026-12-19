@@ -11,7 +11,11 @@ import net.minecraft.world.phys.Vec3
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.floor
 
-// based on https://github.com/Noamm9/NoammAddons/blob/b532782c460534bcf8a7deb9bc17f08430d4fae1/src/main/kotlin/com/github/noamm9/utils/items/InstantTransmissionHelper.kt
+/**
+ * based on NoammAddons (CC0-1.0)
+ * author: Noamm9
+ * original: https://github.com/Noamm9/NoammAddons/blob/b532782c460534bcf8a7deb9bc17f08430d4fae1/src/main/kotlin/com/github/noamm9/utils/items/InstantTransmissionHelper.kt
+ */
 internal object TransmissionPredictor {
     const val EYE_HEIGHT = 1.62
     private val stateCells = ConcurrentHashMap<BlockState, CollisionCell>()

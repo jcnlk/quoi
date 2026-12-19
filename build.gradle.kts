@@ -190,6 +190,12 @@ tasks {
         from(rootProject.file("LICENSE")) {
             rename("LICENSE", "LICENSE_$archivesBaseName")
         }
+        from(rootProject.file("THIRD_PARTY_NOTICES.md")) {
+            into("META-INF/licenses/$archivesBaseName")
+        }
+        from(rootProject.file("licenses")) {
+            into("META-INF/licenses/$archivesBaseName")
+        }
     }
 }
 

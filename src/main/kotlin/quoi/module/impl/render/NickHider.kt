@@ -9,7 +9,8 @@ import quoi.module.Module
 import quoi.utils.ChatUtils.literal
 
 /**
- * modified Client-Custom-Name (GPL-3.0) (c) Ownwn
+ * modified Client-Custom-Name (GPL-3.0)
+ * copyright (c) Ownwn
  * original: https://github.com/Ownwn/Client-Custom-Name
  */
 object NickHider : Module(

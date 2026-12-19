@@ -17,6 +17,7 @@ import kotlin.math.roundToInt
 
 /**
  * modified NoammAddons (CC0-1.0)
+ * author: Noamm9
  * original: https://github.com/Noamm9/NoammAddons/blob/1bca286c77939638c13029b1b6d7f387cf92b3f4/src/main/kotlin/com/github/noamm9/utils/dungeons/map/handlers/ScoreCalculation.kt
  */
 object ScoreCalculation {

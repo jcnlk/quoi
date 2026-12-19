@@ -18,9 +18,9 @@ import quoi.utils.StringUtils.startsWithOneOf
 import quoi.utils.equalsOneOf
 
 /**
- * modified OdinFabric (BSD 3-Clause)
- * copyright (c) 2025-2026 odtheking
- * original: https://github.com/odtheking/OdinFabric/blob/main/src/main/kotlin/com/odtheking/odin/utils/skyblock/LocationUtils.kt
+ * modified Odin (BSD-3-Clause)
+ * copyright (c) 2025, odtheking
+ * original: https://github.com/odtheking/Odin/blob/main/src/main/kotlin/com/odtheking/odin/utils/skyblock/LocationUtils.kt
  */
 @Init
 object Location : EventListener {

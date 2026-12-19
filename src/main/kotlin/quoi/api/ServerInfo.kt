@@ -14,7 +14,8 @@ import quoi.utils.connection
 import java.util.TreeSet
 
 /**
- * modified devonian (GPL-3.0) (c) Synnerz
+ * modified devonian (GPL-3.0)
+ * copyright (c) Synnerz
  * original: https://github.com/Synnerz/devonian/blob/1.21.10/src/main/kotlin/com/github/synnerz/devonian/api/Ping.kt
  */
 @Init

@@ -140,7 +140,11 @@ object MapRenderer {
         }
     }
 
-    // based on: https://github.com/Noamm9/NoammAddons/blob/1bca286c77939638c13029b1b6d7f387cf92b3f4/src/main/kotlin/com/github/noamm9/features/impl/dungeon/map/MapRenderer.kt
+    /**
+     * based on NoammAddons (CC0-1.0)
+     * author: Noamm9
+     * original: https://github.com/Noamm9/NoammAddons/blob/1bca286c77939638c13029b1b6d7f387cf92b3f4/src/main/kotlin/com/github/noamm9/features/impl/dungeon/map/MapRenderer.kt
+     */
     private fun ElementScope<*>.renderInfo(config: MapConfig, y: Float) {
         val textSize = 6.3f * config.scale
         val maxWidth = 116f * config.scale

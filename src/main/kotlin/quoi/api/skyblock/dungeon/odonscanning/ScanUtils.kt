@@ -27,14 +27,15 @@ import quoi.utils.equalsOneOf
 import kotlin.math.floor
 
 /**
- * modified Odin (BSD 3-Clause)
- * copyright (c) 2025 odtheking
+ * modified Odin (BSD-3-Clause)
+ * copyright (c) 2025, odtheking
  * original: https://github.com/odtheking/Odin/blob/main/src/main/kotlin/com/odtheking/odin/features/impl/dungeon/map/WorldScan.kt
  *           https://github.com/odtheking/Odin/blob/main/src/main/kotlin/com/odtheking/odin/features/impl/dungeon/map/tile/DungeonRoom.kt
  *
  * modified NoammAddons (CC0-1.0)
- * original: https://github.com/Noamm9/NoammAddons/blob/master/src/main/kotlin/com/github/noamm9/utils/dungeons/map/handlers/DungeonScanner.kt
- *           https://github.com/Noamm9/NoammAddons/blob/master/src/main/kotlin/com/github/noamm9/utils/dungeons/map/core/UniqueRoom.kt
+ * author: Noamm9
+ * original: https://github.com/Noamm9/NoammAddons/blob/0c6949e51e42fec6898926f28317e9db0e3495c7/src/main/kotlin/com/github/noamm9/utils/dungeons/map/handlers/DungeonScanner.kt
+ *           https://github.com/Noamm9/NoammAddons/blob/0c6949e51e42fec6898926f28317e9db0e3495c7/src/main/kotlin/com/github/noamm9/utils/dungeons/map/core/UniqueRoom.kt
  */
 object ScanUtils : EventListener, Shortcuts {
     const val START = -185

@@ -41,7 +41,11 @@ import kotlin.math.absoluteValue
 import kotlin.math.pow
 import kotlin.math.sqrt
 
-// https://github.com/RoseGoldIsntGay/GumTuneClient/blob/main/src/main/java/rosegold/gumtuneclient/modules/world/WorldScanner.java
+/**
+ * modified GumTuneClient (GPL-3.0)
+ * copyright (c) RoseGoldIsntGay
+ * original: https://github.com/RoseGoldIsntGay/GumTuneClient/blob/main/src/main/java/rosegold/gumtuneclient/modules/world/WorldScanner.java
+ */
 object CrystalHollowsScanner : Module(
     "Crystal Hollows Scanner",
     area = Island.CrystalHollows

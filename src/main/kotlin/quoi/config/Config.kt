@@ -27,6 +27,10 @@ internal val configProfiles by lazy {
 }
 
 /**
+ * modified OdinLegacy (BSD-3-Clause)
+ * copyright (c) 2023-2025, odtheking
+ * original: https://github.com/odtheking/OdinLegacy/blob/main/src/main/kotlin/me/odinmain/config/Config.kt
+ *
  * This class handles loading and saving Modules and their settings.
  *
  * @author Stivais

@@ -22,7 +22,11 @@ import quoi.utils.aabb
 import quoi.utils.render.drawFilledBox
 import quoi.utils.render.drawWireFrameBox
 
-// https://github.com/Noamm9/CatgirlAddons/blob/main/src/main/kotlin/catgirlroutes/module/impl/dungeons/Secrets.kt
+/**
+ * based on CatgirlAddons (Unlicense)
+ * author: CatgirlAddons contributors
+ * original: https://github.com/Noamm9/CatgirlAddons/blob/main/src/main/kotlin/catgirlroutes/module/impl/dungeons/Secrets.kt
+ */
 object SecretHighlights : ToggleableGroup(
     Secrets,
     "Highlights",

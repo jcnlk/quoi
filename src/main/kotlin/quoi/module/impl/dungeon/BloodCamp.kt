@@ -26,7 +26,11 @@ import quoi.utils.render.drawText
 import quoi.utils.render.drawWireFrameBox
 import quoi.utils.skyblock.item.ItemUtils.texture
 
-// based on https://github.com/soshimee/soshimeeaddons/blob/main/features/bloodHelper/index.js
+/**
+ * based on soshimeeaddons (no license)
+ * author: soshimee
+ * original: https://github.com/soshimee/soshimeeaddons/blob/main/features/bloodHelper/index.js
+ */
 object BloodCamp : Module( // todo auto
     "Blood Camp",
     area = Island.Dungeon(inClear = true)

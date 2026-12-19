@@ -31,8 +31,8 @@ import quoi.utils.skyblock.player.PlayerUtils.at
 import quoi.utils.skyblock.player.interact.AuraManager
 
 /**
- * modified OdinFabric (BSD 3-Clause)
- * copyright (c) 2025-2026 odtheking
+ * modified Odin (BSD-3-Clause)
+ * copyright (c) 2025, odtheking
  * original: https://github.com/odtheking/Odin/blob/main/src/main/kotlin/com/odtheking/odin/features/impl/dungeon/puzzlesolvers/WaterSolver.kt
  */
 object WaterBoardSolver : SettingGroup(PuzzleSolvers, "Water board"), Repositionable {

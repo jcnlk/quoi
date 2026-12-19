@@ -11,7 +11,11 @@ import java.net.URL
 import java.net.URLDecoder
 import java.util.TreeSet
 
-// based on: https://github.com/Noamm9/NoammAddons/blob/26.1.2/src/main/kotlin/com/github/noamm9/init/AutoMixinDiscovery.kt
+/**
+ * based on NoammAddons (CC0-1.0)
+ * author: Noamm9
+ * original: https://github.com/Noamm9/NoammAddons/blob/9d9040702e80dd0d118050198fd3d0d5e20a27b4/src/main/kotlin/com/github/noamm9/init/AutoMixinDiscovery.kt
+ */
 class AutoMixinDiscovery : IMixinConfigPlugin {
     private var mixins = emptyList<String>()
 

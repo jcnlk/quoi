@@ -17,7 +17,11 @@ import quoi.utils.skyblock.player.interact.AuraAction
 import quoi.utils.skyblock.player.interact.AuraManager
 import kotlin.math.abs
 
-// https://github.com/jcnlk/MeowClient/blob/main/module/modules/CrystalAuraModule.js
+/**
+ * based on MeowClient (no license)
+ * author: MeowClient Team
+ * original: https://github.com/jcnlk/MeowClient/blob/main/module/modules/CrystalAuraModule.js
+ */
 object Crystals : Module(
     "Crystals",
     desc = "Picks up Energy Crystals with an aura or triggerbot.",

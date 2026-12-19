@@ -35,10 +35,10 @@ import java.util.*
 import kotlin.math.floor
 
 /**
- * modified OdinFabric (BSD 3-Clause)
- * copyright (c) 2025-2026 odtheking
- * original: https://github.com/odtheking/OdinFabric/blob/main/src/main/kotlin/com/odtheking/odin/utils/skyblock/dungeon/DungeonUtils.kt
- *           https://github.com/odtheking/OdinFabric/blob/main/src/main/kotlin/com/odtheking/odin/utils/skyblock/dungeon/DungeonListener.kt
+ * modified Odin (BSD-3-Clause)
+ * copyright (c) 2025, odtheking
+ * original: https://github.com/odtheking/Odin/blob/main/src/main/kotlin/com/odtheking/odin/utils/skyblock/dungeon/DungeonUtils.kt
+ *           https://github.com/odtheking/Odin/blob/main/src/main/kotlin/com/odtheking/odin/utils/skyblock/dungeon/DungeonListener.kt
  */
 @Init
 @Suppress("unused")
@@ -473,7 +473,11 @@ object Dungeon : EventListener, Shortcuts {
         if (!hasStarted && dungeonStats.secondsElapsed > 0) DungeonEvent.Start().post()
     }
 
-    // based on: https://github.com/Noamm9/NoammAddons/blob/1bca286c77939638c13029b1b6d7f387cf92b3f4/src/main/kotlin/com/github/noamm9/utils/dungeons/map/handlers/ScoreCalculation.kt
+    /**
+     * based on NoammAddons (CC0-1.0)
+     * author: Noamm9
+     * original: https://github.com/Noamm9/NoammAddons/blob/1bca286c77939638c13029b1b6d7f387cf92b3f4/src/main/kotlin/com/github/noamm9/utils/dungeons/map/handlers/ScoreCalculation.kt
+     */
     private fun updateBonusScore(message: String) {
         val text = message.lowercase().trim()
         if (text == "a prince falls. +1 bonus score") dungeonStats.princeKilled = true

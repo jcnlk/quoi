@@ -28,7 +28,11 @@ public class MinecraftMixin {
     @Unique
     private static boolean cancelSwing = false;
 
-    // based on https://github.com/Noamm9/NoammAddons/blob/3fe8feff94494d48a8d2fa76ee8b6eff1f57e70c/src/main/java/com/github/noamm9/mixin/MixinMinecraft.java
+    /**
+     * based on NoammAddons (CC0-1.0)
+     * author: Noamm9
+     * original: https://github.com/Noamm9/NoammAddons/blob/3fe8feff94494d48a8d2fa76ee8b6eff1f57e70c/src/main/java/com/github/noamm9/mixin/MixinMinecraft.java
+     */
     @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
     private void quoi$onRightClick(CallbackInfo ci) {
         if (quoi$postInteract(false)) ci.cancel();

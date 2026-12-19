@@ -10,8 +10,10 @@ import quoi.QuoiMod
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * from Stella (LGPL-3.0) (c) Eclipse-5214
- * original: https://github.com/Eclipse-5214/stella/blob/main/src/main/kotlin/co/stellarskys/stella/utils/LegIDs.kt
+ * from Stella (LGPL-3.0, used under GPL-3.0)
+ * copyright (c) Eclipse-5214
+ * distributed under GPL-3.0; the additional LGPL-3.0 permissions are removed per GPL-3.0 section 7
+ * original: https://github.com/Eclipse-5214/stella/blob/476afbd420b62d0a0a978d7b6eb220c03e856b1c/src/main/kotlin/co/stellarskys/stella/utils/LegIDs.kt
  */
 object LegacyIdMapper {
     val legacyBlockIdMap = mapOf(

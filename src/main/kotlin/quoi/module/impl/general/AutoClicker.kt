@@ -24,7 +24,11 @@ import quoi.utils.skyblock.player.PlayerUtils.rightClick
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.milliseconds
 
-// https://github.com/Noamm9/CatgirlAddons/blob/main/src/main/kotlin/catgirlroutes/module/impl/misc/AutoClicker.kt
+/**
+ * based on CatgirlAddons (Unlicense)
+ * author: CatgirlAddons contributors
+ * original: https://github.com/Noamm9/CatgirlAddons/blob/main/src/main/kotlin/catgirlroutes/module/impl/misc/AutoClicker.kt
+ */
 object AutoClicker : Module(
     "Auto Clicker",
     desc = "A simple auto clicker for both left and right click. " +

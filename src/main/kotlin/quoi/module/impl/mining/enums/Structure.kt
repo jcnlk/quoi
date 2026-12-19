@@ -4,6 +4,11 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import quoi.api.colour.Colour
 
+/**
+ * modified GumTuneClient (GPL-3.0)
+ * copyright (c) RoseGoldIsntGay
+ * original: https://github.com/RoseGoldIsntGay/GumTuneClient/blob/main/src/main/java/rosegold/gumtuneclient/utils/objects/worldscanner/Structure.java
+ */
 enum class Structure( // todo cleanup some day
     val colour: Colour,
     val blocks: List<Block?>,

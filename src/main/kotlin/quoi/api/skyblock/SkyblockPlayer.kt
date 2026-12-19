@@ -110,9 +110,14 @@ object SkyblockPlayer : EventListener, Shortcuts {
     val OVERFLOW_REGEX = Regex("§3([\\d,]+)[\\uE017ʬ]") // §3100ʬ
     val STACKS_REGEX = Regex("§6([0-9]+[ᝐ⁑Ѫ])") // §610⁑
     val SALVATION_REGEX = Regex("T([1-3])!") // no idea
+
+    /**
+     * based on NoammAddons (CC0-1.0)
+     * author: Noamm9
+     * original: https://github.com/Noamm9/NoammAddons/blob/fd000be897fd2facf1b8dfbfd28416206c544860/src/main/kotlin/com/github/noamm9/utils/ActionBarParser.kt#L25
+     */
     val VITALITY_REGEX =
         // https://regex101.com/r/tLHZYG/1
-        // https://github.com/Noamm9/NoammAddons/blob/fd000be897fd2facf1b8dfbfd28416206c544860/src/main/kotlin/com/github/noamm9/utils/ActionBarParser.kt#L25
         Regex("§4([\\d.,]+)/([\\d,.]+)[♨\uE028]( Vitality)?")
 
     val MANA_USAGE_REGEX =
@@ -206,9 +211,9 @@ object SkyblockPlayer : EventListener, Shortcuts {
     }
 
     /**
-     * modified OdinFabric (BSD 3-Clause)
-     * copyright (c) 2025-2026 odtheking
-     * original: https://github.com/odtheking/OdinFabric/blob/main/src/main/kotlin/com/odtheking/odin/features/impl/dungeon/InvincibilityTimer.kt
+     * modified Odin (BSD-3-Clause)
+     * copyright (c) 2025, odtheking
+     * original: https://github.com/odtheking/Odin/blob/main/src/main/kotlin/com/odtheking/odin/features/impl/dungeon/InvincibilityTimer.kt
      */
     enum class InvincibilityType(val regex: Regex, val cooldownTime: Int) {
         BONZO(Regex("^Your (?:. )?Bonzo's Mask saved your life!$"), 3600),

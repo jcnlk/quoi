@@ -132,8 +132,13 @@ object LavaParkour : ToggleableGroup(MirrorverseSolvers, "Lava parkour") {
         movementInProgress = false
     }
 
+    /**
+     * from SkyHanni-REPO (MIT)
+     * copyright (c) 2022 hannibal2
+     * original: https://github.com/hannibal002/SkyHanni-REPO/blob/main/constants/RiftUpsideDownParkour.json
+     */
     private val points =
-        listOf( // https://github.com/hannibal002/SkyHanni-REPO/blob/main/constants/RiftUpsideDownParkour.json
+        listOf(
             Vec3(-121, 39, -108), Vec3(-125, 39, -108), Vec3(-129, 39, -108), Vec3(-133, 40, -108),
             Vec3(-137, 39, -104), Vec3(-133, 40, -100), Vec3(-137, 41, -96), Vec3(-141, 42, -100),
             Vec3(-145, 40, -104), Vec3(-145, 40, -108), Vec3(-141, 39, -112), Vec3(-137, 40, -116),

@@ -45,13 +45,16 @@ import quoi.utils.skyblock.player.interact.AuraAction
 import quoi.utils.skyblock.player.interact.AuraManager
 import kotlin.math.roundToLong
 
-/**
+/*
  * TODO:
  *  better /quoi worthless and /quoi alwaysbuy handling
  */
 
-// UnclaimedBloom6
-// original: https://github.com/UnclaimedBloom6/RandomStuff/tree/main/AutoCroesus
+/**
+ * modified RandomStuff (no license)
+ * author: UnclaimedBloom6
+ * original: https://github.com/UnclaimedBloom6/RandomStuff/tree/main/AutoCroesus
+ */
 object AutoCroesus : Module(
     "Auto Croesus",
     desc = "Automatically claims profitable Croesus dungeon chests.",
@@ -138,10 +141,18 @@ object AutoCroesus : Module(
     // keep loot history shared across configs
     private val runLoot by configList<LoggedRun>("autocroesus_loot.json", directory = configPath)
 
-    // https://github.com/Noamm9/NoammAddons/blob/771d2702200bcdabf2bdc7d5256ec327b6d5a2c7/src/main/kotlin/com/github/noamm9/features/impl/dungeon/ChestProfit.kt#L46
+    /**
+     * based on NoammAddons (CC0-1.0)
+     * author: Noamm9
+     * original: https://github.com/Noamm9/NoammAddons/blob/771d2702200bcdabf2bdc7d5256ec327b6d5a2c7/src/main/kotlin/com/github/noamm9/features/impl/dungeon/ChestProfit.kt#L46
+     */
     private val croesusRegex = Regex("""^(?:\(\d/\d\) )?Croesus$""")
 
-    // https://github.com/Noamm9/NoammAddons/blob/771d2702200bcdabf2bdc7d5256ec327b6d5a2c7/src/main/kotlin/com/github/noamm9/features/impl/dungeon/ChestProfit.kt#L45
+    /**
+     * based on NoammAddons (CC0-1.0)
+     * author: Noamm9
+     * original: https://github.com/Noamm9/NoammAddons/blob/771d2702200bcdabf2bdc7d5256ec327b6d5a2c7/src/main/kotlin/com/github/noamm9/features/impl/dungeon/ChestProfit.kt#L45
+     */
     private val runChestRegex = Regex("^(Master )?Catacombs - Flo(or (IV|V?I{0,3}))?$")
     private val rewardChestRegex = Regex("^(?:${autoCroesusChestNames.joinToString("|")})$")
     private val chestParser = AutoCroesusChestParser(worthless) { bazaarPriceType.selected }

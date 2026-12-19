@@ -74,9 +74,9 @@ public class MouseHandlerMixin {
     }
 
     /**
-     * from OdinFabric (BSD 3-Clause)
-     * copyright (c) 2025-2026 odtheking
-     * original: https://github.com/odtheking/Odin/blob/main/src/main/java/com/odtheking/mixin/mixins/MouseHandlerMixin.java
+     * from Odin (BSD-3-Clause)
+     * copyright (c) 2025, odtheking
+     * original: https://github.com/odtheking/Odin/blob/d394ebbf737117f5a404e77fd34edb2845ee968a/src/main/java/com/odtheking/mixin/mixins/MouseHandlerMixin.java
      */
     @Inject(
             method = "grabMouse",

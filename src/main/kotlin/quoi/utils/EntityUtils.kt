@@ -56,7 +56,11 @@ object EntityUtils {
 
     fun Entity.distanceTo(pos: BlockPos) = distanceTo(pos.x.toDouble(), pos.y.toDouble(), pos.z.toDouble())
 
-    // https://github.com/MeteorDevelopment/meteor-client/blob/6409c29693a8df6428aa8044212fe02f47e3a02f/src/main/java/meteordevelopment/meteorclient/utils/entity/EntityUtils.java#L186
+    /**
+     * based on meteor-client (GPL-3.0)
+     * copyright (c) Meteor Development
+     * original: https://github.com/MeteorDevelopment/meteor-client/blob/6409c29693a8df6428aa8044212fe02f47e3a02f/src/main/java/meteordevelopment/meteorclient/utils/entity/EntityUtils.java#L186
+     */
     val Entity.colourFromDistance: Colour
         get() = colourFromDistance(distanceToCamera)
 

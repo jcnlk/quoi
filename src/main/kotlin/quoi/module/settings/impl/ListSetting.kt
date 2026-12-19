@@ -7,6 +7,10 @@ import quoi.module.settings.Setting
 import java.lang.reflect.Type
 
 /**
+ * modified Odin (BSD-3-Clause)
+ * copyright (c) 2025, odtheking
+ * original: https://github.com/odtheking/Odin/blob/main/src/main/kotlin/com/odtheking/odin/clickgui/settings/impl/ListSetting.kt
+ *
  * This setting is only designed to store values as a list.
  *
  * Reset restores a shallow snapshot of the construction-time contents in the current collection.

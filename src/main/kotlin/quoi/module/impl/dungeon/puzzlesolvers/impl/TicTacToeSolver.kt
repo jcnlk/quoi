@@ -29,10 +29,11 @@ import quoi.utils.skyblock.player.PlayerUtils.at
 import quoi.utils.skyblock.player.interact.AuraManager
 
 /**
- * modified Skyblocker (LGPL-3.0) (c) kevinthegreat1
- * original:
- *          https://github.com/SkyblockerMod/Skyblocker/blob/master/src/main/java/de/hysky/skyblocker/skyblock/dungeon/puzzle/TicTacToe.java
- *          https://github.com/SkyblockerMod/Skyblocker/blob/master/src/main/java/de/hysky/skyblocker/utils/tictactoe/TicTacToeUtils.java
+ * modified Skyblocker (LGPL-3.0, used under GPL-3.0)
+ * copyright (c) kevinthegreat1
+ * distributed under GPL-3.0; the additional LGPL-3.0 permissions are removed per GPL-3.0 section 7
+ * original: https://github.com/SkyblockerMod/Skyblocker/blob/81d1d9e5020e764a5ace1268fc0979fb117786d7/src/main/java/de/hysky/skyblocker/skyblock/dungeon/puzzle/TicTacToe.java
+ *           https://github.com/SkyblockerMod/Skyblocker/blob/a257588b836687a7ff73ddecf06fc5b85910a616/src/main/java/de/hysky/skyblocker/utils/tictactoe/TicTacToeUtils.java
  */
 object TicTacToeSolver : SettingGroup(PuzzleSolvers, "Tic tac toe"), Repositionable {
     private val solver by switch("Solver", desc = "Shows the solution for the Tic tac toe puzzle.")

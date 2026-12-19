@@ -30,8 +30,8 @@ import kotlin.math.max
  */
 
 /**
- * modified OdinLegacy (BSD 3-Clause)
- * copyright (c) 2023-2026 odtheking
+ * modified OdinLegacy (BSD-3-Clause)
+ * copyright (c) 2023-2025, odtheking
  * original: https://github.com/odtheking/OdinLegacy/blob/main/odinclient/src/main/kotlin/me/odinclient/features/impl/skyblock/ChocolateFactory.kt
  */
 object ChocolateFactory : Module(

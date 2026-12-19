@@ -57,8 +57,8 @@ object Tweaks : Module(
     ).childOf(::skyblockOnly)
 
     /**
-     * from OdinFabric (BSD 3-Clause)
-     * copyright (c) 2025-2026 odtheking
+     * from Odin (BSD-3-Clause)
+     * copyright (c) 2025, odtheking
      * original: https://github.com/odtheking/Odin/blob/main/src/main/kotlin/com/odtheking/odin/features/impl/skyblock/NoCursorReset.kt
      */
     private val noCursorReset by switch("No cursor reset").childOf(::skyblockOnly)

@@ -1,9 +1,9 @@
 package quoi.api.skyblock.dungeon.enums
 
 /**
- * from OdinFabric (BSD 3-Clause)
- * copyright (c) 2025-2026 odtheking
- * original: https://github.com/odtheking/OdinFabric/blob/main/src/main/kotlin/com/odtheking/odin/utils/skyblock/dungeon/DungeonEnums.kt
+ * from Odin (BSD-3-Clause)
+ * copyright (c) 2025, odtheking
+ * original: https://github.com/odtheking/Odin/blob/main/src/main/kotlin/com/odtheking/odin/utils/skyblock/dungeon/DungeonEnums.kt
  */
 enum class Blessing(var regex: Regex, val displayString: String, var current: Int = 0) {
     POWER(Regex("Blessing of Power (X{0,3}(IX|IV|V?I{0,3}))"), "Power"),

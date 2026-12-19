@@ -22,7 +22,7 @@ import kotlin.math.max
 /**
  * modified LiquidBounce (GPL-3.0)
  * copyright (c) 2015-2026 CCBlueX
- * original: https://github.com/CCBlueX/LiquidBounce/blob/nextgen/src/main/kotlin/net/ccbluex/liquidbounce/utils/entity/SimulatedPlayer.kt
+ * original: https://github.com/CCBlueX/LiquidBounce/blob/5c85be698389cf0ec9f4af0a3e4bf4470325cd94/src/main/kotlin/net/ccbluex/liquidbounce/utils/entity/SimulatedPlayer.kt
  */
 class SimulatedPlayer(
     private val player: LocalPlayer,

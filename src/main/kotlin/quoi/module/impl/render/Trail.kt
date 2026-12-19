@@ -9,7 +9,11 @@ import quoi.api.events.core.on
 import quoi.module.Module
 import quoi.utils.render.drawLine
 
-// based on: https://github.com/Noamm9/CatgirlAddons/blob/ac425312ab5437ef535fdca1eecf284ab2510925/src/main/kotlin/catgirlroutes/module/impl/render/Trail.kt
+/**
+ * based on CatgirlAddons (Unlicense)
+ * author: CatgirlAddons contributors
+ * original: https://github.com/Noamm9/CatgirlAddons/blob/ac425312ab5437ef535fdca1eecf284ab2510925/src/main/kotlin/catgirlroutes/module/impl/render/Trail.kt
+ */
 object Trail : Module(
     "Trail",
     desc = "Draws a trail behind you as you move."

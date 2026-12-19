@@ -15,9 +15,9 @@ import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.resources.Identifier
 
 /**
- * from OdinFabric (BSD 3-Clause)
- * copyright (c) 2025-2026 odtheking
- * original: https://github.com/odtheking/OdinFabric/blob/main/src/main/kotlin/com/odtheking/odin/utils/render/CustomRenderPipelines.kt
+ * from Odin (BSD-3-Clause)
+ * copyright (c) 2025, odtheking
+ * original: https://github.com/odtheking/Odin/blob/main/src/main/kotlin/com/odtheking/odin/utils/render/CustomRenderPipelines.kt
  */
 object CustomRenderPipelines {
     private fun entityOverlayPipeline(depth: Boolean): RenderPipeline {

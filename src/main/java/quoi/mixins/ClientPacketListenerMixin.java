@@ -30,7 +30,11 @@ import static quoi.module.impl.render.RenderOptimiser.should;
 @Mixin(ClientPacketListener.class)
 public class ClientPacketListenerMixin {
 
-    // based on https://github.com/Noamm9/NoammAddons/blob/1.1.9/src/main/java/com/github/noamm9/mixin/MixinClientPacketListener.java
+    /**
+     * based on NoammAddons (CC0-1.0)
+     * author: Noamm9
+     * original: https://github.com/Noamm9/NoammAddons/blob/1.1.9/src/main/java/com/github/noamm9/mixin/MixinClientPacketListener.java
+     */
     @WrapOperation(
             method = "handleBundlePacket",
             at = @At(

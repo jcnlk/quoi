@@ -19,9 +19,9 @@ import kotlin.math.*
 // todo cleanup
 
 /**
- * modified OdinFabric (BSD 3-Clause)
- * copyright (c) 2025-2026 odtheking
- * original: https://github.com/odtheking/Odin/blob/main/src/main/kotlin/me/odinmain/utils/VecUtils.kt
+ * modified OdinLegacy (BSD-3-Clause)
+ * copyright (c) 2023-2025, odtheking
+ * original: https://github.com/odtheking/OdinLegacy/blob/main/src/main/kotlin/me/odinmain/utils/VecUtils.kt
  */
 
 fun minFovDot(fov: Number): Double = cos(Math.toRadians(fov.toDouble()) / 2.0)

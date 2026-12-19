@@ -7,8 +7,9 @@ import net.minecraft.core.Direction
 import net.minecraft.world.phys.Vec3
 
 /**
- * Modified NoammAddons (CC0-1.0).
- * Original: https://github.com/Noamm9/NoammAddons/blob/3cde736b2f1c6cd1459c4b270f7475dd68bb7d65/src/main/kotlin/com/github/noamm9/features/impl/dungeon/solvers/puzzles/IceFillSolver.kt
+ * modified NoammAddons (CC0-1.0)
+ * author: Noamm9
+ * original: https://github.com/Noamm9/NoammAddons/blob/3cde736b2f1c6cd1459c4b270f7475dd68bb7d65/src/main/kotlin/com/github/noamm9/features/impl/dungeon/solvers/puzzles/IceFillSolver.kt
  */
 internal object IceFillPathfinder {
     private val entrances = listOf(BlockPos(15, 70, 7), BlockPos(15, 71, 12), BlockPos(15, 72, 19))

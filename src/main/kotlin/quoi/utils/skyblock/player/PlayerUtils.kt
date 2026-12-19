@@ -143,10 +143,13 @@ object PlayerUtils {
         return true
     }
 
-    // https://github.com/Roxiun/Mellow/blob/main/src/main/java/com/roxiun/mellow/util/skins/SkinUtils.java
-    // https://github.com/Arisings/AntiNick/
-
-    // more info here https://github.com/Arisings/AntiNick/blob/main/src/skins/nickSkins.json
+    /**
+     * from AntiNick (MIT)
+     * copyright (c) 2024 Arisings
+     * original: https://github.com/Arisings/AntiNick/blob/main/src/skins/nickSkins.json
+     * see also: Mellow (GPL-3.0), copyright (c) Roxiun:
+     *           https://github.com/Roxiun/Mellow/blob/main/src/main/java/com/roxiun/mellow/util/skins/SkinUtils.java
+     */
     private val knownNickSkinHashes = setOf(
         "4c7b0468044bfecacc43d00a3a69335a834b73937688292c20d3988cae58248d",
         "3b60a1f6d562f52aaebbf1434f1de147933a3affe0e764fa49ea057536623cd3",

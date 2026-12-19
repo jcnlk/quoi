@@ -86,7 +86,11 @@ object AutoGFS : Module( // untested
             if (clazz == DungeonClass.Unknown) return@on
             val dps = clazz == DungeonClass.Archer || clazz == DungeonClass.Berserk
 
-            // based on: https://github.com/Noamm9/NoammAddons/blob/58975d7df18cba5323c427a31fc8596524ef1a58/src/main/kotlin/com/github/noamm9/features/impl/dungeon/AutoGFS.kt
+            /*
+             * based on NoammAddons (CC0-1.0)
+             * author: Noamm9
+             * original: https://github.com/Noamm9/NoammAddons/blob/58975d7df18cba5323c427a31fc8596524ef1a58/src/main/kotlin/com/github/noamm9/features/impl/dungeon/AutoGFS.kt
+             */
             when {
                 twilightInCore && dps && unformatted == "The Core entrance is opening!" ->
                     pendingPoisonArea =

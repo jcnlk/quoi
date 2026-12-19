@@ -23,9 +23,9 @@ import quoi.utils.equalsOneOf
  */
 
 /**
- * modified Odin (BSD 3-Clause)
- * copyright (c) 2026 odtheking
- * original: https://github.com/odtheking/Odin/blob/main/odinclient/src/main/kotlin/me/odinclient/features/impl/floor7/FuckDiorite.kt
+ * modified OdinLegacy (BSD-3-Clause)
+ * copyright (c) 2023-2025, odtheking
+ * original: https://github.com/odtheking/OdinLegacy/blob/main/odinclient/src/main/kotlin/me/odinclient/features/impl/floor7/FuckDiorite.kt
  */
 object FuckDiorite : Module(
     "Fuck Diorite",

@@ -18,9 +18,9 @@ import quoi.module.impl.dungeon.Splits
 import quoi.utils.Scheduler.scheduleTask
 
 /**
- * modified OdinFabric (BSD 3-Clause)
- * copyright (c) 2025-2026 odtheking
- * original: https://github.com/odtheking/OdinFabric/blob/main/src/main/kotlin/com/odtheking/odin/utils/skyblock/SplitsManager.kt
+ * modified Odin (BSD-3-Clause)
+ * copyright (c) 2025, odtheking
+ * original: https://github.com/odtheking/Odin/blob/main/src/main/kotlin/com/odtheking/odin/utils/skyblock/SplitsManager.kt
  */
 @Init
 object SplitsManager : EventListener {

@@ -32,8 +32,8 @@ import kotlin.math.abs
 import kotlin.math.sqrt
 
 /**
- * modified OdinFabric (BSD 3-Clause)
- * copyright (c) 2025-2026 odtheking
+ * modified Odin (BSD-3-Clause)
+ * copyright (c) 2025, odtheking
  * original: https://github.com/odtheking/Odin/blob/main/src/main/kotlin/com/odtheking/odin/features/impl/dungeon/puzzlesolvers/BeamsSolver.kt
  */
 object CreeperBeamsSolver : SettingGroup(PuzzleSolvers, "Creeper beams"), Repositionable { // todo cleanup/recode auto

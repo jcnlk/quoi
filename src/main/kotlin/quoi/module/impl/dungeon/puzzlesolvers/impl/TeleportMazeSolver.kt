@@ -29,7 +29,11 @@ import quoi.utils.skyblock.player.RotationUtils.rotate
 import kotlin.math.abs
 import kotlin.math.atan2
 
-// based on https://github.com/Noamm9/NoammAddons/blob/bf040bdcce6346390ad2989e61b261b58e03402d/src/main/kotlin/com/github/noamm9/features/impl/dungeon/solvers/puzzles/TeleportMazeSolver.kt
+/**
+ * based on NoammAddons (CC0-1.0)
+ * author: Noamm9
+ * original: https://github.com/Noamm9/NoammAddons/blob/bf040bdcce6346390ad2989e61b261b58e03402d/src/main/kotlin/com/github/noamm9/features/impl/dungeon/solvers/puzzles/TeleportMazeSolver.kt
+ */
 object TeleportMazeSolver : SettingGroup(PuzzleSolvers, "Teleport maze") {
     private val solver by switch("Solver", desc = "Shows the solution for the TP maze puzzle.")
     private val colourOne by colourPicker(

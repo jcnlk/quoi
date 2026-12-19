@@ -12,9 +12,11 @@ import quoi.module.impl.misc.catmode.impl.FallingCats
 import quoi.utils.StringUtils.FORMATTING_CODE_PATTERN
 
 /**
- * https://github.com/Noamm9/CatgirlAddons/blob/main/src/main/kotlin/catgirlroutes/module/impl/misc/CatMode.kt
- * https://github.com/Noamm9/CatgirlAddons/blob/main/src/main/kotlin/catgirlroutes/utils/render/FallingKittens.kt
- * https://github.com/jcnlk/quoi/blob/main/src/main/kotlin/quoi/module/impl/misc/CatMode.kt
+ * based on CatgirlAddons (Unlicense)
+ * author: CatgirlAddons contributors
+ * original: https://github.com/Noamm9/CatgirlAddons/blob/main/src/main/kotlin/catgirlroutes/module/impl/misc/CatMode.kt
+ *           https://github.com/Noamm9/CatgirlAddons/blob/main/src/main/kotlin/catgirlroutes/utils/render/FallingKittens.kt
+ * previous version: https://github.com/jcnlk/quoi/blob/main/src/main/kotlin/quoi/module/impl/misc/CatMode.kt
  */
 object CatMode : Module(
     "Cat Mode",

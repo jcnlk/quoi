@@ -148,8 +148,13 @@ object TinyDancer : ToggleableGroup(MirrorverseSolvers, "Tiny dancer") {
 
     private const val COMPLETE_PITCH = 0.7460317611694336
 
+    /**
+     * from SkyHanni-REPO (MIT)
+     * copyright (c) 2022 hannibal2
+     * original: https://github.com/hannibal002/SkyHanni-REPO/blob/main/constants/DanceRoomInstructions.json
+     */
     private val actions =
-        listOf( // https://github.com/hannibal002/SkyHanni-REPO/blob/main/constants/DanceRoomInstructions.json
+        listOf(
             "move", "move", "move", "move", "move",
             "sneak", "stand",
             "sneak", "stand",

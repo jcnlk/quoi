@@ -4,6 +4,7 @@ import quoi.utils.StringUtils.noControlCodes
 
 /**
  * modified NoammAddons (CC0-1.0)
+ * author: Noamm9
  * original: https://github.com/Noamm9/NoammAddons/tree/3f8775e2038c028ebc3ad41d0aeb79c6fc1f1009/src/main/kotlin/com/github/noamm9/features/impl/floor7/terminals/impl
  *
  * Terminal types identified by their menu titles
