@@ -2,7 +2,6 @@ package quoi.module.impl.general
 
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import net.minecraft.client.KeyMapping
 import quoi.api.abobaui.dsl.px
 import quoi.api.abobaui.elements.impl.Text.Companion.shadow
 import quoi.api.abobaui.elements.impl.Text.Companion.textSupplied
@@ -31,6 +30,8 @@ import quoi.utils.skyblock.player.HotbarSwapperUtils.findMatchingInventorySlot
 import quoi.utils.skyblock.player.HotbarSwapperUtils.findPreset
 import quoi.utils.skyblock.player.HotbarSwapperUtils.isSwapping
 import quoi.utils.skyblock.player.HotbarSwapperUtils.swapWithHotbar
+import quoi.utils.skyblock.player.MovementUtils.releaseKeys
+import quoi.utils.skyblock.player.MovementUtils.restoreKeys
 import quoi.utils.skyblock.player.MovementUtils.stop
 import quoi.utils.ticks
 import quoi.utils.ui.hud.impl.TextHud
@@ -157,7 +158,7 @@ object AutoHotbar : Module(
         }
 
         on<TickEvent.Start> {
-            if (blockingGameInput) player.stop()
+            if (blockingGameInput) haltPlayer()
         }
 
         on<WorldEvent.Change> {
@@ -256,7 +257,7 @@ object AutoHotbar : Module(
         waitRandomDelay(swapPassDelay, passDelayRandomness)
 
         blockingGameInput = true
-        player.stop()
+        haltPlayer()
         try {
             var swapped = false
             passes.forEachIndexed { index, includeHotbar ->
@@ -269,11 +270,15 @@ object AutoHotbar : Module(
         }
     }
 
+    private fun haltPlayer() {
+        if (blockInput) releaseKeys() else player.stop()
+    }
+
     private fun stopInputBlock() {
         if (!blockingGameInput) return
 
         blockingGameInput = false
-        KeyMapping.setAll()
+        restoreKeys()
     }
 
     private suspend fun runPass(preset: HotbarPreset, includeHotbar: Boolean): Boolean {

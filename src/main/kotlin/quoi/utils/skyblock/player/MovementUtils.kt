@@ -266,6 +266,20 @@ object MovementUtils : EventListener, Shortcuts {
         mc.options.keySprint.isDown = false
     }
 
+    /**
+     * Releases every key like opening a screen does, including toggled sneak/sprint and queued clicks
+     */
+    fun releaseKeys() = KeyMapping.releaseAll()
+
+    /**
+     * Undoes [releaseKeys] like closing a screen does, no-op while a screen is open since closing it restores them
+     */
+    fun restoreKeys() {
+        if (mc.gui.screen() != null) return
+        KeyMapping.restoreToggleStatesOnScreenClosed()
+        KeyMapping.setAll()
+    }
+
     private const val DRAG = 0.546000082
     private const val FRICTION = 0.45399991799999995
     private const val STOP_VELOCITY = 0.003

@@ -1,7 +1,6 @@
 package quoi.utils.skyblock.player.container.task
 
 import kotlinx.coroutines.*
-import net.minecraft.client.KeyMapping
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.screens.inventory.InventoryScreen
 import quoi.QuoiMod.logger
@@ -15,6 +14,8 @@ import quoi.utils.StringUtils.width
 import quoi.utils.render.DrawContextUtils.drawText
 import quoi.utils.scaledHeight
 import quoi.utils.scaledWidth
+import quoi.utils.skyblock.player.MovementUtils.releaseKeys
+import quoi.utils.skyblock.player.MovementUtils.restoreKeys
 import quoi.utils.skyblock.player.MovementUtils.stop
 import quoi.utils.skyblock.player.container.ContainerUtils
 import quoi.utils.ticks
@@ -40,10 +41,17 @@ object ContainerManager : EventListener {
     init {
         on<TickEvent.Start>(Priority.HIGHEST + 1) {
             val task = activeTask ?: return@on
-            if (task.stopsMovement) {
-                mc.player?.stop()
-                movementKeysSuppressed = true
-            } else restoreMovementIfAllowed()
+            when {
+                task.blocksInput -> {
+                    releaseKeys()
+                    movementKeysSuppressed = true
+                }
+                task.stopsMovement -> {
+                    mc.player?.stop()
+                    movementKeysSuppressed = true
+                }
+                else -> restoreMovementIfAllowed()
+            }
             if (task.ticksSinceLastClick < Int.MAX_VALUE) task.ticksSinceLastClick++
         }
         on<TickEvent.Start>(Priority.HIGHEST) {
@@ -243,9 +251,10 @@ object ContainerManager : EventListener {
      * Restores held movement keys after the task stops blocking them
      */
     private fun restoreMovementIfAllowed() {
-        if (!movementKeysSuppressed || activeTask?.stopsMovement == true) return
+        val task = activeTask
+        if (!movementKeysSuppressed || task?.stopsMovement == true || task?.blocksInput == true) return
         movementKeysSuppressed = false
-        KeyMapping.setAll()
+        restoreKeys()
     }
 
     @JvmStatic
