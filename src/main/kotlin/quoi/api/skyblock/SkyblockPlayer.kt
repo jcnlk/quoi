@@ -14,6 +14,8 @@ import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.Dungeon.getMageCooldownMultiplier
 import quoi.api.skyblock.dungeon.odonscanning.ScanUtils
+import quoi.api.skyblock.location.Island
+import quoi.api.skyblock.location.Location
 import quoi.utils.Scheduler.scheduleLoop
 import quoi.utils.Shortcuts
 import quoi.utils.StringUtils.capitaliseFirst
@@ -26,10 +28,16 @@ import kotlin.math.roundToInt
 @Init
 object SkyblockPlayer : EventListener, Shortcuts {
     /**
-     * SkyBlock health, or vanilla health while the action bar shows none.
+     * SkyBlock health, or vanilla health in the Rift.
      */
     inline val health: Int
         get() = player.let { scaleHealth(it.health, it.maxHealth) }
+
+    /**
+     * The Rift shows no SkyBlock health, so hearts count there.
+     */
+    val inRift: Boolean
+        get() = Location.currentArea.isArea(Island.Rift)
 
     /**
      * Max health from the action bar, or `0` until it shows one in this world.
@@ -38,16 +46,17 @@ object SkyblockPlayer : EventListener, Shortcuts {
         private set
 
     /**
-     * [maxHealth], or vanilla max health while the action bar shows none.
+     * Max for [health]: vanilla max health in the Rift, otherwise [maxHealth].
      */
     val effectiveMaxHealth: Int
-        get() = if (maxHealth > 0) maxHealth else player.maxHealth.roundToInt()
+        get() = if (inRift) player.maxHealth.roundToInt() else maxHealth
 
     fun scaleHealth(health: Float, vanillaMax: Float): Int = when {
-        vanillaMax <= 0f -> 0
-        maxHealth > 0 -> (maxHealth * health / vanillaMax).toInt()
-        else -> health.roundToInt()
+        inRift -> health.roundToInt()
+        maxHealth <= 0 || vanillaMax <= 0f -> 0
+        else -> (maxHealth * health / vanillaMax).toInt()
     }
+
     var absorption: Int = 0
         private set
 
@@ -162,6 +171,7 @@ object SkyblockPlayer : EventListener, Shortcuts {
 
         on<PacketEvent.Received, ClientboundSetHealthPacket>(Priority.LOWEST) {
             val player = mc.player ?: return@on
+            if (!inRift && maxHealth <= 0) return@on
             val previous = scaleHealth(player.health, player.maxHealth)
             val current = scaleHealth(packet.health, player.maxHealth)
             if (previous != current) SkyblockPlayerEvent.HealthChange(previous, current).post()
@@ -177,7 +187,7 @@ object SkyblockPlayer : EventListener, Shortcuts {
         }
 
         on<WorldEvent.Change> {
-            // the rift doesn't always show health, so old values would stick around
+            // values from the previous island would stick around
             maxHealth = 0
             absorption = 0
             InvincibilityType.entries.forEach { it.reset() }
