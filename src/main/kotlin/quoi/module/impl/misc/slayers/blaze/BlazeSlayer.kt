@@ -106,7 +106,7 @@ object BlazeSlayer : SettingGroup(Slayers, "Blaze", area = Island.CrimsonIsle, s
         val stand = when {
             this == blazeBoss -> getEntities<ArmorStand>(
                 this.position(),
-                radius = 3.0
+                radius = 4.0 // the attunement line sits ~3.6 blocks above the boss's feet
             ) { entity ->
                 // id + 2 only works for phase 1. other are random.
                 val name = entity.customName?.string?.noControlCodes ?: return@getEntities false
