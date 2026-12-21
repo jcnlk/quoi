@@ -18,6 +18,6 @@ public abstract class LevelChunkMixin {
     @Inject(method = "setBlockState", at = @At("HEAD"))
     private void onBlockChange(BlockPos pos, BlockState state, int flags, CallbackInfoReturnable<BlockState> cir) {
         BlockState old = this.getBlockState(pos);
-        if (old != state) (new BlockEvent.Update(pos, old, state)).post();
+        if (old != state) (new BlockEvent.Update(pos.immutable(), old, state)).post();
     }
 }
