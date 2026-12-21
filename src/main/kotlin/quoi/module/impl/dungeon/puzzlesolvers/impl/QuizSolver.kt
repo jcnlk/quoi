@@ -145,7 +145,7 @@ object QuizSolver : SettingGroup(PuzzleSolvers, "Quiz") {
         if (event is WorldEvent.Change) return true
         if (!super.shouldHandle(event)) return false
 
-        if (event is DungeonEvent.Room.Enter || event is ChatEvent.Packet) return true
+        if (event is DungeonEvent.Room.Enter || event is ChatEvent.Packet || event is TickEvent.Server) return true
 
         return Dungeon.currentRoom?.name == "Quiz"
     }
