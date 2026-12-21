@@ -21,6 +21,7 @@ object BarrierBoom : Module(
     desc = "Automatically blows up Goldor fight gates.",
     area = Island.Dungeon(7, inBoss = true, phase = Phase.P3)
 ) {
+    private val gateBlocks = setOf(Blocks.BARRIER, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICK_STAIRS)
     private var hasClickedBarrier = false
 
     init {
@@ -32,7 +33,7 @@ object BarrierBoom : Module(
             if (result is BlockHitResult && result.type == HitResult.Type.BLOCK) {
                 val state = level.getBlockState(result.blockPos)
 
-                if ((state.block == Blocks.BARRIER || state.block == Blocks.NETHER_BRICKS || state.block == Blocks.NETHER_BRICK_STAIRS) && !hasClickedBarrier) {
+                if (state.block in gateBlocks && !hasClickedBarrier) {
                     val swap = SwapManager.swapById("INFINITE_SUPERBOOM_TNT", "SUPERBOOM_TNT")
 
                     if (swap == SwapResult.SUCCESS || swap == SwapResult.ALREADY_SELECTED) {
