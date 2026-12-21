@@ -33,6 +33,7 @@ Download the JAR for your Minecraft version from [Releases](https://github.com/j
 - `/quoi antiafk <delay>` - Runs the anti-AFK helper.
 - `/quoi findlobby <area> <day|server|player> <value>` - Searches for matching lobbies.
 - `/route <em|add|rm|restore|clear|edit|editdb|chain|convert|reload> ...` - Edits and runs Auto Routes.
+- `/quoi timer <start|stop|time|cancel>` - Controls the Action Rings timer.
 - `/clearchat` - Clears the in-game chat.
 - `/ptr` - Transfers the party to a random member.
 - `/quoi <ep|ij|sl|sb|dd|tap|twap> [amount]` - Refills dungeon items from sacks.
@@ -135,6 +136,8 @@ Download the JAR for your Minecraft version from [Releases](https://github.com/j
 <details>
 <summary><b>General</b></summary>
 
+- **Action Rings** (Beta)
+  - Runs actions like walking, jumping, aligning, item use, and commands when you walk into rings placed in the ring editor. Rings are saved per world.
 - **AntiNick**
   - Detects nicked players.
 - **Auto Book Combine**
@@ -168,9 +171,6 @@ Download the JAR for your Minecraft version from [Releases](https://github.com/j
   - **Disable auto scroll** - Keeps your scroll position when messages arrive.
   - **Auto dialogue** - Continues NPC dialogues automatically.
   - **Chat replacements** - Cleans up dungeon and Party Finder messages and hides unwanted messages.
-- **Edge Jump**
-  - Automatically jumps at the edge of selected blocks, with optional block highlights.
-  - **Dungeons only** - Restricts jumps and highlights to the selected dungeon floors. Normal and Master Mode floors can be selected separately.
 - **Escrow Fix**
   - Reopens the Auction House or Bazaar after escrow errors.
 - **Inventory**

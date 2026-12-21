@@ -8,6 +8,7 @@ import com.google.gson.stream.JsonWriter
 import net.minecraft.core.BlockPos
 import net.minecraft.world.phys.Vec3
 import quoi.QuoiMod.logger
+import quoi.api.actionrings.ActionRing
 import quoi.api.autoroutes.RouteAwait
 import quoi.api.autoroutes.RouteNode
 import quoi.api.autoroutes.RouteRegistry
@@ -22,6 +23,7 @@ import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KClass
 import kotlin.reflect.full.createInstance
 import kotlin.reflect.full.findAnnotation
+import quoi.api.actionrings.RingRegistry as ActionRingRegistry
 
 /**
  * based on CatgirlAddons (Unlicense)
@@ -45,6 +47,7 @@ object ConfigSystem {
         .registerTypeAdapterFactory(typeAdapter<Trigger>())
         .registerTypeAdapterFactory(routeNodeAdapter<RouteNode>(RouteRegistry.registeredNodeTypes))
         .registerTypeAdapterFactory(routeNodeAdapter<RouteAwait>(RouteRegistry.awaitTypes))
+        .registerTypeAdapterFactory(routeNodeAdapter<ActionRing>(ActionRingRegistry.ringClasses))
         .setPrettyPrinting()
         .create()
 

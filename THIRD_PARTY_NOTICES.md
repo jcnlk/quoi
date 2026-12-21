@@ -28,6 +28,10 @@ These are covered by quoi!'s own [GPL-3.0 license](LICENSE).
 
 The LGPL code is used under GPL-3.0, which both LGPL versions allow (LGPL-3.0 through GPL-3.0 section 7, LGPL-2.1 through its section 3).
 
+## Used with permission
+
+- **[BlackAddons](https://github.com/BlackAddons/mod)** (PolyForm Strict 1.0.0, Copyright 2026 BlackAddons Team): Action Rings align solver, used with the authors' permission
+
 ## Other projects
 
 These don't require any notice, but they deserve the credit.

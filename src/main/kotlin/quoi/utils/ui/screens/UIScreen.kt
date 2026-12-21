@@ -15,11 +15,20 @@ import quoi.api.input.Keyboard.Modifier.isCtrlDown
 import quoi.utils.sf
 import quoi.utils.ui.rendering.UIRenderer
 
-class UIScreen(val instance: AbobaUI.Instance, val background: Boolean = true) :
-    Screen(Component.literal(instance.title)) {
+/**
+ * @param uiScale lays the UI out at window size divided by this and draws it scaled up
+ */
+class UIScreen(
+    val instance: AbobaUI.Instance,
+    val background: Boolean = true,
+    private val uiScale: (() -> Float)? = null,
+) : Screen(Component.literal(instance.title)) {
+
+    private var scale = 1f
 
     override fun init() {
-        instance.init(mc.window.width, mc.window.height)
+        scale = uiScale?.invoke() ?: 1f
+        instance.init((mc.window.width / scale).toInt(), (mc.window.height / scale).toInt())
     }
 
     override fun extractRenderState(ctx: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, deltaTicks: Float) {
@@ -28,9 +37,10 @@ class UIScreen(val instance: AbobaUI.Instance, val background: Boolean = true) :
         /*val mouseX = ctx.mouseX()
         val mouseY = ctx.mouseY()
         *///?}
-        instance.eventManager.onMouseMove(mouseX * sf.toFloat(), mouseY * sf.toFloat())
+        instance.eventManager.onMouseMove(mouseX * sf.toFloat() / scale, mouseY * sf.toFloat() / scale)
         instance.prepareFrame()
         UIRenderer.frame(ctx) {
+            if (scale != 1f) UIRenderer.scale(scale, scale)
             instance.render(true)
         }
         instance.render(false)
@@ -85,8 +95,8 @@ class UIScreen(val instance: AbobaUI.Instance, val background: Boolean = true) :
     }
 
     companion object {
-        fun open(ui: AbobaUI.Instance, background: Boolean = true) = mc.schedule {
-            mc.gui.setScreen(UIScreen(ui, background))
+        fun open(ui: AbobaUI.Instance, background: Boolean = true, uiScale: (() -> Float)? = null) = mc.schedule {
+            mc.gui.setScreen(UIScreen(ui, background, uiScale))
         }
     }
 }

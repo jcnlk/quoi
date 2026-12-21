@@ -10,8 +10,7 @@ data class Direction(val yaw: Float, val pitch: Float, val distance: Double = 0.
     fun look(): Vec3 = getLook(yaw, pitch)
 
     fun normalise(previous: Direction): Direction {
-        val f = mc.options.sensitivity().get() * 0.6 + 0.2
-        val gcd = f * f * f * 8.0f * 0.15
+        val gcd = mouseStep()
 
         val dy = wrapDegrees(yaw - previous.yaw)
         val dp = pitch - previous.pitch
@@ -23,4 +22,14 @@ data class Direction(val yaw: Float, val pitch: Float, val distance: Double = 0.
     }
 
     fun withPitch(pitch: Number) = Direction(this.yaw, pitch.toFloat(), this.distance)
+
+    companion object {
+        /**
+         * Smallest rotation change the mouse can produce
+         */
+        fun mouseStep(): Double {
+            val f = mc.options.sensitivity().get() * 0.6 + 0.2
+            return f * f * f * 8.0 * 0.15
+        }
+    }
 }
