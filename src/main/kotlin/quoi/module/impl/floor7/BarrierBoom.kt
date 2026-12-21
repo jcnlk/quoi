@@ -32,7 +32,7 @@ object BarrierBoom : Module(
             if (result is BlockHitResult && result.type == HitResult.Type.BLOCK) {
                 val state = level.getBlockState(result.blockPos)
 
-                if (state.block == Blocks.BARRIER && !hasClickedBarrier) {
+                if ((state.block == Blocks.BARRIER || state.block == Blocks.NETHER_BRICKS || state.block == Blocks.NETHER_BRICK_STAIRS) && !hasClickedBarrier) {
                     val swap = SwapManager.swapById("INFINITE_SUPERBOOM_TNT", "SUPERBOOM_TNT")
 
                     if (swap == SwapResult.SUCCESS || swap == SwapResult.ALREADY_SELECTED) {
