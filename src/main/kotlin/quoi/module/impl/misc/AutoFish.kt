@@ -41,6 +41,15 @@ object AutoFish : Module(
         desc = "Randomised delay before reeling in after a bite.",
         unit = "ms",
     )
+    private val minCatchTime by slider(
+        "Minimum catch time",
+        0.0,
+        0.0,
+        30.0,
+        0.1,
+        desc = "Ignores bites until this long after casting.",
+        unit = "s",
+    )
     private val autoRecast by switch(
         "Auto recast",
         true,
@@ -70,6 +79,7 @@ object AutoFish : Module(
             if (!stand.isInvisible || !stand.isMarker || stand.customName?.string.noControlCodes != "!!!") return@on
 
             val hook = activeHook ?: return@on
+            if (hook.tickCount < minCatchTime * 20) return@on
             if (!canFish() || !isOwnedBite(stand, hook)) return@on
 
             lastBiteId = stand.id
