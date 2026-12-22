@@ -23,17 +23,4 @@ public class NameTagFeatureRendererMixin {
     private static boolean quoi$modifyShadow(boolean shadow) {
         return NameTags.INSTANCE.getActive() ? NameTags.getShadow() : shadow;
     }
-
-    @ModifyArg(
-            method = "prepareText",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/Font;prepareText(Lnet/minecraft/util/FormattedCharSequence;FFIZZI)Lnet/minecraft/client/gui/Font$PreparedText;"
-            ),
-            //~ if >=26.3 'index = 6' -> 'index = 5'
-            index = 6
-    )
-    private static int quoi$modifyBackground(int backgroundColor) {
-        return NameTags.INSTANCE.getActive() && NameTags.getCustomBg() ? NameTags.getBgColour().getRgb() : backgroundColor;
-    }
 }
