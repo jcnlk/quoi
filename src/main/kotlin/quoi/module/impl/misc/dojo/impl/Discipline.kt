@@ -13,7 +13,6 @@ import quoi.utils.EntityUtils.colourFromDistance
 import quoi.utils.EntityUtils.getEntities
 import quoi.utils.EntityUtils.helmet
 import quoi.utils.EntityUtils.interpolatedBox
-import quoi.utils.equalsOneOf
 import quoi.utils.skyblock.player.SwapManager
 
 // sword shit
@@ -56,7 +55,7 @@ object Discipline :
 
             val sword = stupid.entries.find { it.value == helmet }?.key ?: return@on
 
-            if (block && held.equalsOneOf(stupid.keys) && stupid[held] != helmet) {
+            if (block && held in stupid && stupid[held] != helmet) {
                 cancel()
             }
 
