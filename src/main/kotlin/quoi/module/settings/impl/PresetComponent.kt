@@ -11,6 +11,8 @@ import quoi.api.abobaui.elements.impl.Text.Companion.maxWidth
 import quoi.api.abobaui.elements.impl.Text.Companion.string
 import quoi.api.abobaui.elements.impl.TextInput
 import quoi.api.colour.Colour
+import quoi.api.customtriggers.ui.Computed
+import quoi.api.customtriggers.ui.label
 import quoi.api.input.Keybinds
 import quoi.module.impl.render.clickgui.ClickGui.description
 import quoi.module.settings.UIComponent
@@ -247,14 +249,17 @@ class PresetComponent(
                                 }.description("Deletes this preset.")
                             }
 
-                        text(
-                            string = preset,
-                            size = theme.textSize,
-                            colour = if (isLoaded) theme.primary else theme.onSurface,
-                            pos = at(x = 8.px, y = Centre)
-                        ) {
-                            maxWidth(Copying - buttons.element.width.px - 16.px)
-                        }
+                        // the buttons have no width until the first layout
+                        label(
+                            text = { preset },
+                            size = theme.textSize.pixels,
+                            colour = { if (isLoaded) theme.primary else theme.onSurface },
+                            constraints = constrain(
+                                x = 8.px,
+                                y = Centre,
+                                w = Computed { it.parent!!.width - buttons.element.width - 16f }
+                            )
+                        )
                     }
                 }
             }
