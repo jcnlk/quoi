@@ -20,6 +20,7 @@ import quoi.utils.DualTime
 import quoi.utils.Shortcuts
 import quoi.utils.StringUtils.noControlCodes
 import quoi.utils.StringUtils.toFixed
+import quoi.utils.skyblock.item.ItemUtils.cleanName
 import quoi.utils.skyblock.item.ItemUtils.skyblockId
 import quoi.utils.skyblock.player.container.CONTAINER_MENU
 import quoi.utils.skyblock.player.container.ContainerUtils
@@ -266,7 +267,7 @@ object LeapManager : EventListener, Shortcuts {
                 )
             }
             pickup(
-                item { it.displayName.string.contains(leap.target.name) }.menu,
+                item { it.cleanName.substringAfterLast(' ') == leap.target.name }.menu,
                 failureMessage = "target not found in leap menu",
             )
 
