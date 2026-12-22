@@ -40,6 +40,7 @@ internal class AutoCroesusChestParser(
         "Shadow Warp" to "SHADOW_WARP_SCROLL",
         "Warped Stone" to "AOTE_STONE",
         "Spirit Stone" to "SPIRIT_DECOY",
+        "Auto Recombobulator 3000" to "AUTO_RECOMBOBULATOR",
     )
 
     fun parseChestData(menu: AbstractContainerMenu): ChestParseResult {
