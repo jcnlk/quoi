@@ -190,7 +190,7 @@ object SimonSays : Module(
                     )
                 ) {
                     val i = clicks.indexOf(pos)
-                    if (i != -1) {
+                    if (i >= progress) {
                         progress = i + 1
                     }
                 }
