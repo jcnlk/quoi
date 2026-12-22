@@ -128,6 +128,10 @@ object AutoInvincibility : Module(
                         }
                     }
                 }
+
+                if (type == InvincibilityType.PHOENIX) {
+                    schedulePetRestore("§ePhoenix procced, swapping back to previous pet.")
+                }
             }
         }
     }
