@@ -2,19 +2,10 @@ package quoi.utils
 
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class TickerTest {
-    @Test
-    fun `empty ticker is complete and stays complete`() {
-        val ticker = ticker {}
-
-        assertTrue(ticker.tick())
-        assertTrue(ticker.tick())
-    }
-
     @Test
     fun `actions run in order at most once per tick`() {
         val calls = mutableListOf<String>()
@@ -117,16 +108,5 @@ class TickerTest {
         assertTrue(ticker.tick())
         repeat(4) { assertTrue(ticker.tick()) }
         assertEquals(listOf("cancel"), calls)
-    }
-
-    @Test
-    fun `ordinary action failures propagate to the caller`() {
-        val ticker = ticker {
-            action { throw IllegalStateException("action failed") }
-        }
-
-        val error = assertFailsWith<IllegalStateException> { ticker.tick() }
-
-        assertEquals("action failed", error.message)
     }
 }

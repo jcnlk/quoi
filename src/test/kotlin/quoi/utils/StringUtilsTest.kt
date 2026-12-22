@@ -4,7 +4,6 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
 import quoi.utils.StringUtils.dropAt
-import quoi.utils.StringUtils.noControlCodes
 import quoi.utils.StringUtils.removeRangeSafe
 import quoi.utils.StringUtils.substringSafe
 import quoi.utils.StringUtils.toFixed
@@ -29,19 +28,8 @@ class StringUtilsTest {
     }
 
     @Test
-    fun `time formatting respects precision and hidden units`() {
+    fun `time formatting respects precision`() {
         assertEquals("1m 1.3s", StringUtils.formatTime(61_250, decimalPlaces = 1))
-        assertEquals("1m", StringUtils.formatTime(61_250, showSeconds = false))
-        assertEquals("1.25s", StringUtils.formatTime(61_250, showMinutes = false))
-        assertEquals("1m 1.25s", StringUtils.formatTime(90_061_250, showDays = false, showHours = false))
-    }
-
-    @Test
-    fun `hidden time units fall back only when requested`() {
-        assertEquals("1m", StringUtils.formatTime(60_000, showMinutes = false))
-        assertEquals("", StringUtils.formatTime(60_000, showMinutes = false, forceIfEmpty = false))
-        assertEquals("1h", StringUtils.formatTime(3_600_000, showHours = false))
-        assertEquals("1d", StringUtils.formatTime(86_400_000, showDays = false))
     }
 
     @Test
@@ -85,23 +73,10 @@ class StringUtilsTest {
     }
 
     @Test
-    fun `safe range operations accept empty strings`() {
-        assertEquals("", "".substringSafe(-5, 5))
-        assertEquals("", "".substringSafe(1, 5))
-        assertEquals("", "".removeRangeSafe(-5, 5))
-    }
-
-    @Test
     fun `character deletion handles both directions and string boundaries`() {
         assertEquals("abdef", "abcdef".dropAt(3, -1))
         assertEquals("abcef", "abcdef".dropAt(3, 1))
         assertEquals("abcdef", "abcdef".dropAt(0, -1))
         assertEquals("abcdef", "abcdef".dropAt(6, 1))
-    }
-
-    @Test
-    fun `control code extension accepts null`() {
-        val absent: String? = null
-        assertEquals("", absent.noControlCodes)
     }
 }

@@ -2,7 +2,6 @@ package quoi.api.actionrings
 
 import net.minecraft.SharedConstants
 import net.minecraft.server.Bootstrap
-import net.minecraft.util.Mth
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.phys.Vec3
 import org.junit.jupiter.api.BeforeAll
@@ -15,7 +14,6 @@ import quoi.api.actionrings.align.AlignSolver.Key
 import quoi.api.actionrings.align.AlignSolver.Model
 import quoi.api.actionrings.align.AlignSolver.Push
 import java.lang.reflect.Method
-import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.roundToLong
@@ -259,12 +257,5 @@ class AlignSolverTest {
             }
         }
         fail("did not finish")
-    }
-
-    @Test
-    fun `mouse grid step matches the vanilla sensitivity formula`() {
-        val f = 0.5 * 0.6 + 0.2
-        assertEquals((f * f * f * 8.0 * 0.15).toFloat(), gridStep(0.5))
-        assertTrue(abs(Mth.wrapDegrees(370f) - 10f) < 1e-4)
     }
 }

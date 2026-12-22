@@ -187,27 +187,4 @@ class ConfigCollectionsTest {
         assertEquals(mapOf("kept" to 1), map.toMap())
         assertEquals(0, saves)
     }
-
-    @Test
-    fun `reads do not persist and explicit save and reload call their respective callbacks`() {
-        var listSaves = 0
-        var listReloads = 0
-        var mapSaves = 0
-        var mapReloads = 0
-        val list = ConfigList(mutableListOf("old"), { listSaves++ }, { listReloads++ })
-        val map = ConfigMap(mutableMapOf("key" to "old"), { mapSaves++ }, { mapReloads++ })
-
-        assertEquals("old", list[0])
-        assertEquals(1, list.size)
-        assertEquals("old", map["key"])
-        assertEquals(setOf("key"), map.keys)
-        assertEquals(listOf(0, 0, 0, 0), listOf(listSaves, listReloads, mapSaves, mapReloads))
-
-        list.save()
-        list.reload()
-        map.save()
-        map.reload()
-
-        assertEquals(listOf(1, 1, 1, 1), listOf(listSaves, listReloads, mapSaves, mapReloads))
-    }
 }

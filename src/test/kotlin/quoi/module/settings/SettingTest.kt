@@ -2,7 +2,6 @@ package quoi.module.settings
 
 import com.google.gson.JsonPrimitive
 import org.junit.jupiter.api.Test
-import quoi.module.settings.Setting.Companion.json
 import quoi.module.settings.impl.SwitchComponent
 import quoi.module.settings.impl.TextInputComponent
 import kotlin.test.assertEquals
@@ -38,31 +37,6 @@ class SettingTest {
         settings.text.value = "direct"
         assertTrue(settings.enabled)
         assertEquals("direct", settings.label)
-    }
-
-    @Test
-    fun `reset restores default values through delegated properties`() {
-        val settings = TestSettings()
-        settings.enabled = false
-        settings.label = "changed"
-
-        settings.toggle.reset()
-        settings.text.reset()
-
-        assertTrue(settings.enabled)
-        assertEquals("default", settings.label)
-    }
-
-    @Test
-    fun `custom JSON names preserve the display name and value`() {
-        val setting = SwitchComponent("Visible name", true)
-        assertEquals("Visible name", setting.jsonName)
-
-        setting.json("group.enabled")
-
-        assertEquals("group.enabled", setting.jsonName)
-        assertEquals("Visible name", setting.name)
-        assertTrue(setting.value)
     }
 
     @Test

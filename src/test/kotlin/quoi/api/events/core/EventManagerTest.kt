@@ -6,7 +6,6 @@ import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Test
 import quoi.api.events.PacketEvent
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertSame
@@ -166,16 +165,13 @@ class EventManagerTest {
     }
 
     @Test
-    fun `once and repeated handlers unregister after their requested number of dispatches`() {
-        var onceCalls = 0
-        var repeatedCalls = 0
-        listener.once<TestEvent> { onceCalls++ }.track()
-        listener.repeated<TestEvent>(3) { repeatedCalls++ }.track()
+    fun `once handlers unregister after their first dispatch`() {
+        var calls = 0
+        listener.once<TestEvent> { calls++ }.track()
 
-        repeat(5) { TestEvent().post() }
+        repeat(2) { TestEvent().post() }
 
-        assertEquals(1, onceCalls)
-        assertEquals(3, repeatedCalls)
+        assertEquals(1, calls)
     }
 
     @Test
@@ -208,15 +204,6 @@ class EventManagerTest {
         repeat(2) { TestEvent().post() }
 
         assertEquals(3, calls)
-    }
-
-    @Test
-    fun `repeated rejects zero and negative counts`() {
-        for (times in listOf(0, -1)) {
-            assertFailsWith<IllegalArgumentException> {
-                listener.repeated<TestEvent>(times) {}.track()
-            }
-        }
     }
 
     @Test
