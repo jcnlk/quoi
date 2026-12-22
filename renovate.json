@@ -63,7 +63,7 @@
     },
     {
       "matchPackageNames": ["net.fabricmc.fabric-api:fabric-api"],
-      "matchFileNames": ["versions/26.4/gradle.properties"],
+      "matchFileNames": ["versions/26.4.x/gradle.properties"],
       "allowedVersions": "/\\+26\\.4$/"
     },
     {
@@ -83,7 +83,7 @@
     },
     {
       "matchPackageNames": ["com.terraformersmc:modmenu"],
-      "matchFileNames": ["versions/26.4/gradle.properties"],
+      "matchFileNames": ["versions/26.4.x/gradle.properties"],
       "allowedVersions": "/^22\\./"
     }
   ]
