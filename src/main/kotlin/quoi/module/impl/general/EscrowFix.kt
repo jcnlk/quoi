@@ -43,5 +43,5 @@ object EscrowFix : Module(
         "Visit the Auction House to collect your item!"
     )
 
-    private val bazaarEscrowRefund = Regex("^Escrow refunded \\d+ coins for Bazaar Instant Buy Submit!$")
+    private val bazaarEscrowRefund = Regex("^Escrow refunded [\\d,.]+(?: coins)? for Bazaar Instant Buy Submit!$")
 }
