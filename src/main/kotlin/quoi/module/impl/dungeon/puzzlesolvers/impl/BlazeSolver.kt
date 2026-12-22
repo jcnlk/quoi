@@ -196,16 +196,11 @@ object BlazeSolver : SettingGroup(PuzzleSolvers, "Blaze"), Repositionable { // t
                 val dir = Direction(player.yRot, player.xRot)
                 val origin = getArrowOrigin(player.eyePosition, dir.yaw, isTerminator)
                 if (!isSafe(origin, dir.yaw, dir.pitch, hitboxes, false)) return@on
-                if (isTerminator && (
-                        !isSafe(origin, dir.yaw + 5f, dir.pitch, hitboxes, true) || !isSafe(
-                            origin,
-                            dir.yaw - 5f,
-                            dir.pitch,
-                            hitboxes,
-                            true
-                        )
-                        )
-                ) return@on
+                // Double Shot and Duplex arrows fly on once the first arrow has killed the target
+                val wrongBlazes = hitboxes.filterNot { it.isTarget }
+                // Terminator side arrows fly at 5 degrees, checked with 1 degree of tolerance for arrow spread
+                val yawOffsets = if (isTerminator) listOf(0f, 4f, 5f, 6f, -4f, -5f, -6f) else listOf(0f)
+                if (yawOffsets.any { !isSafe(origin, dir.yaw + it, dir.pitch, wrongBlazes, true) }) return@on
                 dir
             }
 
@@ -321,11 +316,8 @@ object BlazeSolver : SettingGroup(PuzzleSolvers, "Blaze"), Repositionable { // t
     }
 
     private fun isSafe(from: Vec3, yaw: Float, pitch: Float, hitboxes: List<BlazeHitbox>, sideArrow: Boolean): Boolean {
-        val target = hitboxes.firstOrNull { it.isTarget } ?: return sideArrow
-        val center = target.aabb.center
-
-        val dist = if (sideArrow) hitboxes.maxOf { it.aabb.center.distanceTo2DSqr(from) }
-        else center.distanceTo2DSqr(from)
+        val relevant = if (sideArrow) hitboxes else hitboxes.filter { it.isTarget }
+        val dist = relevant.maxOfOrNull { it.aabb.center.distanceTo2DSqr(from) } ?: return sideArrow
 
         var (px, py, pz) = from
         val yawRad = yaw.rad
