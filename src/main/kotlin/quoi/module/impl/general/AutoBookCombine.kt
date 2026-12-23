@@ -83,13 +83,11 @@ object AutoBookCombine : Module(
     }
 
     private fun finish(screen: AbstractContainerScreen<*>) {
-        if (combinedInCurrentAnvil) {
-            modMessage("&aFinished Book Combining!")
-            if (autoCloseAfterFinish) screen.onClose()
-        }
-
-        reset()
         finishedForCurrentAnvil = true
+        if (!combinedInCurrentAnvil) return
+
+        modMessage("&aFinished Book Combining!")
+        if (autoCloseAfterFinish) screen.onClose()
         if (disableAfterFinish) toggle()
     }
 
