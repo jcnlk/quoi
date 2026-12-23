@@ -36,7 +36,8 @@ import quoi.module.impl.mining.CrystalHollowsScanner.enabled as chScanner
 
 object CrystalHollowsMap : Module(
     "Crystal Hollows Map",
-    area = Island.CrystalHollows
+    area = Island.CrystalHollows,
+    desc = "Displays a map of the Crystal Hollows with your position."
 ) {
     private val iconScale by slider("Icon scale", 2.0f, 0.1f, 5.0f, 0.1f)
     private val drawPlayers by switch("Draw players")
@@ -96,8 +97,6 @@ object CrystalHollowsMap : Module(
         }
 
         on<TickEvent.End> {
-            if (!drawPlayers) return@on
-
             mapPlayers.keys.retainAll(WorldUtils.players.map { it.profile.name }.toSet())
 
             playerEntities.forEach {
@@ -149,7 +148,7 @@ object CrystalHollowsMap : Module(
             }
         }
         if (drawStructures) drawStructures()
-        if (drawPlayers) drawPlayers()
+        drawPlayers()
     }
 
     private fun GuiGraphicsExtractor.drawStructures() {
@@ -172,7 +171,8 @@ object CrystalHollowsMap : Module(
 
     private fun GuiGraphicsExtractor.drawPlayers() {
         val l = playerEntities.map { it.uuid }
-        mapPlayers.values.sortedBy { it.name == player.name.string }.forEach { p ->
+        val shown = mapPlayers.values.filter { drawPlayers || it.uuid == player.uuid }
+        shown.sortedBy { it.name == player.name.string }.forEach { p ->
             val inRange = l.contains(p.uuid)
             if (p.uuid != player.uuid && (drawOutOfRange || inRange)) drawName(p.name, p.x, p.z)
 
