@@ -90,7 +90,8 @@ object Keyboard {
             in InputConstants.KEY_F13..InputConstants.KEY_F24 ->
                 "F${key - InputConstants.KEY_F13 + 13}"
             *///?}
-            else -> null
+            // keys like caps lock or page up are only named by the game
+            else -> InputConstants.Type.KEYSYM.getOrCreate(key).displayName.string.ifBlank { null }
         }
     }
 
