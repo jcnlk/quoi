@@ -59,7 +59,7 @@ object Waypoints : Module(
     private val partyRegex =
         Regex("^Party > (?:\\[[^]]*])? ?(\\w{1,16})(?: [ቾ⚒])?: x: (-?\\d+),? y: (-?\\d+),? z: (-?\\d+).*")
     private val allRegex =
-        Regex("^(?!Party >).*?(?:\\[[^]]*])? ?(\\w{1,16})(?: [ቾ⚒])?: x: (-?\\d+),? y: (-?\\d+),? z: (-?\\d+).*")
+        Regex("^(?!Party >|To ).*?(?:\\[[^]]*])? ?(\\w{1,16})(?: [ቾ⚒])?: x: (-?\\d+),? y: (-?\\d+),? z: (-?\\d+).*")
 
     private val waypoints = mutableListOf<Waypoint>()
 
