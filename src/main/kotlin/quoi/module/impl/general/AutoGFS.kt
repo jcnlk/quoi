@@ -62,6 +62,7 @@ object AutoGFS : Module( // untested
     private var tickCount = 0
     private var commandCooldown = 0
     private var nextItemIndex = 0
+    private var itemsLeft = 0
     private val emptySacks = hashSetOf<String>()
     private val emptySackMessage = Regex("^You have no (.+) in your Sacks!$")
     private var lightningRefilled = false
@@ -138,7 +139,7 @@ object AutoGFS : Module( // untested
 
             if (dungeonsOnly && !Dungeon.inDungeons) return@on
 
-            if (++tickCount < when (mode.selected) {
+            if (itemsLeft == 0 && ++tickCount < when (mode.selected) {
                     "Amount" -> 20
                     "Time" -> time * 20
                     else -> Int.MAX_VALUE
@@ -149,6 +150,7 @@ object AutoGFS : Module( // untested
             if (refillNextItem()) {
                 commandCooldown = COMMAND_COOLDOWN_TICKS
             }
+            if (mode.selected == "Amount") itemsLeft = 0
         }
     }
 
@@ -156,6 +158,7 @@ object AutoGFS : Module( // untested
 
     private fun reset() {
         tickCount = 0
+        itemsLeft = 0
         emptySacks.clear()
         lightningRefilled = false
         pendingPoisonArea = null
@@ -165,12 +168,14 @@ object AutoGFS : Module( // untested
 
     private fun refillNextItem(): Boolean {
         val items = RefillItem.entries
+        if (itemsLeft == 0) itemsLeft = items.size
 
-        repeat(items.size) {
+        while (itemsLeft > 0) {
+            itemsLeft--
             val item = items[nextItemIndex]
             nextItemIndex = (nextItemIndex + 1) % items.size
 
-            if (item.itemName in emptySacks) return@repeat
+            if (item.itemName in emptySacks) continue
             if (item.shouldRefill() && item.refill()) return true
         }
 
