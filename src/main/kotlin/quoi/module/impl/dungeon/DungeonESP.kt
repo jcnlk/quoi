@@ -27,6 +27,7 @@ import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.module.settings.UIComponent.Companion.visibleIf
 import quoi.module.settings.group.SettingGroup.Companion.childOf
 import quoi.module.settings.group.SettingGroup.Companion.json
+import quoi.utils.EntityUtils.getEntities
 import quoi.utils.EntityUtils.getEntity
 import quoi.utils.EntityUtils.interpolatedBox
 import quoi.utils.StringUtils.formattedString
@@ -103,12 +104,13 @@ object DungeonESP : Module(
 
     init {
         on<WorldEvent.Change> { resetEntities() }
-        on<AreaEvent.Main> { resetEntities() }
+        on<AreaEvent.Main> {
+            resetEntities()
+            scanStands()
+        }
 
         on<EntityEvent.Despawn> {
-            starMobs.remove(entity.id)
             bats.remove(entity.id)
-            checkedStands.remove(entity.id)
             if (entity == currentWither) currentWither = null
         }
 
@@ -154,7 +156,7 @@ object DungeonESP : Module(
             if (starEsp && inClear && starHighlight.style != "Glow" && starHighlight.style != "Overlay") {
                 starMobs.forEach { id ->
                     val entity = getEntity(id) ?: return@forEach
-                    if (entity.isAlive) starHighlight.draw(
+                    if (entity !is ArmorStand && entity.isAlive) starHighlight.draw(
                         ctx,
                         entity.interpolatedBox,
                         colour = if (entity.isShadowAssassin) colourSA else colourStar,
@@ -202,20 +204,28 @@ object DungeonESP : Module(
         }
     }
 
+    override fun onEnable() {
+        scanStands()
+    }
+
     override fun onDisable() {
         resetEntities()
+    }
+
+    private fun scanStands() {
+        if (starEsp && inClear) getEntities<ArmorStand>().forEach(::handleStand)
     }
 
     private fun handleStand(stand: ArmorStand) {
         val name = stand.customName?.formattedString ?: return
         if ("✯" !in name || !name.endsWith("§c❤")) return
-        if (!checkedStands.add(stand.id)) return
+        if (stand.id in checkedStands) return
         val realId = stand.id - if (name.noControlCodes.contains("withermancer", true)) 3 else 1
 
         val mob = getEntity(realId)
-        if (mob != null && mob !is ArmorStand && realId !in starMobs) {
+        if (mob !is ArmorStand) {
             starMobs.add(realId)
-            return
+            if (mob != null) return
         }
 
         stand.level().getEntities(stand, stand.boundingBox.move(0.0, -1.0, 0.0)) {
@@ -226,7 +236,10 @@ object DungeonESP : Module(
                 is WitherBoss, is AbstractArrow -> false
                 else -> true
             }
-        }?.let { starMobs.add(it.id) }
+        }?.let {
+            starMobs.add(it.id)
+            checkedStands.add(stand.id)
+        }
     }
 
     private fun resetEntities() {
