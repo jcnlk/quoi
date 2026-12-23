@@ -117,6 +117,13 @@ object CrystalHollowsScanner : Module(
                     }
                 }
                 foundRouteBlocks.addAll(result.routeBlocks.filterNot { it in foundRouteBlocks })
+                // neighbour chunks that weren't loaded yet were scanned as air
+                foundRouteBlocks.removeAll { pos ->
+                    routeDirections.any {
+                        val state = world.getBlockState(pos.relative(it))
+                        !state.isAir && state.block !in glassBlocks
+                    }
+                }
             }
         }
 

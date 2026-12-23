@@ -9,6 +9,7 @@ import quoi.utils.BlockPos
 import quoi.utils.ChatUtils.modMessage
 import quoi.utils.aabb
 import quoi.utils.render.drawFilledBox
+import quoi.utils.skyblock.player.MovementUtils.cancelMovementTask
 import quoi.utils.skyblock.player.MovementUtils.moveTo
 import quoi.utils.skyblock.player.MovementUtils.resetInput
 import quoi.utils.skyblock.player.PlayerUtils.at
@@ -36,6 +37,7 @@ object LavaMaze : ToggleableGroup(MirrorverseSolvers, "Lava maze") {
             if (!active || unformatted != "EEK! THE LAVA OOFED YOU!") return@on
             modMessage("&cStopping!")
             reset()
+            cancelMovementTask()
         }
 
         on<RenderEvent.World> {

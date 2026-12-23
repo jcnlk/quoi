@@ -149,6 +149,7 @@ object InventorySearch : SettingGroup(Inventory, HudComponent("Search Bar", Hud(
 
     private fun calculate(string: String): Double? {
         var s = string.replace(",", "").replace(Regex("""(?<=[\d.])\s+(?=[+-])"""), "")
+            .replace(Regex("""(?<=[\d.)])\s*(?=\()|(?<=\))\s*(?=[\d.])"""), "*")
 
         Regex("""\(([^()]+)\)""").find(s)?.let {
             val inner = calculate(it.groupValues[1]) ?: return null

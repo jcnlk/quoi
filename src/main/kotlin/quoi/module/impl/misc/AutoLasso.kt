@@ -45,12 +45,9 @@ object AutoLasso : Module(
                 .filter { it.isAlive && it.leashHolder === player }
                 .minByOrNull { it.distanceToSqr(player) }
                 ?.takeIf(::hasReelPrompt)
+            if (target == null) return@on reset()
             if (target === reeledTarget) return@on
             reeledTarget = null
-            if (target == null) {
-                pendingTarget = null
-                return@on
-            }
 
             if (target !== pendingTarget) {
                 pendingTarget = target

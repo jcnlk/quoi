@@ -35,7 +35,7 @@ object AutoKick : Module(
         on<PartyEvent.Disband> { pendingKicks.clear() }
 
         on<PartyEvent.Member.Join> {
-            if (clazz != null && clazz in kickClasses) requestKick(name, "&cKicking $name!")
+            if (clazz != null && clazz in kickClasses) requestKick(name)
         }
 
         on<PartyEvent.Message> {
