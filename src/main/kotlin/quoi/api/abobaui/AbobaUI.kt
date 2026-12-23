@@ -7,6 +7,7 @@ import quoi.api.abobaui.dsl.px
 import quoi.api.abobaui.elements.Element
 import quoi.api.abobaui.elements.ElementScope
 import quoi.api.abobaui.elements.impl.Group
+import quoi.api.abobaui.elements.impl.Popup
 import quoi.api.abobaui.events.EventManager
 import quoi.api.abobaui.events.Lifetime
 import quoi.api.abobaui.operations.Operation
@@ -50,6 +51,8 @@ class AbobaUI(val title: String) {
     }
 
     private val operations = arrayListOf<RegisteredOperation>()
+
+    internal val dismissiblePopups = arrayListOf<Popup>()
 
     fun init(width: Int, height: Int) {
         main.constraints.width = width.px
@@ -95,6 +98,7 @@ class AbobaUI(val title: String) {
     }
 
     fun close() {
+        dismissiblePopups.toList().asReversed().forEach { it.closePopup(false) }
         unfocus()
         eventManager.postToAll(Lifetime.Uninitialised, main)
         initialised = false
@@ -113,6 +117,8 @@ class AbobaUI(val title: String) {
     fun unfocus() {
         eventManager.focused = null
     }
+
+    fun dismissPopup() = dismissiblePopups.removeLastOrNull()?.closePopup(false) != null
 
     fun addOperation(operation: Operation) = addOperation(operation, null)
 

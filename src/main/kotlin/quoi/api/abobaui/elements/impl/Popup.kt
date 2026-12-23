@@ -1,6 +1,7 @@
 package quoi.api.abobaui.elements.impl
 
 import quoi.api.abobaui.constraints.Constraints
+import quoi.api.abobaui.dsl.onRemove
 import quoi.api.abobaui.dsl.seconds
 import quoi.api.abobaui.elements.ElementScope
 import quoi.api.abobaui.transforms.impl.Alpha
@@ -22,6 +23,14 @@ class Popup(
 ) : ElementScope<Group>(element) {
 
     private var closing = false
+
+    /**
+     * Lets escape close this popup before it closes the screen.
+     */
+    fun closesOnEscape() {
+        ui.dismissiblePopups.add(this)
+        onRemove { ui.dismissiblePopups.remove(this) }
+    }
 
     /**
      * Closes this popup.

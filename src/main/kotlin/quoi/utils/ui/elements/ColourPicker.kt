@@ -39,6 +39,7 @@ fun ElementScope<*>.colourPicker(
     pos: Positions = at(),
     isRainbow: KMutableProperty0<Boolean>? = null,
 ) = popup(copies(), smooth = false) {
+    closesOnEscape()
     var value by ref
 
     val width = 295.0f

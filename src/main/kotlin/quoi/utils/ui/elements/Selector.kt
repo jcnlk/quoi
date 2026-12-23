@@ -28,6 +28,7 @@ inline fun <T> ElementScope<*>.selector(
     closeOnSelect: Boolean = true,
     crossinline onSelect: (T) -> Unit,
 ) = popup(copies(), smooth = false) {
+    closesOnEscape()
     onClick {
         closePopup()
     }

@@ -527,9 +527,14 @@ object HudManager : EventListener {
     ) = popup(copies(), smooth = false) {
         if (hud.settings.size == 4) return@popup
 
+        closesOnEscape()
+        onRemove {
+            // a typed value is only set once its field loses focus
+            onValue()
+            onClose()
+        }
         onClick {
             closePopup()
-            onClose()
         }
 
         group(

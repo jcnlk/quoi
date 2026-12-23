@@ -56,6 +56,7 @@ class UIScreen(
     }
 
     override fun keyPressed(keyEvent: KeyEvent): Boolean {
+        if (keyEvent.key == Keybinds.KEY_ESCAPE && instance.ui.dismissPopup()) return true
         val a = instance.eventManager.onKeyTyped(keyEvent.key)
 
         val ctrlHotkeys = mapOf(
