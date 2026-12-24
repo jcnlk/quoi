@@ -15,7 +15,6 @@ object Chat : Module(
         CopyChat
         NoChatLimit
         KeepChatHistory
-        NoAutoScroll
         AutoDialogue
         ChatReplacements
     }

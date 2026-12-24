@@ -35,7 +35,6 @@ import quoi.mixininterfaces.IGuiMessage;
 import quoi.mixininterfaces.ISearchMode;
 import quoi.module.impl.general.Tweaks;
 import quoi.module.impl.general.chat.impl.ChatPeek;
-import quoi.module.impl.general.chat.impl.NoAutoScroll;
 import quoi.module.impl.general.chat.impl.NoChatLimit;
 import quoi.module.impl.general.chat.impl.KeepChatHistory;
 
@@ -170,18 +169,6 @@ public abstract class ChatComponentMixin implements IChatComponent {
     )
     private boolean focusWhenPeeking(boolean original) {
         return original || ChatPeek.isDown();
-    }
-
-    @WrapOperation(
-            method = "addMessageToDisplayQueue",
-            at = @At(
-                    value = "INVOKE",
-                    target = "Lnet/minecraft/client/gui/components/ChatComponent;scrollChat(I)V"
-            )
-    )
-    private void disableAutoScroll(ChatComponent instance, int amount, Operation<Void> original) {
-        if (NoAutoScroll.disablesAutoScroll()) return;
-        original.call(instance, amount);
     }
 
     @ModifyExpressionValue(

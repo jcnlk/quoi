@@ -168,7 +168,6 @@ Download the JAR for your Minecraft version from [Releases](https://github.com/j
   - **Copy chat** - Copies clicked messages, optionally including formatting codes.
   - **Infinite chat limit** - Removes the vanilla 100-message limit.
   - **Keep history** - Preserves chat across disconnects.
-  - **Disable auto scroll** - Keeps your scroll position when messages arrive.
   - **Auto dialogue** - Continues NPC dialogues automatically.
   - **Chat replacements** - Cleans up dungeon and Party Finder messages and hides unwanted messages.
 - **Escrow Fix**
