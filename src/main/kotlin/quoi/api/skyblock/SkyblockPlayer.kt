@@ -225,8 +225,8 @@ object SkyblockPlayer : EventListener, Shortcuts {
 
         private fun getCooldown(): Int = when (this) {
             BONZO -> player.inventory.getItem(39).lore
-                ?.let { it.getOrNull(it.lastIndexOf("") - 1) }
-                ?.substringAfter("Cooldown: ", "")
+                ?.firstOrNull { it.startsWith("Cooldown: ") }
+                ?.substringAfter("Cooldown: ")
                 ?.substringBefore('s')
                 ?.toDoubleOrNull()
                 ?.let { (it * 20).roundToInt() }
