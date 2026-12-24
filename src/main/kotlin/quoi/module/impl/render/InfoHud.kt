@@ -95,6 +95,9 @@ object InfoHud : Module(
             }
 
             private fun drawMetrics(drawText: (String, Float, Float, Colour) -> Unit) {
+                // keep right and centre anchors aligned when values change their width
+                if (width != measuredSize(true)) redraw()
+
                 val metrics = displayMetrics()
                 var x = 1f
                 var y = 0f
