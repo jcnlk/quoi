@@ -12,7 +12,6 @@ import quoi.api.events.core.EventListener
 import quoi.api.events.core.Priority
 import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.Dungeon
-import quoi.api.skyblock.dungeon.Dungeon.getMageCooldownMultiplier
 import quoi.api.skyblock.dungeon.odonscanning.ScanUtils
 import quoi.api.skyblock.location.Island
 import quoi.api.skyblock.location.Location
@@ -232,11 +231,8 @@ object SkyblockPlayer : EventListener, Shortcuts {
             private set
 
         fun proc(customCooldown: Int = defaultCooldown()) {
-            val multiplier = getMageCooldownMultiplier()
-            currentCooldown = when (this) {
-                BONZO, SPIRIT -> (customCooldown * multiplier).toInt()
-                PHOENIX -> customCooldown
-            }
+            // mage cooldown reduction doesn't apply to masks
+            currentCooldown = customCooldown
             SkyblockPlayerEvent.Invincibility.Proc(this).post()
         }
 
