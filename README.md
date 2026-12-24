@@ -150,8 +150,6 @@ Download the JAR for your Minecraft version from [Releases](https://github.com/j
   - Saves and restores hotbar presets, with chat triggers and dungeon floor or class requirements.
 - **Auto Join SkyBlock**
   - Joins SkyBlock after connecting to Hypixel.
-- **Auto Kick**
-  - Kicks party members by dungeon class or detected Skyblocker messages.
 - **Auto Loadout**
   - Equips one of 12 loadout slots through keybinds or `/quoi loadout`.
 - **Auto Sell**
