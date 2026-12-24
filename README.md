@@ -253,7 +253,7 @@ Download the JAR for your Minecraft version from [Releases](https://github.com/j
 - **Hide Players**
   - Hides players by distance or context, with optional click-through.
 - **Info HUD**
-  - Shows FPS, TPS, ping, Minecraft day, and a clock.
+  - Shows FPS, TPS, ping, and Minecraft day.
 - **Item Animations**
   - Customises held item position, scale, rotation, swings, and other animations.
 - **Name Tags**
