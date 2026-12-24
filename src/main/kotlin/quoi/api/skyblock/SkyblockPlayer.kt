@@ -11,11 +11,11 @@ import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.odonscanning.ScanUtils
 import quoi.api.skyblock.location.Island
 import quoi.api.skyblock.location.Location
-import quoi.utils.Scheduler.scheduleLoop
 import quoi.utils.Shortcuts
 import quoi.utils.StringUtils.capitaliseFirst
 import quoi.utils.StringUtils.toFixed
 import quoi.utils.skyblock.item.ItemUtils.lore
+import quoi.utils.skyblock.item.ItemUtils.skyblockId
 import quoi.utils.skyblock.player.PetUtils
 import kotlin.math.floor
 import kotlin.math.roundToInt
@@ -90,8 +90,12 @@ object SkyblockPlayer : EventListener, Shortcuts {
     var maxSecrets: Int = -1
         private set
 
-    var currentMask: Mask = Mask.NONE
-        private set
+    val currentMask: Mask
+        get() = when (player.inventory.getItem(39).skyblockId) {
+            "BONZO_MASK", "STARRED_BONZO_MASK" -> Mask.BONZO
+            "SPIRIT_MASK", "STARRED_SPIRIT_MASK" -> Mask.SPIRIT
+            else -> Mask.NONE
+        }
 
     inline val canUseCommands get() = commandsTick <= 0
 
@@ -192,16 +196,6 @@ object SkyblockPlayer : EventListener, Shortcuts {
             absorption = 0
             InvincibilityType.entries.forEach { it.reset() }
             commandsTick = 80
-        }
-
-        // TODO: make this less shit
-        scheduleLoop {
-            val name = player.inventory.getItem(39).displayName.string
-            currentMask = when {
-                name.contains("Bonzo") -> Mask.BONZO
-                name.contains("Spirit") -> Mask.SPIRIT
-                else -> Mask.NONE
-            }
         }
     }
 
