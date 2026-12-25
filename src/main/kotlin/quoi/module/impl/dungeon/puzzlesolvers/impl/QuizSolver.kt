@@ -195,6 +195,7 @@ object QuizSolver : SettingGroup(PuzzleSolvers, "Quiz") {
             )
             else -> answers.entries.find { msg.contains(it.key) }?.value ?: return
         }
+        triviaOptions.forEach { it.correct = false } // drops the last answer if the puzzle was failed and reset
     }
 
     private fun startTimer(duration: Int, stage: Int) {
