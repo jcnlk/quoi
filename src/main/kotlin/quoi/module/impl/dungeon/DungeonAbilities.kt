@@ -12,7 +12,7 @@ import quoi.module.Module
 // Kyleen
 object DungeonAbilities : Module(
     "Dungeon Abilities",
-    desc = "Automatically uses abilities.",
+    desc = "Automatically uses your class ultimate at key moments in the F5, F6 and F7 boss fights.",
     area = Island.Dungeon(inBoss = true)
 ) {
     private val ultTriggers = mapOf(

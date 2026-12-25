@@ -41,6 +41,7 @@ import quoi.utils.skyblock.player.SwapManager
 
 object AutoRoutes : Module(
     "Auto Routes",
+    desc = "Runs saved routes through dungeon rooms. Edit them with /route.",
     area = Island.Dungeon(inClear = true),
     tag = Tag.BETA
 ) {

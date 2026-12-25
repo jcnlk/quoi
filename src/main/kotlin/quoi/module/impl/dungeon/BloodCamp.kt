@@ -33,10 +33,11 @@ import quoi.utils.skyblock.item.ItemUtils.texture
  */
 object BloodCamp : Module( // todo auto
     "Blood Camp",
+    desc = "Shows where and when Watcher mobs spawn in the Blood room.",
     area = Island.Dungeon(inClear = true)
 ) {
     private val colour by colourPicker("Colour", Colour.RED)
-    private val tickOffset by slider("Spawn offset", 0, -20, 20, unit = "t")
+    private val tickOffset by slider("Spawn offset", 0, -20, 20, desc = "Shifts the shown spawn time.", unit = "t")
 
     private var watcherPhase = 0
     private val entities = mutableMapOf<Int, BloodEntity>()
