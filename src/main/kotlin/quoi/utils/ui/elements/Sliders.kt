@@ -117,12 +117,13 @@ fun <T : Number> ElementScope<*>.slider(
             col.animate(0.25.seconds, Animation.Style.Linear)
         }
         onMouseEnter {
-            ui.focus(element)
+            if (ui.eventManager.focused == null) ui.focus(element)
         }
         onMouseExit {
-            ui.unfocus()
+            if (focused()) ui.unfocus()
         }
         onClick {
+            ui.focus(element)
             clicked = true
             animate = true
 
@@ -233,6 +234,12 @@ fun <T : Number> ElementScope<*>.rangeSlider(
             }
         )
 
+        // for overlapping knobs, 0 until the mouse leaves their step
+        fun knobTowards(target: Double): Int {
+            val steps = round(target / increment) - round(value.first.toDouble() / increment)
+            return if (steps < 0) 1 else if (steps > 0) 2 else 0
+        }
+
         var prev1 = value.first
         var prev2 = value.second
 
@@ -297,13 +304,14 @@ fun <T : Number> ElementScope<*>.rangeSlider(
             col.animate(0.25.seconds, Animation.Style.Linear)
         }
         onMouseEnter {
-            ui.focus(element)
+            if (ui.eventManager.focused == null) ui.focus(element)
         }
         onMouseExit {
-            ui.unfocus()
+            if (focused()) ui.unfocus()
         }
 
         onClick {
+            ui.focus(element)
             clicked = true
             animate = true
 
@@ -311,13 +319,13 @@ fun <T : Number> ElementScope<*>.rangeSlider(
             val dist1 = abs(percent - getPercent(value.first))
             val dist2 = abs(percent - getPercent(value.second))
 
-            draggingKnob = if (dist1 < dist2) 1 else 2
-
             val currentVal = percent * (max - min) + min
+            draggingKnob = if (dist1 < dist2) 1 else if (dist1 > dist2) 2 else knobTowards(currentVal)
+
             if (draggingKnob == 1) {
                 set(currentVal, value.second)
                 knob1Pos.animate(to = percent, 0.4.seconds, Animation.Style.EaseOutQuint)
-            } else {
+            } else if (draggingKnob == 2) {
                 set(value.first, currentVal)
                 knob2Pos.animate(to = percent, 0.4.seconds, Animation.Style.EaseOutQuint)
             }
@@ -327,6 +335,9 @@ fun <T : Number> ElementScope<*>.rangeSlider(
             if (clicked) {
                 val percent = ((ui.mx - element.x) / element.width).coerceIn(0f, 1f)
                 val currentVal = percent * (max - min) + min
+
+                if (draggingKnob == 0) draggingKnob = knobTowards(currentVal)
+                if (draggingKnob == 0) return@onMouseMove
 
                 if (draggingKnob == 1) {
                     set(currentVal.coerceAtMost(value.second.toDouble()), value.second)
