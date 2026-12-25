@@ -28,6 +28,7 @@ import quoi.api.input.Keyboard
 import quoi.api.skyblock.SkyblockPrices
 import quoi.api.skyblock.SkyblockPrices.BazaarPriceType
 import quoi.api.skyblock.location.Island
+import quoi.config.Config
 import quoi.config.configList
 import quoi.config.configPath
 import quoi.module.Module
@@ -219,10 +220,10 @@ object AutoCroesus : Module(
         }.description("Updates prices if needed and starts claiming.")
 
         ac.sub("forcego") {
-            if (!canStartFrom(null)) return@sub
+            if (!canStartFrom(null)) return@sub modMessage("&eAuto Croesus is already running.")
             log.clear()
-            startClaiming()
             modMessage("&aAuto Croesus activated without updating prices.")
+            startClaiming()
         }.description("Starts claiming without updating prices.")
 
         ac.sub("api") {
@@ -270,7 +271,7 @@ object AutoCroesus : Module(
             (screen == null || (active && mc.gui.screen() === screen))
 
     private fun startWithPriceUpdate(screen: ContainerScreen? = null) {
-        if (!canStartFrom(screen)) return
+        if (!canStartFrom(screen)) return modMessage("&eAuto Croesus is already running.")
         val request = Any()
         pendingStart = request
         log.clear()
@@ -279,8 +280,8 @@ object AutoCroesus : Module(
             pendingStart = null
             if (!canStartFrom(screen)) return@ensureFresh
             if (!success) return@ensureFresh modMessage("&cAuto Croesus could not update prices.")
-            startClaiming()
             modMessage("&aAuto Croesus activated.")
+            startClaiming()
         }
     }
 
@@ -474,16 +475,19 @@ object AutoCroesus : Module(
             value == "RESET" -> {
                 list.clear()
                 list.addAll(defaults)
+                Config.save()
                 modMessage("&a$name reset to defaults.")
             }
 
             list.any { it.equals(value, true) } -> {
                 list.removeAll { it.equals(value, true) }
+                Config.save()
                 modMessage("Removed $value from $name.")
             }
 
             else -> {
                 list.add(value)
+                Config.save()
                 modMessage("Added $value to $name.")
             }
         }
