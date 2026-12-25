@@ -57,8 +57,14 @@ class CustomMainMenuScreen(private val externalTitleButtons: List<AbstractButton
         var y = 10.coerceAtMost(height - 40)
         val buttonWidth = 200.coerceAtMost(width - x - 10)
 
+        var columnX = x
         fun addButton(label: String, active: Boolean = true, action: (InputWithModifiers) -> Unit) {
-            addRenderableWidget(CustomMenuButton(x, y, buttonWidth, label, action).apply { this.active = active })
+            // other mods can add more buttons than fit above the version text
+            if (y > 10 && y + BUTTON_HEIGHT > height - BUTTON_HEIGHT - 27) {
+                columnX += buttonWidth + BUTTON_GAP
+                y = 10
+            }
+            addRenderableWidget(CustomMenuButton(columnX, y, buttonWidth, label, action).apply { this.active = active })
             y += BUTTON_HEIGHT + BUTTON_GAP
         }
 
@@ -108,6 +114,9 @@ class CustomMainMenuScreen(private val externalTitleButtons: List<AbstractButton
                 )
             }
     }
+
+    // closing would only reload the title screen
+    override fun shouldCloseOnEsc() = false
 
     override fun extractRenderState(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, deltaTicks: Float) {
         extractBackground(guiGraphics, mouseX, mouseY, deltaTicks)
@@ -210,7 +219,7 @@ class CustomMainMenuScreen(private val externalTitleButtons: List<AbstractButton
         }
 
         fun channel(shift: Int) = pixels.map { it ushr shift and 0xFF }.average().toInt().coerceIn(48, 255)
-        return Colour.RGB(channel(0), channel(8), channel(16))
+        return Colour.RGB(channel(16), channel(8), channel(0))
     }
 
     private companion object {
@@ -229,7 +238,7 @@ class CustomMainMenuScreen(private val externalTitleButtons: List<AbstractButton
         override fun extractContents(guiGraphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, deltaTicks: Float) {
             val accent =
                 if (CustomMainMenu.autoMenuColour) sampledMenuColour ?: theme.primary else CustomMainMenu.menuColour
-            val highlighted = isHovered || isFocused
+            val highlighted = active && (isHovered || isFocused)
             val fill = if (highlighted) accent.withAlpha(60).rgb else theme.surface.withAlpha(35).rgb
             val outline = if (highlighted) accent.rgb else accent.withAlpha(210).rgb
             guiGraphics.fill(x, y, x + width, y + height, fill)
@@ -241,7 +250,7 @@ class CustomMainMenuScreen(private val externalTitleButtons: List<AbstractButton
                 message,
                 x + (width - font.width(message)) / 2,
                 y + (height - 8) / 2,
-                theme.onSurface.rgb,
+                theme.onSurface.withAlpha(if (active) 255 else 90).rgb,
                 true
             )
         }
