@@ -44,5 +44,6 @@ class PetChangeTrigger(var name: TextMatcher = TextMatcher(), var cause: PetEven
         PetEvent.Cause.DESPAWN -> "Despawned"
         PetEvent.Cause.AUTOPET -> "Autopet"
         PetEvent.Cause.MENU -> "Pets menu"
+        PetEvent.Cause.LOADOUT -> "Loadout"
     }
 }

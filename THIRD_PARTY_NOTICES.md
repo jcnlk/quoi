@@ -17,6 +17,7 @@ These projects ask for their copyright notice and license text to be included. Y
 
 These are covered by quoi!'s own [GPL-3.0 license](LICENSE).
 
+- **[NoammAddons](https://github.com/Noamm9/NoammAddons)** by Noamm9: dungeon, terminal, dragon and pet utilities
 - **[LiquidBounce](https://github.com/CCBlueX/LiquidBounce)** by CCBlueX: player simulation
 - **[devonian](https://github.com/Synnerz/devonian)** by Synnerz: ping tracking and block types
 - **[GumTuneClient](https://github.com/RoseGoldIsntGay/GumTuneClient)** by RoseGoldIsntGay: Crystal Hollows structure scanner
@@ -36,7 +37,6 @@ The LGPL code is used under GPL-3.0, which both LGPL versions allow (LGPL-3.0 th
 
 These don't require any notice, but they deserve the credit.
 
-- **[NoammAddons](https://github.com/Noamm9/NoammAddons)** by Noamm9 (CC0-1.0): dungeon, terminal and dragon utilities
 - **[CatgirlAddons](https://github.com/Noamm9/CatgirlAddons)** by the CatgirlAddons contributors (Unlicense): config system, Cat Mode, several modules and the falling kitten images
 - **[NoobRoutes](https://github.com/Hypericat/NoobRoutes)** by Hypericat (Unlicense): Secret Aura
 - **[MeowClient](https://github.com/jcnlk/MeowClient)** by the MeowClient Team: Crystals

@@ -11,5 +11,6 @@ abstract class PetEvent {
         DESPAWN,
         AUTOPET,
         MENU,
+        LOADOUT,
     }
 }

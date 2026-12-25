@@ -8,6 +8,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import net.minecraft.ChatFormatting
+import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Style
 import net.minecraft.network.chat.TextColor
@@ -35,6 +36,7 @@ import quoi.api.skyblock.location.Location
 import quoi.module.impl.render.clickgui.impl.Data
 import quoi.utils.ChatUtils.modMessage
 import quoi.utils.Shortcuts
+import quoi.utils.StringUtils.noControlCodes
 import quoi.utils.skyblock.item.ItemUtils.extraAttributes
 import quoi.utils.skyblock.item.ItemUtils.loreString
 
@@ -45,6 +47,8 @@ object PetUtils : EventListener, Shortcuts {
     private val autopetPattern = Regex("^Autopet equipped your \\[Lvl (\\d+)] (.+?)! VIEW RULE$")
     private val levelUpPattern = Regex("^Your (.+?) leveled up to level (\\d+)!$")
     private val petMenuPattern = Regex("""^(?:\(\d+/\d+\) )?Pets$""")
+    private val loadoutMenuPattern = Regex("""^\(\d+/\d+\) Loadouts$""")
+    private val loadoutPetPattern = Regex("""^Pet: \[Lvl (\d+)] (.+)$""")
     private val petItemNamePattern = Regex("""^(?:⭐\s*)?\[Lvl\s+(\d+)]\s+(.+?)(?:\s+✦)?$""")
 
     private val knownPets = mutableMapOf<String, Pet>()
@@ -52,6 +56,7 @@ object PetUtils : EventListener, Shortcuts {
     private var trackedPet: Pet? = null
     private var clickedPet: Pet? = null
     private var petMenuContainerId: Int? = null
+    private var loadoutMenuContainerId: Int? = null
 
     val currentPet: Pet?
         get() = trackedPet
@@ -114,6 +119,9 @@ object PetUtils : EventListener, Shortcuts {
             petMenuContainerId = packet.containerId.takeIf {
                 Location.inSkyblock && petMenuPattern.matches(packet.title.string)
             }
+            loadoutMenuContainerId = packet.containerId.takeIf {
+                Location.inSkyblock && loadoutMenuPattern.matches(packet.title.string)
+            }
         }
 
         on<PacketEvent.ReceivedPost, ClientboundContainerSetContentPacket> {
@@ -137,11 +145,32 @@ object PetUtils : EventListener, Shortcuts {
             clickedPet = menuPets[slot]
         }
 
+        on<PacketEvent.Sent, ServerboundContainerClickPacket> {
+            if (packet.containerId != loadoutMenuContainerId ||
+                packet.containerInput() != ContainerInput.PICKUP ||
+                packet.buttonNum.toInt() != 0
+            ) return@on
+
+            player.containerMenu.carried.loadoutPet?.let { changePet(it, PetEvent.Cause.LOADOUT) }
+        }
+
+        // slot 21 of the loadout menu shows the active pet
+        on<PacketEvent.ReceivedPost, ClientboundContainerSetContentPacket> {
+            if (packet.containerId == loadoutMenuContainerId) packet.items.getOrNull(21)?.pet?.let(::reconcileMenuPet)
+        }
+
+        on<PacketEvent.ReceivedPost, ClientboundContainerSetSlotPacket> {
+            if (packet.containerId == loadoutMenuContainerId && packet.slot == 21) {
+                packet.item.pet?.let(::reconcileMenuPet)
+            }
+        }
+
         on<WorldEvent.Change> {
             knownPets.clear()
             menuPets.clear()
             clickedPet = null
             petMenuContainerId = null
+            loadoutMenuContainerId = null
         }
     }
 
@@ -166,6 +195,18 @@ object PetUtils : EventListener, Shortcuts {
                 uuid = attributes.getString("uuid").orElse(null) ?: petInfo.string("uuid"),
                 heldItem = petInfo.string("heldItem")?.takeUnless { it.isBlank() || it == "null" || it == "NONE" },
             )
+        }
+
+    /**
+     * modified NoammAddons (GPL-3.0)
+     * author: Noamm9
+     * original: https://github.com/Noamm9/NoammAddons/blob/6db0fb65f4963f9aaacf4d86a1f4d55d2b3f2d66/src/main/kotlin/com/github/noamm9/utils/PetUtils.kt
+     */
+    private val ItemStack.loadoutPet: Pet?
+        get() = get(DataComponents.LORE)?.lines?.firstNotNullOfOrNull { line ->
+            val (level, name) = loadoutPetPattern.matchEntire(line.string.noControlCodes)?.destructured
+                ?: return@firstNotNullOfOrNull null
+            resolvePet(name, level.toInt(), line.petRarity(name))
         }
 
     private fun cachePetMenu(containerId: Int) {
