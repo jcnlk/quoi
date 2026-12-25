@@ -18,7 +18,7 @@ object WarpCooldown : Module(
 
         textPair(
             string = "Warp:",
-            supplier = { formatTime(warpCooldown) },
+            supplier = { formatTime(if (preview) 30_000L else warpCooldown) },
             labelColour = colour,
             shadow = shadow,
             font = font
