@@ -251,6 +251,7 @@ object ArrowAlign : Module(
     init {
         on<TickEvent.End> {
             if (!isDead && (solver || auto || triggerbot)) handleArrowAlign()
+            else renderList.clear()
         }
 
         on<RenderEvent.World> {
@@ -300,10 +301,10 @@ object ArrowAlign : Module(
             return
         }
 
+        renderList.clear()
         val currentFrames = getCurrentFrames()
         val solution = findSolution(currentFrames) ?: return
 
-        renderList.clear()
         for (i in 0 until 25) {
             val frame = currentFrames[i] ?: continue
             val needed = clicksNeeded(frame, solution[i])
