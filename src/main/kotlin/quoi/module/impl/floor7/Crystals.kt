@@ -58,7 +58,7 @@ object Crystals : Module(
 
     private fun findTarget(): Entity? {
         // TODO: make this a util
-        if (player.inventory.getItem(8).displayName.string.noControlCodes == "Energy Crystal") return null
+        if (player.inventory.getItem(8).hoverName.string.noControlCodes == "Energy Crystal") return null
 
         val eyePosition = player.eyePosition
         val maxDistanceSquared = range * range
