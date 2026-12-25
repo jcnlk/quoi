@@ -12,6 +12,7 @@ import quoi.api.events.*
 import quoi.api.events.core.Event
 import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.Dungeon
+import quoi.api.skyblock.dungeon.odonscanning.tiles.RoomState
 import quoi.module.impl.dungeon.autoclear.executor.ClearExecutor
 import quoi.module.impl.dungeon.puzzlesolvers.PuzzleSolvers
 import quoi.module.settings.UIComponent.Companion.childOf
@@ -65,7 +66,7 @@ object ThreeWeirdosSolver : SettingGroup(PuzzleSolvers, "Three weirdos") {
 
     init {
         on<DungeonEvent.Room.Enter> {
-            if (room?.name == "Three Weirdos") reset()
+            if (room?.name == "Three Weirdos" && room.data.state == RoomState.FAILED) reset()
         }
 
         on<ChatEvent.Packet> {
