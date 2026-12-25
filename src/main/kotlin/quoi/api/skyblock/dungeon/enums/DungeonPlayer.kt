@@ -53,10 +53,6 @@ data class DungeonPlayer(
             cachedEntity = playerEntities.firstOrNull { it.name.string == name }
             return cachedEntity
         }
-
-    companion object {
-        val EMPTY = DungeonPlayer("Empty", DungeonClass.Unknown, 0, null)
-    }
 }
 
 data class P3Stats(var terminals: Int = 0, var levers: Int = 0, var devices: Int = 0) {

@@ -25,7 +25,6 @@ import quoi.api.skyblock.dungeon.odonscanning.tiles.OdonRoom
 import quoi.api.skyblock.location.Island
 import quoi.api.skyblock.location.Location
 import quoi.api.skyblock.location.Location.onAlpha
-import quoi.module.impl.dungeon.LeapMenu
 import quoi.module.impl.render.clickgui.ClickGui
 import quoi.utils.*
 import quoi.utils.EntityUtils.getEntities
@@ -98,9 +97,6 @@ object Dungeon : EventListener, Shortcuts {
 
     val allTeammatesNoSelf: List<String>
         get() = allTeammates.filter { it != player.name.string }
-
-    var leapTeammates: List<DungeonPlayer> = ArrayList(4)
-        private set
 
     inline val currentDungeonPlayer: DungeonPlayer
         get() = dungeonTeammates.find { it.name == player.name.string } ?: DungeonPlayer(
@@ -178,7 +174,6 @@ object Dungeon : EventListener, Shortcuts {
             expectingBloodUpdate = false
             chatDeaths = 0
             batKillers.clear()
-            leapTeammates = emptyList()
             dungeonTeammates.clear()
             Puzzle.entries.forEach { it.status = null }
             puzzles.clear()
@@ -499,34 +494,6 @@ object Dungeon : EventListener, Shortcuts {
     private fun updateDungeonTeammates(tabList: List<Pair<String, Colour>>) {
         dungeonTeammates = getDungeonTeammates(dungeonTeammates, tabList)
         dungeonTeammatesNoSelf = dungeonTeammates.filter { it.name != player.name.string }
-
-        leapTeammates =
-            when (LeapMenu.sorting.selected) {
-                "Class" -> dungeonTeammatesNoSelf.sortedWith(
-                    LeapMenu.classOrder.comparator<DungeonPlayer> { it.clazz }
-                        .thenBy { it.name }
-                )
-
-                "Name" -> dungeonTeammatesNoSelf.sortedBy { it.name }
-                "Custom" -> {
-                    if (LeapMenu.fillEmpty) {
-                        val remaining = dungeonTeammatesNoSelf.toMutableList()
-                        LeapMenu.customOrder.map { entry ->
-                            if (entry == "_") DungeonPlayer.EMPTY
-                            else remaining.firstOrNull { it.name.lowercase().equals(entry, true) }
-                                ?.also { remaining.remove(it) } ?: DungeonPlayer.EMPTY
-                        }.map { if (it == DungeonPlayer.EMPTY && remaining.isNotEmpty()) remaining.removeAt(0) else it }
-                    } else {
-                        LeapMenu.customOrder.map { entry ->
-                            if (entry == "_") DungeonPlayer.EMPTY
-                            else dungeonTeammatesNoSelf.firstOrNull { it.name.lowercase().equals(entry, true) }
-                                ?: DungeonPlayer.EMPTY
-                        }
-                    }
-                }
-
-                else -> dungeonTeammatesNoSelf
-            }
     }
 
     val dungeonItemDrops = setOf(

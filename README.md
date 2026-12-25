@@ -22,14 +22,12 @@ Download the JAR for your Minecraft version from [Releases](https://github.com/j
 - `/quoi wardrobe <1-9>` - Equips a wardrobe slot.
 - `/quoi equip <item>` - Equips items from your inventory.
 - `/quoi leap <name|class>` - Leaps to a dungeon teammate.
-- `/quoi order [p1] [p2] [p3] [p4]` - Shows or sets the Leap Menu order.
 - `/quoi ct` - Opens the Custom Triggers editor.
 - `/quoi autocroesus <go|forcego|api|reset|copylog|loot|alwaysbuy|worthless> ...` - Controls Auto Croesus.
 - `/quoi autosell <add|remove|clear|list> [item]` - Manages the Auto Sell list.
 - `/quoi autoclicker <add|remove|clear> <left|right>` - Manages Auto Clicker whitelists.
 - `/quoi blocking <whitelist|blacklist> <add|remove|toggle|list|clear> ...` - Manages Visual Blocking item lists.
 - `/quoi hotbar <save|load|list|delete|setmsg|setfloor|setclass> ...` - Manages Auto Hotbar presets.
-- `/quoi petkeybinds <add|get|list|remove|clear|addfromuuidname|removefromuuidname> ...` - Manages pet keybind entries.
 - `/quoi antiafk <delay>` - Runs the anti-AFK helper.
 - `/quoi findlobby <area> <day|server|player> <value>` - Searches for matching lobbies.
 - `/route <em|add|rm|restore|clear|edit|editdb|chain|convert|reload> ...` - Edits and runs Auto Routes.
@@ -68,8 +66,6 @@ Download the JAR for your Minecraft version from [Releases](https://github.com/j
   - Shows the F3/M3 Fire Freeze timer and can automate its use.
 - **Interactive Map** (Beta)
   - Teleports to rooms and locked doors selected on the map.
-- **Leap Menu**
-  - Adds sorting, custom order, keybinds, and class-only display to the Spirit Leap menu.
 - **Puzzle Solvers**
   - Shows dungeon puzzle solutions, with optional automation.
   - **Ice Fill** - Draws the path and can walk it automatically.
@@ -174,8 +170,6 @@ Download the JAR for your Minecraft version from [Releases](https://github.com/j
   - Adds inventory search and a HUD.
   - **Search bar** - Finds items by name or lore and evaluates arithmetic.
   - **Inventory HUD** - Shows inventory slots, with an optional player model.
-- **Pet Keybinds**
-  - Adds Pets menu keybinds and saved pet commands.
 - **Player Display**
   - Adds SkyBlock stat HUDs and can hide vanilla status bars.
   - **Health** - Shows health, a health bar, and effective health.
@@ -186,8 +180,6 @@ Download the JAR for your Minecraft version from [Releases](https://github.com/j
   - Shows configurable titles or subtitles for AutoPet rules, invincibility procs, and Shadow Assassin alerts.
 - **Tweaks**
   - Fixes camera bounce when sneaking, mutes sounds, and fixes SkyBlock cooldowns, interactions, fog, and cursor resets.
-- **Wardrobe Keybinds**
-  - Adds Wardrobe slot, page, and unequip keybinds.
 
 </details>
 

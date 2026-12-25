@@ -47,7 +47,15 @@ object AutoBloodRush : Module(
         unit = "ms",
         desc = "Delay between attempts to open the targeted door."
     )
-    private val nextDoorDelay by slider("Next door delay", 20, 0, 100, 1, unit = "t", desc = "Delay before travelling to the next door.")
+    private val nextDoorDelay by slider(
+        "Next door delay",
+        20,
+        0,
+        100,
+        1,
+        unit = "t",
+        desc = "Delay before travelling to the next door."
+    )
 
     private var targetDoor: OdonDoor? = null
     private var lastPath = 0L
