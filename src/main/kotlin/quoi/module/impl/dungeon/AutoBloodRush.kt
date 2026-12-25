@@ -47,10 +47,12 @@ object AutoBloodRush : Module(
         unit = "ms",
         desc = "Delay between attempts to open the targeted door."
     )
+    private val nextDoorDelay by slider("Next door delay", 20, 0, 100, 1, unit = "t", desc = "Delay before travelling to the next door.")
 
     private var targetDoor: OdonDoor? = null
     private var lastPath = 0L
     private var lastClick = 0L
+    private var delayTicks = 0
 
     init {
         on<TickEvent.End> {
@@ -62,8 +64,11 @@ object AutoBloodRush : Module(
                 return@on
             }
 
-            if (targetDoor?.locked == false) reset()
-            if (ClearExecutor.routing) return@on
+            if (targetDoor?.locked == false) {
+                reset()
+                delayTicks = nextDoorDelay
+            }
+            if (ClearExecutor.routing || delayTicks-- > 0) return@on
 
             val door = targetDoor ?: getLockedDoor()?.also { targetDoor = it } ?: return@on
             val doorPos = BlockPos(door.pos.x, 69, door.pos.z)
