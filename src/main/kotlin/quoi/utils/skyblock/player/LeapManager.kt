@@ -180,15 +180,15 @@ object LeapManager : EventListener, Shortcuts {
 
     fun leap(name: String, settings: IContainerSettings = CONTAINER_MENU, swapBack: Boolean = false,) {
         check(mc.isSameThread) { "Leap requests must be submitted on the client thread" }
-        if (name == "" || !inDungeons) return
+        if (name == "") return
 
-        val teammate = dungeonTeammatesNoSelf.firstOrNull { !it.isDead && it.name == name }
+        val teammate = dungeonTeammatesNoSelf.firstOrNull { !it.isDead && it.name.equals(name, true) }
         startLeap(teammate, formatName(name), settings, swapBack)
     }
 
     fun leap(clazz: DungeonClass, settings: IContainerSettings = CONTAINER_MENU, swapBack: Boolean = false,) {
         check(mc.isSameThread) { "Leap requests must be submitted on the client thread" }
-        if (clazz == DungeonClass.Unknown || !inDungeons) return
+        if (clazz == DungeonClass.Unknown) return
 
         val teammate = dungeonTeammatesNoSelf.firstOrNull { !it.isDead && it.clazz == clazz }
         startLeap(teammate, "&${clazz.colourCode}${clazz.name}", settings, swapBack)
@@ -200,6 +200,7 @@ object LeapManager : EventListener, Shortcuts {
         settings: IContainerSettings,
         swapBack: Boolean,
     ) {
+        if (!inDungeons) return modMessage("&cFailed to leap! You're not in a dungeon!")
         teammate ?: return modMessage("&cFailed to leap! $formattedTarget &cnot found")
         if (activeLeap?.target?.name == teammate.name || pendingLeap?.target?.name == teammate.name) return
 
