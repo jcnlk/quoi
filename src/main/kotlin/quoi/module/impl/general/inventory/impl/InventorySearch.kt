@@ -46,7 +46,8 @@ object InventorySearch : SettingGroup(Inventory, HudComponent("Search Bar", Hud(
 
     private var searchText = ""
     private var queries: List<String> = emptyList()
-    private var focused = false
+    var focused = false
+        private set
     private val highlightSlots = mutableMapOf<Int, Colour>()
 
     private val searchBar = textHud("Search bar", font = null, selectableAnchor = false) {

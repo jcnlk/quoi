@@ -13,6 +13,7 @@ import quoi.api.input.Keybinds
 import quoi.api.input.Keyboard
 import quoi.config.Config
 import quoi.module.Module
+import quoi.module.impl.general.inventory.impl.InventorySearch
 import quoi.utils.ChatUtils.modMessage
 import quoi.utils.StringUtils.noControlCodes
 import quoi.utils.skyblock.item.ItemUtils.cleanName
@@ -97,7 +98,7 @@ object AutoSell : Module(
         }.description("Shows the current auto sell list.")
 
         on<GuiEvent.Key.Press> {
-            if (Keyboard.key(key) != inventoryToggleKey.key) return@on
+            if (InventorySearch.focused || Keyboard.key(key) != inventoryToggleKey.key) return@on
             if (!inventoryToggleKey.isModifierDown()) return@on
             if (screen !is InventoryScreen && screen !is ContainerScreen) return@on
 
