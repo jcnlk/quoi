@@ -73,7 +73,7 @@ object AutoRoutesCommand : EventListener {
             x = floor(x) + 0.5
             z = floor(z) + 0.5
 
-            val args = parseArgs(type, args)
+            val args = parseArgs(type, args) ?: return@sub
 
             val chainName = args.chain ?: currentChain
 
@@ -312,7 +312,7 @@ object AutoRoutesCommand : EventListener {
 
     private fun editNode(node: RouteNode, input: GreedyString?) {
         val str = input?.string?.lowercase()?.trim() ?: ""
-        val new = parseArgs(node.typeName, input, edit = true)
+        val new = parseArgs(node.typeName, input, edit = true) ?: return
 
         val keys = str.split(Regex("\\s+")).map { it.substringBefore(":") }.toSet()
         if ("radius" in keys) node.radius = new.radius
@@ -351,7 +351,7 @@ object AutoRoutesCommand : EventListener {
         modMessage("Updated &e${node.typeName}&r!")
     }
 
-    private fun parseArgs(type: String, input: GreedyString?, edit: Boolean = false): NodeArgs {
+    private fun parseArgs(type: String, input: GreedyString?, edit: Boolean = false): NodeArgs? {
         val str = input?.string?.trim()
         if (str.isNullOrBlank()) return NodeArgs()
         val ether = type.equals("etherwarp", true)
@@ -368,6 +368,11 @@ object AutoRoutesCommand : EventListener {
             val parts = arg.split(":", limit = 2)
             val key = parts[0].lowercase()
             val value = parts.getOrNull(1) ?: ""
+
+            if (!isValidArg(key, value, ether)) {
+                modMessage("&cInvalid argument &e$arg&c!")
+                return null
+            }
 
             when (key) {
                 "radius" -> radius = value.toFloatOrNull()?.takeIf { it.isFinite() && it > 0 }
@@ -386,6 +391,14 @@ object AutoRoutesCommand : EventListener {
             }
         }
         return NodeArgs(radius, height, start, unsneak, chain, index, awaits)
+    }
+
+    private fun isValidArg(key: String, value: String, ether: Boolean) = when (key) {
+        "radius", "height" -> value.isEmpty() || value.toFloatOrNull()?.let { it.isFinite() && it > 0 } == true
+        "start", "unsneak" -> value.isEmpty() || value.lowercase().toBooleanStrictOrNull() != null
+        "index" -> value.isEmpty() || value.toIntOrNull() != null
+        "await" -> value.isEmpty() || value.toIntOrNull() != null || (ether && value.equals("raycast", true))
+        else -> key == "chain"
     }
 
     private fun SubCommand.suggestArgs(edit: Boolean = false) = suggestsCtx("args") { ctx ->
