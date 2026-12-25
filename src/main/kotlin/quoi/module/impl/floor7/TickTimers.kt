@@ -97,6 +97,7 @@ object TickTimers : Module(
         on<DungeonEvent.PhaseComplete> {
             if (goldorHud.enabled && phase == Phase.P2 && Floor7.inPhase(Phase.P3)) goldorTick = 60
             if (padHud.enabled && phase == Phase.P1) padTick = 20
+            if (phase == Phase.P2) padTick = -1
         }
 
         on<DungeonEvent.StageComplete.Full> {
