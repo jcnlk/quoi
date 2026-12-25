@@ -12,8 +12,6 @@ import quoi.api.events.core.*
 import quoi.utils.StringUtils.noControlCodes
 import quoi.utils.StringUtils.width
 import quoi.utils.render.DrawContextUtils.drawText
-import quoi.utils.scaledHeight
-import quoi.utils.scaledWidth
 import quoi.utils.skyblock.player.MovementUtils.releaseKeys
 import quoi.utils.skyblock.player.MovementUtils.restoreKeys
 import quoi.utils.skyblock.player.MovementUtils.stop
@@ -85,12 +83,12 @@ object ContainerManager : EventListener {
             if (!task.settings.showProgress || task.totalActions == 0) return@on
             val filled = (task.completedActions * 10 / task.totalActions).coerceIn(0, 10)
             val bar = "[&a${"█".repeat(filled)}&7${"░".repeat(10 - filled)}&r]"
-            var y = scaledHeight / 2f + 10f
+            var y = ctx.guiHeight() / 2f + 10f
             task.name?.takeIf(String::isNotBlank)?.let {
-                ctx.drawText(it, scaledWidth / 2f - it.noControlCodes.width() / 2f, y)
+                ctx.drawText(it, ctx.guiWidth() / 2f - it.noControlCodes.width() / 2f, y)
                 y += 11f
             }
-            ctx.drawText(bar, scaledWidth / 2f - bar.noControlCodes.width() / 2f, y)
+            ctx.drawText(bar, ctx.guiWidth() / 2f - bar.noControlCodes.width() / 2f, y)
         }
     }
 

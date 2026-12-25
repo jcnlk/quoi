@@ -31,7 +31,7 @@ import quoi.config.Config
 import quoi.config.ConfigProfiles
 import quoi.config.configProfiles
 import quoi.module.impl.general.chat.impl.CompactChat
-import quoi.module.impl.render.clickgui.ClickGui.clickGui
+import quoi.module.impl.render.clickgui.ClickGui
 import quoi.utils.ChatUtils.command
 import quoi.utils.ChatUtils.literal
 import quoi.utils.ChatUtils.modMessage
@@ -54,7 +54,7 @@ import quoi.utils.ui.screens.UIScreen.Companion.open
 object QuoiCommand : EventListener {
     val command = BaseCommand("quoi", "requise") {
         // https://imgur.com/a/tpz09C5
-        open(clickGui)
+        ClickGui.openClickGui()
     }
 
     val devCommand = BaseCommand("quoidev")

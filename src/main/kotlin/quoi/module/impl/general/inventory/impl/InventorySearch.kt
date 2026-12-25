@@ -49,7 +49,7 @@ object InventorySearch : SettingGroup(Inventory, HudComponent("Search Bar", Hud(
     private var focused = false
     private val highlightSlots = mutableMapOf<Int, Colour>()
 
-    private val searchBar = textHud("Search bar", font = null, anchor = null) {
+    private val searchBar = textHud("Search bar", font = null, selectableAnchor = false) {
         block(
             constrain(w = 360.px, h = 40.px),
             colour = bgColour,

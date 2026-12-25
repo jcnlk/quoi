@@ -6,7 +6,6 @@ import quoi.api.abobaui.constraints.Positions
 import quoi.api.abobaui.dsl.at
 import quoi.api.abobaui.dsl.percent
 import quoi.api.abobaui.dsl.px
-import quoi.api.abobaui.dsl.withScale
 import quoi.api.abobaui.elements.Element
 import quoi.api.abobaui.elements.ElementScope
 import quoi.api.colour.Colour
@@ -73,9 +72,7 @@ open class Text(string: String, val font: Font, colour: Colour, constraints: Pos
         if (font.name == "Minecraft" && !ui.customPass) {
             val fontScale = height / mc.font.lineHeight
             val string = string.replace(FORMATTING_CODE_PATTERN) { "§${it.value[1]}" }
-            withScale {
-                ctx.drawText(string, 0, 0, colour, fontScale, shadow)
-            }
+            ctx.drawText(string, x, y, colour, fontScale, shadow)
         } else if (font.name != "Minecraft" && ui.customPass) {
             if (shadow) {
                 val offset = height / 25f

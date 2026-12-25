@@ -2,7 +2,6 @@ package quoi.utils.ui.hud.impl
 
 import quoi.api.abobaui.constraints.impl.measurements.Pixel
 import quoi.api.abobaui.dsl.*
-import quoi.api.abobaui.elements.ElementScope
 import quoi.api.colour.Colour
 import quoi.module.Module
 import quoi.module.settings.impl.ColourPickerComponent
@@ -40,62 +39,5 @@ class ResizableHud(
             outline = outline?.value ?: Colour.WHITE,
             thickness = thickness?.value?.px ?: 0.px
         )
-    }
-
-    fun resize(scope: ElementScope<*>, element: Element) = with(scope) {
-        group(
-            constrain(
-                element.constraints.x,
-                element.constraints.y,
-                element.constraints.width,
-                element.constraints.height
-            )
-        ) {
-            var clickedX = 0f
-            var clickedY = 0f
-            var w = 0f
-            var h = 0f
-
-            var resizing = false
-
-            onClick {
-                clickedX = ui.mx
-                clickedY = ui.my
-                w = width.value
-                h = height.value
-
-                resizing = true
-                true
-            }
-
-            onRelease {
-                resizing = false
-            }
-
-            onMouseMove {
-                if (!resizing) return@onMouseMove false
-                val diffX = ui.mx - clickedX
-                val diffY = ui.my - clickedY
-
-                val newW = (w + diffX).coerceAtLeast(10f)
-                val newH = (h + diffY).coerceAtLeast(10f)
-
-                width.set(newW)
-                height.set(newH)
-
-                (element.constraints.width as? Pixel)?.pixels = newW
-                (element.constraints.height as? Pixel)?.pixels = newH
-
-                element.redraw()
-
-                operation {
-                    val tempScope = Scope(element, preview = true)
-                    element.rebuild(tempScope)
-                    true
-                }
-
-                true
-            }
-        }
     }
 }

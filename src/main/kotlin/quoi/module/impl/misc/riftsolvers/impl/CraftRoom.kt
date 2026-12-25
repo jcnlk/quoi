@@ -23,8 +23,6 @@ import quoi.utils.aabb
 import quoi.utils.render.DrawContextUtils.rect
 import quoi.utils.render.drawFilledBox
 import quoi.utils.render.drawWireFrameBox
-import quoi.utils.scaledHeight
-import quoi.utils.scaledWidth
 
 object CraftRoom : ToggleableGroup(MirrorverseSolvers, "Craft room") {
     private val mobs by switch("Show mobs")
@@ -57,8 +55,8 @@ object CraftRoom : ToggleableGroup(MirrorverseSolvers, "Craft room") {
             if (!recipe) return@on
             if (!player.boundingBox.intersects(craftRoomArea)) return@on
 
-            val x = scaledWidth / 2
-            val y = scaledHeight / 6 // not a good idea but idgaf
+            val x = ctx.guiWidth() / 2
+            val y = ctx.guiHeight() / 6 // not a good idea but idgaf
 
             ctx.drawRecipe(x - 158, y, rodRecipe)
             ctx.drawRecipe(x - 74, y, bowRecipe)

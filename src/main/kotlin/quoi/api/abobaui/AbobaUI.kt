@@ -11,6 +11,9 @@ import quoi.api.abobaui.elements.impl.Popup
 import quoi.api.abobaui.events.EventManager
 import quoi.api.abobaui.events.Lifetime
 import quoi.api.abobaui.operations.Operation
+import quoi.utils.render.DrawContextUtils.withMatrix
+import quoi.utils.ui.layout.Viewport
+import quoi.utils.ui.layout.Viewports
 import quoi.utils.ui.rendering.UIRenderer
 
 // heavily inspired by stivais' auroraui. I'm too stupid for this
@@ -21,6 +24,9 @@ class AbobaUI(val title: String) {
     lateinit var ctx: GuiGraphicsExtractor
 
     val eventManager = EventManager(this)
+
+    var viewport = Viewport(1f, 1f, 1f)
+        private set
 
     var recalculateMouse = false
 
@@ -54,9 +60,8 @@ class AbobaUI(val title: String) {
 
     internal val dismissiblePopups = arrayListOf<Popup>()
 
-    fun init(width: Int, height: Int) {
-        main.constraints.width = width.px
-        main.constraints.height = height.px
+    fun init(viewport: Viewport) {
+        applyViewport(viewport)
 
         main.size()
         main.positionChildren()
@@ -90,10 +95,11 @@ class AbobaUI(val title: String) {
         customPass = custom
         if (custom) {
             UIRenderer.push()
+            UIRenderer.scale(viewport.scale, viewport.scale)
             main.render()
             UIRenderer.pop()
         } else {
-            main.render()
+            ctx.withMatrix(scale = Viewports.guiFactor(viewport)) { main.render() }
         }
     }
 
@@ -104,10 +110,15 @@ class AbobaUI(val title: String) {
         initialised = false
     }
 
-    fun resize(width: Int, height: Int) {
-        main.constraints.width = width.px
-        main.constraints.height = height.px
+    fun resize(viewport: Viewport) {
+        applyViewport(viewport)
         main.redraw()
+    }
+
+    private fun applyViewport(viewport: Viewport) {
+        this.viewport = viewport
+        main.constraints.width = viewport.width.px
+        main.constraints.height = viewport.height.px
     }
 
     fun focus(element: Element) {
@@ -158,7 +169,10 @@ class AbobaUI(val title: String) {
         val eventManager: EventManager
             get() = ui.eventManager
 
-        fun init(width: Int, height: Int) = ui.init(width, height)
+        val viewport: Viewport
+            get() = ui.viewport
+
+        fun init(viewport: Viewport) = ui.init(viewport)
 
         fun prepareFrame() = ui.prepareFrame()
 
@@ -166,6 +180,6 @@ class AbobaUI(val title: String) {
 
         fun close() = ui.close()
 
-        fun resize(width: Int, height: Int) = ui.resize(width, height)
+        fun resize(viewport: Viewport) = ui.resize(viewport)
     }
 }

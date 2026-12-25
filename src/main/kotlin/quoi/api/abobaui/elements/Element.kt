@@ -16,7 +16,6 @@ import quoi.api.abobaui.events.Lifetime
 import quoi.api.abobaui.events.Mouse
 import quoi.api.abobaui.transforms.Transform
 import quoi.api.colour.Colour
-import quoi.utils.sf
 import quoi.utils.ui.rendering.UIRenderer
 import kotlin.experimental.ExperimentalTypeInference
 import kotlin.math.ceil
@@ -142,26 +141,23 @@ abstract class Element(val constraints: Constraints, var colour: Colour? = null)
             if (scissors) UIRenderer.popScissor()
             UIRenderer.pop()
         } else {
+            // the pose stack is small, so only push when needed
+            val changesPose = usingCtx || transforms != null
             if (scissors) {
-                val scaled = generateSequence(parent) { it.parent }.firstOrNull { it.scaleX != 1f } ?: this
-                val sx = scaled.x + (x - scaled.x) * scaled.scaleX
-                val sy = scaled.y + (y - scaled.y) * scaled.scaleY
-                ctx.pose().pushMatrix()
-                ctx.pose().identity().scale(1f / sf, 1f / sf)
                 ctx.enableScissor(
-                    floor(sx).toInt(),
-                    floor(sy).toInt(),
-                    ceil(sx + width * scaled.scaleX).toInt(),
-                    ceil(sy + height * scaled.scaleY).toInt()
+                    floor(x).toInt(),
+                    floor(y).toInt(),
+                    ceil(x + width).toInt(),
+                    ceil(y + height).toInt()
                 )
-                ctx.pose().popMatrix()
             }
-            if (usingCtx) ctx.pose().pushMatrix()
+            if (changesPose) ctx.pose().pushMatrix()
             try {
+                transforms?.forEach { it.apply(element = this) }
                 if (usingCtx) draw()
                 children?.forEach { it.render() }
             } finally {
-                if (usingCtx) ctx.pose().popMatrix()
+                if (changesPose) ctx.pose().popMatrix()
                 if (scissors) ctx.disableScissor()
             }
         }

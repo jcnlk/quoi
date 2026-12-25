@@ -21,6 +21,7 @@ import quoi.utils.ui.elements.switch
 import quoi.utils.ui.hud.Hud
 import quoi.utils.ui.hud.HudManager
 import quoi.utils.ui.hud.HudManager.settings
+import quoi.utils.ui.hud.LegacyPlacement
 import quoi.utils.ui.popupX
 import quoi.utils.ui.popupY
 import quoi.utils.ui.screens.UIScreen.Companion.open
@@ -56,6 +57,7 @@ class HudComponent<T : Hud>(name: String, hud: T, desc: String = "") :
                 setting.read(it.value)
             }
         }
+        if (LegacyPlacement.isLegacy(element)) value.readLegacy(element)
     }
 
     override fun reset() {

@@ -12,36 +12,32 @@ import quoi.QuoiMod.mc
 import quoi.api.abobaui.AbobaUI
 import quoi.api.input.Keybinds
 import quoi.api.input.Keyboard.Modifier.isCtrlDown
-import quoi.utils.sf
+import quoi.utils.ui.layout.Viewport
+import quoi.utils.ui.layout.Viewports
 import quoi.utils.ui.rendering.UIRenderer
 
-/**
- * @param uiScale lays the UI out at window size divided by this and draws it scaled up
- */
 class UIScreen(
     val instance: AbobaUI.Instance,
     val background: Boolean = true,
-    private val uiScale: (() -> Float)? = null,
+    private val viewport: () -> Viewport = { Viewports.menu() },
     val parent: Screen? = null,
 ) : Screen(Component.literal(instance.title)) {
 
-    private var scale = 1f
+    override fun init() = instance.init(viewport())
 
-    override fun init() {
-        scale = uiScale?.invoke() ?: 1f
-        instance.init((mc.window.width / scale).toInt(), (mc.window.height / scale).toInt())
+    private fun updateViewport() {
+        // rescaling mid drag would pull the element away from the cursor
+        if (instance.eventManager.mouseDown) return
+        val current = viewport()
+        if (current != instance.viewport) instance.resize(current)
     }
 
     override fun extractRenderState(ctx: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, deltaTicks: Float) {
         instance.ctx = ctx
-        //? if >=26.4 {
-        /*val mouseX = ctx.mouseX()
-        val mouseY = ctx.mouseY()
-        *///?}
-        instance.eventManager.onMouseMove(mouseX * sf.toFloat() / scale, mouseY * sf.toFloat() / scale)
+        updateViewport()
+        instance.eventManager.onMouseMove(Viewports.mouseX(instance.viewport), Viewports.mouseY(instance.viewport))
         instance.prepareFrame()
         UIRenderer.frame(ctx) {
-            if (scale != 1f) UIRenderer.scale(scale, scale)
             instance.render(true)
         }
         instance.render(false)
@@ -99,8 +95,9 @@ class UIScreen(
     }
 
     companion object {
-        fun open(ui: AbobaUI.Instance, background: Boolean = true, uiScale: (() -> Float)? = null) = mc.schedule {
-            mc.gui.setScreen(UIScreen(ui, background, uiScale))
-        }
+        fun open(ui: AbobaUI.Instance, background: Boolean = true, viewport: () -> Viewport = { Viewports.menu() }) =
+            mc.schedule {
+                mc.gui.setScreen(UIScreen(ui, background, viewport))
+            }
     }
 }

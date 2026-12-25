@@ -6,7 +6,6 @@ import quoi.QuoiMod.mc
 import quoi.api.abobaui.constraints.Constraint
 import quoi.api.abobaui.constraints.Positions
 import quoi.api.abobaui.constraints.impl.measurements.Animatable
-import quoi.api.abobaui.constraints.impl.measurements.Pixel
 import quoi.api.abobaui.constraints.impl.size.Bounding
 import quoi.api.abobaui.constraints.impl.size.Copying
 import quoi.api.abobaui.dsl.*
@@ -28,13 +27,14 @@ import quoi.api.events.core.EventListener
 import quoi.api.events.core.on
 import quoi.api.input.Keybinds
 import quoi.config.Config
-import quoi.module.impl.render.clickgui.ClickGui.clickGui
+import quoi.module.impl.render.clickgui.ClickGui
 import quoi.module.settings.UIComponent
 import quoi.module.settings.impl.ColourPickerComponent
 import quoi.utils.Scheduler.scheduleTask
 import quoi.utils.StringUtils.toFixed
 import quoi.utils.ThemeManager.theme
 import quoi.utils.inGame
+import quoi.utils.ui.layout.Viewports
 import quoi.utils.ui.popupX
 import quoi.utils.ui.popupY
 import quoi.utils.ui.rendering.UIRenderer
@@ -42,7 +42,6 @@ import quoi.utils.ui.screens.UIContainer
 import quoi.utils.ui.screens.UIOverlay
 import quoi.utils.ui.screens.UIScreen.Companion.open
 import kotlin.math.abs
-import kotlin.math.roundToInt
 
 object HudManager : EventListener {
     val huds = arrayListOf<Hud>()
@@ -74,6 +73,7 @@ object HudManager : EventListener {
                             hud.build(scope)
                         }
                     },
+                    viewport = Viewports::hud,
                     cancelling = false
                 ).apply { open() }
             }
@@ -115,7 +115,8 @@ object HudManager : EventListener {
                     hud.scope = scope
                     hud.build(scope)
                 }
-            }
+            },
+            viewport = Viewports::hud
         ).apply { open() }
     }
 
@@ -158,7 +159,7 @@ object HudManager : EventListener {
         onRemove {
             scheduleTask { Config.save() }
             reinit()
-            if (fromMain) open(clickGui)
+            if (fromMain) ClickGui.openClickGui()
         }
 
         onClick {
@@ -183,8 +184,6 @@ object HudManager : EventListener {
                 onClick {
                     dragging = true
 
-                    element.ensurePixelPosition()
-
                     clickedX = ui.mx - element.x
                     clickedY = ui.my - element.y
 
@@ -200,21 +199,8 @@ object HudManager : EventListener {
 
                 onMouseMove {
                     if (!dragging) return@onMouseMove false
-                    val newX = ui.mx - clickedX
-                    val newY = ui.my - clickedY
-
-                    val (minX, maxX) = element.xBounds()
-                    val (minY, maxY) = element.yBounds()
-
-                    element.constraints.x.pixels = newX.coerceIn(minX, maxX).roundToInt().toFloat()
-                    element.constraints.y.pixels = newY.coerceIn(minY, maxY).roundToInt().toFloat()
-
-                    element.redraw()
+                    element.place(ui.mx - clickedX, ui.my - clickedY)
                     true
-                }
-
-                onRemove {
-                    if (element.hasPixelPosition()) hud.savePosition(element, ui.main.width, ui.main.height)
                 }
 
                 onFocus {
@@ -246,24 +232,16 @@ object HudManager : EventListener {
                 }
 
                 onKeyPressed { (key, mods) ->
-                    val step = if (mods.isShiftDown) 10 else 1
+                    // at least one window pixel, otherwise snapping undoes the step
+                    val step = (if (mods.isShiftDown) 10f else 1f) * (1f / ui.viewport.scale).coerceAtLeast(1f)
                     val (x, y) = when (key) {
-                        Keybinds.KEY_RIGHT -> step to 0
-                        Keybinds.KEY_LEFT -> -step to 0
-                        Keybinds.KEY_UP -> 0 to -step
-                        Keybinds.KEY_DOWN -> 0 to step
+                        Keybinds.KEY_RIGHT -> step to 0f
+                        Keybinds.KEY_LEFT -> -step to 0f
+                        Keybinds.KEY_UP -> 0f to -step
+                        Keybinds.KEY_DOWN -> 0f to step
                         else -> return@onKeyPressed false
                     }
-                    element.ensurePixelPosition()
-
-                    val (minX, maxX) = element.xBounds()
-                    val (minY, maxY) = element.yBounds()
-                    val newX = (element.constraints.x.pixels + x).coerceIn(minX, maxX)
-                    val newY = (element.constraints.y.pixels + y).coerceIn(minY, maxY)
-
-                    element.constraints.x.pixels = newX.roundToInt().toFloat()
-                    element.constraints.y.pixels = newY.roundToInt().toFloat()
-                    element.redraw()
+                    element.place(element.internalX + x, element.internalY + y)
                     true
                 }
 
@@ -273,10 +251,7 @@ object HudManager : EventListener {
                     hudSettings?.closePopup()
                     element.moveToTop()
                     hudSettings = settings(at(popupX(), popupY()), hud, { hudSettings = null }, element) {
-                        element.ensurePixelPosition()
-                        hud.savePosition(element, ui.main.width, ui.main.height)
                         rebuildHuds()
-                        element.clampToParent()
                     }
                     true
                 }
@@ -284,8 +259,7 @@ object HudManager : EventListener {
                 onScroll { (amount) ->
                     val newValue = hud.scale.value + (hud.scale.incrementD * amount)
                     hud.scale.set(newValue)
-                    element.scaleTransformation = hud.scale.value
-                    element.clampToParent()
+                    element.redraw = true
                 }
             }
         }
@@ -300,10 +274,6 @@ object HudManager : EventListener {
         var maxY = 0f
 
         selectedHuds.forEach {
-            if (it.constraints.x !is Pixel) {
-                it.constraints.x = it.x.px
-                it.constraints.y = it.y.px
-            }
             val right = it.x + it.screenWidth()
             val bottom = it.y + it.screenHeight()
             minX = minOf(minX, it.x)
@@ -328,6 +298,8 @@ object HudManager : EventListener {
             var mouseDown = false
             var offsetX = ui.mx - px.pixels
             var offsetY = ui.my - py.pixels
+            // relative to the selection, so rounding can't pull the HUDs apart
+            val offsets = selectedHuds.map { it.x - minX to it.y - minY }
 
             onClick {
                 mouseDown = true
@@ -448,9 +420,9 @@ object HudManager : EventListener {
                 if (dX != 0f || dY != 0f) {
                     px.pixels = newX
                     py.pixels = newY
-                    selectedHuds.forEach {
-                        it.constraints.x.pixels += dX
-                        it.constraints.y.pixels += dY
+                    selectedHuds.forEachIndexed { index, hud ->
+                        val (x, y) = offsets[index]
+                        hud.place(newX + x, newY + y)
                     }
                     redraw()
                 }
@@ -525,7 +497,7 @@ object HudManager : EventListener {
         hudElement: Element? = null,
         onValue: () -> Unit = {}
     ) = popup(copies(), smooth = false) {
-        if (hud.settings.size == 4) return@popup
+        if (!hud.isConfigurable) return@popup
 
         closesOnEscape()
         onRemove {
@@ -617,9 +589,9 @@ object HudManager : EventListener {
                             }
 
                             onClick {
-                                hud.settings.drop(if (hudElement == null) 0 else 3).forEach {
-                                    // schizo, idc
-                                    it.reset()
+                                hud.settings.forEach {
+                                    // the editor keeps the position
+                                    if (hudElement == null || it !== hud.placement) it.reset()
                                 }
                                 onValue()
                                 thickness.animate(0.25.seconds, style = Animation.Style.EaseInOutQuint)?.onFinish {

@@ -237,7 +237,7 @@ Download the JAR for your Minecraft version from [Releases](https://github.com/j
 <summary><b>Render</b></summary>
 
 - **Click GUI**
-  - Configures modules, themes, keybinds, and HUDs.
+  - Configures modules, themes, keybinds, HUDs, and the size of menus and HUDs.
 - **Custom Main Menu**
   - Replaces the vanilla menu with custom backgrounds, colours, and server shortcuts.
 - **Etherwarp Overlay**

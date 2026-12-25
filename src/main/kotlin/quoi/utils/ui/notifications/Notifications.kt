@@ -12,10 +12,10 @@ import quoi.api.events.RenderEvent
 import quoi.api.events.core.EventListener
 import quoi.api.events.core.on
 import quoi.utils.ThemeManager.theme
-import quoi.utils.height
+import quoi.utils.ui.layout.Viewport
+import quoi.utils.ui.layout.Viewports
 import quoi.utils.ui.rendering.UIRenderer
 import quoi.utils.ui.rendering.UIRenderer.defaultFont
-import quoi.utils.width
 import kotlin.math.max
 
 /**
@@ -124,8 +124,10 @@ object Notifications : EventListener {
         toasts.removeAll { it.removed }
         if (toasts.isEmpty()) return
 
+        val viewport = Viewports.menu()
         UIRenderer.frame(ctx) {
-            var bottom = height - MARGIN
+            UIRenderer.scale(viewport.scale, viewport.scale)
+            var bottom = viewport.height - MARGIN
             var visible = 0
 
             for (toast in toasts) {
@@ -144,7 +146,7 @@ object Notifications : EventListener {
                     it.get()
                 } ?: targetY.also { toast.y = Animation(it, it, MOVE, Animation.Style.EaseOutQuint) }
 
-                drawToast(toast, y)
+                drawToast(toast, y, viewport)
 
                 // free the slot while fading out
                 val exitProgress = toast.exit?.get() ?: 0f
@@ -164,14 +166,14 @@ object Notifications : EventListener {
             PROGRESS_HEIGHT
     }
 
-    private fun drawToast(toast: Toast, y: Float) {
+    private fun drawToast(toast: Toast, y: Float, viewport: Viewport) {
         val enter = toast.enter.get()
         val exit = toast.exit?.get() ?: 0f
         val alpha = enter * (1f - exit)
         if (alpha <= 0.01f) return
 
         val slide = (1f - enter) * (WIDTH * 0.6f) + exit * (WIDTH * 0.3f)
-        val x = width - MARGIN - WIDTH + slide
+        val x = viewport.width - MARGIN - WIDTH + slide
         val h = toast.height
         val accent = toast.type.accent
 

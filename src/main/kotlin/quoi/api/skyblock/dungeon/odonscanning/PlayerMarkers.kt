@@ -10,7 +10,7 @@ import net.minecraft.world.entity.player.PlayerSkin
 import quoi.QuoiMod.mc
 import quoi.api.abobaui.constraints.impl.size.Copying
 import quoi.api.abobaui.dsl.size
-import quoi.api.abobaui.dsl.withScale
+import quoi.api.abobaui.dsl.withOrigin
 import quoi.api.abobaui.elements.Element
 import quoi.api.colour.Colour
 import quoi.api.skyblock.dungeon.Dungeon
@@ -26,9 +26,9 @@ import quoi.utils.skyblock.item.ItemUtils.skyblockId
 internal class PlayerMarkers(var config: MapRenderer.MapConfig) : Element(size(Copying, Copying)) {
     override var usingCtx = true
 
-    override fun drawCtx() = withScale {
-        if (!config.icons) return@withScale
-        val localPlayer = mc.player ?: return@withScale
+    override fun drawCtx() = withOrigin {
+        if (!config.icons) return@withOrigin
+        val localPlayer = mc.player ?: return@withOrigin
         val partialTick = mc.deltaTracker.getGameTimeDeltaPartialTick(false)
         val showNames = config.icon.name && (
             !config.icon.whenLeap || localPlayer.mainHandItem.skyblockId.equalsOneOf(

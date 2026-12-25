@@ -7,7 +7,7 @@ import quoi.api.abobaui.dsl.outlineBlock
 import quoi.api.abobaui.dsl.px
 import quoi.api.abobaui.dsl.radius
 import quoi.api.abobaui.dsl.size
-import quoi.api.abobaui.dsl.withScale
+import quoi.api.abobaui.dsl.withOrigin
 import quoi.api.abobaui.elements.Element
 import quoi.api.abobaui.elements.Layout.Companion.divider
 import quoi.api.colour.Colour
@@ -55,7 +55,7 @@ object InventoryHud : SettingGroup(Inventory, HudComponent("Inventory", Hud("Inv
                                         override fun drawCtx() {
                                             val stack = player.inventory.getItem(slotIndex)
                                             if (stack.isEmpty) return
-                                            withScale {
+                                            withOrigin {
                                                 ctx.pose().scale(2f, 2f)
                                                 ctx.item(stack, 2, 2)
                                                 if (stack.count > 1) {
@@ -79,7 +79,7 @@ object InventoryHud : SettingGroup(Inventory, HudComponent("Inventory", Hud("Inv
                         }
 
                         override fun drawCtx() {
-                            withScale {
+                            withOrigin {
                                 ctx.drawEntity(
                                     player as LivingEntity,
                                     0,

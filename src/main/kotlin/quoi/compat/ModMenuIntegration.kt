@@ -7,6 +7,8 @@ import quoi.utils.ui.screens.UIScreen
 
 class ModMenuIntegration : ModMenuApi {
     override fun getModConfigScreenFactory(): ConfigScreenFactory<*> {
-        return ConfigScreenFactory { parent -> UIScreen(ClickGui.clickGui, parent = parent) }
+        return ConfigScreenFactory { parent ->
+            UIScreen(ClickGui.clickGui, viewport = ClickGui::viewport, parent = parent)
+        }
     }
 }

@@ -27,8 +27,6 @@ import quoi.utils.render.drawCylinder
 import quoi.utils.render.drawFilledBox
 import quoi.utils.render.drawText
 import quoi.utils.render.drawWireFrameBox
-import quoi.utils.scaledHeight
-import quoi.utils.scaledWidth
 import quoi.utils.sq
 
 object ActionRings : Module(
@@ -164,7 +162,7 @@ object ActionRings : Module(
         on<RenderEvent.Overlay> {
             if (!editMode) return@on
             val text = "&eRing edit mode"
-            ctx.drawText(text, (scaledWidth - text.noControlCodes.width()) / 2f, scaledHeight / 2f + 22)
+            ctx.drawText(text, (ctx.guiWidth() - text.noControlCodes.width()) / 2f, ctx.guiHeight() / 2f + 22)
         }
     }
 

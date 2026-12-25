@@ -1,19 +1,18 @@
 package quoi.utils.ui.screens
 
-import quoi.QuoiMod.mc
 import quoi.api.abobaui.AbobaUI
 import quoi.api.events.core.EventListener
 import quoi.api.events.core.EventManager
 import quoi.api.events.core.Subscription
+import quoi.utils.ui.layout.Viewport
+import quoi.utils.ui.layout.Viewports
 
-abstract class UIHandler(val ui: AbobaUI.Instance) : EventListener {
-    protected var prevWidth = 0
-    protected var prevHeight = 0
+abstract class UIHandler(val ui: AbobaUI.Instance, private val viewport: () -> Viewport) : EventListener {
 
     abstract val events: List<Subscription<*>>
 
     open fun open() {
-        ui.init(mc.window.width, mc.window.height)
+        ui.init(viewport())
         events.forEach { EventManager.register(it) }
     }
 
@@ -22,15 +21,14 @@ abstract class UIHandler(val ui: AbobaUI.Instance) : EventListener {
         events.forEach { it.unregister() }
     }
 
-    protected fun resize(currentWidth: Int, currentHeight: Int) {
-        if (currentWidth != prevWidth || currentHeight != prevHeight) {
-            ui.resize(currentWidth, currentHeight)
-            prevWidth = currentWidth
-            prevHeight = currentHeight
-        }
+    protected fun updateViewport() {
+        val current = viewport()
+        if (current != ui.viewport) ui.resize(current)
     }
 
-    protected fun mouseMove(x: Float, y: Float) = ui.eventManager.onMouseMove(x, y)
+    protected fun updateMouse() =
+        ui.eventManager.onMouseMove(Viewports.mouseX(ui.viewport), Viewports.mouseY(ui.viewport))
+
     protected fun mouseClick(button: Int) = ui.eventManager.onMouseClick(button)
     protected fun mouseRelease(button: Int) = ui.eventManager.onMouseRelease(button)
     protected fun keyTyped(key: Int) = ui.eventManager.onKeyTyped(key)

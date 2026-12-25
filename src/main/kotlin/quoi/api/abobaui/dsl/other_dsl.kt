@@ -8,7 +8,6 @@ import quoi.api.abobaui.transforms.impl.Alpha
 import quoi.api.abobaui.transforms.impl.Rotation
 import quoi.api.abobaui.transforms.impl.Scale
 import quoi.utils.render.DrawContextUtils.withMatrix
-import quoi.utils.sf
 import quoi.utils.ui.data.Radii
 
 fun aboba(title: String = "", block: ElementScope<Group>.() -> Unit): AbobaUI.Instance {
@@ -90,26 +89,7 @@ fun Element.moveToBottom() {
     }
 }
 
-fun Element.withScale(block: () -> Unit) {
-    val scaledElement = generateSequence(parent) { it.parent }
-        .firstOrNull { it.scaleX != 1f } ?: this
-
-    val scale = scaledElement.scaleX
-
-    val dx = x - scaledElement.x
-    val dy = y - scaledElement.y
-    val screenX = scaledElement.x + dx * scale
-    val screenY = scaledElement.y + dy * scale
-
-    ctx.withMatrix {
-        ctx.pose().identity()
-        ctx.pose().scale(1f / sf, 1f / sf)
-        ctx.pose().translate(screenX, screenY)
-        ctx.pose().scale(scale)
-
-        block()
-    }
-}
+fun Element.withOrigin(block: () -> Unit) = ctx.withMatrix(x, y, block = block)
 
 fun <E : Element> ElementScope<E>.toggle(): ElementScope<E> {
     element.enabled = !element.enabled

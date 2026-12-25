@@ -20,6 +20,7 @@ import org.joml.Vector2f
 import quoi.QuoiMod.mc
 import quoi.mixins.accessors.GuiGraphicsExtractorAccessor
 import quoi.utils.ui.data.Gradient
+import quoi.utils.ui.layout.Viewports
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
@@ -151,7 +152,7 @@ class McBackend : RendererBackend {
             val start = state.pose.transformPosition(x1, y1, Vector2f())
             val end = state.pose.transformPosition(x2, y2, Vector2f())
             val strokeWidth = (thickness * averageTransformScale()).coerceIn(0f, 200f)
-            val fringe = AA_FRINGE / devicePixelRatio()
+            val fringe = AA_FRINGE / Viewports.pixelRatio()
             val width = strokeWidth.coerceAtLeast(fringe)
             val coverage = (strokeWidth / fringe).coerceAtMost(1f)
             val strokeColor = (((color ushr 24) * coverage * coverage).toInt() shl 24) or (color and 0xffffff)
@@ -324,18 +325,13 @@ class McBackend : RendererBackend {
     /** Mirrors NanoVG's quantized average transform scale times its device pixel ratio. */
     private fun textRasterScale(): Float {
         val transformScale = (round(averageTransformScale() * 100f) / 100f).coerceAtMost(4f)
-        return (transformScale * devicePixelRatio()).coerceAtLeast(0.01f)
+        return (transformScale * Viewports.pixelRatio()).coerceAtLeast(0.01f)
     }
 
     private fun averageTransformScale(): Float {
         val sx = sqrt(state.pose.m00() * state.pose.m00() + state.pose.m10() * state.pose.m10())
         val sy = sqrt(state.pose.m01() * state.pose.m01() + state.pose.m11() * state.pose.m11())
         return (sx + sy) * 0.5f
-    }
-
-    private fun devicePixelRatio(): Float {
-        val screenWidth = mc.window.screenWidth
-        return if (screenWidth == 0) 1f else mc.window.width.toFloat() / screenWidth
     }
 
     /** Exact concentric rounded-rect contour; avoids miter noise on tiny pill controls. */
@@ -366,8 +362,7 @@ class McBackend : RendererBackend {
         )
     }
 
-    override fun textWidth(text: String, size: Float, font: Font): Float =
-        fonts.width(font, text, size, textRasterScale())
+    override fun textWidth(text: String, size: Float, font: Font): Float = fonts.width(font, text, size)
 
     override fun image(
         image: Image,

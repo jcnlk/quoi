@@ -188,7 +188,7 @@ object PlayerDisplay : Module(
                 }
 
                 override fun drawCtx() {
-                    withScale {
+                    withOrigin {
                         ctx.pose().scale(2f, 2f)
                         ctx.item(ItemStack(Blocks.CHEST), 0, 0)
                     }

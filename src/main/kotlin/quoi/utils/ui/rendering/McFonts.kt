@@ -11,6 +11,7 @@ import org.lwjgl.stb.STBTruetype.*
 import org.lwjgl.system.MemoryStack
 import java.nio.ByteBuffer
 import kotlin.math.floor
+import kotlin.math.round
 
 /**
  * CPU-side TrueType glyph rasterizer + atlas for the Minecraft-native UI backend.
@@ -25,8 +26,8 @@ import kotlin.math.floor
  *  - top alignment uses the normalized ascender, including the line gap,
  *  - advances and kerning use fontstash's integer raster-space pen steps.
  *
- * Bitmaps and measurements share Fontstash's tenths-of-a-pixel raster sizes and
- * integer pen steps, then scale back into UI coordinates.
+ * Bitmaps use Fontstash's tenths-of-a-pixel raster sizes at the drawn scale. Pen steps
+ * always use 100% scale, so text takes the same space at every scale.
  */
 class McFonts {
 
@@ -63,24 +64,37 @@ class McFonts {
      */
     private fun bucketFor(size: Float, rasterScale: Float): Int = (size * rasterScale * 10f).toInt()
 
-    /** Fontstash measures in quantized raster space, then NanoVG divides by the raster scale. */
-    fun width(font: Font, text: String, size: Float, rasterScale: Float = 1f): Float {
-        val bucket = bucketFor(size, rasterScale)
-        if (bucket < 2) return 0f
-        val loaded = loaded(font)
-        val scale = loaded.scaleFor(bucket / 10f)
+    /**
+     * Width at 100% scale, layouts are measured before the drawn scale is known
+     */
+    fun width(font: Font, text: String, size: Float): Float {
         var width = 0f
-        var prevGlyph = -1
+        forEachGlyph(loaded(font), text, size) { _, _, end -> width = end }
+        return width
+    }
+
+    private inline fun forEachGlyph(
+        font: LoadedFont,
+        text: String,
+        size: Float,
+        block: (glyph: Int, start: Float, end: Float) -> Unit
+    ) {
+        val bucket = bucketFor(size, 1f)
+        if (bucket < 2) return
+        val scale = font.scaleFor(bucket / 10f)
+        var pen = 0f
+        var previous = -1
         var i = 0
         while (i < text.length) {
             val cp = text.codePointAt(i)
             i += Character.charCount(cp)
-            val glyph = loaded.glyphIndex(cp)
-            if (prevGlyph != -1) width += (loaded.kern(prevGlyph, glyph) * scale + 0.5f).toInt()
-            width += fontstashAdvance(loaded.advance(glyph), scale)
-            prevGlyph = glyph
+            val glyph = font.glyphIndex(cp)
+            if (previous != -1) pen += (font.kern(previous, glyph) * scale + 0.5f).toInt()
+            val start = pen
+            pen += fontstashAdvance(font.advance(glyph), scale)
+            block(glyph, start, pen)
+            previous = glyph
         }
-        return width / rasterScale
     }
 
     /** Pixel ascent (distance from text top to baseline) at the float [size]. */
@@ -105,22 +119,15 @@ class McFonts {
         val loaded = loaded(font)
         val bucket = bucketFor(size, rasterScale)
         if (bucket < 2) return
-        val scale = loaded.scaleFor(bucket / 10f)
         val sizedFont = sized(font, bucket)
         val rasterSize = bucket / 10f
         val bitmapScale = 1f / rasterScale
 
         val baseline = y * rasterScale + loaded.ascender * rasterSize
 
-        var penX = x * rasterScale
-        var prevGlyph = -1
-        var i = 0
-        while (i < text.length) {
-            val cp = text.codePointAt(i)
-            i += Character.charCount(cp)
-            val glyph = loaded.glyphIndex(cp)
-            if (prevGlyph != -1) penX += (loaded.kern(prevGlyph, glyph) * scale + 0.5f).toInt()
-
+        val startX = x * rasterScale
+        forEachGlyph(loaded, text, size) { glyph, start, _ ->
+            val penX = startX + round(start * rasterScale)
             val sprite = sizedFont.sprite(glyph)
             if (sprite != null && sprite.w > 0 && sprite.h > 0) {
                 // Fontstash snaps in atlas/raster space and NanoVG then applies
@@ -137,9 +144,6 @@ class McFonts {
                     )
                 )
             }
-
-            penX += fontstashAdvance(loaded.advance(glyph), scale)
-            prevGlyph = glyph
         }
     }
 

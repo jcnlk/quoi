@@ -2,10 +2,12 @@
 package quoi.module.impl.render.clickgui
 
 import com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT
+import net.minecraft.client.gui.screens.Screen
 import net.minecraft.util.Util
 import quoi.annotations.AlwaysActive
 import quoi.annotations.Internal
 import quoi.api.abobaui.AbobaUI
+import quoi.api.abobaui.constraints.Constraint
 import quoi.api.abobaui.constraints.impl.measurements.Animatable
 import quoi.api.abobaui.constraints.impl.positions.Centre
 import quoi.api.abobaui.constraints.impl.size.Bounding
@@ -43,6 +45,8 @@ import quoi.utils.StringUtils.noControlCodes
 import quoi.utils.ThemeManager.theme
 import quoi.utils.ui.elements.themedInput
 import quoi.utils.ui.hud.HudManager
+import quoi.utils.ui.layout.Viewport
+import quoi.utils.ui.layout.Viewports
 import quoi.utils.ui.onHover
 import quoi.utils.ui.rendering.UIRenderer
 import quoi.utils.ui.rendering.UIRenderer.defaultFont
@@ -91,11 +95,39 @@ object ClickGui : Module(
 
     override fun onKeybind() {
         if (mc.gui.screen() != null) return
-        open(clickGui)
+        openClickGui()
     }
 
     private const val MODULE_SIZE = 30.0f
     private const val MODULE_TEXT_SIZE = 18.0f
+    private const val COLUMN_WIDTH = 260f
+    private const val HEADER_HEIGHT = MODULE_SIZE + 5f
+
+    /**
+     * Keeps columns reachable in small windows without touching the saved position
+     */
+    private class ColumnPosition(private val data: Data.CategoryData) : Constraint.Position {
+        override fun calculatePos(element: Element, horizontal: Boolean): Float {
+            val canvas = element.ui.main.getSize(horizontal)
+            val position = if (horizontal) data.x else data.y
+            val limit = canvas - if (horizontal) COLUMN_WIDTH else HEADER_HEIGHT
+            return position.coerceIn(0f, limit.coerceAtLeast(0f))
+        }
+    }
+
+    fun openClickGui(parent: Screen? = null) = mc.schedule {
+        mc.gui.setScreen(UIScreen(clickGui, viewport = ::viewport, parent = parent))
+    }
+
+    internal fun viewport(): Viewport {
+        val columns = Data.categoryData.values
+        return Viewports.menu(
+            Viewport.Extent(
+                columns.maxOf { it.x } + COLUMN_WIDTH,
+                columns.maxOf { it.y } + HEADER_HEIGHT
+            )
+        )
+    }
 
     var clickGui: AbobaUI.Instance = clickGui()
         private set
@@ -109,20 +141,16 @@ object ClickGui : Module(
         for (category in Category.entries) {
             val data = Data.categoryData[category] ?: error("no good")
 
-            column(at(x = data.x.px, y = data.y.px)) panel@{
+            column(at(ColumnPosition(data), ColumnPosition(data))) panel@{
                 dropShadow(
                     colour = Colour.BLACK.withAlpha(0.25f),
                     blur = 10f,
                     spread = 5f,
                     radius = 6.radius()
                 )
-                onRemove {
-                    data.x = element.x
-                    data.y = element.y
-                }
                 val height = Animatable(from = Bounding, to = 0.px, swapIf = !data.extended)
                 block(
-                    size(260.px, (MODULE_SIZE + 5).px),
+                    size(COLUMN_WIDTH.px, HEADER_HEIGHT.px),
                     colour = theme.surface,
                     radius(tl = 6, tr = 6)
                 ) {
@@ -139,7 +167,10 @@ object ClickGui : Module(
                         true
                     }
 
-                    draggable(moves = this@panel.element)
+                    draggable(moves = this@panel.element) { x, y ->
+                        data.x = x
+                        data.y = y
+                    }
                 }
 
                 val scrollable = scrollable(size(Copying, Bounding)) {
@@ -155,7 +186,7 @@ object ClickGui : Module(
                 }
 
                 block(
-                    size(260.px, 10.px),
+                    size(COLUMN_WIDTH.px, 10.px),
                     colour = theme.surface,
                     radius(bl = 6, br = 6)
                 )
@@ -169,7 +200,7 @@ object ClickGui : Module(
         column(
             constrain(
                 x = Centre,
-                y = 90.percent,
+                y = 18.px.alignOpposite,
                 w = 375.px,
                 h = Bounding
             ),
@@ -366,7 +397,7 @@ object ClickGui : Module(
         val parent = (mc.gui.screen() as? UIScreen)?.parent
         mc.gui.setScreen(null)
         resetLayout()
-        mc.schedule { mc.gui.setScreen(UIScreen(clickGui, parent = parent)) }
+        openClickGui(parent)
     }
 
     internal fun resetLayout() {

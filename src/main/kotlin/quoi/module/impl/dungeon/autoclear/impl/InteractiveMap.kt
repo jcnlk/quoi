@@ -27,6 +27,8 @@ import quoi.module.impl.dungeon.autoclear.pathToRoom
 import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.module.settings.impl.KeybindComponent
 import quoi.utils.commas
+import quoi.utils.ui.layout.Viewport
+import quoi.utils.ui.layout.Viewports
 import quoi.utils.ui.notifications.Notifications
 import quoi.utils.ui.screens.UIScreen.Companion.open
 
@@ -59,7 +61,7 @@ object InteractiveMap : Module(
             if (mapOpen && closeOn.index == 1) {
                 mc.gui.setScreen(null)
             } else if (mc.gui.screen() == null) {
-                open(map(), background = false)
+                openMap()
             }
         }
         .onRelease {
@@ -99,6 +101,17 @@ object InteractiveMap : Module(
         }
     }
 
+    private fun mapConfig() = MapRenderer.MapConfig(scale = scale, autoClear = true)
+
+    private fun infoScale(config: MapRenderer.MapConfig) = config.fontScale.coerceAtLeast(1f)
+
+    private fun openMap() = open(map(), background = false) {
+        val config = mapConfig()
+        val infoScale = infoScale(config)
+        val helpHeight = if (showHelp) 72f * infoScale + 52f else 0f
+        Viewports.menu(Viewport.Extent(config.height + 32f, config.height + 28f * infoScale + 64f + helpHeight))
+    }
+
     private fun map() = aboba("quoi clear map") {
         onClick {
             if (!active || Dungeon.isDead) return@onClick false
@@ -112,15 +125,8 @@ object InteractiveMap : Module(
             true
         }
 
-        val cfg = MapRenderer.MapConfig(
-            scale = scale,
-            autoClear = true
-        )
-
-        val infoScale = cfg.fontScale.coerceAtLeast(1f)
-        val helpHeight = if (showHelp) 72f * infoScale + 52f else 0f
-        val availableHeight = (mc.window.height - (28f * infoScale + 64f + helpHeight)).coerceAtLeast(128f)
-        val mapConfig = cfg.copy(scale = cfg.scale * (availableHeight / cfg.height).coerceAtMost(1f))
+        val cfg = mapConfig()
+        val infoScale = infoScale(cfg)
 
         column(constrain(w = Copying - 32.px), gap = 12.px) {
             block(bounds(x = Centre, padding = 10.px), Colour.BLACK.withAlpha(0.8f), 6.radius()) {
@@ -133,7 +139,7 @@ object InteractiveMap : Module(
                 ).shadow = cfg.shadow
             }
 
-            renderMap(config = mapConfig).element.constraints.x = Centre
+            renderMap(config = cfg).element.constraints.x = Centre
 
             if (showHelp) block(
                 constrain(x = Centre, w = (1240f * infoScale).px.coerceAtMost(Copying), h = Bounding + 12.px),

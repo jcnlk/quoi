@@ -10,16 +10,15 @@ import quoi.api.events.PacketEvent
 import quoi.api.events.core.on
 import quoi.api.input.Keybinds
 import quoi.api.input.Keyboard.Modifier.isCtrlDown
-import quoi.api.input.Mouse.mx
-import quoi.api.input.Mouse.my
 import quoi.utils.equalsOneOf
-import quoi.utils.height
+import quoi.utils.ui.layout.Viewport
 import quoi.utils.ui.rendering.UIRenderer
-import quoi.utils.width
 
-class UIContainer(ui: AbobaUI.Instance, val cancelling: Boolean = true) : UIHandler(ui) {
+class UIContainer(ui: AbobaUI.Instance, viewport: () -> Viewport, val cancelling: Boolean = true) :
+    UIHandler(ui, viewport) {
 
-    constructor(ui: AbobaUI, cancelling: Boolean = true) : this(AbobaUI.Instance(ui), cancelling)
+    constructor(ui: AbobaUI, viewport: () -> Viewport, cancelling: Boolean = true) :
+        this(AbobaUI.Instance(ui), viewport, cancelling)
 
     private var open = false
     private var ownerScreen: Screen? = null
@@ -39,10 +38,10 @@ class UIContainer(ui: AbobaUI.Instance, val cancelling: Boolean = true) : UIHand
     }
 
     private fun render(ctx: GuiGraphicsExtractor, cancel: () -> Unit) {
-        resize(width, height)
+        updateViewport()
 
         ui.ctx = ctx
-        mouseMove(mx, my)
+        updateMouse()
 
         ui.prepareFrame()
         UIRenderer.frame(ctx) {

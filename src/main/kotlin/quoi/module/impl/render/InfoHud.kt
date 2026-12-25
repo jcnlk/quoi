@@ -8,7 +8,7 @@ import quoi.api.ServerInfo.medianPing
 import quoi.api.abobaui.constraints.Constraint
 import quoi.api.abobaui.constraints.impl.measurements.Undefined
 import quoi.api.abobaui.dsl.size
-import quoi.api.abobaui.dsl.withScale
+import quoi.api.abobaui.dsl.withOrigin
 import quoi.api.abobaui.elements.Element
 import quoi.api.colour.Colour
 import quoi.api.commands.QuoiCommand
@@ -63,7 +63,7 @@ object InfoHud : Module(
             }
 
             override fun drawCtx() {
-                withScale {
+                withOrigin {
                     drawMetrics { text, x, y, colour ->
                         ctx.drawText(text, x, y, colour.rgb, lineHeight / mc.font.lineHeight, shadow)
                     }

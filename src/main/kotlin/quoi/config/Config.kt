@@ -16,6 +16,7 @@ import quoi.module.impl.dungeon.autoclear.impl.AutoRoutes
 import quoi.module.impl.render.clickgui.ClickGui
 import quoi.module.settings.Saving
 import quoi.utils.ui.hud.HudManager
+import quoi.utils.ui.hud.LegacyPlacement
 import quoi.utils.ui.screens.UIScreen
 import java.io.File
 
@@ -51,7 +52,10 @@ object Config : EventListener {
         @Suppress("TooGenericExceptionCaught")
         try {
             if (!::defaults.isInitialized) defaults = decode(snapshot())
-            applyModules(readModules(configProfiles.active.moduleFile))
+            val file = configProfiles.active.moduleFile
+            val values = readModules(file)
+            backupOldLayout(file, values)
+            applyModules(values)
             loaded = true
         } catch (e: Exception) {
             logger.error("Error loading module config", e)
@@ -98,6 +102,7 @@ object Config : EventListener {
         if (target == configProfiles.active) return target.name
 
         val next = readModules(target.moduleFile)
+        backupOldLayout(target.moduleFile, next)
         if (mc.gui.screen() is UIScreen) mc.gui.setScreen(null)
         val changes = configProfiles.prepareReloads(target)
         val previous = snapshot()
@@ -130,6 +135,18 @@ object Config : EventListener {
         ClickGui.resetLayout()
         HudManager.reloadLayout()
         return target.name
+    }
+
+    /**
+     * Older versions can't read the new HUD positions
+     */
+    private fun backupOldLayout(file: File, values: Map<String, ModuleValues>) {
+        val outdated = values.values.any { module ->
+            module.settings.values.any { it is JsonObject && LegacyPlacement.isLegacy(it) }
+        }
+        val backup = File(file.parentFile, "${file.nameWithoutExtension}.before-hud-update.json")
+        if (!outdated || backup.exists()) return
+        runCatching { file.copyTo(backup) }.onFailure { logger.warn("Could not back up ${file.name}", it) }
     }
 
     private fun refreshRoutes() {

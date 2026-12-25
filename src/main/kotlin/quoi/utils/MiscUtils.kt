@@ -2,13 +2,6 @@ package quoi.utils
 
 import quoi.QuoiMod.mc
 
-inline val sf get() = mc.window.guiScale
-inline val width get() = mc.window.width
-inline val height get() = mc.window.height
-
-inline val scaledWidth get() = width / sf
-inline val scaledHeight get() = height / sf
-
 inline val level get() = requireNotNull(mc.level) { "tried to access level before world was loaded" }
 inline val player get() = requireNotNull(mc.player) { "tried to access player before it was loaded" }
 inline val connection get() = requireNotNull(mc.connection) { "mc.connection is null" }

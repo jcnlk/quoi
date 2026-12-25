@@ -1,7 +1,6 @@
 package quoi.utils.ui.hud.impl
 
-import quoi.api.abobaui.constraints.impl.positions.Alignment
-import quoi.api.abobaui.dsl.percent
+import com.google.gson.JsonObject
 import quoi.api.abobaui.elements.impl.Group
 import quoi.api.abobaui.elements.impl.layout.Column
 import quoi.api.colour.Colour
@@ -17,7 +16,6 @@ import quoi.utils.ui.hud.ScopedHud
 import quoi.utils.ui.rendering.Font
 import quoi.utils.ui.rendering.UIRenderer.customFont
 import quoi.utils.ui.rendering.UIRenderer.minecraftFont
-import kotlin.math.roundToInt
 import quoi.api.abobaui.elements.Element as AbobaElement
 
 class TextHud(
@@ -27,12 +25,12 @@ class TextHud(
     val colourSetting: ColourPickerComponent,
     val shadowSetting: SwitchComponent,
     val fontSetting: SegmentedComponent<HudFont>?,
-    val anchorSetting: SelectorComponent<Anchor>?,
+    val anchorSetting: SelectorComponent<AnchorChoice>?,
     val alignmentSetting: SelectorComponent<TextAlignment>?,
     content: Scope.() -> Unit
 ) : ScopedHud<TextHud.Scope>(name, module, toggleable, content) {
 
-    private val anchor: Anchor get() = anchorSetting?.selected ?: Anchor.TopLeft
+    override val pinnedAnchor: Anchor? get() = anchorSetting?.selected?.anchor
     private val alignment: TextAlignment get() = alignmentSetting?.selected ?: TextAlignment.Left
     private val font: Font get() = (fontSetting?.selected ?: HudFont.Minecraft).get()
 
@@ -44,15 +42,7 @@ class TextHud(
     }
 
     override fun createScope(base: Hud.Scope): Scope {
-        val anchor = anchor
         val element = base.element
-
-        anchorSetting?.onValueChanged { _, _ ->
-            if (element.ui.initialised) {
-                savePosition(element, element.ui.main.width, element.ui.main.height)
-                base.rebuildHuds()
-            }
-        }
 
         alignmentSetting?.onValueChanged { _, _ ->
             if (element.ui.initialised) {
@@ -67,9 +57,6 @@ class TextHud(
                 false
             }
         }
-
-        element.constraints.x = Alignment.Relative(x.value.percent, anchor.x)
-        element.constraints.y = Alignment.Relative(y.value.percent, anchor.y)
 
         return Scope(base, font, { colourSetting.value }, shadowSetting.value)
     }
@@ -91,22 +78,24 @@ class TextHud(
         return changed
     }
 
-    override fun savePosition(element: Element, screenWidth: Float, screenHeight: Float) {
-        val anchor = anchor
+    override fun readLegacy(json: JsonObject) {
+        super.readLegacy(json)
+        // top left was the default, so most likely nobody picked it
+        if (anchorSetting?.selected == AnchorChoice.TopLeft) anchorSetting.selected = AnchorChoice.Auto
+    }
 
-        val elementX = (
-            (element.constraints.x as? quoi.api.abobaui.constraints.impl.measurements.Pixel)?.pixels
-                ?: element.internalX
-            ).roundToInt().toFloat()
-        val elementY = (
-            (element.constraints.y as? quoi.api.abobaui.constraints.impl.measurements.Pixel)?.pixels
-                ?: element.internalY
-            ).roundToInt().toFloat()
-        val targetX = elementX + (element.width * anchor.x)
-        val targetY = elementY + (element.height * anchor.y)
-
-        x.value = (targetX / screenWidth) * 100f
-        y.value = (targetY / screenHeight) * 100f
+    @Suppress("unused")
+    enum class AnchorChoice(val anchor: Anchor?) {
+        Auto(null),
+        TopLeft(Anchor.TopLeft),
+        TopCentre(Anchor.TopCentre),
+        TopRight(Anchor.TopRight),
+        CentreLeft(Anchor.CentreLeft),
+        Centre(Anchor.Centre),
+        CentreRight(Anchor.CentreRight),
+        BottomLeft(Anchor.BottomLeft),
+        BottomCentre(Anchor.BottomCentre),
+        BottomRight(Anchor.BottomRight)
     }
 
     enum class HudFont {

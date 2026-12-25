@@ -1,13 +1,10 @@
 package quoi.utils.ui.hud
 
+import com.google.gson.JsonObject
 import quoi.QuoiMod
 import quoi.api.abobaui.constraints.Constraint
-import quoi.api.abobaui.constraints.impl.measurements.Pixel
-import quoi.api.abobaui.constraints.impl.measurements.Undefined
 import quoi.api.abobaui.constraints.impl.size.Bounding
 import quoi.api.abobaui.dsl.constrain
-import quoi.api.abobaui.dsl.percent
-import quoi.api.abobaui.dsl.px
 import quoi.api.abobaui.elements.Element
 import quoi.api.abobaui.elements.ElementScope
 import quoi.api.abobaui.elements.impl.Group
@@ -19,22 +16,31 @@ import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.module.settings.impl.SliderComponent
 import quoi.module.settings.impl.TextComponent
 import quoi.utils.inGame
+import quoi.utils.ui.data.Anchor
 import quoi.utils.ui.inHudEditor
+import quoi.utils.ui.layout.Viewport
+import quoi.utils.ui.layout.Viewports
 import quoi.utils.ui.settingFromK0
 import quoi.utils.ui.watch
-import kotlin.math.roundToInt
 import kotlin.reflect.KProperty0
 
 open class Hud(val name: String, val module: Module, val toggleable: Boolean, open val builder: Scope.() -> Unit = {}) {
     var enabled: Boolean = false
 
-    val x = SliderComponent("x", 0.0f, 0.0f, 100.0f).hide()
-    val y = SliderComponent("y", 0.0f, 0.0f, 100.0f).hide()
-    var scale = SliderComponent("scale", 1.0f, 0.3f, 5f, 0.1f).hide()
+    val placement = PlacementSetting()
+    val scale = SliderComponent("scale", 1.0f, 0.3f, 5f, 0.1f).hide()
 
     private val dummy = TextComponent("dummy").hide()
 
-    val settings = arrayListOf<Setting<*>>(dummy, x, y, scale)
+    val settings = arrayListOf<Setting<*>>(dummy, placement, scale)
+    private val builtInSettings = settings.size
+
+    val isConfigurable: Boolean get() = settings.size > builtInSettings
+
+    /**
+     * `null` picks the nearest one whenever the HUD is moved
+     */
+    protected open val pinnedAnchor: Anchor? get() = null
 
     var inContainer = false
         private set
@@ -91,11 +97,8 @@ open class Hud(val name: String, val module: Module, val toggleable: Boolean, op
         return null
     }
 
-    open fun savePosition(element: Element, screenWidth: Float, screenHeight: Float) {
-        val targetX = ((element.constraints.x as? Pixel)?.pixels ?: element.internalX).roundToInt().toFloat()
-        val targetY = ((element.constraints.y as? Pixel)?.pixels ?: element.internalY).roundToInt().toFloat()
-        x.value = (targetX / screenWidth) * 100f
-        y.value = (targetY / screenHeight) * 100f
+    internal open fun readLegacy(json: JsonObject) {
+        placement.legacy = LegacyPlacement.read(json)
     }
 
     private fun addSetting(setting: UIComponent<*>, adding: List<UIComponent<*>> = emptyList()) {
@@ -117,7 +120,7 @@ open class Hud(val name: String, val module: Module, val toggleable: Boolean, op
         settings.add(setting)
     }
 
-    inner class Element : Group(constrain(x.value.percent, y.value.percent, IsolatedBounding, IsolatedBounding)) {
+    inner class Element : Group(constrain(Position, Position, IsolatedBounding, IsolatedBounding)) {
 
         override var enabled: Boolean = true
             get() =
@@ -125,21 +128,17 @@ open class Hud(val name: String, val module: Module, val toggleable: Boolean, op
                     (if (inHudEditor) this@Hud.module.running else this@Hud.module.active) &&
                     (this@Hud.enabled || !this@Hud.toggleable)
 
-        override var usingCtx: Boolean = true
-
         // text changes here should not relayout other HUDs
         override val isLayoutBoundary: Boolean get() = true
 
-        var scaleTransformation by Scale(this@Hud.scale.value, centered = false).also {
+        private var scaleTransformation by Scale(1f, centered = false).also {
             addTransform(it)
         }
 
-        init {
-            scaleX = this@Hud.scale.value
-            scaleY = this@Hud.scale.value
-        }
+        private var canvas = Viewport(1f, 1f, 1f)
 
-        override fun getDefaultPositions() = Pair(Undefined, Undefined)
+        // the editor is a menu, so its canvas can differ from the HUD one
+        private val ratio get() = canvas.scale / ui.viewport.scale
 
         override fun prePosition() {
             if (constraints.width.reliesOnChildren()) {
@@ -149,9 +148,17 @@ open class Hud(val name: String, val module: Module, val toggleable: Boolean, op
                 height = constraints.height.calculateSize(this, false)
             }
 
+            canvas = Viewports.hud()
+            convertLegacy()
+            updateScale()
+            // a new anchor shouldn't move the HUD
+            if (isMeasured && (pinnedAnchor ?: placement.value.anchor) != placement.value.anchor) {
+                place(calculate(true), calculate(false))
+            }
+
             parent?.let { p ->
-                this.internalX = this.constraints.x.calculatePos(this, true).roundToInt().toFloat()
-                this.internalY = this.constraints.y.calculatePos(this, false).roundToInt().toFloat()
+                this.internalX = this.constraints.x.calculatePos(this, true)
+                this.internalY = this.constraints.y.calculatePos(this, false)
                 this.x = this.internalX + p.x
                 this.y = this.internalY + p.y
             }
@@ -168,54 +175,58 @@ open class Hud(val name: String, val module: Module, val toggleable: Boolean, op
         }
 
         fun rebuild(scope: Scope) {
-            this.constraints.x = this@Hud.x.value.percent
-            this.constraints.y = this@Hud.y.value.percent
             removeAll()
             build(scope)
-            scaleTransformation = this@Hud.scale.value
             redraw = true
         }
 
-        fun clampToParent(): Boolean {
-            val p = parent ?: return false
-            val (minX, maxX) = xBounds()
-            val (minY, maxY) = yBounds()
-            val clampedX = x.coerceIn(minX, maxX)
-            val clampedY = y.coerceIn(minY, maxY)
-            if (clampedX == x && clampedY == y) return false
-
-            constraints.x = clampedX.px
-            constraints.y = clampedY.px
-            internalX = clampedX
-            internalY = clampedY
-            x = clampedX + p.x
-            y = clampedY + p.y
-            redraw()
-            return true
+        /**
+         * [left] and [top] are in pixels of this UI, not in HUD pixels
+         */
+        fun place(left: Float, top: Float) {
+            placement.value = placementAt(left / ratio, top / ratio, canvas)
+            redraw = true
         }
 
-        fun ensurePixelPosition() {
-            if (constraints.x !is Pixel) {
-                constraints.x = x.px
-                constraints.y = y.px
-            }
+        private fun placementAt(left: Float, top: Float, canvas: Viewport): HudPlacement {
+            val w = width * this@Hud.scale.value
+            val h = height * this@Hud.scale.value
+            val x = HudPlacement.clamp(left, canvas.width, w)
+            val y = HudPlacement.clamp(top, canvas.height, h)
+            val anchor = pinnedAnchor ?: HudPlacement.nearestAnchor(x, y, w, h, canvas.width, canvas.height)
+            return HudPlacement.at(anchor, x, y, w, h, canvas.width, canvas.height)
         }
 
-        fun hasPixelPosition() = constraints.x is Pixel && constraints.y is Pixel
+        private val isMeasured get() = enabled && width > 1f && height > 1f
 
-        fun xBounds(): Pair<Float, Float> {
-            val p = parent ?: return 0f to 0f
-            return axisBounds(p.width, screenWidth())
+        private fun updateScale() {
+            scaleTransformation = this@Hud.scale.value * ratio
+            scaleX = scaleTransformation
+            scaleY = scaleTransformation
         }
 
-        fun yBounds(): Pair<Float, Float> {
-            val p = parent ?: return 0f to 0f
-            return axisBounds(p.height, screenHeight())
+        private fun convertLegacy() {
+            val legacy = placement.legacy ?: return
+            if (!isMeasured) return
+            val old = Viewports.legacyHud()
+            // old sizes were in window pixels
+            this@Hud.scale.value /= old.scale
+            placement.value = placementAt(
+                legacy.left(old.width, width / old.scale),
+                legacy.top(old.height, height / old.scale),
+                old
+            )
         }
 
-        private fun axisBounds(parentSize: Float, elementSize: Float): Pair<Float, Float> {
-            val max = parentSize - elementSize
-            return if (max >= 0f) 0f to max else max to 0f
+        /**
+         * Only clamps for drawing, so a small window can't break the saved layout
+         */
+        internal fun calculate(horizontal: Boolean): Float {
+            val size = getSize(horizontal) * this@Hud.scale.value
+            val canvasSize = if (horizontal) canvas.width else canvas.height
+            val position =
+                if (horizontal) placement.value.left(canvasSize, size) else placement.value.top(canvasSize, size)
+            return ui.viewport.snap(HudPlacement.clamp(position, canvasSize, size) * ratio)
         }
     }
 
@@ -240,6 +251,11 @@ open class Hud(val name: String, val module: Module, val toggleable: Boolean, op
             element.rebuild(this)
         }
     }
+}
+
+private val Position = object : Constraint.Position {
+    override fun calculatePos(element: Element, horizontal: Boolean): Float =
+        (element as Hud.Element).calculate(horizontal)
 }
 
 private val IsolatedBounding = object : Constraint.Size {

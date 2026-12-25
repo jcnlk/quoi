@@ -19,5 +19,8 @@ object VisualsSettings : SettingGroup(
         desc = "Noamm Style swaps the Archer and Berserk colours."
     )
 
+    val menuSize by slider("Menu size", 100, 50, 200, 5, desc = "Size of all menus and notifications.", unit = "%")
+    val hudSize by slider("HUD size", 100, 50, 200, 5, desc = "Size of all HUDs.", unit = "%")
+
     var rainbowSpeed by slider("Rainbow colour speed", 0.5f, 0.05f, 5.0f, 0.05f)
 }

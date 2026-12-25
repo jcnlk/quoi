@@ -76,15 +76,7 @@ object RingEditor : Shortcuts {
 
     fun open() {
         if (!inGame) return
-        UIScreen.open(build(), background = false, uiScale = ::uiScale)
-    }
-
-    /**
-     * Keeps the panel at about half the screen height from 1080p up
-     */
-    private fun uiScale(): Float {
-        val raw = (mc.window.height / 1080f).coerceIn(0.9f, 2f)
-        return Math.round(raw * 20f) / 20f
+        UIScreen.open(build(), background = false)
     }
 
     private val rings: List<ActionRing>

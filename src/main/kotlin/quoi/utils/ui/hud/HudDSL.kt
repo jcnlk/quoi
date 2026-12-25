@@ -1,19 +1,12 @@
 package quoi.utils.ui.hud
 
-import net.minecraft.client.gui.GuiGraphicsExtractor
 import quoi.api.colour.Colour
 import quoi.module.Module
 import quoi.module.settings.UIComponent
 import quoi.module.settings.impl.*
-import quoi.utils.render.DrawContextUtils.withMatrix
-import quoi.utils.scaledHeight
-import quoi.utils.scaledWidth
-import quoi.utils.sf
-import quoi.utils.ui.data.Anchor
 import quoi.utils.ui.data.TextAlignment
 import quoi.utils.ui.hud.impl.ResizableHud
 import quoi.utils.ui.hud.impl.TextHud
-import quoi.utils.ui.inHudEditor
 
 interface HudDSL {
 
@@ -22,16 +15,6 @@ interface HudDSL {
 
     fun <T : Hud> T.setting(desc: String = "") = HudComponent(name, this, desc)
 
-    fun <T : Hud> T.withTransform(ctx: GuiGraphicsExtractor, block: GuiGraphicsExtractor.() -> Unit) {
-        if (inHudEditor) return
-        ctx.withMatrix(
-            x = x.value / 100f * scaledWidth,
-            y = y.value / 100f * scaledHeight,
-            scale = scale.value / sf,
-            block = { ctx.block() }
-        )
-    }
-
     fun hud(name: String, toggleable: Boolean = true, block: Hud.Scope.() -> Unit) =
         Hud(name, hudModule, toggleable, block)
 
@@ -39,7 +22,7 @@ interface HudDSL {
         name: String,
         colour: Colour = Colour.WHITE,
         font: TextHud.HudFont? = TextHud.HudFont.Minecraft,
-        anchor: Anchor? = Anchor.TopLeft,
+        selectableAnchor: Boolean = true,
         alignment: TextAlignment? = null,
         toggleable: Boolean = true,
         block: TextHud.Scope.() -> Unit
@@ -47,7 +30,11 @@ interface HudDSL {
         val colourSetting = ColourPickerComponent("Colour", colour)
         val shadowSetting = SwitchComponent("Shadow", true)
         val fontSetting = font?.let { SegmentedComponent("Font", it) }
-        val anchorSetting = anchor?.let { SelectorComponent("Anchor", it) }
+        val anchorSetting = if (selectableAnchor) SelectorComponent(
+            LegacyPlacement.ANCHOR_KEY,
+            TextHud.AnchorChoice.Auto,
+            desc = "Point that stays in place when the text changes its length. Auto uses the nearest edge."
+        ) else null
         val alignmentSetting = alignment?.let { SelectorComponent("Alignment", it) }
 
         val hud = TextHud(
