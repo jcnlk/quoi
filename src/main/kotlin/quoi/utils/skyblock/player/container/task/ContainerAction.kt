@@ -136,8 +136,10 @@ interface ContainerAction {
         private val waitForItems: Boolean,
         failureMessage: String? = null,
     ) : ContainerAction {
+        private val menuName = containerName.pattern.removeSurrounding("\\Q", "\\E")
+
         override var failureReason =
-            failureMessage ?: "Timed out waiting for container matching ${containerName.pattern}"
+            failureMessage ?: "Timed out waiting for container matching $menuName"
             private set
 
         override suspend fun ContainerManager.execute(): ContainerActionResult {
@@ -153,7 +155,7 @@ interface ContainerAction {
                 ?: return FAILURE
             task.containerRevision = open.revision
             if (!containerName.containsMatchIn(open.title)) {
-                failureReason = "Wrong container name. Got ${open.title}, needed ${containerName.pattern}"
+                failureReason = "Wrong container name. Got ${open.title}, needed $menuName"
                 return FAILURE
             }
             task.ownedMenu = open.menu
