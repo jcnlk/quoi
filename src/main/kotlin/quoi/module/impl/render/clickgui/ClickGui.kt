@@ -12,6 +12,7 @@ import quoi.api.abobaui.constraints.impl.size.Bounding
 import quoi.api.abobaui.constraints.impl.size.Copying
 import quoi.api.abobaui.constraints.impl.size.Fill
 import quoi.api.abobaui.dsl.*
+import quoi.api.abobaui.elements.Element
 import quoi.api.abobaui.elements.ElementScope
 import quoi.api.abobaui.elements.Layout.Companion.divider
 import quoi.api.abobaui.elements.impl.Block.Companion.outline
@@ -302,6 +303,8 @@ object ClickGui : Module(
 
     private fun normaliseSearchText(string: String?) = string.noControlCodes.lowercase().trim()
 
+    private var lastTooltip: Pair<Element, Popup>? = null
+
     fun ElementScope<*>.description(desc: String) {
         if (desc.isEmpty()) return
 
@@ -309,6 +312,11 @@ object ClickGui : Module(
 
         onHover(duration = 0.5.seconds) {
             if (popup != null) return@onHover
+            // only show the innermost tooltip
+            lastTooltip?.let { (owner, shown) ->
+                if (owner.hovered && element in generateSequence(owner.parent) { it.parent }) return@onHover
+                shown.closePopup()
+            }
 
             val x =
                 if (element.x >= ui.main.width / 2)
@@ -337,7 +345,7 @@ object ClickGui : Module(
                         }
                     }
                 }
-            }
+            }.also { lastTooltip = element to it }
         }
 
         onMouseExit {
