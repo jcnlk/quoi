@@ -22,6 +22,7 @@ class UIScreen(
     val instance: AbobaUI.Instance,
     val background: Boolean = true,
     private val uiScale: (() -> Float)? = null,
+    val parent: Screen? = null,
 ) : Screen(Component.literal(instance.title)) {
 
     private var scale = 1f
@@ -88,6 +89,8 @@ class UIScreen(
         instance.close()
         super.removed()
     }
+
+    override fun onClose() = mc.gui.setScreen(parent)
 
     override fun isPauseScreen() = false
 

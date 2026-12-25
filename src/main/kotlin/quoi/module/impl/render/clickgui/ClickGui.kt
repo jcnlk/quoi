@@ -45,6 +45,7 @@ import quoi.utils.ui.hud.HudManager
 import quoi.utils.ui.onHover
 import quoi.utils.ui.rendering.UIRenderer
 import quoi.utils.ui.rendering.UIRenderer.defaultFont
+import quoi.utils.ui.screens.UIScreen
 import quoi.utils.ui.screens.UIScreen.Companion.open
 import java.net.URI
 
@@ -354,9 +355,10 @@ object ClickGui : Module(
         )
 
     fun reopen() {
+        val parent = (mc.gui.screen() as? UIScreen)?.parent
         mc.gui.setScreen(null)
         resetLayout()
-        open(clickGui)
+        mc.schedule { mc.gui.setScreen(UIScreen(clickGui, parent = parent)) }
     }
 
     internal fun resetLayout() {
