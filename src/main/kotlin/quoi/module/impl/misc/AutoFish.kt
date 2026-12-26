@@ -2,12 +2,16 @@ package quoi.module.impl.misc
 
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import net.minecraft.network.protocol.game.ClientboundEntityPositionSyncPacket
+import net.minecraft.network.protocol.game.ClientboundMoveEntityPacket
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket
 import net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket
+import net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.entity.projectile.FishingHook
 import net.minecraft.world.item.FishingRodItem
+import net.minecraft.world.phys.Vec3
 import quoi.api.events.EntityEvent
 import quoi.api.events.PacketEvent
 import quoi.api.events.WorldEvent
@@ -73,14 +77,21 @@ object AutoFish : Module(
     private inline val activeHook get() = player.fishing?.takeIf { it.isAlive }
 
     init {
-        on<PacketEvent.ReceivedPost, ClientboundSetEntityDataPacket> {
-            if (reelJob?.isActive == true || packet.id == lastBiteId) return@on
-            val stand = getEntity(packet.id) as? ArmorStand ?: return@on
+        on<PacketEvent.ReceivedPost> {
+            val stand = when (packet) {
+                is ClientboundSetEntityDataPacket -> getEntity(packet.id)
+                is ClientboundMoveEntityPacket -> mc.level?.let(packet::getEntity)
+                is ClientboundEntityPositionSyncPacket -> getEntity(packet.id)
+                is ClientboundTeleportEntityPacket -> getEntity(packet.id)
+                else -> null
+            } as? ArmorStand ?: return@on
+            if (reelJob?.isActive == true || stand.id == lastBiteId) return@on
             if (!stand.isInvisible || !stand.isMarker || stand.customName?.string.noControlCodes != "!!!") return@on
 
             val hook = activeHook ?: return@on
             if (hook.tickCount < minCatchTime * 20) return@on
-            if (!canFish() || !isOwnedBite(stand, hook)) return@on
+            //~ if >=26.3 'interpolation.position()' -> 'interpolation.target()?.position() ?: stand.position()'
+            if (!canFish() || !isOwnedBite(stand.interpolation.position(), hook)) return@on
 
             lastBiteId = stand.id
             val slot = player.inventory.selectedSlot
@@ -125,19 +136,19 @@ object AutoFish : Module(
     private fun canAct(slot: Int): Boolean =
         active && inAllowedArea && canFish() && player.inventory.selectedSlot == slot
 
-    private fun isOwnedBite(stand: ArmorStand, hook: FishingHook): Boolean {
-        if (abs(stand.y - hook.y) > 1.0) return false
-        val ownDistSq = horizontalDistSq(stand, hook)
+    private fun isOwnedBite(pos: Vec3, hook: FishingHook): Boolean {
+        if (abs(pos.y - hook.y) > 1.0) return false
+        val ownDistSq = horizontalDistSq(pos, hook)
         if (ownDistSq > 1.0) return false
 
         return getEntities<FishingHook>().none { other ->
             other !== hook && other.isAlive &&
-                abs(stand.y - other.y) <= 1.0 &&
-                horizontalDistSq(stand, other) <= ownDistSq
+                abs(pos.y - other.y) <= 1.0 &&
+                horizontalDistSq(pos, other) <= ownDistSq
         }
     }
 
-    private fun horizontalDistSq(a: ArmorStand, b: FishingHook): Double {
+    private fun horizontalDistSq(a: Vec3, b: FishingHook): Double {
         val dx = a.x - b.x
         val dz = a.z - b.z
         return dx * dx + dz * dz
