@@ -15,7 +15,7 @@ class SoundTrigger(var soundName: String = "", var volume: Float? = null, var pi
     override val eventKind get() = TriggerContext.Kind.SOUND
 
     override fun validationError(): String? = when {
-        net.minecraft.resources.Identifier.tryParse(soundName) == null -> "Enter a valid sound ID."
+        net.minecraft.resources.Identifier.tryParse(soundName)?.path.isNullOrEmpty() -> "Enter a valid sound ID."
         volume?.let { !it.isFinite() || it < 0f } == true -> "Volume must be non-negative."
         pitch?.let { !it.isFinite() || it < 0f } == true -> "Pitch must be non-negative."
         else -> null

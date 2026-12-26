@@ -14,7 +14,7 @@ class PlaySoundAction(
     var pitch: Float = 1f
 ) : TriggerAction {
     override fun validationError() = when {
-        Identifier.tryParse(sound) == null -> "Enter a valid sound ID."
+        Identifier.tryParse(sound)?.path.isNullOrEmpty() -> "Enter a valid sound ID."
         !volume.isFinite() || volume !in 0f..10f -> "Volume must be between 0 and 10."
         !pitch.isFinite() || pitch !in 0.5f..2f -> "Pitch must be between 0.5 and 2."
         else -> null
