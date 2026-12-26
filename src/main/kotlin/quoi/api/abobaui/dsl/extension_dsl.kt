@@ -39,15 +39,7 @@ inline fun ElementScope<*>.onMouseDrag(crossinline block: (x: Float, y: Float) -
     }
 }
 
-/**
- * @param onMove receives the new position instead of [moves], for elements that calculate their own
- */
-fun ElementScope<*>.draggable(
-    button: Int = MOUSE_BUTTON_LEFT,
-    moves: Element = element,
-    coerce: Boolean = true,
-    onMove: ((x: Float, y: Float) -> Unit)? = null
-) {
+fun ElementScope<*>.draggable(button: Int = MOUSE_BUTTON_LEFT, moves: Element = element, coerce: Boolean = true) {
     var initialized = false
     val px: Pixel = 0.px
     val py: Pixel = 0.px
@@ -56,7 +48,7 @@ fun ElementScope<*>.draggable(
     var clickedY = 0f
 
     onClick(button) {
-        if (!initialized && onMove == null) {
+        if (!initialized) {
             initialized = true
             px.pixels = moves.internalX
             py.pixels = moves.internalY
@@ -81,12 +73,8 @@ fun ElementScope<*>.draggable(
                 newY = newY.coerceIn(0f, maxHeight)
             }
         }
-        if (onMove != null) {
-            onMove(newX, newY)
-        } else {
-            px.pixels = newX
-            py.pixels = newY
-        }
+        px.pixels = newX
+        py.pixels = newY
         redraw()
         false
     }

@@ -7,7 +7,6 @@ import net.minecraft.util.Util
 import quoi.annotations.AlwaysActive
 import quoi.annotations.Internal
 import quoi.api.abobaui.AbobaUI
-import quoi.api.abobaui.constraints.Constraint
 import quoi.api.abobaui.constraints.impl.measurements.Animatable
 import quoi.api.abobaui.constraints.impl.positions.Centre
 import quoi.api.abobaui.constraints.impl.size.Bounding
@@ -101,33 +100,22 @@ object ClickGui : Module(
     private const val MODULE_SIZE = 30.0f
     private const val MODULE_TEXT_SIZE = 18.0f
     private const val COLUMN_WIDTH = 260f
+    private const val COLUMN_GAP = 5f
+    private const val MARGIN = 10f
     private const val HEADER_HEIGHT = MODULE_SIZE + 5f
-
-    /**
-     * Keeps columns reachable in small windows without touching the saved position
-     */
-    private class ColumnPosition(private val data: Data.CategoryData) : Constraint.Position {
-        override fun calculatePos(element: Element, horizontal: Boolean): Float {
-            val canvas = element.ui.main.getSize(horizontal)
-            val position = if (horizontal) data.x else data.y
-            val limit = canvas - if (horizontal) COLUMN_WIDTH else HEADER_HEIGHT
-            return position.coerceIn(0f, limit.coerceAtLeast(0f))
-        }
-    }
 
     fun openClickGui(parent: Screen? = null) = mc.schedule {
         mc.gui.setScreen(UIScreen(clickGui, viewport = ::viewport, parent = parent))
     }
 
-    internal fun viewport(): Viewport {
-        val columns = Data.categoryData.values
-        return Viewports.menu(
-            Viewport.Extent(
-                columns.maxOf { it.x } + COLUMN_WIDTH,
-                columns.maxOf { it.y } + HEADER_HEIGHT
-            )
+    internal fun viewport() = Viewports.menu(
+        Viewport.Extent(
+            columnX(Category.entries.last()) + COLUMN_WIDTH,
+            MARGIN + HEADER_HEIGHT
         )
-    }
+    )
+
+    private fun columnX(category: Category) = MARGIN + (COLUMN_WIDTH + COLUMN_GAP) * category.ordinal
 
     var clickGui: AbobaUI.Instance = clickGui()
         private set
@@ -139,16 +127,13 @@ object ClickGui : Module(
         }
 
         for (category in Category.entries) {
-            val data = Data.categoryData[category] ?: error("no good")
-
-            column(at(ColumnPosition(data), ColumnPosition(data))) panel@{
+            column(at(columnX(category).px, MARGIN.px)) {
                 dropShadow(
                     colour = Colour.BLACK.withAlpha(0.25f),
                     blur = 10f,
                     spread = 5f,
                     radius = 6.radius()
                 )
-                val height = Animatable(from = Bounding, to = 0.px, swapIf = !data.extended)
                 block(
                     size(COLUMN_WIDTH.px, HEADER_HEIGHT.px),
                     colour = theme.surface,
@@ -159,22 +144,10 @@ object ClickGui : Module(
                         size = 70.percent,
                         colour = theme.onSurface
                     )
-
-                    onClick(MOUSE_BUTTON_RIGHT) {
-                        height.animate(0.25.seconds, style = Animation.Style.EaseInOutQuint)
-                        redraw()
-                        data.extended = !data.extended
-                        true
-                    }
-
-                    draggable(moves = this@panel.element) { x, y ->
-                        data.x = x
-                        data.y = y
-                    }
                 }
 
                 val scrollable = scrollable(size(Copying, Bounding)) {
-                    column(size(Copying, height)) {
+                    column(size(Copying, Bounding)) {
                         block(
                             copies(),
                             colour = colour { theme.surface.withAlpha(0.7f).rgb }
@@ -251,7 +224,10 @@ object ClickGui : Module(
                                 query.isEmpty() ||
                                 normaliseSearchText(m.name).contains(query) ||
                                 normaliseSearchText(m.desc).contains(query) ||
-                                m.settings.any { normaliseSearchText(it.name).contains(query) }
+                                m.settings.any {
+                                    // every module has a key bind
+                                    it.value !== m.keybinding && normaliseSearchText(it.name).contains(query)
+                                }
                         }
                     }
                 }
