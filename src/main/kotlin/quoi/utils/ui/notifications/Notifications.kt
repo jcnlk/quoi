@@ -17,7 +17,6 @@ import quoi.utils.ui.layout.Viewport
 import quoi.utils.ui.layout.Viewports
 import quoi.utils.ui.rendering.UIRenderer
 import quoi.utils.ui.rendering.UIRenderer.defaultFont
-import kotlin.math.max
 
 /**
  * Toasts in the bottom right corner, drawn over the hud and any open screen.
@@ -53,6 +52,7 @@ object Notifications : EventListener {
     private const val ACCENT_WIDTH = 4f
     private const val TEXT_WIDTH = WIDTH - PADDING * 2 - ACCENT_WIDTH
     private const val RADIUS = 8f
+    private const val OUTLINE = 1.5f
     private const val TITLE_SIZE = 17f
     private const val TEXT_SIZE = 14f
     private const val LINE_GAP = 3f
@@ -192,9 +192,12 @@ object Notifications : EventListener {
             radius = RADIUS,
             colour = Colour.BLACK.withAlpha(0.3f).rgb
         )
-        UIRenderer.rect(x, y, WIDTH, h, theme.surfaceContainer.withAlpha(0.94f).rgb, RADIUS)
-        UIRenderer.hollowRect(x, y, WIDTH, h, 1.5f, theme.outlineVariant.rgb, RADIUS)
-        UIRenderer.rect(x, y, ACCENT_WIDTH, h, accent.rgb, RADIUS, RADIUS, 0f, 0f)
+        drawBox(x, y, h, theme.surfaceContainer.withAlpha(0.94f).rgb, theme.outlineVariant.rgb)
+
+        // cut out of the whole box to get the same corners
+        UIRenderer.pushScissor(x - OUTLINE, y - OUTLINE, ACCENT_WIDTH + OUTLINE, h + OUTLINE * 2)
+        drawBox(x, y, h, accent.rgb, accent.rgb)
+        UIRenderer.popScissor()
 
         val textX = x + ACCENT_WIDTH + PADDING
         var textY = y + PADDING
@@ -209,23 +212,20 @@ object Notifications : EventListener {
 
         // remaining time
         val remaining = if (toast.exiting) 0f else 1f - (toast.elapsed.toFloat() / toast.duration).coerceIn(0f, 1f)
-        val trackX = x + ACCENT_WIDTH
-        val trackW = WIDTH - ACCENT_WIDTH
-        val barY = y + h - PROGRESS_HEIGHT
-        UIRenderer.pushScissor(trackX, barY, trackW, PROGRESS_HEIGHT)
-        UIRenderer.rect(
-            trackX,
-            barY,
-            max(0f, trackW * remaining),
-            PROGRESS_HEIGHT,
-            accent.withAlpha(0.8f).rgb,
-            0f,
-            0f,
-            0f,
-            0f
+        UIRenderer.pushScissor(
+            x + ACCENT_WIDTH,
+            y + h - PROGRESS_HEIGHT / 2f,
+            (WIDTH - ACCENT_WIDTH + OUTLINE) * remaining,
+            PROGRESS_HEIGHT / 2f + OUTLINE
         )
+        drawBox(x, y, h, accent.rgb, accent.rgb)
         UIRenderer.popScissor()
 
         UIRenderer.pop()
+    }
+
+    private fun drawBox(x: Float, y: Float, h: Float, colour: Int, outline: Int) {
+        UIRenderer.rect(x, y, WIDTH, h, colour, RADIUS)
+        UIRenderer.hollowRect(x, y, WIDTH, h, OUTLINE, outline, RADIUS)
     }
 }

@@ -162,10 +162,7 @@ object ClickGui : Module(
                     size(COLUMN_WIDTH.px, 10.px),
                     colour = theme.surface,
                     radius(bl = 6, br = 6)
-                ) {
-                    // shitty hack: hides the line caused by the renderer softening straight edges too
-                    block(constrain(y = 0.px, w = Copying, h = 2.px), colour = theme.surface)
-                }
+                )
 
                 onScroll { (amount) ->
                     scrollable.scroll(amount * -(MODULE_SIZE * 2f))

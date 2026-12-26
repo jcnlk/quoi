@@ -80,6 +80,11 @@ abstract class Element(val constraints: Constraints, var colour: Colour? = null)
 
     var scissors: Boolean = false
 
+    /**
+     * Extra room around the clipped area, outlines are drawn half outside of their element.
+     */
+    var scissorOutset = 0f
+
     fun init() {
         accept(Lifetime.Initialised)
         children?.forEach { it.init() }
@@ -111,7 +116,14 @@ abstract class Element(val constraints: Constraints, var colour: Colour? = null)
         if (ui.customPass) {
             UIRenderer.push()
 
-            if (scissors) UIRenderer.pushScissor(x, y, width, height)
+            if (scissors) {
+                UIRenderer.pushScissor(
+                    x - scissorOutset,
+                    y - scissorOutset,
+                    width + scissorOutset * 2,
+                    height + scissorOutset * 2
+                )
+            }
 
             shadows?.forEach { it.render() }
 

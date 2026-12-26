@@ -349,8 +349,8 @@ fun ElementScope<*>.suggestionInput( // todo move it to selectors
                     constrain( // try not to hardcode shit challenge // FIXME
                         x = this@apply.element.x.px - 5.px,
                         y = y,
-                        w = this@apply.element.width.px + thickness - 0.5.px + 10.px,
-                        h = GroupHeight + thickness - 0.5.px
+                        w = this@apply.element.width.px + thickness + 10.px,
+                        h = GroupHeight + thickness
                     ),
                     colour = theme.surfaceContainerHighest,
                     radius = 5.radius()

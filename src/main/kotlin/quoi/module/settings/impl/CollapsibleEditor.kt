@@ -55,6 +55,7 @@ internal class CollapsibleEditor(private val name: String, private val collapsib
         indentedSettings(gap = 4.px) {
             content()
             element.scissors = true
+            element.scissorOutset = 3f
             animateSettingVisibility { expanded }
         }
     }

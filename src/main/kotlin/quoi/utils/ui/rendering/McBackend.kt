@@ -21,6 +21,7 @@ import quoi.QuoiMod.mc
 import quoi.mixins.accessors.GuiGraphicsExtractorAccessor
 import quoi.utils.ui.data.Gradient
 import quoi.utils.ui.layout.Viewports
+import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
@@ -170,19 +171,19 @@ class McBackend : RendererBackend {
     }
 
     override fun rect(x: Float, y: Float, w: Float, h: Float, color: Int, tl: Float, bl: Float, br: Float, tr: Float) {
+        val (x, y, w, h) = snapToPixels(x, y, w, h, minOf(tl, bl, br, tr))
         // Axis-aligned sharp rectangles already land exactly on the pixel grid. Keep
         // them exactly inside their element bounds; scissor conversion rounds outwards
         // separately, so no geometry overdraw is needed to avoid clipped edge pixels.
         if (tl <= 0f && bl <= 0f && br <= 0f && tr <= 0f) {
-            // the historical renderer extended fills by half a pixel vertically
             val outline = UIGeometry.dedupeClosedOutline(
-                UIGeometry.roundedRectOutline(x, y, w, h + 0.5f, tl, bl, br, tr)
+                UIGeometry.roundedRectOutline(x, y, w, h, tl, bl, br, tr)
             )
             emitQuads(UIGeometry.fanToQuads(outline), color)
             return
         }
-        val inner = roundedRectContour(x, y, w, h + 0.5f, tl, bl, br, tr, -AA_FRINGE * 0.5f)
-        val outer = roundedRectContour(x, y, w, h + 0.5f, tl, bl, br, tr, AA_FRINGE * 0.5f)
+        val inner = roundedRectContour(x, y, w, h, tl, bl, br, tr, -AA_FRINGE * 0.5f)
+        val outer = roundedRectContour(x, y, w, h, tl, bl, br, tr, AA_FRINGE * 0.5f)
         emitQuads(UIGeometry.fanToQuads(inner), color)
         emitBandFade(inner, outer, color, color and 0xFFFFFF)
     }
@@ -199,6 +200,7 @@ class McBackend : RendererBackend {
         br: Float,
         tr: Float
     ) {
+        val (x, y, w, h) = snapToPixels(x, y, w, h, minOf(tl, bl, br, tr))
         val half = thickness * 0.5f
         val coreHalf = (half - AA_FRINGE * 0.5f).coerceAtLeast(0f)
         val transparent = color and 0xFFFFFF
@@ -234,6 +236,7 @@ class McBackend : RendererBackend {
         br: Float,
         tr: Float
     ) {
+        val (x, y, w, h) = snapToPixels(x, y, w, h, minOf(tl, bl, br, tr))
         val inner = roundedRectContour(x, y, w, h, tl, bl, br, tr, -AA_FRINGE * 0.5f)
         val outer = roundedRectContour(x, y, w, h, tl, bl, br, tr, AA_FRINGE * 0.5f)
         val quads = UIGeometry.fanToQuads(inner)
@@ -267,6 +270,7 @@ class McBackend : RendererBackend {
         if (outerExtent <= 0f) return
         val solidExtent = (spread - blur * 0.5f).coerceAtLeast(0f)
 
+        val (x, y, width, height) = snapToPixels(x, y, width, height, radius)
         val outerSize = 2 * outerExtent
         val segments = IntArray(4) {
             UIGeometry.segmentsFor(radius + outerExtent, width + outerSize, height + outerSize)
@@ -332,6 +336,28 @@ class McBackend : RendererBackend {
         val sx = sqrt(state.pose.m00() * state.pose.m00() + state.pose.m10() * state.pose.m10())
         val sy = sqrt(state.pose.m01() * state.pose.m01() + state.pose.m11() * state.pose.m11())
         return (sx + sy) * 0.5f
+    }
+
+    /**
+     * Moves the edges of a box onto whole pixels, so joined boxes line up and outlines are even at any scale.
+     */
+    private fun snapToPixels(x: Float, y: Float, w: Float, h: Float, smallestRadius: Float): FloatArray {
+        val pose = state.pose
+        val rotated = pose.m01() != 0f || pose.m10() != 0f || pose.m00() <= 0f || pose.m11() <= 0f
+        // keeps circles and slider knobs square
+        val roundedSquare = smallestRadius > 0f && abs(w - h) < 0.01f
+        if (rotated || roundedSquare) return floatArrayOf(x, y, w, h)
+
+        // a bit over 0.5 so shared edges always round the same way
+        fun snap(value: Float, scale: Float, offset: Float) = (floor(value * scale + offset + 0.501f) - offset) / scale
+        val left = snap(x, pose.m00(), pose.m20())
+        val top = snap(y, pose.m11(), pose.m21())
+        return floatArrayOf(
+            left,
+            top,
+            snap(x + w, pose.m00(), pose.m20()) - left,
+            snap(y + h, pose.m11(), pose.m21()) - top,
+        )
     }
 
     /** Exact concentric rounded-rect contour; avoids miter noise on tiny pill controls. */
