@@ -15,6 +15,7 @@ import quoi.api.pathfinding.util.EtherwarpRaycaster
 import quoi.api.pathfinding.util.EtherwarpRaycaster.NO_HIT
 import quoi.api.pathfinding.util.PathThreads
 import quoi.api.pathfinding.util.Raycasts
+import quoi.api.pathfinding.util.SolidBlocks
 import quoi.api.pathfinding.util.generateRaycasts
 import quoi.api.skyblock.dungeon.odonscanning.ScanUtils
 import quoi.utils.ChatUtils.modMessage
@@ -168,18 +169,19 @@ object EtherwarpPathfinder {
         withLast: Boolean = false,
     ): SearchResult {
         if (!TeleportUtils.isValidEtherwarpBlock(world, to)) return SearchResult(null, 0, 0, 0, false)
+        val blocks = SolidBlocks(world)
         var expanded = 0
         var rays = 0L
         val raw = mutableListOf(startNode(from))
         for (stop in waypoints + Waypoint(to)) {
-            val search = Search(world, config, dist, offset, stop.target, to, stop.reached)
+            val search = Search(world, blocks, config, dist, offset, stop.target, to, stop.reached)
             val part = search.run(raw.last(), System.currentTimeMillis() + config.timeout)
             expanded += search.expanded
             rays += search.raysCast
             if (part == null) return SearchResult(null, 0, expanded, rays, search.timedOut)
             raw.addAll(part.subList(1, part.size))
         }
-        val path = Search(world, config, dist, offset, to, to, null).shorten(raw, withLast)
+        val path = Search(world, blocks, config, dist, offset, to, to, null).shorten(raw, withLast)
         return SearchResult(path, raw.size - 1, expanded, rays, false)
     }
 
@@ -222,6 +224,7 @@ object EtherwarpPathfinder {
 
     private class Search(
         val world: BlockGetter,
+        val blocks: SolidBlocks,
         val config: PathConfig,
         val dist: Double,
         val offset: Boolean,
@@ -232,7 +235,7 @@ object EtherwarpPathfinder {
         // ends the search early, see Waypoint
         val reached: ((BlockPos) -> Boolean)?,
     ) {
-        val raycasts = getRaycasts(dist, config.pitchStep, config.yawStep)
+        val raycasts = getRaycasts(config.pitchStep, config.yawStep)
         val targetLong = target.asLong()
         val targetValid = TeleportUtils.isValidEtherwarpBlock(world, target)
         val goalX = target.x + 0.5
@@ -245,9 +248,6 @@ object EtherwarpPathfinder {
 
         private val landing = Long2ByteOpenHashMap()
         private val pool = PathThreads.get(config.threads.coerceAtLeast(1))
-
-        // calling thread only
-        private val mut = BlockPos.MutableBlockPos()
 
         fun isGoal(pos: Long): Boolean {
             if (pos == targetLong) return true
@@ -329,11 +329,10 @@ object EtherwarpPathfinder {
 
                 val current = job.node
                 val g = current.g + 1
-                val seen = LongOpenHashSet()
                 for (hits in job.parts) {
                     for (k in 0 until hits!!.count) {
                         val pos = hits.hits[k]
-                        if (pos == current.pos || !seen.add(pos) || closed.contains(pos) || best[pos] <= g) continue
+                        if (best[pos] <= g || closed.contains(pos)) continue
                         if (!canLand(pos)) continue
                         best[pos] = g
                         val p = BlockPos.of(pos)
@@ -402,14 +401,13 @@ object EtherwarpPathfinder {
             val rays = job.rays
             val from = rays.size * chunk / job.chunks
             val to = rays.size * (chunk + 1) / job.chunks
-            val mut = BlockPos.MutableBlockPos()
             val hits = Hits(to - from + 1)
 
             // aimed ray first so its rotation wins over fan rays hitting the same block
             if (chunk == 0 && node.band == 0 && targetValid) {
-                aim(eyeX, eyeY, eyeZ, target, mut)?.let { (yaw, pitch) -> hits.add(targetLong, yaw, pitch) }
+                aim(eyeX, eyeY, eyeZ, target)?.let { (yaw, pitch) -> hits.add(targetLong, yaw, pitch) }
             }
-            castRange(rays, from, to, eyeX, eyeY, eyeZ, mut, hits)
+            castRange(rays, from, to, eyeX, eyeY, eyeZ, hits)
             return Part(job, chunk, hits, (System.nanoTime() - started).toDouble() / (to - from).coerceAtLeast(1))
         }
 
@@ -420,7 +418,6 @@ object EtherwarpPathfinder {
             eyeX: Double,
             eyeY: Double,
             eyeZ: Double,
-            mut: BlockPos.MutableBlockPos,
             out: Hits,
         ) {
             val dx = raycasts.dx
@@ -428,20 +425,15 @@ object EtherwarpPathfinder {
             val dz = raycasts.dz
             for (k in from until to) {
                 val i = rays[k]
-                val scale = raycasts.scale
-                val lookX = dx[i] / scale
-                val lookY = dy[i] / scale
-                val lookZ = dz[i] / scale
-                val reach = EtherwarpRaycaster.reach(eyeX, eyeY, eyeZ, lookX, lookY, lookZ, dist)
                 val hit = EtherwarpRaycaster.cast(
-                    world,
+                    blocks,
                     eyeX,
                     eyeY,
                     eyeZ,
-                    eyeX + lookX * reach,
-                    eyeY + lookY * reach,
-                    eyeZ + lookZ * reach,
-                    mut
+                    dx[i],
+                    dy[i],
+                    dz[i],
+                    dist
                 )
                 if (hit != NO_HIT) out.add(hit, raycasts.yaws[i], raycasts.pitches[i])
             }
@@ -479,13 +471,12 @@ object EtherwarpPathfinder {
 
             val minDot = BAND_MIN_DOT[current.band]
             val maxDot = if (current.band == 0) 2.0 else BAND_MIN_DOT[current.band - 1]
-            val scale = raycasts.scale
             val selected = IntArray(raycasts.dx.size)
             var count = 0
             for (i in raycasts.dx.indices) {
-                val dx = raycasts.dx[i] / scale
-                val dy = raycasts.dy[i] / scale
-                val dz = raycasts.dz[i] / scale
+                val dx = raycasts.dx[i]
+                val dy = raycasts.dy[i]
+                val dz = raycasts.dz[i]
                 val gDot = dx * dirX + dy * dirY + dz * dirZ
                 if (gDot <= minDot || gDot > maxDot) continue
                 if (gDot <= 0.5) {
@@ -516,13 +507,7 @@ object EtherwarpPathfinder {
         /**
          * Finds a rotation that hits [block], checked with the exact yaw and pitch the executor uses
          */
-        fun aim(
-            eyeX: Double,
-            eyeY: Double,
-            eyeZ: Double,
-            block: BlockPos,
-            mut: BlockPos.MutableBlockPos = this.mut,
-        ): Pair<Float, Float>? {
+        fun aim(eyeX: Double, eyeY: Double, eyeZ: Double, block: BlockPos): Pair<Float, Float>? {
             val cx = block.x + 0.5
             val cy = block.y + 0.5
             val cz = block.z + 0.5
@@ -547,15 +532,16 @@ object EtherwarpPathfinder {
                     val dir = getDirection(eye, Vec3(px, py, pz))
                     val look = getLook(dir.yaw, dir.pitch)
                     val reach = EtherwarpRaycaster.reach(eyeX, eyeY, eyeZ, look.x, look.y, look.z, dist)
+                    if (dir.distance > reach + 0.01) continue
                     val hit = EtherwarpRaycaster.cast(
-                        world,
+                        blocks,
                         eyeX,
                         eyeY,
                         eyeZ,
-                        eyeX + look.x * reach,
-                        eyeY + look.y * reach,
-                        eyeZ + look.z * reach,
-                        mut
+                        look.x,
+                        look.y,
+                        look.z,
+                        dist
                     )
                     if (hit == blockLong) return dir.yaw to dir.pitch
                 }
@@ -632,18 +618,16 @@ object EtherwarpPathfinder {
         doubleArrayOf(0.0, -0.35), doubleArrayOf(0.0, 0.35), doubleArrayOf(-0.35, 0.0), doubleArrayOf(0.35, 0.0),
     )
 
-    private var lastDist = -1.0
     private var lastPitchStep = -1.0f
     private var lastYawStep = -1.0f
     private var cachedRaycasts: Raycasts? = null
 
     @Synchronized
-    private fun getRaycasts(dist: Double, pitchStep: Float, yawStep: Float): Raycasts {
-        if (dist == lastDist && pitchStep == lastPitchStep && yawStep == lastYawStep) {
+    private fun getRaycasts(pitchStep: Float, yawStep: Float): Raycasts {
+        if (pitchStep == lastPitchStep && yawStep == lastYawStep) {
             cachedRaycasts?.let { return it }
         }
-        val raycasts = generateRaycasts(pitchStep, yawStep, dist)
-        lastDist = dist
+        val raycasts = generateRaycasts(pitchStep, yawStep)
         lastPitchStep = pitchStep
         lastYawStep = yawStep
         cachedRaycasts = raycasts

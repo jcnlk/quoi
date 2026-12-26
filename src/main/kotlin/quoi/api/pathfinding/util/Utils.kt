@@ -7,7 +7,7 @@ import quoi.utils.rad
 import kotlin.math.cos
 import kotlin.math.max
 
-fun generateRaycasts(pitchStep: Float, yawStep: Float, scale: Double = 1.0): Raycasts {
+fun generateRaycasts(pitchStep: Float, yawStep: Float): Raycasts {
     val dx = DoubleArrayList()
     val dy = DoubleArrayList()
     val dz = DoubleArrayList()
@@ -22,9 +22,9 @@ fun generateRaycasts(pitchStep: Float, yawStep: Float, scale: Double = 1.0): Ray
         while (yaw < 360f) {
             val vec = getLook(yaw, pitch)
 
-            dx.add(vec.x * scale)
-            dy.add(vec.y * scale)
-            dz.add(vec.z * scale)
+            dx.add(vec.x)
+            dy.add(vec.y)
+            dz.add(vec.z)
 
             yaws.add(yaw)
             pitches.add(pitch)
@@ -39,7 +39,6 @@ fun generateRaycasts(pitchStep: Float, yawStep: Float, scale: Double = 1.0): Ray
         dy.toDoubleArray(),
         dz.toDoubleArray(),
         yaws.toFloatArray(),
-        pitches.toFloatArray(),
-        scale
+        pitches.toFloatArray()
     )
 }

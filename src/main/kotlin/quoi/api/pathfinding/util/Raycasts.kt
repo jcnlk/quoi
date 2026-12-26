@@ -6,5 +6,4 @@ class Raycasts(
     val dz: DoubleArray,
     val yaws: FloatArray,
     val pitches: FloatArray,
-    val scale: Double,
 )
