@@ -117,7 +117,7 @@ object AutoHotbar : Module(
     }.setting()
 
     init {
-        command.sub("hotbar").description("Manages hotbar presets.").also { hotbar ->
+        command.sub("hotbar").description("Manages hotbar presets.").aliases("hotbars", "autohotbar").also { hotbar ->
             hotbar.sub("save") { name: String -> save(name) }
                 .description("Saves your current hotbar as a preset.")
 
@@ -129,7 +129,7 @@ object AutoHotbar : Module(
                 .description("Lists saved hotbar presets.")
 
             hotbar.sub("delete") { presetName: String -> delete(presetName) }
-                .description("Deletes a hotbar preset.")
+                .description("Deletes a hotbar preset.").aliases("remove", "rm")
                 .suggests { presets.map { it.name } }
 
             hotbar.sub("setmsg") { presetName: String, message: GreedyString? ->

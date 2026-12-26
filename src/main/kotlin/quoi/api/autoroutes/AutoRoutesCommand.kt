@@ -42,7 +42,7 @@ import java.io.File
 import kotlin.math.floor
 
 object AutoRoutesCommand : EventListener {
-    private val ar = BaseCommand("route")
+    private val ar = BaseCommand("route", "routes")
         .requires("&cEnable the module and be in a dungeon!") { AutoRoutes.enabled && inClear && currentRoom != null }
 
     private inline val room get() = currentRoom!!
@@ -63,7 +63,7 @@ object AutoRoutesCommand : EventListener {
             editMode = !editMode
             modMessage("Edit mode ${if (editMode) "&aenabled" else "&cdisabled"}&r!")
             stopEditing()
-        }.description("Toggles edit mode.")
+        }.description("Toggles edit mode.").aliases("editmode")
 
         ar.sub("add") { type: String, args: GreedyString? ->
             val factory = nodeEntries.find { it.first.equals(type, true) }?.second
@@ -140,7 +140,7 @@ object AutoRoutesCommand : EventListener {
             removedNodes.add(listOf(RemovedNode(room.name, toRm)))
             modMessage("Removed &e${toRm.typeName}&r!")
             save()
-        }.suggests("type", listOf("last") + nodeTypes)
+        }.suggests("type", listOf("last") + nodeTypes).aliases("remove", "delete")
 
         ar.sub("restore") {
             val entries = removedNodes.removeLastOrNull() ?: return@sub modMessage("&cNo nodes to restore!")
@@ -155,7 +155,7 @@ object AutoRoutesCommand : EventListener {
             modMessage(
                 "Restored &e${if (entries.size == 1) entries[0].node.typeName else "${entries.size} &rnodes"}&r!"
             )
-        }
+        }.aliases("undo")
 
         ar.sub("clear") {
             val nodes = routeNodes[room.name] ?: return@sub modMessage("${room.name}&c has no nodes!")

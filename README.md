@@ -12,7 +12,7 @@ Download the JAR for your Minecraft version from [Releases](https://github.com/j
 
 `/quoi` opens the Click GUI and `/quoi help` lists all subcommands in game. `/requise` works as an alias for `/quoi`.
 
-Click a category to see its commands. `<value>` is required, `[value]` is optional.
+Click a category to see its commands. `<value>` is required, `[value]` is optional. Aliases replace only the matching word, so `/quoi huds` is the same as `/quoi hud`.
 
 <details>
 <summary><b>General</b> - HUD editor, performance, chat, and party</summary>
@@ -21,8 +21,8 @@ Click a category to see its commands. `<value>` is required, `[value]` is option
 | --- | --- |
 | `/quoi` | Opens the Click GUI. |
 | `/quoi help` | Lists the available `/quoi` subcommands. |
-| `/quoi hud` | Opens the HUD editor. |
-| `/quoi ct` | Opens the Custom Triggers editor. |
+| `/quoi hud` | Opens the HUD editor. Aliases: `huds`, `edithud`. |
+| `/quoi ct` | Opens the Custom Triggers editor. Aliases: `customtriggers`, `triggers`. |
 | `/quoi fps` | Shows your current FPS. |
 | `/quoi ping` | Shows your current and average ping. |
 | `/quoi tps` | Shows the current and average server TPS. |
@@ -34,7 +34,7 @@ Click a category to see its commands. `<value>` is required, `[value]` is option
 <details>
 <summary><b>Configs</b> - <code>/quoi config</code></summary>
 
-Manages global configs. Names can use up to 32 letters, numbers, `_`, and `-`.
+Manages global configs. Aliases: `configs`, `cfg`. Names can use up to 32 letters, numbers, `_`, and `-`.
 
 | Command | Description |
 | --- | --- |
@@ -42,7 +42,7 @@ Manages global configs. Names can use up to 32 letters, numbers, `_`, and `-`.
 | `/quoi config list` | Same as `/quoi config`. |
 | `/quoi config create <name>` | Copies the current config and activates the copy. |
 | `/quoi config load <name>` | Loads a saved config. |
-| `/quoi config delete <name>` | Deletes a config. Deleting the active config loads `default`, which cannot be deleted. |
+| `/quoi config delete <name>` | Deletes a config. Deleting the active config loads `default`, which cannot be deleted. Aliases: `remove`, `rm`. |
 
 </details>
 
@@ -51,10 +51,10 @@ Manages global configs. Names can use up to 32 letters, numbers, `_`, and `-`.
 
 | Command | Description |
 | --- | --- |
-| `/quoi pet <name>` | Equips a pet by name. |
-| `/quoi equip <item>` | Equips an item from your inventory by name. |
-| `/quoi loadout <1-12>` | Equips a SkyBlock loadout slot. |
-| `/quoi wardrobe <1-9>` | Equips a wardrobe slot. |
+| `/quoi pet <name>` | Equips a pet by name. Alias: `pets`. |
+| `/quoi equip <item>` | Equips an item from your inventory by name. Aliases: `eq`, `equipment`. |
+| `/quoi loadout <1-12>` | Equips a SkyBlock loadout slot. Alias: `loadouts`. |
+| `/quoi wardrobe <1-9>` | Equips a wardrobe slot. Alias: `wd`. |
 
 </details>
 
@@ -73,33 +73,33 @@ Manages global configs. Names can use up to 32 letters, numbers, `_`, and `-`.
 
 Tops up the item to the given amount, counting what you already carry.
 
-| Command | Item | Default amount |
-| --- | --- | --- |
-| `/quoi ep [amount]` | Ender Pearl | 16 |
-| `/quoi ij [amount]` | Inflatable Jerry | 64 |
-| `/quoi sl [amount]` | Spirit Leap | 16 |
-| `/quoi sb [amount]` | Superboom TNT | 64 |
-| `/quoi dd [amount]` | Dungeon Decoy | 64 |
-| `/quoi tap [amount]` | Toxic Arrow Poison | 64 |
-| `/quoi twap [amount]` | Twilight Arrow Poison | 64 |
+| Command | Item | Default amount | Aliases |
+| --- | --- | --- | --- |
+| `/quoi ep [amount]` | Ender Pearl | 16 | `pearl`, `pearls` |
+| `/quoi ij [amount]` | Inflatable Jerry | 64 | `jerry` |
+| `/quoi sl [amount]` | Spirit Leap | 16 | `spiritleap` |
+| `/quoi sb [amount]` | Superboom TNT | 64 | `superboom` |
+| `/quoi dd [amount]` | Dungeon Decoy | 64 | `decoy` |
+| `/quoi tap [amount]` | Toxic Arrow Poison | 64 | `toxic` |
+| `/quoi twap [amount]` | Twilight Arrow Poison | 64 | `twilight` |
 
 </details>
 
 <details>
 <summary><b>Auto Routes</b> - <code>/route</code></summary>
 
-Edits the route nodes of the current room. Requires the Auto Routes module and only works during dungeon clear.
+Edits the route nodes of the current room. Requires the Auto Routes module and only works during dungeon clear. Alias: `/routes`.
 
 | Command | Description |
 | --- | --- |
-| `/route em` | Toggles edit mode. Routes do not run while it is on. |
+| `/route em` | Toggles edit mode. Routes do not run while it is on. Alias: `editmode`. |
 | `/route add <type> [options]` | Adds a node at your position. |
 | `/route edit <type> <options>` | Changes the options of the node you are standing in. |
 | `/route editdb` | Toggles the block editor for the `dungeon_breaker` node you are standing in. Right-click blocks to add them, or sneak and right-click to remove them. Up to 20 blocks per node. |
-| `/route rm [type]` | Removes the closest nearby node, optionally only of one type. |
+| `/route rm [type]` | Removes the closest nearby node, optionally only of one type. Aliases: `remove`, `delete`. |
 | `/route rm last` | Removes the last node in the room's list. |
 | `/route clear` | Removes all nodes in the current room. |
-| `/route restore` | Undoes the last `rm` or `clear`. |
+| `/route restore` | Undoes the last `rm` or `clear`. Alias: `undo`. |
 | `/route chain <name>` | Adds newly placed nodes to this chain. |
 | `/route chain` | Stops adding new nodes to the active chain. |
 | `/route convert <legacy\|rsa>` | Imports `auto_routes.json` (`legacy`) or `rsa.json` (`rsa`) from the config folder. |
@@ -137,7 +137,7 @@ With `/route edit`, leave the value empty to reset an option, for example `radiu
 <details>
 <summary><b>Auto Croesus</b> - <code>/quoi autocroesus</code></summary>
 
-Requires the Auto Croesus module to be enabled.
+Requires the Auto Croesus module to be enabled. Alias: `croesus`.
 
 | Command | Description |
 | --- | --- |
@@ -160,12 +160,14 @@ Requires the Auto Croesus module to be enabled.
 <details>
 <summary><b>Auto Hotbar</b> - <code>/quoi hotbar</code></summary>
 
+Manages Auto Hotbar presets. Aliases: `hotbars`, `autohotbar`.
+
 | Command | Description |
 | --- | --- |
 | `/quoi hotbar save <name>` | Saves your current hotbar as a preset. |
 | `/quoi hotbar load <name>` | Loads a preset. Requires the Auto Hotbar module. |
 | `/quoi hotbar list` | Lists all presets with their triggers and requirements. |
-| `/quoi hotbar delete <name>` | Deletes a preset. |
+| `/quoi hotbar delete <name>` | Deletes a preset. Aliases: `remove`, `rm`. |
 | `/quoi hotbar setmsg <name> [message]` | Loads the preset when this exact chat message appears. |
 | `/quoi hotbar setfloor <name> [floor]` | Limits the preset to a floor, `f1`-`f7` or `m1`-`m7`. |
 | `/quoi hotbar setclass <name> [class]` | Limits the preset to `archer`, `berserk`, `healer`, `mage`, or `tank`. |
@@ -179,31 +181,33 @@ Leave out the last value of `setmsg`, `setfloor`, or `setclass` to remove that s
 
 **Auto Sell**
 
+Alias: `sell`.
+
 | Command | Description |
 | --- | --- |
 | `/quoi autosell add [item]` | Adds an item by name, or the held item. |
-| `/quoi autosell remove [item]` | Removes an item by name, or the held item. |
+| `/quoi autosell remove [item]` | Removes an item by name, or the held item. Aliases: `delete`, `rm`. |
 | `/quoi autosell list` | Shows the list. |
 | `/quoi autosell clear` | Clears the list. |
 
 **Auto Clicker**
 
-Each mouse button has its own item whitelist.
+Each mouse button has its own item whitelist. Alias: `clicker`.
 
 | Command | Description |
 | --- | --- |
 | `/quoi autoclicker add <left\|right>` | Adds the held item to the whitelist. |
-| `/quoi autoclicker remove <left\|right>` | Removes the held item from the whitelist. |
+| `/quoi autoclicker remove <left\|right>` | Removes the held item from the whitelist. Aliases: `delete`, `rm`. |
 | `/quoi autoclicker clear <left\|right>` | Clears the whitelist. |
 
 **Visual Blocking**
 
-All commands work with both `whitelist` and `blacklist`.
+All commands work with both `whitelist` and `blacklist`. Alias: `visualblocking`.
 
 | Command | Description |
 | --- | --- |
 | `/quoi blocking whitelist add <type> [item]` | Adds an item, or the held item. |
-| `/quoi blocking whitelist remove <type> [item]` | Removes an item, or the held item. |
+| `/quoi blocking whitelist remove <type> [item]` | Removes an item, or the held item. Aliases: `delete`, `rm`. |
 | `/quoi blocking whitelist toggle <type> [item]` | Adds the item if it is missing, otherwise removes it. |
 | `/quoi blocking whitelist list` | Shows the list. |
 | `/quoi blocking whitelist clear` | Clears the list. |
@@ -217,7 +221,7 @@ All commands work with both `whitelist` and `blacklist`.
 
 **Lobby finder**
 
-Warps between lobbies until one matches. Move to cancel.
+Warps between lobbies until one matches. Move to cancel. Alias: `lobby`.
 
 | Command | Description |
 | --- | --- |
@@ -231,18 +235,18 @@ Replace spaces in area names with `_`, for example `/quoi findlobby Crystal_Holl
 
 | Command | Description |
 | --- | --- |
-| `/quoi antiafk <delay>` | Steps left and right with this delay in ticks, at least 20. Move your camera to cancel. |
+| `/quoi antiafk <delay>` | Steps left and right with this delay in ticks, at least 20. Move your camera to cancel. Alias: `afk`. |
 
 **Timer**
 
-A stopwatch you can use anywhere. Timer rings from Action Rings control the same timer.
+A stopwatch you can use anywhere. Timer rings from Action Rings control the same timer. Alias: `stopwatch`.
 
 | Command | Description |
 | --- | --- |
 | `/quoi timer start` | Starts or restarts the timer. |
 | `/quoi timer stop` | Stops the timer and shows its time. |
 | `/quoi timer time` | Shows the current time without stopping. |
-| `/quoi timer cancel` | Stops the timer without showing its time. |
+| `/quoi timer cancel` | Stops the timer without showing its time. Alias: `reset`. |
 
 </details>
 

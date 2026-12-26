@@ -24,7 +24,7 @@ object SwapCommands {
                     onComplete { modMessage("&aSwitched to &f${name.string}") }
                 }.run()
             }
-        ).description("Switches pet by name.")
+        ).description("Switches pet by name.").aliases("pets")
 
         command.sub(
             "equip",
@@ -34,7 +34,7 @@ object SwapCommands {
                     onComplete { modMessage("&aEquipped &f${name.string}") }
                 }.run()
             }
-        ).description("Equips items from your inventory through /eq.")
+        ).description("Equips items from your inventory through /eq.").aliases("eq", "equipment")
 
         command.sub(
             "loadout",
@@ -44,7 +44,7 @@ object SwapCommands {
                     onComplete { modMessage("&aEquipped loadout &f$slot") }
                 }.run()
             }
-        ).description("Equips a loadout slot from 1 to 12.")
+        ).description("Equips a loadout slot from 1 to 12.").aliases("loadouts")
 
         command.sub(
             "wardrobe",
@@ -54,6 +54,6 @@ object SwapCommands {
                     onComplete { modMessage("&aEquipped wardrobe slot &f$slot") }
                 }.run()
             }
-        ).description("Equips a wardrobe slot from 1 to 9.")
+        ).description("Equips a wardrobe slot from 1 to 9.").aliases("wd")
     }
 }

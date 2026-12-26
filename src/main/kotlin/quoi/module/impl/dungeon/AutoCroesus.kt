@@ -212,7 +212,7 @@ object AutoCroesus : Module(
 
     private fun registerCommands() {
         val ac = command.sub("autocroesus")
-            .description("Auto Croesus controls.")
+            .description("Auto Croesus controls.").aliases("croesus")
             .requires("&cAuto Croesus module is disabled!") { enabled }
 
         ac.sub("go") {

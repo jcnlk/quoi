@@ -47,6 +47,38 @@ class SubCommandTest {
         }
     }
 
+    @Test
+    fun `aliases run the same handler with arguments at every level`() {
+        val calls = mutableListOf<String>()
+        val dispatcher = attach { root ->
+            val config = root.sub("config") { calls.add("show") }.aliases("configs")
+            config.sub("delete") { name: String -> calls.add(name) }.aliases("rm")
+        }
+
+        assertEquals(1, dispatcher.execute("root configs", source))
+        assertEquals(1, dispatcher.execute("root config rm first", source))
+        assertEquals(1, dispatcher.execute("root configs rm second", source))
+        assertFailsWith<CommandSyntaxException> { dispatcher.execute("root rm third", source) }
+
+        assertEquals(listOf("show", "first", "second"), calls)
+    }
+
+    @Test
+    fun `aliases cannot shadow another subcommand`() {
+        assertFailsWith<IllegalStateException> {
+            attach { root ->
+                root.sub("hud") {}
+                root.sub("config") {}.aliases("hud")
+            }
+        }
+    }
+
+    private fun attach(setup: (SubCommand) -> Unit): CommandDispatcher<FabricClientCommandSource> {
+        val node = literal<FabricClientCommandSource>("root")
+        SubCommand("root", "quoi", {}).also(setup).attachTo(node)
+        return CommandDispatcher<FabricClientCommandSource>().apply { register(node) }
+    }
+
     private fun register(handler: Function<*>): CommandDispatcher<FabricClientCommandSource> {
         val node = literal<FabricClientCommandSource>("test")
         SubCommand("test", "quoi", handler).attachTo(node)

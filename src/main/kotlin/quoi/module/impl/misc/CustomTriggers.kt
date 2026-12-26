@@ -25,7 +25,9 @@ object CustomTriggers : Module(
 
     init {
         TriggerManager.init()
-        command.sub("ct") { open(TriggerEditor().build()) }.description("Opens Custom Triggers editor.")
+        command.sub("ct") {
+            open(TriggerEditor().build())
+        }.description("Opens Custom Triggers editor.").aliases("customtriggers", "triggers")
     }
 
     override fun onDisable() = TriggerManager.reset()

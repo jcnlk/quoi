@@ -1,5 +1,6 @@
 package quoi.api.commands.internal
 
+import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.context.CommandContext
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
 import net.minecraft.network.chat.ClickEvent
@@ -80,6 +81,20 @@ abstract class CommandNode<T : CommandNode<T>>(val name: String) {
         }
     }
 
+    protected fun attachSubcommands(node: LiteralArgumentBuilder<FabricClientCommandSource>) {
+        val used = subcommands.keys.toMutableSet()
+        subcommands.forEach { (name, overloads) ->
+            val aliases = overloads.flatMap { it.aliases }.distinct()
+            aliases.forEach { check(used.add(it)) { "Duplicate alias '$it' in /${path()}" } }
+
+            (listOf(name) + aliases).forEach { literalName ->
+                val subLiteral = LiteralArgumentBuilder.literal<FabricClientCommandSource>(literalName)
+                overloads.forEach { it.attachTo(subLiteral) }
+                node.then(subLiteral)
+            }
+        }
+    }
+
     fun buildHelpMessage(): MutableComponent {
         val message = literal("§rList of commands for §7$name§r:\n")
 
@@ -107,6 +122,7 @@ abstract class CommandNode<T : CommandNode<T>>(val name: String) {
                 }
 
                 line.append(" §8:§r ${cmd.description}")
+                if (cmd.aliases.isNotEmpty()) line.append(" §8(${cmd.aliases.joinToString()})")
 
                 line.withStyle(
                     Style.EMPTY.withClickEvent(ClickEvent.SuggestCommand("/${cmd.path()}"))

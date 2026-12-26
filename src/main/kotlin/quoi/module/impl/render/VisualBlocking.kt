@@ -28,10 +28,16 @@ object VisualBlocking : Module(
     private val whitelistFilter = BlockingItemFilter()
     private val blacklistFilter = BlockingItemFilter()
 
-    private enum class ListAction { ADD, REMOVE, TOGGLE }
+    private enum class ListAction(vararg val aliases: String) {
+        ADD,
+        REMOVE("delete", "rm"),
+        TOGGLE
+    }
 
     init {
-        val blocking = command.sub("blocking").description("Manages Visual Blocking item lists.")
+        val blocking = command.sub(
+            "blocking"
+        ).description("Manages Visual Blocking item lists.").aliases("visualblocking")
         for (list in listOf(whitelist, blacklist)) {
             val name = list.name.lowercase()
             val listCommand = blocking.sub(name).description("Manages the blocking $name.")
@@ -43,6 +49,7 @@ object VisualBlocking : Module(
                         action.name.lowercase().replaceFirstChar(Char::uppercase)
                     } a SkyBlock ID or vanilla item name, or use the held item."
                 )
+                    .aliases(*action.aliases)
                     .suggests("type", "skyblock", "vanilla")
                     .suggestsCtx("entry") { ctx ->
                         val skyblock = StringArgumentType.getString(ctx, "type").equals("skyblock", true)

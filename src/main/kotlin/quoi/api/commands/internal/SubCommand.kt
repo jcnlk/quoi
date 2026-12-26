@@ -4,7 +4,6 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.builder.RequiredArgumentBuilder
 import com.mojang.brigadier.context.CommandContext
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands
-import net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal
 import net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource
 import net.minecraft.commands.SharedSuggestionProvider
 import quoi.api.commands.parsers.ArgumentParser
@@ -19,7 +18,15 @@ class SubCommand(name: String, private val path: String, lambda: Function<*>) : 
 
     private val parser: ArgumentParser = ArgumentParser(lambda)
 
+    var aliases = emptyList<String>()
+        private set
+
     override fun path() = "$path $name"
+
+    fun aliases(vararg names: String): SubCommand {
+        aliases = names.map { it.lowercase() }
+        return this
+    }
 
     fun suggests(argName: String, supplier: () -> Any): SubCommand {
         val key = if (argName.isEmpty()) {
@@ -56,11 +63,7 @@ class SubCommand(name: String, private val path: String, lambda: Function<*>) : 
     fun attachTo(node: LiteralArgumentBuilder<FabricClientCommandSource>) {
         if (subcommands.isNotEmpty()) addHelp()
 
-        subcommands.forEach { (name, overloads) ->
-            val subLiteral = literal(name)
-            overloads.forEach { it.attachTo(subLiteral) }
-            node.then(subLiteral)
-        }
+        attachSubcommands(node)
 
         if (parser.arguments.isEmpty()) {
             node.executes { executeSafe(it) { parser.execute(emptyArray()) } }

@@ -19,11 +19,7 @@ class BaseCommand(name: String, vararg aliases: String = emptyArray(), private v
             executeSafe(ctx) { cb?.invoke() ?: modMessage(buildHelpMessage()) }
         }
 
-        subcommands.forEach { (name, overloads) ->
-            val subLiteral = literal(name)
-            overloads.forEach { it.attachTo(subLiteral) }
-            node.then(subLiteral)
-        }
+        attachSubcommands(node)
 
 //        node.then( // todo figure a way to handle this without the console spam..
 //            ClientCommands.argument("invalid", StringArgumentType.greedyString())

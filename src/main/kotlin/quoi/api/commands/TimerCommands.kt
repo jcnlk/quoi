@@ -6,7 +6,7 @@ import quoi.utils.ChatUtils.modMessage
 
 object TimerCommands {
     fun addTo(command: BaseCommand) {
-        val timer = command.sub("timer").description("Starts and stops the timer.")
+        val timer = command.sub("timer").description("Starts and stops the timer.").aliases("stopwatch")
 
         timer.sub("start") {
             RingTimer.start()
@@ -24,6 +24,6 @@ object TimerCommands {
         timer.sub("cancel") {
             RingTimer.cancel()
             modMessage("Timer cancelled.")
-        }.description("Stops the timer without printing its time.")
+        }.description("Stops the timer without printing its time.").aliases("reset")
     }
 }
