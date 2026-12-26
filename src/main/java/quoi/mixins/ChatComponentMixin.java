@@ -35,6 +35,7 @@ import quoi.mixininterfaces.IGuiMessage;
 import quoi.mixininterfaces.ISearchMode;
 import quoi.module.impl.general.Tweaks;
 import quoi.module.impl.general.chat.impl.ChatPeek;
+import quoi.module.impl.general.chat.impl.CompactChat;
 import quoi.module.impl.general.chat.impl.NoChatLimit;
 import quoi.module.impl.general.chat.impl.KeepChatHistory;
 
@@ -112,6 +113,7 @@ public abstract class ChatComponentMixin implements IChatComponent {
             cancellable = true
     )
     private void onAddMessage(Component message, MessageSignature signatureData, GuiMessageSource source, GuiMessageTag indicator, CallbackInfo ci) {
+        if (CompactChat.insertingLine.isBound()) return; // the original was already handled
         if (new ChatEvent.Receive(message.getString(), message, nextId).post()) ci.cancel();
     }
 

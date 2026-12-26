@@ -33,7 +33,8 @@ object CompactChat : ToggleableGroup(
     internal class RecentMessage(val count: Int, val lastTime: Long, var line: Component)
 
     internal val chatList = linkedMapOf<String, RecentMessage>()
-    private val insertingLine = ScopedValue.newInstance<Component>()
+
+    @JvmField val insertingLine = ScopedValue.newInstance<Component>()
 
     init {
         QuoiMod.on<TickEvent.End>(Priority.LOWEST) {
@@ -49,7 +50,7 @@ object CompactChat : ToggleableGroup(
         QuoiMod.on<ServerEvent.Disconnect> { chatList.clear() }
 
         on<ChatEvent.Receive>(Priority.LOWEST) {
-            if (id != 0 || (insertingLine.isBound && text === insertingLine.get())) return@on
+            if (id != 0) return@on
 
             val msg = this.message.trim()
             if (msg.all { it == '-' || it == '=' || it == '▬' }) return@on
