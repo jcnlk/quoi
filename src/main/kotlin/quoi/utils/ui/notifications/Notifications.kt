@@ -7,6 +7,7 @@ import quoi.api.abobaui.dsl.ms
 import quoi.api.animations.Animation
 import quoi.api.colour.Colour
 import quoi.api.colour.withAlpha
+import quoi.api.customtriggers.ui.ellipsize
 import quoi.api.events.GuiEvent
 import quoi.api.events.RenderEvent
 import quoi.api.events.core.EventListener
@@ -50,6 +51,7 @@ object Notifications : EventListener {
     private const val GAP = 10f
     private const val PADDING = 12f
     private const val ACCENT_WIDTH = 4f
+    private const val TEXT_WIDTH = WIDTH - PADDING * 2 - ACCENT_WIDTH
     private const val RADIUS = 8f
     private const val TITLE_SIZE = 17f
     private const val TEXT_SIZE = 14f
@@ -156,9 +158,9 @@ object Notifications : EventListener {
     }
 
     private fun layout(toast: Toast) {
-        val textWidth = WIDTH - PADDING * 2 - ACCENT_WIDTH
         val lines = if (toast.message.isBlank()) emptyList()
-        else toast.message.split('\n').flatMap { UIRenderer.wrapText(it, textWidth, TEXT_SIZE, defaultFont) }
+        else toast.message.split('\n').flatMap { UIRenderer.wrapText(it, TEXT_WIDTH, TEXT_SIZE, defaultFont) }
+            .map { ellipsize(it, TEXT_WIDTH, TEXT_SIZE) }
 
         toast.lines = lines
         toast.height = PADDING * 2 + TITLE_SIZE +
@@ -196,7 +198,8 @@ object Notifications : EventListener {
 
         val textX = x + ACCENT_WIDTH + PADDING
         var textY = y + PADDING
-        UIRenderer.formattedText(toast.title, textX, textY, TITLE_SIZE, theme.onSurface.rgb, defaultFont)
+        val title = ellipsize(toast.title, TEXT_WIDTH, TITLE_SIZE)
+        UIRenderer.formattedText(title, textX, textY, TITLE_SIZE, theme.onSurface.rgb, defaultFont)
         textY += TITLE_SIZE + LINE_GAP * 2
 
         toast.lines?.forEach {
