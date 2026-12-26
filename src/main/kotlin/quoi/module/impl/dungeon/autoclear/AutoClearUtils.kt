@@ -29,6 +29,7 @@ import quoi.utils.getDirection
 import quoi.utils.getLook
 import quoi.utils.player
 import quoi.utils.rayCastVec
+import quoi.utils.skyblock.item.TeleportUtils.etherwarpRay
 import quoi.utils.skyblock.player.PlayerUtils.getEyeHeight
 import quoi.utils.skyblock.player.RotationUtils.rotate
 import quoi.utils.ui.notifications.Notifications
@@ -201,7 +202,7 @@ private fun pathToMapTarget(goal: BlockPos, target: String, onArrival: (() -> Un
 
 fun TeleportPathNode.toEther(): ClearEtherNode {
     val from = vec.addVec(y = getEyeHeight(true))
-    val to = getLook(yaw, pitch).scale(60.0)
+    val to = etherwarpRay(from, getLook(yaw, pitch))
     val target = rayCastVec(from, to).vec
     return ClearEtherNode(vec, yaw, pitch, Colour.ORANGE, listOf(from, target))
 }

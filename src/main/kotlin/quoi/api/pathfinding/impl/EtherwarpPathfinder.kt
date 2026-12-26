@@ -60,7 +60,7 @@ object EtherwarpPathfinder {
         from: Vec3,
         to: BlockPos,
         config: PathConfig = PathConfig(),
-        dist: Double = 60.0,
+        dist: Double = 61.0,
         offset: Boolean = true,
         withLast: Boolean = false
     ): List<TeleportPathNode>? {
@@ -78,7 +78,7 @@ object EtherwarpPathfinder {
         from: Vec3,
         to: BlockPos,
         config: PathConfig = PathConfig(),
-        dist: Double = 60.0,
+        dist: Double = 61.0,
         offset: Boolean = true
     ): List<TeleportPathNode>? {
         val world = level
@@ -163,7 +163,7 @@ object EtherwarpPathfinder {
         to: BlockPos,
         waypoints: List<Waypoint>,
         config: PathConfig,
-        dist: Double = 60.0,
+        dist: Double = 61.0,
         offset: Boolean = true,
         withLast: Boolean = false,
     ): SearchResult {
@@ -428,14 +428,19 @@ object EtherwarpPathfinder {
             val dz = raycasts.dz
             for (k in from until to) {
                 val i = rays[k]
+                val scale = raycasts.scale
+                val lookX = dx[i] / scale
+                val lookY = dy[i] / scale
+                val lookZ = dz[i] / scale
+                val reach = EtherwarpRaycaster.reach(eyeX, eyeY, eyeZ, lookX, lookY, lookZ, dist)
                 val hit = EtherwarpRaycaster.cast(
                     world,
                     eyeX,
                     eyeY,
                     eyeZ,
-                    eyeX + dx[i],
-                    eyeY + dy[i],
-                    eyeZ + dz[i],
+                    eyeX + lookX * reach,
+                    eyeY + lookY * reach,
+                    eyeZ + lookZ * reach,
                     mut
                 )
                 if (hit != NO_HIT) out.add(hit, raycasts.yaws[i], raycasts.pitches[i])
@@ -524,7 +529,8 @@ object EtherwarpPathfinder {
             val rx = cx - eyeX
             val ry = cy - eyeY
             val rz = cz - eyeZ
-            if (rx * rx + ry * ry + rz * rz > (dist + 1) * (dist + 1)) return null
+            // whole blocks can reach up to 2.6 further, plus half a block diagonal
+            if (rx * rx + ry * ry + rz * rz > (dist + 4) * (dist + 4)) return null
             val blockLong = block.asLong()
             val eye = Vec3(eyeX, eyeY, eyeZ)
 
@@ -540,14 +546,15 @@ object EtherwarpPathfinder {
                     val pz = cz + face[2] * 0.5 + if (face[2] == 0) v else 0.0
                     val dir = getDirection(eye, Vec3(px, py, pz))
                     val look = getLook(dir.yaw, dir.pitch)
+                    val reach = EtherwarpRaycaster.reach(eyeX, eyeY, eyeZ, look.x, look.y, look.z, dist)
                     val hit = EtherwarpRaycaster.cast(
                         world,
                         eyeX,
                         eyeY,
                         eyeZ,
-                        eyeX + look.x * dist,
-                        eyeY + look.y * dist,
-                        eyeZ + look.z * dist,
+                        eyeX + look.x * reach,
+                        eyeY + look.y * reach,
+                        eyeZ + look.z * reach,
                         mut
                     )
                     if (hit == blockLong) return dir.yaw to dir.pitch

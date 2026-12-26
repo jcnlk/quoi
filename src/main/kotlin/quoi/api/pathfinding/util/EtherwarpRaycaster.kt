@@ -9,6 +9,7 @@ import quoi.utils.skyblock.item.TeleportUtils
 import kotlin.math.abs
 import kotlin.math.floor
 import kotlin.math.max
+import kotlin.math.roundToInt
 import kotlin.math.sign
 
 /**
@@ -49,6 +50,41 @@ object EtherwarpRaycaster {
                 passable
             }
         }
+    }
+
+    /**
+     * Etherwarp range along the unit vector (lookX, lookY, lookZ)
+     * Hypixel counts whole blocks on the dominant axis
+     *
+     * based on NoammAddons (CC0-1.0)
+     * author: jcnlk
+     * original: https://github.com/Noamm9/NoammAddons/pull/669
+     */
+    fun reach(x: Double, y: Double, z: Double, lookX: Double, lookY: Double, lookZ: Double, distance: Double): Double {
+        val absX = abs(lookX)
+        val absY = abs(lookY)
+        val absZ = abs(lookZ)
+        val start: Double
+        val look: Double
+        when {
+            absX >= absY && absX >= absZ -> {
+                start = x
+                look = lookX
+            }
+
+            absY >= absZ -> {
+                start = y
+                look = lookY
+            }
+
+            else -> {
+                start = z
+                look = lookZ
+            }
+        }
+        if (look == 0.0) return 0.0
+        val lastBlock = floor(start) + (distance * look).roundToInt()
+        return (lastBlock + 0.5 + sign(look) * 0.499999 - start) / look
     }
 
     /**

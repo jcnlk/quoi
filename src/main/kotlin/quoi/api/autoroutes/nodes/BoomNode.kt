@@ -55,7 +55,7 @@ class BoomNode : RouteNode() {
         val block = if (target != null) { // rsa convert compat
             traverseVoxels(pos.immutable().addVec(y = getEyeHeight(true)), target, true).pos
         } else {
-            pos.immutable().addVec(y = getEyeHeight(true)).getEtherPos(realYaw, pitch, 6.0).pos
+            pos.immutable().addVec(y = getEyeHeight(true)).getEtherPos(realYaw, pitch, 6.0, wholeBlocks = false).pos
         } ?: return true
 
         if (!player.mainHandItem.skyblockId.equalsOneOf("INFINITE_SUPERBOOM_TNT", "SUPERBOOM_TNT")) {
@@ -69,7 +69,7 @@ class BoomNode : RouteNode() {
     }
 
     override fun create(room: OdonRoom): RouteNode? {
-        player.eyePosition(true).getEtherPos(player.yaw, player.pitch, 6.0).pos ?: return null
+        player.eyePosition(true).getEtherPos(player.yaw, player.pitch, 6.0, wholeBlocks = false).pos ?: return null
         yaw = room.getRelativeYaw(player.yaw)
         pitch = player.pitch
         return this

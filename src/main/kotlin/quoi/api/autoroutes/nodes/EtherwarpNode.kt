@@ -16,6 +16,7 @@ import quoi.utils.getLook
 import quoi.utils.rayCastVec
 import quoi.utils.render.drawLine
 import quoi.utils.skyblock.item.ItemUtils.skyblockId
+import quoi.utils.skyblock.item.TeleportUtils.etherwarpRay
 import quoi.utils.skyblock.item.TeleportUtils.getEtherwarpLandingY
 import quoi.utils.skyblock.item.TeleportUtils.traverseVoxels
 import quoi.utils.skyblock.player.PlayerUtils.getEyeHeight
@@ -46,7 +47,7 @@ class EtherwarpNode : RouteNode() {
         if (yaw != null && pitch != null) {
             realYaw = room.getRealYaw(yaw!!)
             val from = pos.addVec(y = getEyeHeight(true))
-            val to = getLook(realYaw!!, pitch!!).scale(61.0)
+            val to = etherwarpRay(from, getLook(realYaw!!, pitch!!))
 
             realTarget = rayCastVec(from, to).vec
             return
@@ -80,7 +81,7 @@ class EtherwarpNode : RouteNode() {
     }
 
     private fun targetFrom(from: Vec3): Vec3 = realYaw?.let {
-        rayCastVec(from, getLook(it, pitch!!).scale(61.0)).vec
+        rayCastVec(from, etherwarpRay(from, getLook(it, pitch!!))).vec
     } ?: realTarget
 
     fun raycast(pos: MutableVec3): RaycastResult {
@@ -89,8 +90,9 @@ class EtherwarpNode : RouteNode() {
     }
 
     private fun raycast(from: Vec3, target: Vec3): RaycastResult {
-        if (from.distanceToSqr(target) > 61.0 * 61.0) return RaycastResult.NONE
-        val to = target.add(target.subtract(from).normalize().scale(0.001))
+        val look = target.subtract(from).normalize()
+        if (from.distanceToSqr(target) > etherwarpRay(from, look).lengthSqr()) return RaycastResult.NONE
+        val to = target.add(look.scale(0.001))
         val hit = traverseVoxels(from, to, true)
         return if (hit.pos == BlockPos.containing(to)) hit else RaycastResult.NONE
     }

@@ -9,6 +9,7 @@ import net.minecraft.world.level.block.*
 import net.minecraft.world.level.block.piston.PistonHeadBlock
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.phys.Vec3
+import quoi.api.pathfinding.util.EtherwarpRaycaster
 import quoi.api.world.Direction
 import quoi.api.world.RaycastResult
 import quoi.utils.*
@@ -26,10 +27,19 @@ import net.minecraft.core.Direction as McDirection
  */
 object TeleportUtils : Shortcuts {
 
-    fun Vec3.getEtherPos(yaw: Float, pitch: Float, distance: Double = 61.0): RaycastResult {
-        val to = getLook(wrapDegrees(yaw), wrapDegrees(pitch)).scale(distance).add(this)
-        return traverseVoxels(this, to, true)
+    fun Vec3.getEtherPos(
+        yaw: Float,
+        pitch: Float,
+        distance: Double = 61.0,
+        wholeBlocks: Boolean = true
+    ): RaycastResult {
+        val look = getLook(wrapDegrees(yaw), wrapDegrees(pitch))
+        val ray = if (wholeBlocks) etherwarpRay(this, look, distance) else look.scale(distance)
+        return traverseVoxels(this, add(ray), true)
     }
+
+    fun etherwarpRay(from: Vec3, look: Vec3, distance: Double = 61.0): Vec3 =
+        look.scale(EtherwarpRaycaster.reach(from.x, from.y, from.z, look.x, look.y, look.z, distance))
 
     /**
      * Returns a triple of distance, yaw, pitch to rotate to the given position with etherwarp physics, or null if etherwarp is not possible.
@@ -40,9 +50,12 @@ object TeleportUtils : Shortcuts {
      * @author Aton
      */
     fun getEtherwarpDirection(from: Vec3, to: BlockPos, dist: Double = 61.0): Direction? {
-        if (from.distanceToSqr(to.vec3) > (dist + 2) * (dist + 2)) return null
+        // whole blocks can reach up to 2.6 further, plus a block diagonal
+        if (from.distanceToSqr(to.vec3) > (dist + 5) * (dist + 5)) return null
 
-        val visibleVec = getVisiblePoint(from, to) ?: return null
+        val visibleVec = getVisiblePoint(from, to) { delta ->
+            rayCast(from, etherwarpRay(from, delta.normalize(), dist)).pos
+        } ?: return null
 
         return getDirection(from, visibleVec)
     }

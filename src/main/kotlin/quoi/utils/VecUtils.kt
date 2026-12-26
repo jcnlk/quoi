@@ -12,6 +12,7 @@ import quoi.api.vec.MutableVec3
 import quoi.api.world.Direction
 import quoi.api.world.RaycastResult
 import quoi.utils.WorldUtils.shape
+import quoi.utils.skyblock.item.TeleportUtils.etherwarpRay
 import quoi.utils.skyblock.item.TeleportUtils.traverseVoxels
 import quoi.utils.skyblock.player.PlayerUtils.eyePosition
 import kotlin.math.*
@@ -448,7 +449,7 @@ fun rayCast(
         player.z
     )
 
-    val delta = lookVec.scale(distance)
+    val delta = if (etherwarp) etherwarpRay(origin, lookVec, distance) else lookVec.scale(distance)
     return rayCast(origin, delta, etherwarp)
 }
 
@@ -496,7 +497,7 @@ fun rayCastVec(
         player.z
     )
 
-    val delta = lookVec.scale(distance)
+    val delta = if (etherwarp) etherwarpRay(origin, lookVec, distance) else lookVec.scale(distance)
     return rayCastVec(origin, delta, etherwarp)
 }
 

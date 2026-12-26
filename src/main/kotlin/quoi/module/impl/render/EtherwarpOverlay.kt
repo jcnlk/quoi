@@ -14,6 +14,7 @@ import quoi.utils.render.drawFilledBox
 import quoi.utils.render.drawWireFrameBox
 import quoi.utils.skyblock.item.ItemUtils.extraAttributes
 import quoi.utils.skyblock.item.ItemUtils.skyblockId
+import quoi.utils.skyblock.item.TeleportUtils.etherwarpRay
 import quoi.utils.skyblock.item.TeleportUtils.traverseVoxels
 import quoi.utils.skyblock.player.PlayerUtils.eyeHeight
 
@@ -62,7 +63,7 @@ object EtherwarpOverlay : Module(
             if (dist == 0.0 || (!conduit && !player.isShiftKeyDown)) return@on
 
             val start = Vec3(player.xo, player.yo + player.eyeHeight(), player.zo)
-            val end = start.add(player.lookAngle.scale(dist))
+            val end = start.add(etherwarpRay(start, player.lookAngle, dist))
 
             val result = traverseVoxels(start, end, true)
             val box = result.pos?.aabb ?: return@on
