@@ -60,7 +60,7 @@ internal class PlayerMarkers(var config: MapRenderer.MapConfig) : Element(size(C
                 localPlayer.skin,
                 self.clazz.colour,
                 null,
-                config.icon.ownHead
+                config.icon.heads && config.icon.ownHead
             )
         }
     }
