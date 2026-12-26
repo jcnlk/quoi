@@ -155,7 +155,7 @@ inline fun colour(crossinline block: () -> Int): Colour = object : Colour {
         get() = block()
 }
 
-inline fun hsb(crossinline block: () -> Colour.HSB): Colour.HSB = object : Colour.HSB(0f, 0f, 0f) {
+inline fun hsb(crossinline block: () -> Colour.HSB): Colour.HSB = object : Colour.HSB(0f, 0f, 0f, block().alpha) {
     override var hue: Float
         get() = block().hue
         set(value) {
@@ -171,14 +171,9 @@ inline fun hsb(crossinline block: () -> Colour.HSB): Colour.HSB = object : Colou
         set(value) {
             super.brightness = value
         }
-    override var alpha: Float
-        get() = block().alpha
-        set(value) {
-            super.alpha = value
-        }
 
     override var rgb: Int
-        get() = block().rgb
+        get() = block().withAlpha(alpha).rgb
         set(_) {}
 }
 

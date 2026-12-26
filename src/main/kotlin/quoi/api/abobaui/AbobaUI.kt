@@ -104,6 +104,8 @@ class AbobaUI(val title: String) {
     }
 
     fun close() {
+        // otherwise drags continue after reopening
+        if (eventManager.mouseDown) for (button in 0..2) eventManager.onMouseRelease(button)
         dismissiblePopups.toList().asReversed().forEach { it.closePopup(false) }
         unfocus()
         eventManager.postToAll(Lifetime.Uninitialised, main)

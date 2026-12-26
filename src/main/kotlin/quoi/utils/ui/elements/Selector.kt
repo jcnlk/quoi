@@ -14,6 +14,8 @@ import quoi.api.colour.Colour
 import quoi.api.colour.colour
 import quoi.utils.ThemeManager.theme
 import quoi.utils.ui.cursor
+import quoi.utils.ui.rendering.UIRenderer
+import quoi.utils.ui.rendering.UIRenderer.defaultFont
 
 inline fun <T> ElementScope<*>.selector(
     entries: List<T>,
@@ -48,14 +50,16 @@ inline fun <T> ElementScope<*>.selector(
         onClick { true }
 
         val height = size.height.calculateSize(element, false)
+        val textWidth = entries.maxOfOrNull { UIRenderer.textWidth(displayString(it), height / 2f, defaultFont) } ?: 0f
+        val width = size.width.coerceAtLeast((textWidth + 12f).px)
 
         val h = (height * entries.size.coerceAtMost(5) + if (entries.size > 5) height * 0.4f else 0f).px
 
-        val scrollable = scrollable(size(w = size.width, h = h)) {
+        val scrollable = scrollable(size(w = width, h = h)) {
             column {
                 entries.forEachIndexed { i, comp ->
                     block(
-                        size,
+                        size(w = width, h = size.height),
                         colour = colour { if (i in selectedIndices()) theme.primaryContainer.rgb else colour.rgb },
                         3.5.radius()
                     ) {
