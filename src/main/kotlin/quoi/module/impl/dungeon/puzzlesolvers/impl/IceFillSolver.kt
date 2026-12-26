@@ -117,11 +117,6 @@ object IceFillSolver : SettingGroup(PuzzleSolvers, "Ice fill"), Repositionable {
                         return@onAsync
                     }
                 }
-                if (player.mainHandItem.skyblockId?.equalsOneOf(
-                        "ASPECT_OF_THE_VOID",
-                        "ASPECT_OF_THE_END"
-                    ) == false
-                ) return@onAsync
 
                 val index = currentPatterns.indexOfFirst {
                     player.x == it.x && (player.y + 0.1) == it.y && player.z == it.z
@@ -130,6 +125,12 @@ object IceFillSolver : SettingGroup(PuzzleSolvers, "Ice fill"), Repositionable {
                     lastIndex = -1
                     return@onAsync
                 }
+
+                if (!player.mainHandItem.skyblockId.equalsOneOf(
+                        "ASPECT_OF_THE_VOID",
+                        "ASPECT_OF_THE_END"
+                    )
+                ) return@onAsync
 
                 if (delay == 0 || lastIndex == -1 || index > lastIndex) {
                     lastIndex = index
