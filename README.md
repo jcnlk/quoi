@@ -10,32 +10,241 @@ Download the JAR for your Minecraft version from [Releases](https://github.com/j
 
 ## Commands
 
-- `/quoi` - Opens the Click GUI.
-- `/quoi help` - Lists the available `/quoi` subcommands.
-- `/quoi hud` - Opens the HUD editor.
-- `/quoi config <list|create|load|delete> [name]` - Manages global configs in game. `create` copies and activates the current config. Deleting the active config loads `default`.
-- `/quoi fps` - Prints current FPS.
-- `/quoi ping` - Prints current and average ping.
-- `/quoi tps` - Prints current and average TPS.
-- `/quoi pet <name>` - Equips a pet by name.
-- `/quoi loadout <1-12>` - Equips a SkyBlock loadout slot.
-- `/quoi wardrobe <1-9>` - Equips a wardrobe slot.
-- `/quoi equip <item>` - Equips items from your inventory.
-- `/quoi leap <name|class>` - Leaps to a dungeon teammate.
-- `/quoi ct` - Opens the Custom Triggers editor.
-- `/quoi autocroesus <go|forcego|api|reset|copylog|loot|alwaysbuy|worthless> ...` - Controls Auto Croesus.
-- `/quoi autosell <add|remove|clear|list> [item]` - Manages the Auto Sell list.
-- `/quoi autoclicker <add|remove|clear> <left|right>` - Manages Auto Clicker whitelists.
-- `/quoi blocking <whitelist|blacklist> <add|remove|toggle|list|clear> ...` - Manages Visual Blocking item lists.
-- `/quoi hotbar <save|load|list|delete|setmsg|setfloor|setclass> ...` - Manages Auto Hotbar presets.
-- `/quoi antiafk <delay>` - Runs the anti-AFK helper.
-- `/quoi findlobby <area> <day|server|player> <value>` - Searches for matching lobbies.
-- `/route <em|add|rm|restore|clear|edit|editdb|chain|convert|reload> ...` - Edits and runs Auto Routes.
-- `/quoi timer <start|stop|time|cancel>` - Controls the Action Rings timer.
-- `/clearchat` - Clears the in-game chat.
-- `/ptr` - Transfers the party to a random member.
-- `/quoi <ep|ij|sl|sb|dd|tap|twap> [amount]` - Refills dungeon items from sacks.
-- `/f0` to `/f7`, `/m1` to `/m7` - Joins a dungeon floor instance.
+`/quoi` opens the Click GUI and `/quoi help` lists all subcommands in game. `/requise` works as an alias for `/quoi`.
+
+Click a category to see its commands. `<value>` is required, `[value]` is optional.
+
+<details>
+<summary><b>General</b> - HUD editor, performance, chat, and party</summary>
+
+| Command | Description |
+| --- | --- |
+| `/quoi` | Opens the Click GUI. |
+| `/quoi help` | Lists the available `/quoi` subcommands. |
+| `/quoi hud` | Opens the HUD editor. |
+| `/quoi ct` | Opens the Custom Triggers editor. |
+| `/quoi fps` | Shows your current FPS. |
+| `/quoi ping` | Shows your current and average ping. |
+| `/quoi tps` | Shows the current and average server TPS. |
+| `/clearchat` | Clears the in-game chat. |
+| `/ptr` | Transfers the party to a random member. |
+
+</details>
+
+<details>
+<summary><b>Configs</b> - <code>/quoi config</code></summary>
+
+Manages global configs. Names can use up to 32 letters, numbers, `_`, and `-`.
+
+| Command | Description |
+| --- | --- |
+| `/quoi config` | Shows all configs and the active one. |
+| `/quoi config list` | Same as `/quoi config`. |
+| `/quoi config create <name>` | Copies the current config and activates the copy. |
+| `/quoi config load <name>` | Loads a saved config. |
+| `/quoi config delete <name>` | Deletes a config. Deleting the active config loads `default`, which cannot be deleted. |
+
+</details>
+
+<details>
+<summary><b>Pets and gear</b> - <code>/quoi pet</code>, <code>equip</code>, <code>loadout</code>, <code>wardrobe</code></summary>
+
+| Command | Description |
+| --- | --- |
+| `/quoi pet <name>` | Equips a pet by name. |
+| `/quoi equip <item>` | Equips an item from your inventory by name. |
+| `/quoi loadout <1-12>` | Equips a SkyBlock loadout slot. |
+| `/quoi wardrobe <1-9>` | Equips a wardrobe slot. |
+
+</details>
+
+<details>
+<summary><b>Dungeons</b> - join floors, leap, and refill items</summary>
+
+| Command | Description |
+| --- | --- |
+| `/f0` | Joins the Catacombs entrance. |
+| `/f1` to `/f7` | Joins a Catacombs floor. |
+| `/m1` to `/m7` | Joins a Master Mode floor. |
+| `/quoi leap <name>` | Leaps to a teammate by player name. |
+| `/quoi leap <class>` | Leaps to a teammate by class: `archer`, `berserk`, `healer`, `mage`, or `tank`. |
+
+**Refill from sacks**
+
+Tops up the item to the given amount, counting what you already carry.
+
+| Command | Item | Default amount |
+| --- | --- | --- |
+| `/quoi ep [amount]` | Ender Pearl | 16 |
+| `/quoi ij [amount]` | Inflatable Jerry | 64 |
+| `/quoi sl [amount]` | Spirit Leap | 16 |
+| `/quoi sb [amount]` | Superboom TNT | 64 |
+| `/quoi dd [amount]` | Dungeon Decoy | 64 |
+| `/quoi tap [amount]` | Toxic Arrow Poison | 64 |
+| `/quoi twap [amount]` | Twilight Arrow Poison | 64 |
+
+</details>
+
+<details>
+<summary><b>Auto Routes</b> - <code>/route</code></summary>
+
+Edits the route nodes of the current room. Requires the Auto Routes module and only works during dungeon clear.
+
+| Command | Description |
+| --- | --- |
+| `/route em` | Toggles edit mode. Routes do not run while it is on. |
+| `/route add <type> [options]` | Adds a node at your position. |
+| `/route edit <type> <options>` | Changes the options of the node you are standing in. |
+| `/route editdb` | Toggles the block editor for the `dungeon_breaker` node you are standing in. Right-click blocks to add them, or sneak and right-click to remove them. Up to 20 blocks per node. |
+| `/route rm [type]` | Removes the closest nearby node, optionally only of one type. |
+| `/route rm last` | Removes the last node in the room's list. |
+| `/route clear` | Removes all nodes in the current room. |
+| `/route restore` | Undoes the last `rm` or `clear`. |
+| `/route chain <name>` | Adds newly placed nodes to this chain. |
+| `/route chain` | Stops adding new nodes to the active chain. |
+| `/route convert <legacy\|rsa>` | Imports `auto_routes.json` (`legacy`) or `rsa.json` (`rsa`) from the config folder. |
+| `/route reload` | Reloads the routes from disk. |
+
+**Node types**
+
+| Type | Action |
+| --- | --- |
+| `etherwarp` | Etherwarps to the block you were looking at when adding the node. |
+| `use_item` | Uses the item you were holding, in the direction you were looking. |
+| `boom` | Uses Superboom TNT on the block you were looking at. |
+| `dungeon_breaker` | Mines the blocks selected with `/route editdb`. |
+| `rotate` | Turns your camera to the direction you were looking. |
+
+**Options**
+
+Separate multiple options with spaces, for example `/route add etherwarp radius:1 await:2`.
+
+| Option | Description |
+| --- | --- |
+| `radius:<number>` | Distance from the centre of the node to its edge. Defaults to `0.5`. |
+| `height:<number>` | Height of the node. Defaults to `0.1`. |
+| `await:<number>` | Waits for this many secrets before running. |
+| `await:raycast` | Waits until the etherwarp target is reachable. `etherwarp` only. |
+| `chain:<name>` | Adds the node to a chain. Nodes in a chain run in order. |
+| `index:<number>` | Sets the position in the chain, starting at `0`. |
+| `start` | Marks the node as a route start and shows it through walls. |
+| `unsneak` | Stops sneaking while the node runs. Not available for `etherwarp`. |
+
+With `/route edit`, leave the value empty to reset an option, for example `radius:` or `chain:`.
+
+</details>
+
+<details>
+<summary><b>Auto Croesus</b> - <code>/quoi autocroesus</code></summary>
+
+Requires the Auto Croesus module to be enabled.
+
+| Command | Description |
+| --- | --- |
+| `/quoi autocroesus go` | Updates prices if needed and starts claiming. |
+| `/quoi autocroesus forcego` | Starts claiming without updating prices. |
+| `/quoi autocroesus api` | Refreshes the prices. |
+| `/quoi autocroesus reset` | Stops claiming and clears the current state. |
+| `/quoi autocroesus copylog` | Copies the debug log. |
+| `/quoi autocroesus loot` | Shows all logged loot. |
+| `/quoi autocroesus loot <floor> [score] [limit]` | Shows loot from one floor (`F1`-`F7`, `M1`-`M7`), optionally with a minimum score and only the latest runs up to the limit. |
+| `/quoi autocroesus alwaysbuy` | Lists the items that are always claimed. |
+| `/quoi autocroesus alwaysbuy <item id>` | Adds a SkyBlock item ID to the list, or removes it if already present. |
+| `/quoi autocroesus alwaysbuy reset` | Restores the default list. |
+| `/quoi autocroesus worthless` | Lists the items counted as worth nothing. |
+| `/quoi autocroesus worthless <item id>` | Adds a SkyBlock item ID to the list, or removes it if already present. |
+| `/quoi autocroesus worthless reset` | Restores the default list. |
+
+</details>
+
+<details>
+<summary><b>Auto Hotbar</b> - <code>/quoi hotbar</code></summary>
+
+| Command | Description |
+| --- | --- |
+| `/quoi hotbar save <name>` | Saves your current hotbar as a preset. |
+| `/quoi hotbar load <name>` | Loads a preset. Requires the Auto Hotbar module. |
+| `/quoi hotbar list` | Lists all presets with their triggers and requirements. |
+| `/quoi hotbar delete <name>` | Deletes a preset. |
+| `/quoi hotbar setmsg <name> [message]` | Loads the preset when this exact chat message appears. |
+| `/quoi hotbar setfloor <name> [floor]` | Limits the preset to a floor, `f1`-`f7` or `m1`-`m7`. |
+| `/quoi hotbar setclass <name> [class]` | Limits the preset to `archer`, `berserk`, `healer`, `mage`, or `tank`. |
+
+Leave out the last value of `setmsg`, `setfloor`, or `setclass` to remove that setting. Put preset names with spaces in quotes.
+
+</details>
+
+<details>
+<summary><b>Item lists</b> - <code>/quoi autosell</code>, <code>autoclicker</code>, <code>blocking</code></summary>
+
+**Auto Sell**
+
+| Command | Description |
+| --- | --- |
+| `/quoi autosell add [item]` | Adds an item by name, or the held item. |
+| `/quoi autosell remove [item]` | Removes an item by name, or the held item. |
+| `/quoi autosell list` | Shows the list. |
+| `/quoi autosell clear` | Clears the list. |
+
+**Auto Clicker**
+
+Each mouse button has its own item whitelist.
+
+| Command | Description |
+| --- | --- |
+| `/quoi autoclicker add <left\|right>` | Adds the held item to the whitelist. |
+| `/quoi autoclicker remove <left\|right>` | Removes the held item from the whitelist. |
+| `/quoi autoclicker clear <left\|right>` | Clears the whitelist. |
+
+**Visual Blocking**
+
+All commands work with both `whitelist` and `blacklist`.
+
+| Command | Description |
+| --- | --- |
+| `/quoi blocking whitelist add <type> [item]` | Adds an item, or the held item. |
+| `/quoi blocking whitelist remove <type> [item]` | Removes an item, or the held item. |
+| `/quoi blocking whitelist toggle <type> [item]` | Adds the item if it is missing, otherwise removes it. |
+| `/quoi blocking whitelist list` | Shows the list. |
+| `/quoi blocking whitelist clear` | Clears the list. |
+
+`<type>` is `skyblock` for SkyBlock IDs or `vanilla` for Minecraft items and tags, for example `/quoi blocking whitelist add vanilla #minecraft:swords`.
+
+</details>
+
+<details>
+<summary><b>Utilities</b> - lobby finder, anti-AFK, and timer</summary>
+
+**Lobby finder**
+
+Warps between lobbies until one matches. Move to cancel.
+
+| Command | Description |
+| --- | --- |
+| `/quoi findlobby <area> day <number>` | Finds a lobby at or below this Minecraft day. |
+| `/quoi findlobby <area> server <id>` | Finds a lobby by server ID. |
+| `/quoi findlobby <area> player <name>` | Finds a lobby with this player in it. |
+
+Replace spaces in area names with `_`, for example `/quoi findlobby Crystal_Hollows day 5`. Put names with an apostrophe in quotes, for example `"Spider's Den"`.
+
+**Anti-AFK**
+
+| Command | Description |
+| --- | --- |
+| `/quoi antiafk <delay>` | Steps left and right with this delay in ticks, at least 20. Move your camera to cancel. |
+
+**Timer**
+
+A stopwatch you can use anywhere. Timer rings from Action Rings control the same timer.
+
+| Command | Description |
+| --- | --- |
+| `/quoi timer start` | Starts or restarts the timer. |
+| `/quoi timer stop` | Stops the timer and shows its time. |
+| `/quoi timer time` | Shows the current time without stopping. |
+| `/quoi timer cancel` | Stops the timer without showing its time. |
+
+</details>
 
 ## Features
 
