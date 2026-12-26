@@ -74,7 +74,7 @@ object DungeonMap : Module(
 
     val showHeads by switch("Show player heads", true)
     val showOwnHead by switch("Show own head").childOf(::showHeads)
-    val iconScale by slider("Icon scale", 1f, 0.1f, 3.0f, 0.1f).childOf(::showHeads)
+    val iconScale by slider("Icon scale", 1f, 0.1f, 3.0f, 0.1f)
     val iconBorder by switch("Border", true).json("Icon border").childOf(::showHeads)
     val classColour by switch("Class border colour", true).childOf(::iconBorder)
     val iconBorderColour by colourPicker("Border colour", Colour.BLACK).json("Icon border colour")
