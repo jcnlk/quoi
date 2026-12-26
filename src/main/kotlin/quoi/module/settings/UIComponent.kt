@@ -100,7 +100,7 @@ abstract class UIComponent<T>(name: String, desc: String,) : Setting<T>(name, de
             scope.column(size(w = Copying)) {
                 group(size(w = Copying - chevronSpaceAnim)) {
                     this.draw(asSub)
-                }
+                }.description(description)
 
                 chevronImage = settingChevron(
                     y = if (this@UIComponent.value is Boolean ||
@@ -138,7 +138,7 @@ abstract class UIComponent<T>(name: String, desc: String,) : Setting<T>(name, de
                             }
                         }
 
-                        child.render(this, !child.isParent.invoke()).description(child.description)
+                        child.render(this, !child.isParent.invoke())
                     }
                 }
             }
