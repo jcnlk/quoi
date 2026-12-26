@@ -9,6 +9,7 @@ import quoi.QuoiMod.scope
 import quoi.api.skyblock.dungeon.enums.Floor
 import quoi.api.skyblock.dungeon.enums.PuzzleStatus
 import quoi.api.skyblock.dungeon.odonscanning.ScanUtils
+import quoi.module.impl.dungeon.DungeonMap
 import quoi.module.impl.dungeon.ScoreCalculator
 import quoi.utils.WebUtils
 import kotlin.math.ceil
@@ -18,7 +19,7 @@ import kotlin.math.roundToInt
 /**
  * modified NoammAddons (CC0-1.0)
  * author: Noamm9
- * original: https://github.com/Noamm9/NoammAddons/blob/1bca286c77939638c13029b1b6d7f387cf92b3f4/src/main/kotlin/com/github/noamm9/utils/dungeons/map/handlers/ScoreCalculation.kt
+ * original: https://github.com/Noamm9/NoammAddons/blob/cb76cac3ca90def844e439fb2f385f4a6a164923/src/main/kotlin/com/github/noamm9/utils/dungeons/map/handlers/ScoreTracker.kt
  */
 object ScoreCalculation {
     data class Score(val secrets: Int, val rooms: Int, val skill: Int, val speed: Int, val bonus: Int) {
@@ -29,7 +30,12 @@ object ScoreCalculation {
     private var paul = false
     private var lastElectionCheck = 0L
 
-    val isPaul get() = paul || ScoreCalculator.forcePaul
+    val isPaul: Boolean
+        get() = when (ScoreCalculator.forcePaul.selected) {
+            "Always on" -> true
+            "Always off" -> false
+            else -> paul
+        }
 
     fun updateMayor() {
         val now = System.currentTimeMillis()
@@ -90,7 +96,6 @@ object ScoreCalculation {
                     Dungeon.puzzles.size
                 ) - Dungeon.puzzles.count { it.status == PuzzleStatus.Completed }
                 ) * 10
-            val deathPenalty = (stats.deaths * 2 - 1).coerceAtLeast(0)
             val skill = (20 + floor(ratio * 80).toInt() - puzzlePenalty - deathPenalty).coerceIn(20, 100)
 
             return Score(
@@ -102,15 +107,42 @@ object ScoreCalculation {
             )
         }
 
+    private val deathPenalty: Int
+        get() = (Dungeon.deathCount * 2 - 1).coerceAtLeast(0)
+
+    private val fullClearScore: Int
+        get() {
+            val failedPuzzlePenalty = Dungeon.puzzles.count { it.status == PuzzleStatus.Failed } * 10
+            return 60 + (100 - failedPuzzlePenalty - deathPenalty).coerceIn(20, 100)
+        }
+
+    private fun assumedGain(current: Score): Int {
+        val assume = DungeonMap.secretAssumptions
+        val floorNumber = Dungeon.floor?.floorNumber ?: 0
+        var gain = 0
+
+        if ("Full clear" in assume) gain += fullClearScore - (current.rooms + current.skill)
+        if ("Crypts" in assume) gain += 5 - Dungeon.cryptCount.coerceIn(0, 5)
+        if ("Mimic" in assume && !Dungeon.mimicKilled && floorNumber >= 6) gain += 2
+        if ("Prince" in assume && !Dungeon.princeKilled) gain++
+        if ("Bats" in assume) {
+            val maxBats = Dungeon.dungeonTeammates.size.coerceAtMost(5)
+            gain += (maxBats - Dungeon.batCount).coerceAtLeast(0)
+        }
+
+        return gain
+    }
+
     val secretsUntil300: Int
         get() {
             val current = score
             if (current.total >= 300) return 0
             val total = totalSecrets
             val dungeonFloor = Dungeon.floor ?: return total
-            if (total == 0 || current.total - current.secrets + 40 < 300) return total
+            val otherScore = current.total - current.secrets + assumedGain(current)
+            if (total == 0 || otherScore + 40 < 300) return total
             val requiredSecrets = ceil(total * dungeonFloor.secretPercentage).toInt()
-            val requiredPoints = 300 - (current.total - current.secrets)
+            val requiredPoints = 300 - otherScore
             return (ceil(requiredPoints / 40.0 * requiredSecrets).toInt() - Dungeon.secretCount).coerceAtLeast(0)
         }
 

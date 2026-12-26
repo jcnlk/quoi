@@ -3,6 +3,7 @@ package quoi.module.impl.dungeon
 import quoi.api.abobaui.elements.impl.Text.Companion.shadow
 import quoi.api.abobaui.elements.impl.Text.Companion.textSupplied
 import quoi.api.skyblock.dungeon.Dungeon.hasStarted
+import quoi.api.skyblock.dungeon.Dungeon.inBoss
 import quoi.api.skyblock.dungeon.Dungeon.score
 import quoi.api.skyblock.dungeon.ScoreCalculation
 import quoi.api.skyblock.location.Island
@@ -15,11 +16,17 @@ object ScoreCalculator : Module(
     desc = "Calculates dungeon score, including secrets, time and bonus points.",
     area = Island.Dungeon()
 ) {
-    val forcePaul by switch("Force Paul", desc = "Adds the EZPZ bonus even when the mayor API is unavailable.")
+    val forcePaul by selector(
+        "Force Paul",
+        "Automatic",
+        listOf("Automatic", "Always on", "Always off"),
+        desc = "Automatic adds the EZPZ bonus when the mayor API reports the perk."
+    )
+    private val hideInBoss by switch("Hide in boss", desc = "Hides the score in the boss room.")
 
     @Suppress("unused")
     private val hud by textHud("Dungeon score", toggleable = false) {
-        visibleIf { preview || hasStarted }
+        visibleIf { preview || (hasStarted && !(hideInBoss && inBoss)) }
         textSupplied(
             supplier = {
                 val s = if (preview) 300 else score

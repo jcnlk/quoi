@@ -23,6 +23,13 @@ object DungeonMap : Module(
         true,
         desc = "Shows found secrets / secrets needed for 300 / total secrets, score, deaths and bonuses."
     )
+    val secretAssumptions by multiSelect(
+        "S+ assumptions",
+        setOf("Full clear", "Crypts"),
+        listOf("Full clear", "Crypts", "Mimic", "Prince", "Bats"),
+        desc = "Calculates the secrets needed for 300 score as if the selected score sources were already done."
+    )
+        .childOf(::showInfo)
     val checkmarkStyle by selector(
         "Checkmark style",
         "Room Name",
@@ -87,6 +94,7 @@ object DungeonMap : Module(
         ::font,
         ::fontScale,
         ::showInfo,
+        ::secretAssumptions,
         ::checkmarkStyle,
         ::limitRoomNameSize,
         ::checkmarkScale,
