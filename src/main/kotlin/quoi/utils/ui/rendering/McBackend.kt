@@ -182,8 +182,10 @@ class McBackend : RendererBackend {
             emitQuads(UIGeometry.fanToQuads(outline), color)
             return
         }
-        val inner = roundedRectContour(x, y, w, h, tl, bl, br, tr, -AA_FRINGE * 0.5f)
-        val outer = roundedRectContour(x, y, w, h, tl, bl, br, tr, AA_FRINGE * 0.5f)
+        // one window pixel at any scale, otherwise the background shines through where boxes touch
+        val fringe = AA_FRINGE / averageTransformScale()
+        val inner = roundedRectContour(x, y, w, h, tl, bl, br, tr, -fringe * 0.5f)
+        val outer = roundedRectContour(x, y, w, h, tl, bl, br, tr, fringe * 0.5f)
         emitQuads(UIGeometry.fanToQuads(inner), color)
         emitBandFade(inner, outer, color, color and 0xFFFFFF)
     }
