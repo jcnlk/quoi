@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
@@ -57,7 +58,7 @@ public abstract class LivingEntityRendererMixin<T extends LivingEntity, S extend
             cancellable = true
     )
     private void shouldShowName(T livingEntity, double d, CallbackInfoReturnable<Boolean> cir) {
-        if (NameTags.getShouldCancelTag()) cir.cancel();
+        if (NameTags.getShouldCancelTag() && livingEntity instanceof Player && livingEntity.getUUID().version() == 4) cir.cancel();
     }
 
     @ModifyExpressionValue(
