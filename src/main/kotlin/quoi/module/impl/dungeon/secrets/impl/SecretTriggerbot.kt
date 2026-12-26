@@ -4,6 +4,7 @@ import net.minecraft.core.BlockPos
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.phys.BlockHitResult
 import net.minecraft.world.phys.HitResult
+import quoi.api.events.DungeonEvent
 import quoi.api.events.TickEvent
 import quoi.api.events.WorldEvent
 import quoi.api.events.core.on
@@ -52,6 +53,10 @@ object SecretTriggerbot : ToggleableGroup(
     init {
         on<WorldEvent.Change> {
             clickedBlocks.clear()
+        }
+
+        on<DungeonEvent.Secret.Interact> {
+            clickedBlocks.add(blockPos)
         }
 
         on<TickEvent.End> {
