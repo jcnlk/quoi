@@ -77,6 +77,7 @@ fun <T : Number> ElementScope<*>.numberInput(
 
         onTextChanged { event ->
             element.parent?.positionChildren()
+            event.string = event.string.replace(',', '.')
             if (!event.string.all { it in "0123456789.-" || unit.contains(it, ignoreCase = true) }) event.cancel()
         }
 
@@ -268,6 +269,7 @@ fun ElementScope<*>.lengthInput(
             onTextChanged { event ->
                 var str = event.string
                 if (lengthText != null) {
+                    if (string.length == length && str.length > length) return@onTextChanged event.cancel()
                     if (str.length > length) str = str.take(length)
 
                     lengthText.string = "${str.length}/$length"

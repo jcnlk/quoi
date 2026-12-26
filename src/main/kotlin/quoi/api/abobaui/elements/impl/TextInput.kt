@@ -262,7 +262,7 @@ class TextInput(
                     if (!mods.isShiftDown) selection = caret
                 }
 
-                Keybinds.KEY_ESCAPE, Keybinds.KEY_ENTER -> {
+                Keybinds.KEY_ESCAPE, Keybinds.KEY_ENTER, Keybinds.KEY_NUMPAD_ENTER -> {
                     ui.unfocus()
                 }
 

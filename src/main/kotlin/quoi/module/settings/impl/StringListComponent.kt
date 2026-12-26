@@ -18,6 +18,7 @@ import quoi.api.abobaui.elements.impl.Text.Companion.maxWidth
 import quoi.api.abobaui.elements.impl.Text.Companion.string
 import quoi.api.abobaui.elements.impl.TextInput
 import quoi.api.animations.Animation
+import quoi.api.input.Keybinds
 import quoi.module.impl.render.clickgui.ClickGui.description
 import quoi.module.settings.Saving
 import quoi.module.settings.UIComponent
@@ -269,7 +270,10 @@ class StringListComponent<T : MutableCollection<String>>(
                         pos = at(x = 3.percent),
                     ) {
                         inputMaxWidth(94.percent)
-                        onFocusLost { submit() }
+                        onKeyPressed { (key) ->
+                            if (key == Keybinds.KEY_ENTER || key == Keybinds.KEY_NUMPAD_ENTER) submit()
+                            false
+                        }
                     }
                 }
             }
