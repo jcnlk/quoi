@@ -16,6 +16,7 @@ import quoi.api.events.core.on
 import quoi.api.skyblock.location.Island
 import quoi.api.skyblock.location.Location.currentArea
 import quoi.module.Module
+import quoi.module.settings.Setting.Companion.json
 import quoi.module.settings.UIComponent.Companion.visibleIf
 import quoi.utils.WorldUtils.tablist
 import quoi.utils.render.DrawContextUtils.rect
@@ -25,9 +26,10 @@ import quoi.utils.ui.hud.HudManager
 import java.util.*
 
 object CommissionDisplay : Module(
-    "Commision Display",
+    "Commission Display",
     area = Island.Mining,
-    desc = "Displays your commissions without you having to open the tab menu!"
+    desc = "Displays your commissions without you having to open the tab menu!",
+    jsonName = "Commision Display"
 ) {
     private val completionTitle by switch("Completion title", desc = "Shows a title when a commission is completed.")
     private val highlightDoneCommissions by switch(
@@ -41,7 +43,7 @@ object CommissionDisplay : Module(
     ).visibleIf { highlightDoneCommissions }
 
     @Suppress("unused")
-    private val hud by textHud("Commision Display") {
+    private val hud by textHud("Commission Display") {
         visibleIf { this@CommissionDisplay.enabled && inCommissionArea() }
         column {
             text(
@@ -60,7 +62,7 @@ object CommissionDisplay : Module(
                 ).shadow = shadow
             }
         }
-    }.setting()
+    }.setting().json("Commision Display")
 
     private const val NO_COMMISSIONS = "&cNo commissions available!"
     private const val COMPLETION_SUFFIX = " Commission Complete! Visit the King to claim your rewards!"
