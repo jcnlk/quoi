@@ -39,6 +39,7 @@ import quoi.module.impl.render.clickgui.impl.PathSettings
 import quoi.module.impl.render.clickgui.impl.VisualsSettings
 import quoi.module.settings.UIComponent
 import quoi.module.settings.UIComponent.Companion.childOf
+import quoi.module.settings.impl.HudComponent
 import quoi.module.settings.impl.SelectorComponent
 import quoi.utils.StringUtils.noControlCodes
 import quoi.utils.ThemeManager.theme
@@ -222,6 +223,9 @@ object ClickGui : Module(
                                 m.settings.any {
                                     // every module has a key bind
                                     it.value !== m.keybinding && normaliseSearchText(it.name).contains(query)
+                                } ||
+                                m.settings.filterIsInstance<HudComponent<*>>().flatMap { it.value.settings }.any {
+                                    it is UIComponent && it.isReachable && normaliseSearchText(it.name).contains(query)
                                 }
                         }
                     }
