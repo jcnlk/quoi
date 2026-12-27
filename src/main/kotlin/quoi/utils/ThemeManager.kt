@@ -18,7 +18,7 @@ object ThemeManager {
         private val chromaMultiplier: Double = 1.0
     ) {
         fun tone(t: Int): Colour {
-            var lastSeed: Int = -1
+            var lastSeed: Int? = null
             var cache: Int = -1
 
             return colour {
