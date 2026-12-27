@@ -67,7 +67,7 @@ object ContainerUtils : EventListener, Shortcuts {
                 }
             }
         }
-        on<PacketEvent.Received, ClientboundOpenScreenPacket>(Priority.LOWEST - 1, acceptCancelled = true) {
+        on<PacketEvent.Received, ClientboundOpenScreenPacket>(Priority.LOWEST - 1) {
             // close caught reopens before creating a silent menu
             if (takeCatch(packet.title.string)) {
                 cancel()
@@ -78,16 +78,14 @@ object ContainerUtils : EventListener, Shortcuts {
                 task.settings.silent && task.actions.any {
                     it is ContainerAction.AwaitContainer && it.containerName.containsMatchIn(packet.title.string)
                 }
-            }
-            if (owner != null) cancel()
-            if (cancelled) {
-                val player = mc.player ?: return@on
-                val menu = packet.type.create(packet.containerId, player.inventory)
-                containerServerSide = true
-                player.containerMenu = menu
-                if (owner != null) owner.ownedMenu = menu
-                opened(packet, menu)
-            }
+            } ?: return@on
+            cancel()
+            val player = mc.player ?: return@on
+            val menu = packet.type.create(packet.containerId, player.inventory)
+            containerServerSide = true
+            player.containerMenu = menu
+            owner.ownedMenu = menu
+            opened(packet, menu)
         }
         on<PacketEvent.ReceivedPost>(Priority.LOWEST) {
             when (val p = packet) {
