@@ -43,13 +43,7 @@ class Scrollable(constraints: Constraints) : BlankElement(constraints) {
             val progress = anim.get()
             val newOffset = fromY + (toY - fromY) * progress
 
-            val rawLimit = if (constraints.height is Bounding) {
-                height + offsetY
-            } else {
-                (Bounding.calculateSize(this, false) + offsetY) - height
-            }
-
-            val limit = rawLimit.coerceAtLeast(0f)
+            val limit = scrollLimit()
 
             if (limit == 0f) {
                 offsetY = 0f
@@ -67,12 +61,26 @@ class Scrollable(constraints: Constraints) : BlankElement(constraints) {
         }
     }
 
+    override fun postPosition() {
+        val limit = scrollLimit()
+        if (offsetY <= limit) return
+        offsetY = limit
+        redraw()
+    }
+
+    private fun scrollLimit(): Float {
+        if (constraints.height is Bounding) return height + offsetY
+        return (Bounding.calculateSize(this, false) - height).coerceAtLeast(0f)
+    }
+
     // idk how to feel about this
     override fun position(element: Element, newX: Float, newY: Float) {
         element.internalX = element.constraints.x.calculatePos(element, true)
-        element.internalY = element.constraints.y.calculatePos(element, false) - offsetY
+        element.internalY = element.constraints.y.calculatePos(element, false)
         element.x = element.internalX + newX
-        element.y = element.internalY + newY
+        element.y = element.internalY + newY - offsetY
+        // only a plain Bounding height shrinks while scrolling
+        if (constraints.height is Bounding) element.internalY -= offsetY
     }
 
     override fun getDefaultPositions() = 0.px to 0.px
