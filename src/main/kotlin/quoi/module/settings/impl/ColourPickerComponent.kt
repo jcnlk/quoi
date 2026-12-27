@@ -89,7 +89,7 @@ class ColourPickerComponent(name: String, colour: Colour, private var allowAlpha
         } else false
 
         stupid = true
-        storedValue = colour
+        storedValue = if (allowAlpha) colour else colour.copy(alpha = default.alpha)
         rainbow = isRainbow
         value = if (isRainbow) hsb { Colour.RAINBOW.withAlpha(storedValue.alpha).toHSB() } else storedValue.copy()
         stupid = false
