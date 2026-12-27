@@ -163,6 +163,7 @@ object HudManager : EventListener {
         }
 
         onClick {
+            hudSettings?.closePopup()
             selected?.closePopup()
             selected = null
             ui.unfocus()
@@ -182,6 +183,7 @@ object HudManager : EventListener {
                 var clickedY = 0f
 
                 onClick {
+                    hudSettings?.closePopup()
                     dragging = true
 
                     clickedX = ui.mx - element.x
@@ -505,7 +507,7 @@ object HudManager : EventListener {
             onValue()
             onClose()
         }
-        onClick {
+        if (hudElement == null) onClick {
             closePopup()
         }
 
