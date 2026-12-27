@@ -64,7 +64,11 @@ public class MouseHandlerMixin {
     //~ if >=26.3 'double my, CallbackInfo' -> 'double my, double dx, double dy, CallbackInfo'
     private void onMouseMove(long window, double mx, double my, CallbackInfo ci) {
         if (checkShit(window)) return;
-        if (new MouseEvent.Move(mx, my).post()) ci.cancel();
+        if (new MouseEvent.Move(mx, my).post()) {
+            xpos = mx;
+            ypos = my;
+            ci.cancel();
+        }
     }
 
     @Unique
