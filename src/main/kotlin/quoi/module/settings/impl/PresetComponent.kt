@@ -288,7 +288,7 @@ class PresetComponent(
                     inputMaxWidth(94.percent)
                     // enter also unfocuses the input, but keeps its text
                     onKeyPressed { (key) ->
-                        if (key == Keybinds.KEY_ENTER) submit()
+                        if (key == Keybinds.KEY_ENTER || key == Keybinds.KEY_NUMPAD_ENTER) submit()
                         false
                     }
                 }

@@ -176,7 +176,7 @@ class TextInput(
                 when (char) {
                     'v', 'V' -> {
                         val clipboard = ui.clipboard
-                        if (clipboard != null) insert(clipboard)
+                        if (clipboard != null) insert(clipboard.filterNot(Char::isISOControl))
                     }
 
                     'c', 'C' -> {

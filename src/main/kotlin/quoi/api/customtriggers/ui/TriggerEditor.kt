@@ -1285,7 +1285,7 @@ class TriggerEditor : NodeCanvas.Host {
                                     true
                                 }
 
-                                Keybinds.KEY_ENTER -> {
+                                Keybinds.KEY_ENTER, Keybinds.KEY_NUMPAD_ENTER -> {
                                     val first = sections.firstNotNullOfOrNull { section ->
                                         NodeCatalog.search(section.entries.map { it.first }, query).firstOrNull()
                                             ?.let { type -> section.entries.first { it.first == type } }
@@ -1489,7 +1489,7 @@ class TriggerEditor : NodeCanvas.Host {
                                 true
                             }
 
-                            Keybinds.KEY_ENTER -> {
+                            Keybinds.KEY_ENTER, Keybinds.KEY_NUMPAD_ENTER -> {
                                 save()
                                 true
                             }
