@@ -393,7 +393,8 @@ object Dungeon : EventListener, Shortcuts {
         val deviceLever =
             pos in deviceLevers && state.hasProperty(LeverBlock.POWERED) && !state.getValue(LeverBlock.POWERED)
         val extraDeviceLever =
-            pos == EXTRA_DEVICE_LEVER && !deviceLever &&
+            pos == EXTRA_DEVICE_LEVER && Floor7.inPhase(Phase.P3) &&
+                deviceLevers.all { level.getBlockState(it).getOptionalValue(LeverBlock.POWERED).orElse(false) } &&
                 getEntities<ArmorStand>(pos.vec3.aabb(2.0)) { it.displayName.string == "Inactive" }.isNotEmpty()
         return p3Lever || deviceLever || extraDeviceLever
     }
