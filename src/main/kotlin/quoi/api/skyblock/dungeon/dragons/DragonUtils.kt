@@ -83,15 +83,10 @@ object DragonUtils : EventListener {
         if (packet.particle.type != ParticleTypes.FLAME || packet.count != 20 || packet.y != 19.0) return
         if (packet.x % 1 != 0.0 || packet.z % 1 != 0.0) return
         if (packet.xDist != 2f || packet.yDist != 3f || packet.zDist != 2f) return
-        //? if >=26.3 {
-        /*if (!packet.overrideLimiter ||
-            packet.xMaxSpeed != 0f ||
-            packet.yMaxSpeed != 0f ||
-            packet.zMaxSpeed != 0f
-        ) return
-        *///?} else {
-        if (!packet.isOverrideLimiter || packet.maxSpeed != 0f) return
-        //?}
+        //~ if >=26.3 'isOverrideLimiter' -> 'overrideLimiter'
+        if (!packet.isOverrideLimiter) return
+        //~ if >=26.3 'maxSpeed != 0f' -> 'xMaxSpeed != 0f || packet.yMaxSpeed != 0f || packet.zMaxSpeed != 0f'
+        if (packet.maxSpeed != 0f) return
         var best: WitherDragon? = null
         var worse: WitherDragon? = null
         var announced: WitherDragon? = null

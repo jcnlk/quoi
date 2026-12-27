@@ -265,6 +265,11 @@ stonecutter parameters {
         !sdl -> "pose.mulPose(Axis.\$1.rotationDegrees(\$2))"
         else -> "pose.rotateDegrees(Axis.\$1, \$2)"
     }
+    swaps["sound_resolve_method"] = when {
+        is264 -> "method = \"resolveAndSelectSound\","
+        sdl -> "method = \"getOrResolve\","
+        else -> "method = \"resolve\","
+    }
     val chatRenderArgs = if (!is264) "III" else "I"
     swaps["chat_render_method"] =
         "method = \"extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;" +

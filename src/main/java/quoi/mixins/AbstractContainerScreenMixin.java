@@ -53,9 +53,7 @@ public class AbstractContainerScreenMixin {
     )
     public void quoi$onDrawMouseoverTooltip(GuiGraphicsExtractor context, int mouseX, int mouseY, CallbackInfo ci) {
         if (new GuiEvent.DrawTooltip((Screen) (Object) this, context, mouseX, mouseY).post()) {
-            //? if >=26.4
-            //context.deferredTooltip = null;
-            //? if <26.4
+            //~ if >=26.4 'ci.cancel()' -> 'context.deferredTooltip = null'
             ci.cancel();
         }
     }

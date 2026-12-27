@@ -47,10 +47,8 @@ object CustomRenderPipelines {
 
     // 26.4 removed RenderPipelines.register, pipelines stay unregistered there.
     private fun register(pipeline: RenderPipeline): RenderPipeline {
-        //? if <26.4 {
+        //~ if >=26.4 'return RenderPipelines.register(pipeline)' -> 'return pipeline'
         return RenderPipelines.register(pipeline)
-        //?} else
-        //return pipeline
     }
 
     val ENTITY_OVERLAY: RenderPipeline = entityOverlayPipeline(true)

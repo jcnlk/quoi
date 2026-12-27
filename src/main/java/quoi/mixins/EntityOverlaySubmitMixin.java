@@ -5,9 +5,8 @@ import net.minecraft.client.model.Model;
 import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+//~ if >=26.3 'BakedQuad' -> 'ItemQuads'
 import net.minecraft.client.resources.model.geometry.BakedQuad;
-//? if >=26.3
-//import net.minecraft.client.resources.model.geometry.ItemQuads;
 import net.minecraft.world.item.ItemDisplayContext;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -28,16 +27,12 @@ public class EntityOverlaySubmitMixin {
             int overlay,
             int outline,
             int[] tints,
-            //? if >=26.3 {
-            //ItemQuads quads,
-            //?} else
+            //~ if >=26.3 'List<BakedQuad>' -> 'ItemQuads'
             List<BakedQuad> quads,
             ItemStackRenderState.FoilType foil,
             CallbackInfo ci
     ) {
-        //? if >=26.3 {
-        //var geometry = quads.all();
-        //?} else
+        //~ if >=26.3 'quads;' -> 'quads.all();'
         var geometry = quads;
         if (EntityOverlayRenderer.submitItem((SubmitNodeCollection) (Object) this, poseStack, light, tints, geometry))
             ci.cancel();

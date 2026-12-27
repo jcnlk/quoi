@@ -85,16 +85,12 @@ public class MinecraftMixin {
     //~ if >=26.3 'InteractionHand hand)' -> 'InteractionHand hand, SwingAnimation animation, boolean sendToSwingingEntity)'
     private void redirectSwing(LocalPlayer instance, InteractionHand hand) {
         if (cancelSwing) {
-            //? if >=26.3 {
-            /*return false;
-            *///?} else
+            // 26.3 resets the flag in quoi$sendPunch instead.
+            //~ if >=26.3 'cancelSwing = false' -> 'return false'
             cancelSwing = false;
         } else {
-            //? if <26.3 {
+            //~ if >=26.3 'instance.swing(hand)' -> 'return instance.swing(hand, animation, sendToSwingingEntity)'
             instance.swing(hand);
-            //?} else {
-            /*return instance.swing(hand, animation, sendToSwingingEntity);
-             *///?}
         }
     }
 

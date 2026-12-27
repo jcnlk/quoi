@@ -73,12 +73,10 @@ object PlayerUtils {
      * Swings [hand] like vanilla. Since 26.3 only [attack] swings reach the server
      */
     fun LocalPlayer.swingHand(hand: InteractionHand = InteractionHand.MAIN_HAND, attack: Boolean = false) {
-        //? if <26.3 {
+        //~ if >=26.3 'swing(hand)' -> 'swing(hand, SwingAnimation.DEFAULT, false)'
         swing(hand)
-        //?} else {
-        /*swing(hand, SwingAnimation.DEFAULT, false)
-        if (attack) connection.send(ServerboundPunchPacket.INSTANCE)
-        *///?}
+        //? if >=26.3
+        //if (attack) connection.send(ServerboundPunchPacket.INSTANCE)
     }
 
     fun getEyeHeight(sneak: Boolean = false): Float = if (sneak) 1.27f else 1.62f
