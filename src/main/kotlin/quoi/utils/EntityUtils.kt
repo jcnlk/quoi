@@ -39,7 +39,7 @@ object EntityUtils {
         get() {
             val cameraPos = mc.gameRenderer.mainCamera().position()
             val dx = cameraPos.x - this.x
-            val dy = cameraPos.y - this.y + this.getEyeHeight(this.pose)
+            val dy = cameraPos.y - this.y - this.getEyeHeight(this.pose)
             val dz = cameraPos.z - this.z
             return sqrt(dx * dx + dy * dy + dz * dz)
         }
