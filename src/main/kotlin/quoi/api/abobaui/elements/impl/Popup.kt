@@ -53,6 +53,8 @@ class Popup(
     }
 }
 
+class PopupGroup(constraints: Constraints) : Group(constraints)
+
 /**
  * Function for creating [Popups][Popup].
  *
@@ -64,7 +66,7 @@ inline fun ElementScope<*>.popup(constraints: Constraints, smooth: Boolean, bloc
     val alphaAnimation = Alpha.Animated(from = 0f, to = 1f)
     val scaleAnimation = Scale.Animated(from = 0f, to = 1f, centered = true)
 
-    val group = Group(constraints).apply {
+    val group = PopupGroup(constraints).apply {
         addTransform(alphaAnimation)
         addTransform(scaleAnimation)
     }

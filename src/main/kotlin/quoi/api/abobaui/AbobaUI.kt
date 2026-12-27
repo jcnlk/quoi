@@ -8,6 +8,7 @@ import quoi.api.abobaui.elements.Element
 import quoi.api.abobaui.elements.ElementScope
 import quoi.api.abobaui.elements.impl.Group
 import quoi.api.abobaui.elements.impl.Popup
+import quoi.api.abobaui.elements.impl.PopupGroup
 import quoi.api.abobaui.events.EventManager
 import quoi.api.abobaui.events.Lifetime
 import quoi.api.abobaui.operations.Operation
@@ -91,15 +92,17 @@ class AbobaUI(val title: String) {
         }
     }
 
-    fun render(custom: Boolean) {
+    fun render(custom: Boolean, popups: Boolean = false) {
         customPass = custom
         if (custom) {
             UIRenderer.push()
             UIRenderer.scale(viewport.scale, viewport.scale)
-            main.render()
+            main.children?.forEach { if (it is PopupGroup == popups) it.render() }
             UIRenderer.pop()
         } else {
             ctx.withMatrix(scale = Viewports.guiFactor(viewport)) { main.render() }
+            // vanilla text covers everything drawn before it
+            UIRenderer.frame(ctx) { render(custom = true, popups = true) }
         }
     }
 
