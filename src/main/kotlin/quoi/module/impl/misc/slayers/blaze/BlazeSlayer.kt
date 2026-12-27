@@ -135,5 +135,5 @@ object BlazeSlayer : SettingGroup(Slayers, "Blaze", area = Island.CrimsonIsle, s
         get() = "${activeDemon?.displayName?.string} $attune"
 
     override val running: Boolean
-        get() = super.running && features.any { it.enabled }
+        get() = super.running && (Slayers.esp || features.any { it.enabled })
 }

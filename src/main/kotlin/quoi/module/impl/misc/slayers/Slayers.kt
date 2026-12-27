@@ -42,7 +42,7 @@ object Slayers : Module(
     internal val beaconTracer = tracer(colour = Colour.RED, distance = null)
         .json("Enderman Beacon ESP Tracer").childOf(BeaconESP.component)
 
-    private val esp by switch("Boss ESP")
+    internal val esp by switch("Boss ESP")
     private val highlight = highlight(aabbOffset = true).childOf(::esp)
     private val tracer = tracer(distance = null).childOf(::esp)
 
@@ -144,7 +144,7 @@ object Slayers : Module(
         on<RenderEvent.World> {
             if (!esp || questState != QuestState.KILLING) return@on
 
-            ctx.drawSlayer(currentBoss)
+            if (BlazeSlayer.attune == null) ctx.drawSlayer(currentBoss)
 
             slayers.forEach { slayer ->
                 slayer.entitiesForRender.forEach { (it, col) ->
@@ -157,11 +157,10 @@ object Slayers : Module(
             if (!esp || questState != QuestState.KILLING || entity.isInvisible || !entity.isAlive) return@on
             if (entity == currentBoss) {
                 highlight.draw(this)
-                return@on
             }
             slayers.forEach { slayer ->
                 slayer.entitiesForRender.firstOrNull { it.first == entity }?.let { (_, colour) ->
-                    if (colour != null) highlight.draw(this, colour)
+                    if (colour != null) highlight.draw(this, overrideColour = colour)
                 }
             }
         }
@@ -237,11 +236,11 @@ object Slayers : Module(
         highlight.draw(
             this,
             box,
-            colour = colour ?: Colour.WHITE,
-            fillColour = colour?.withAlpha(highlight.fill.alpha) ?: Colour.WHITE.withAlpha(67)
+            overrideColour = colour,
+            overrideFillColour = colour?.withAlpha(highlight.fill.alpha)
         )
 
-        tracer.draw(this, box.center, colour = colour ?: Colour.WHITE)
+        tracer.draw(this, box.center, overrideColour = colour)
     }
 
     private val debugStrings = buildList {
