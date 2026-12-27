@@ -266,7 +266,7 @@ object AutoClicker : Module(
     private fun reset() {
         stopClicking(true)
         stopClicking(false)
-        mc.options.keyAttack.isDown = false
+        if (isMining) mc.options.keyAttack.isDown = false
         isMining = false
         lastHeldSlot = -1
     }
