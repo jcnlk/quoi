@@ -441,8 +441,6 @@ A stopwatch you can use anywhere. Timer rings from Action Rings control the same
   - Adds boss ESP, spawn alerts, and spawn and kill time messages.
   - **Enderman** - Highlights the Yang Glyph beacon and draws a tracer.
   - **Blaze** - Adds dagger attunement, damage dodging, and a Gummy Polar Bear timer.
-- **Test**
-  - Provides developer debugging tools.
 
 </details>
 
@@ -510,6 +508,9 @@ A stopwatch you can use anywhere. Timer rings from Action Rings control the same
 
 ## Discord
 Join the [quoi! Discord](https://discord.gg/QCWgrQ57pN) or DM me (@jcnlk).
+
+## Contributing
+Bug reports and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for the setup and guidelines.
 
 ## License
 quoi! is licensed under [GPL-3.0](LICENSE). Credits and third-party licenses are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

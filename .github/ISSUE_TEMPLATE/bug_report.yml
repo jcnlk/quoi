@@ -1,0 +1,39 @@
+name: Bug report
+description: Report something that doesn't work as expected.
+labels: ["bug"]
+body:
+  - type: input
+    id: quoi-version
+    attributes:
+      label: quoi! version
+      description: The version in the JAR file name, or the commit for a development build.
+      placeholder: "1.7.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: minecraft-version
+    attributes:
+      label: Minecraft version
+      options:
+        - "26.2"
+        - "26.3"
+        - "26.4.x"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe what you did, what you expected and what happened instead. Screenshots and videos help.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log or crash report
+      description: Attach `latest.log` or the crash report, if there is one. Remove personal data first.
+  - type: textarea
+    id: mods
+    attributes:
+      label: Other mods
+      description: List other installed mods, if they could be involved.
