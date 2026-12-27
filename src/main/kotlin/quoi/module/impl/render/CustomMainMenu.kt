@@ -9,6 +9,7 @@ import net.minecraft.network.chat.contents.TranslatableContents
 import net.minecraft.util.Util
 import quoi.api.colour.Colour
 import quoi.module.Module
+import quoi.module.settings.UIComponent.Companion.visibleIf
 import quoi.module.settings.impl.SelectorComponent
 import quoi.ui.CustomMainMenuScreen
 import quoi.utils.StringUtils.noControlCodes
@@ -43,7 +44,7 @@ object CustomMainMenu : Module(
         "Menu colour",
         Colour.RGB(255, 204, 134),
         desc = "Accent colour for custom main menu buttons and overlays."
-    )
+    ).visibleIf { !autoMenuColour }
 
     @Suppress("unused")
     private val openBackgroundsFolder by button("Open backgrounds folder") {
