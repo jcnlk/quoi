@@ -92,11 +92,12 @@ object SecretTriggerbot : ToggleableGroup(
 
     fun triggerBotTicker(pos: BlockPos) = ticker {
         val desiredSlot = swapSlot - 1
-        val originalSlot = player.inventory.selectedSlot
+        var originalSlot = -1
         delay(reactionDelay)
         if (itemSwapping) {
             await {
-                if (player.inventory.selectedSlot == desiredSlot) return@await true
+                originalSlot = player.inventory.selectedSlot
+                if (originalSlot == desiredSlot) return@await true
                 val result = SwapManager.swapToSlot(desiredSlot)
                 result.equalsOneOf(SwapResult.ALREADY_SELECTED, SwapResult.SUCCESS)
             }
@@ -112,8 +113,7 @@ object SecretTriggerbot : ToggleableGroup(
 
         if (itemSwapping && swapBack) {
             await {
-                if (originalSlot == -1 || originalSlot !in 0..8) return@await true
-                if (player.inventory.selectedSlot == originalSlot) return@await true
+                if (player.inventory.selectedSlot != desiredSlot) return@await true
 
                 val result = SwapManager.swapToSlot(originalSlot)
                 result.equalsOneOf(SwapResult.ALREADY_SELECTED, SwapResult.SUCCESS)
