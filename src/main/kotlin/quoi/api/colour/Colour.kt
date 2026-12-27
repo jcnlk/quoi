@@ -203,15 +203,14 @@ interface Colour {
                 return null
             }
 
+            from = rgb
             if (animation != null) {
                 swap()
                 animation = Animation(duration * animation!!.get(), style)
-                from = rgb
                 return animation
             }
 
             animation = Animation(duration, style)
-            from = color1.rgb
             return animation
         }
 
