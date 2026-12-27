@@ -123,7 +123,7 @@ object CrystalHollowsMap : Module(
     private fun GuiGraphicsExtractor.renderMap() {
         drawImage(MAP_IMAGE, 0, 0, MAP_SIZE, MAP_SIZE)
 
-        if (drawChunks) {
+        if (chScanner && drawChunks) {
             if (isDirty) rebuildMeshedChunks()
 
             val col = chunksCol.rgb
@@ -139,7 +139,7 @@ object CrystalHollowsMap : Module(
             }
         }
 
-        if (drawRouteBlocks) {
+        if (chScanner && routeScanner && drawRouteBlocks) {
             foundRouteBlocks.forEach { pos ->
                 rect(
                     x = pos.x.mapX,
@@ -150,7 +150,7 @@ object CrystalHollowsMap : Module(
                 )
             }
         }
-        if (drawStructures) drawStructures()
+        if (chScanner && structureScanner && drawStructures) drawStructures()
         drawPlayers()
     }
 
