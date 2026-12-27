@@ -109,6 +109,12 @@ tasks.register("buildAll") {
     dependsOn(stonecutter.tasks.names("collectJar"))
 }
 
+tasks.register("checkAll") {
+    group = "verification"
+    description = "Checks formatting and builds every Minecraft version. Requires the VCS version to be active."
+    dependsOn("spotlessCheck", "buildAll")
+}
+
 tasks.register("buildActive") {
     group = "build"
     description = "Builds only the active Minecraft version."

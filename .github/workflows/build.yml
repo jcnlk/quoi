@@ -50,7 +50,7 @@ jobs:
           cache-read-only: ${{ github.event_name != 'push' }}
 
       - name: Check Formatting and Build All Minecraft Targets
-        run: ./gradlew spotlessCheck buildAll --build-cache --configuration-cache --stacktrace
+        run: ./gradlew checkAll --build-cache --configuration-cache --stacktrace
 
       - name: Upload Minecraft 26.2 JAR
         if: ${{ success() && github.ref == 'refs/heads/multiversion' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
