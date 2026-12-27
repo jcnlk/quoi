@@ -134,6 +134,8 @@ class McBackend : RendererBackend {
     }
 
     override fun pushScissor(x: Float, y: Float, w: Float, h: Float) {
+        // rounded like boxes, otherwise the last pixel gets cut off
+        val (x, y, w, h) = snapToPixels(x, y, w, h, 0f)
         // like nvgScissor: rect specified in current transform space, kept as window-space AABB
         val rect = transformedAabb(x, y, x + w, y + h)
         val intersected = scissorStack.lastOrNull()?.rect?.let { prev ->
