@@ -49,6 +49,9 @@ object LightsDevice : Module(
         desc = "Turns useless lights device levers into ghost blocks."
     )
 
+    // levers aren't predicted client side, so they look unpowered until the server responds
+    private const val CONFIRM_TIMEOUT = 2000L
+
     private var lastTriggerAt = 0L
     private val pendingLevers = hashMapOf<BlockPos, Long>()
 
@@ -104,7 +107,7 @@ object LightsDevice : Module(
             val now = System.currentTimeMillis()
 
             pendingLevers.entries.removeIf { (pos, triggeredAt) ->
-                !level.getBlockState(pos).isUnpoweredDeviceLever() || now - triggeredAt >= delay + 150L
+                !level.getBlockState(pos).isUnpoweredDeviceLever() || now - triggeredAt >= CONFIRM_TIMEOUT
             }
 
             if (hideUselessLevers) {
@@ -132,11 +135,13 @@ object LightsDevice : Module(
 
             player.swingHand()
             lastTriggerAt = now
-            pendingLevers[pos.immutable()] = now
         }
 
         on<PacketEvent.Sent, ServerboundUseItemOnPacket> {
-            if (shouldGhostLever(packet.hitResult.blockPos)) cancel()
+            val pos = packet.hitResult.blockPos
+            if (shouldGhostLever(pos)) cancel()
+            // includes manual and aura clicks, a second click would turn the lever back off
+            else if (pos in deviceLevers) pendingLevers[pos.immutable()] = System.currentTimeMillis()
         }
 
         on<PacketEvent.Received, ClientboundBlockUpdatePacket> {
