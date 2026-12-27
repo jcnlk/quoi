@@ -8,6 +8,7 @@ import quoi.api.actionrings.RingRunner
 import quoi.api.colour.Colour
 import quoi.config.TypeName
 import quoi.module.impl.general.ActionRings
+import quoi.utils.blockPos
 import quoi.utils.getDirection
 import quoi.utils.rayCastVec
 import quoi.utils.skyblock.player.PlayerUtils.eyePosition
@@ -67,7 +68,7 @@ class EtherwarpRing : ActionRing() {
         return true
     }
 
-    override fun describe() = "to ${target.x.toInt()}, ${target.y.toInt()}, ${target.z.toInt()}"
+    override fun describe() = with(target.blockPos) { "to $x, ${target.y.toInt()}, $z" }
 
     private companion object {
         const val ITEM = "ASPECT_OF_THE_VOID"
