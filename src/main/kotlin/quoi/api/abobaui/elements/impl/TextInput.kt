@@ -322,10 +322,9 @@ class TextInput(
 
         val masked = getMasked(text)
         for (index in masked.indices) {
-            val charWidth = textWidth(masked[index].toString())
-            if ((currWidth + charWidth / 2) > mx) break
+            val charWidth = textWidth(masked.substring(0, index + 1)) - currWidth
+            if ((currWidth + charWidth / 2) <= mx) newCaret = index + 1
             currWidth += charWidth
-            newCaret = index + 1
         }
         caret = newCaret.coerceIn(0, text.length)
         updateCaretPosition()
