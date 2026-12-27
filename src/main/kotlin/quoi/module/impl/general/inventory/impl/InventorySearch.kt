@@ -125,7 +125,7 @@ object InventorySearch : SettingGroup(Inventory, HudComponent("Search Bar", Hud(
                 if (name.isEmpty() && lore.isEmpty()) return@forEachIndexed
                 queries.forEach { query ->
                     matchType(name, lore, query)?.let { lore ->
-                        highlightSlots[i] = if (lore) loreColour else nameColour
+                        highlightSlots[i] = if (lore && highlightSlots[i] != nameColour) loreColour else nameColour
                     }
                 }
             }
