@@ -91,14 +91,14 @@ object ItemAnimations : Module(
         ).forEach { settingFromK0(it).reset() }
     }
 
-    private fun calcSwingSpeed() = 2.0.pow(swingSpeed)
+    private fun calcSwingSpeed() = 2.0.pow(swingSpeed).coerceAtMost(getCurrentSwingDuration() / 2.0)
 
     private fun disableSwingRotation(): Boolean = active && noSwing
 
     private fun getCurrentSwingDuration(): Int {
         if (ignoreEffects) return 6
         return if (MobEffectUtil.hasDigSpeed(player)) {
-            6 - (1 + MobEffectUtil.getDigSpeedAmplification(player))
+            (6 - (1 + MobEffectUtil.getDigSpeedAmplification(player))).coerceAtLeast(2)
         } else {
             6 + (1 + (player.getEffect(MobEffects.MINING_FATIGUE)?.amplifier ?: -1)) * 2
         }
