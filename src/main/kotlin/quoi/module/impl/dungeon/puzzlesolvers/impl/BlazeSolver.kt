@@ -130,6 +130,8 @@ object BlazeSolver : SettingGroup(PuzzleSolvers, "Blaze"), Repositionable { // t
                 }
             }
 
+            if (!solver) return@on
+
             blazes.forEachIndexed { index, entity ->
                 val colour = when (index) {
                     0 -> firstColour
