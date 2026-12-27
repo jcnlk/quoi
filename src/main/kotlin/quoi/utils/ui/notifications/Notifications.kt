@@ -45,17 +45,17 @@ object Notifications : EventListener {
     private val WARNING_DARK = Colour.RGB(255, 200, 90)
     private val WARNING_LIGHT = Colour.RGB(180, 120, 0)
 
-    private const val WIDTH = 300f
+    private const val WIDTH = 370f
     private const val MARGIN = 20f
     private const val GAP = 10f
-    private const val PADDING = 12f
-    private const val ACCENT_WIDTH = 4f
+    private const val PADDING = 15f
+    private const val ACCENT_WIDTH = 5f
     private const val TEXT_WIDTH = WIDTH - PADDING * 2 - ACCENT_WIDTH
-    private const val RADIUS = 8f
+    private const val RADIUS = 10f
     private const val OUTLINE = 1.5f
-    private const val TITLE_SIZE = 17f
-    private const val TEXT_SIZE = 14f
-    private const val LINE_GAP = 3f
+    private const val TITLE_SIZE = 21f
+    private const val TEXT_SIZE = 18f
+    private const val LINE_GAP = 4f
     private const val PROGRESS_HEIGHT = 2f
     private const val MAX_VISIBLE = 5
 

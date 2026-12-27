@@ -2,7 +2,6 @@ package quoi.utils.ui.layout
 
 import quoi.QuoiMod.mc
 import quoi.api.input.Mouse
-import quoi.module.impl.render.clickgui.impl.VisualsSettings
 
 /**
  * The only place that reads the window size for UIs, use `ui.main` everywhere else
@@ -10,10 +9,9 @@ import quoi.module.impl.render.clickgui.impl.VisualsSettings
 object Viewports {
     private const val MAXIMISED = 0.8f
 
-    fun hud(): Viewport = Viewport.hud(mc.window.width, mc.window.height, VisualsSettings.hudSize / 100f)
+    fun hud(): Viewport = Viewport.hud(mc.window.width, mc.window.height)
 
-    fun menu(content: Viewport.Extent? = null): Viewport =
-        Viewport.menu(mc.window.width, mc.window.height, VisualsSettings.menuSize / 100f, content)
+    fun menu(content: Viewport.Extent? = null): Viewport = Viewport.menu(mc.window.width, mc.window.height, content)
 
     /**
      * Canvas old configs were made for. The game often starts in a small window, so that falls back to the monitor size

@@ -58,9 +58,7 @@ class McFonts {
         sizedFonts.getOrPut(font to bucket) { SizedFont(loaded(font), bucket) }
 
     /**
-     * Fontstash stores raster sizes in tenths of a pixel. Keeping that precision matters
-     * on HiDPI displays: NanoVG rasterized at size * devicePixelRatio (and transformed
-     * text scale), then scaled the atlas quad back into UI coordinates.
+     * Fontstash stores raster sizes in tenths of a pixel
      */
     private fun bucketFor(size: Float, rasterScale: Float): Int = (size * rasterScale * 10f).toInt()
 
@@ -121,25 +119,20 @@ class McFonts {
         if (bucket < 2) return
         val sizedFont = sized(font, bucket)
         val rasterSize = bucket / 10f
-        val bitmapScale = 1f / rasterScale
 
-        val baseline = y * rasterScale + loaded.ascender * rasterSize
+        val baseline = y + loaded.ascender * rasterSize
 
-        val startX = x * rasterScale
         forEachGlyph(loaded, text, size) { glyph, start, _ ->
-            val penX = startX + round(start * rasterScale)
+            val penX = x + round(start * rasterScale)
             val sprite = sizedFont.sprite(glyph)
             if (sprite != null && sprite.w > 0 && sprite.h > 0) {
-                // Fontstash snaps in atlas/raster space and NanoVG then applies
-                // invscale. Snapping directly in UI space makes HiDPI text smaller and
-                // thinner, and causes transformed text to shimmer while moving.
-                val gx = floor(penX + sprite.xoff) * bitmapScale
-                val gy = floor(baseline + sprite.yoff) * bitmapScale
+                val gx = floor(penX + sprite.xoff)
+                val gy = floor(baseline + sprite.yoff)
                 emit(
                     GlyphQuad(
                         sprite.page.texture,
                         gx, gy,
-                        gx + sprite.w * bitmapScale, gy + sprite.h * bitmapScale,
+                        gx + sprite.w, gy + sprite.h,
                         sprite.u0, sprite.v0, sprite.u1, sprite.v1,
                     )
                 )

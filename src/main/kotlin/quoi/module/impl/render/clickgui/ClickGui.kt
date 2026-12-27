@@ -87,11 +87,6 @@ object ClickGui : Module(
         Data
     )
 
-    @Suppress("unused")
-    private val hudEditor by button("Edit HUD") {
-        open(HudManager.editor(fromMain = true))
-    }
-
     override fun onKeybind() {
         if (mc.gui.screen() != null) return
         openClickGui()

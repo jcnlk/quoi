@@ -16,23 +16,25 @@ data class Viewport(val width: Float, val height: Float, val scale: Float) {
     companion object {
         const val REFERENCE_WIDTH = 1920f
         const val REFERENCE_HEIGHT = 1080f
-        const val MIN_MENU_SCALE = 0.75f
+        const val MIN_SCALE = 0.75f
         const val MIN_FIT_SCALE = 0.5f
 
-        fun hud(windowWidth: Int, windowHeight: Int, size: Float = 1f) =
-            of(windowWidth, windowHeight, windowScale(windowWidth, windowHeight) * size)
+        fun hud(windowWidth: Int, windowHeight: Int) =
+            of(windowWidth, windowHeight, readableScale(windowWidth, windowHeight))
 
         /**
-         * Stops shrinking at [MIN_MENU_SCALE], or at [MIN_FIT_SCALE] if [content] would not fit
+         * Shrinks below [MIN_SCALE] down to [MIN_FIT_SCALE] if [content] would not fit
          */
-        fun menu(windowWidth: Int, windowHeight: Int, size: Float = 1f, content: Extent? = null): Viewport {
-            val preferred = windowScale(windowWidth, windowHeight).coerceAtLeast(MIN_MENU_SCALE) * size
+        fun menu(windowWidth: Int, windowHeight: Int, content: Extent? = null): Viewport {
+            val preferred = readableScale(windowWidth, windowHeight)
             if (content == null) return of(windowWidth, windowHeight, preferred)
             val fitting = min(windowWidth / content.width, windowHeight / content.height)
             return of(windowWidth, windowHeight, min(preferred, max(fitting, MIN_FIT_SCALE)))
         }
 
-        private fun windowScale(width: Int, height: Int) = min(width / REFERENCE_WIDTH, height / REFERENCE_HEIGHT)
+        // small windows would make text unreadable
+        private fun readableScale(width: Int, height: Int) =
+            min(width / REFERENCE_WIDTH, height / REFERENCE_HEIGHT).coerceAtLeast(MIN_SCALE)
 
         // a minimised window can have a size of 0
         private fun of(windowWidth: Int, windowHeight: Int, scale: Float): Viewport {

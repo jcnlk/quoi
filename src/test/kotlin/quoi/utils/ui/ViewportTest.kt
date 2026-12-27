@@ -13,7 +13,7 @@ class ViewportTest {
 
     @Test
     fun `huds use the same canvas at every 16 to 9 resolution`() {
-        for ((width, height) in listOf(1280 to 720, 1600 to 900, 2560 to 1440, 3840 to 2160)) {
+        for ((width, height) in listOf(1600 to 900, 2560 to 1440, 3840 to 2160)) {
             val viewport = Viewport.hud(width, height)
             assertEquals(1920f, viewport.width, 0.01f)
             assertEquals(1080f, viewport.height, 0.01f)
@@ -29,10 +29,11 @@ class ViewportTest {
     }
 
     @Test
-    fun `menus stop shrinking while they are readable`() {
-        val viewport = Viewport.menu(854, 480)
-        assertEquals(Viewport.MIN_MENU_SCALE, viewport.scale)
-        assertEquals(854 / 0.75f, viewport.width, 0.01f)
+    fun `nothing shrinks below a readable size in small windows`() {
+        for (viewport in listOf(Viewport.hud(854, 480), Viewport.menu(854, 480))) {
+            assertEquals(Viewport.MIN_SCALE, viewport.scale)
+            assertEquals(854 / 0.75f, viewport.width, 0.01f)
+        }
     }
 
     @Test
@@ -43,12 +44,6 @@ class ViewportTest {
             Viewport.MIN_FIT_SCALE,
             Viewport.menu(640, 360, content = Viewport.Extent(5000f, 45f)).scale
         )
-    }
-
-    @Test
-    fun `size preference scales on top of the window`() {
-        assertEquals(1.5f, Viewport.hud(1920, 1080, 1.5f).scale)
-        assertEquals(3f, Viewport.menu(3840, 2160, 1.5f).scale)
     }
 
     @Test

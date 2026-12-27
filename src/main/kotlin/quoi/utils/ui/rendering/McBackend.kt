@@ -205,22 +205,25 @@ class McBackend : RendererBackend {
         tr: Float
     ) {
         val (x, y, w, h) = snapToPixels(x, y, w, h, minOf(tl, bl, br, tr))
-        val half = thickness * 0.5f
-        val coreHalf = (half - AA_FRINGE * 0.5f).coerceAtLeast(0f)
+        val fringe = AA_FRINGE / averageTransformScale()
+        // whole pixels, an odd one goes outside
+        val pixels = max(1f, round(thickness / fringe))
+        val outside = ceil(pixels * 0.5f) * fringe
+        val inside = pixels * fringe - outside
         val transparent = color and 0xFFFFFF
-        val outerCore = roundedRectContour(x, y, w, h, tl, bl, br, tr, coreHalf)
-        val innerCore = roundedRectContour(x, y, w, h, tl, bl, br, tr, -coreHalf)
+        val outerCore = roundedRectContour(x, y, w, h, tl, bl, br, tr, outside - fringe * 0.5f)
+        val innerCore = roundedRectContour(x, y, w, h, tl, bl, br, tr, fringe * 0.5f - inside)
         emitQuads(UIGeometry.bandToQuads(innerCore, outerCore), color)
         emitBandFade(
             outerCore,
-            roundedRectContour(x, y, w, h, tl, bl, br, tr, half + AA_FRINGE * 0.5f),
+            roundedRectContour(x, y, w, h, tl, bl, br, tr, outside + fringe * 0.5f),
             color,
             transparent,
         )
         // The inner fringe runs towards the shape interior. Swap both contours and
         // colours so bandToQuads keeps its outward winding and survives GUI backface culling.
         emitBandFade(
-            roundedRectContour(x, y, w, h, tl, bl, br, tr, -half - AA_FRINGE * 0.5f),
+            roundedRectContour(x, y, w, h, tl, bl, br, tr, -inside - fringe * 0.5f),
             innerCore,
             transparent,
             color,
@@ -241,8 +244,9 @@ class McBackend : RendererBackend {
         tr: Float
     ) {
         val (x, y, w, h) = snapToPixels(x, y, w, h, minOf(tl, bl, br, tr))
-        val inner = roundedRectContour(x, y, w, h, tl, bl, br, tr, -AA_FRINGE * 0.5f)
-        val outer = roundedRectContour(x, y, w, h, tl, bl, br, tr, AA_FRINGE * 0.5f)
+        val fringe = AA_FRINGE / averageTransformScale()
+        val inner = roundedRectContour(x, y, w, h, tl, bl, br, tr, -fringe * 0.5f)
+        val outer = roundedRectContour(x, y, w, h, tl, bl, br, tr, fringe * 0.5f)
         val quads = UIGeometry.fanToQuads(inner)
         // vertex colours sampled from the linear gradient at each vertex: exact for a
         // linear function under barycentric interpolation
@@ -306,21 +310,28 @@ class McBackend : RendererBackend {
     }
 
     override fun circle(x: Float, y: Float, radius: Float, color: Int) {
-        val segments = max(8, UIGeometry.arcSegments(radius + AA_FRINGE * 0.5f) * 4)
+        val fringe = AA_FRINGE / averageTransformScale()
+        val segments = max(8, UIGeometry.arcSegments(radius + fringe * 0.5f) * 4)
         val inner = UIGeometry.circleOutlineFixedSegments(
             x,
             y,
-            (radius - AA_FRINGE * 0.5f).coerceAtLeast(0f),
+            (radius - fringe * 0.5f).coerceAtLeast(0f),
             segments
         )
-        val outer = UIGeometry.circleOutlineFixedSegments(x, y, radius + AA_FRINGE * 0.5f, segments)
+        val outer = UIGeometry.circleOutlineFixedSegments(x, y, radius + fringe * 0.5f, segments)
         emitQuads(UIGeometry.fanToQuads(inner), color)
         emitBandFade(inner, outer, color, color and 0xFFFFFF)
     }
 
     override fun text(text: String, x: Float, y: Float, size: Float, color: Int, font: Font) {
         if (text.isEmpty() || size <= 0f) return
-        fonts.layout(font, text, x, y + 0.5f, size, textRasterScale()) { glyph ->
+        val scale = averageTransformScale()
+        push()
+        // glyphs get blurry unless they are drawn 1:1 on whole pixels
+        state.pose.scale(1f / scale)
+        state.pose.m20 = round(state.pose.m20)
+        state.pose.m21 = round(state.pose.m21)
+        fonts.layout(font, text, x * scale, y * scale + 0.5f, size, scale) { glyph ->
             emitTexturedQuad(
                 glyph.texture,
                 glyph.x0, glyph.y0, glyph.x1, glyph.y1,
@@ -328,18 +339,13 @@ class McBackend : RendererBackend {
                 color,
             )
         }
-    }
-
-    /** Mirrors NanoVG's quantized average transform scale times its device pixel ratio. */
-    private fun textRasterScale(): Float {
-        val transformScale = (round(averageTransformScale() * 100f) / 100f).coerceAtMost(4f)
-        return (transformScale * Viewports.pixelRatio()).coerceAtLeast(0.01f)
+        pop()
     }
 
     private fun averageTransformScale(): Float {
         val sx = sqrt(state.pose.m00() * state.pose.m00() + state.pose.m10() * state.pose.m10())
         val sy = sqrt(state.pose.m01() * state.pose.m01() + state.pose.m11() * state.pose.m11())
-        return (sx + sy) * 0.5f
+        return ((sx + sy) * 0.5f).coerceAtLeast(0.01f)
     }
 
     /**
@@ -414,8 +420,9 @@ class McBackend : RendererBackend {
             return
         }
 
-        val inner = roundedRectContour(x, y, w, h, tl, bl, br, tr, -AA_FRINGE * 0.5f)
-        val outer = roundedRectContour(x, y, w, h, tl, bl, br, tr, AA_FRINGE * 0.5f)
+        val halfFringe = AA_FRINGE / averageTransformScale() * 0.5f
+        val inner = roundedRectContour(x, y, w, h, tl, bl, br, tr, -halfFringe)
+        val outer = roundedRectContour(x, y, w, h, tl, bl, br, tr, halfFringe)
         beginBatch(RenderPipelines.GUI_TEXTURED, entry.texture, scissorStack.lastOrNull())
         fun emit(quads: FloatArray, fringe: Boolean) {
             var i = 0
