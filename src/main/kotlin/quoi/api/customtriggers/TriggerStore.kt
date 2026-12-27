@@ -33,7 +33,9 @@ class TriggerStore(
     }
 
     fun renameGroup(old: String, new: String) {
-        groups[new] = groups.remove(old) ?: return
+        val renamed = groups.mapKeys { (name, _) -> if (name == old) new else name }
+        groups.clear()
+        groups.putAll(renamed)
         unsupported.remove(old)?.let { unsupported[new] = it }
         save()
     }
