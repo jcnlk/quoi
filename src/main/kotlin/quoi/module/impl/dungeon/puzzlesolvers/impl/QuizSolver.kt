@@ -49,9 +49,8 @@ object QuizSolver : SettingGroup(PuzzleSolvers, "Quiz") {
         desc = "Clicks the correct answer block or an attached button when you look at it."
     ).asParent()
 
-    @Suppress("unused")
     private val timerHud by textHud("Quiz timer") {
-        visibleIf { solver && (preview || timerTicks > 0) }
+        visibleIf { preview || timerTicks > 0 }
         textSupplied(
             supplier = {
                 val ticks = if (preview) START_DURATION else timerTicks
@@ -83,7 +82,7 @@ object QuizSolver : SettingGroup(PuzzleSolvers, "Quiz") {
     init {
 
         on<ChatEvent.Packet> {
-            if (!solver && !auto && !triggerbot) return@on
+            if (!solver && !auto && !triggerbot && !timerHud.enabled) return@on
             handleMessage(unformatted.trim())
         }
 
