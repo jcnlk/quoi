@@ -392,13 +392,10 @@ object Dungeon : EventListener, Shortcuts {
                 }.isNotEmpty()
         val deviceLever =
             pos in deviceLevers && state.hasProperty(LeverBlock.POWERED) && !state.getValue(LeverBlock.POWERED)
-        val extraDeviceLever =
-            pos == EXTRA_DEVICE_LEVER && !deviceLever &&
-                getEntities<ArmorStand>(pos.vec3.aabb(2.0)) { it.displayName.string == "Inactive" }.isNotEmpty()
-        return p3Lever || deviceLever || extraDeviceLever
+        return p3Lever || deviceLever
     }
 
-    fun isBossLever(pos: BlockPos): Boolean = pos in bossLevers || pos in deviceLevers || pos == EXTRA_DEVICE_LEVER
+    fun isBossLever(pos: BlockPos): Boolean = pos in bossLevers || pos in deviceLevers
 
     fun isProtectedBlock(pos: BlockPos, allowInteractions: Boolean = false): Boolean {
         val state = level.getBlockState(pos)
@@ -535,8 +532,6 @@ object Dungeon : EventListener, Shortcuts {
         BlockPos(58, 133, 142),
         BlockPos(58, 136, 142)
     )
-
-    private val EXTRA_DEVICE_LEVER = BlockPos(59, 133, 142)
 
     val blacklistedDBBlocks = setOf(
         Blocks.BARRIER, Blocks.BEDROCK, Blocks.COMMAND_BLOCK, Blocks.SKELETON_SKULL, Blocks.SKELETON_WALL_SKULL,

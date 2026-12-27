@@ -12,6 +12,7 @@ import net.minecraft.world.phys.HitResult
 import quoi.api.events.PacketEvent
 import quoi.api.events.TickEvent
 import quoi.api.events.WorldEvent
+import quoi.api.events.core.EventDispatcher
 import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.Floor7
 import quoi.api.skyblock.dungeon.enums.Phase
@@ -19,6 +20,7 @@ import quoi.api.skyblock.location.Island
 import quoi.api.skyblock.location.invoke
 import quoi.module.Module
 import quoi.module.settings.UIComponent.Companion.childOf
+import quoi.utils.DualTime
 import quoi.utils.skyblock.player.PlayerUtils.swingHand
 
 /**
@@ -50,7 +52,7 @@ object LightsDevice : Module(
     )
 
     private var lastTriggerAt = 0L
-    private val pendingLevers = hashMapOf<BlockPos, Long>()
+    private val pendingLevers = hashMapOf<BlockPos, DualTime>()
 
     private val deviceLevers = setOf(
         BlockPos(58, 136, 142),
@@ -101,10 +103,11 @@ object LightsDevice : Module(
 
         on<TickEvent.End> {
             if (!Floor7.inPhaseAt(Phase.P3)) return@on
-            val now = System.currentTimeMillis()
+            val now = DualTime(EventDispatcher.totalTicks.toLong())
 
-            pendingLevers.entries.removeIf { (pos, triggeredAt) ->
-                !level.getBlockState(pos).isUnpoweredDeviceLever() || now - triggeredAt >= delay + 150L
+            pendingLevers.entries.removeIf { (pos, clickedAt) ->
+                val elapsed = now - clickedAt
+                !level.getBlockState(pos).isUnpoweredDeviceLever() || (elapsed.ticks >= 10 && elapsed.real >= 500L)
             }
 
             if (hideUselessLevers) {
@@ -125,18 +128,19 @@ object LightsDevice : Module(
 
             if (!level.getBlockState(pos).isUnpoweredDeviceLever()) return@on
 
-            if (now - lastTriggerAt < delay) return@on
+            if (now.real - lastTriggerAt < delay) return@on
 
             val result = gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hitResult)
             if (!result.consumesAction()) return@on
 
             player.swingHand()
-            lastTriggerAt = now
-            pendingLevers[pos.immutable()] = now
+            lastTriggerAt = now.real
         }
 
         on<PacketEvent.Sent, ServerboundUseItemOnPacket> {
-            if (shouldGhostLever(packet.hitResult.blockPos)) cancel()
+            val pos = packet.hitResult.blockPos
+            if (shouldGhostLever(pos)) cancel()
+            if (pos in deviceLevers) pendingLevers[pos.immutable()] = DualTime(EventDispatcher.totalTicks.toLong())
         }
 
         on<PacketEvent.Received, ClientboundBlockUpdatePacket> {
