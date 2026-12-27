@@ -84,6 +84,7 @@ abstract class RouteNode(
         activeColour: Colour,
         thickness: Float
     ) {
+        val colour = if (inside()) activeColour else colour
         val start = start ?: false
         val depth = !start
         when (style) {
