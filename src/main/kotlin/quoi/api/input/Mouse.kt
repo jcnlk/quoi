@@ -26,8 +26,7 @@ object Mouse {
         val state = org.lwjgl.glfw.GLFW.glfwGetMouseButton(mc.window.handle(), code)
         return state == InputConstants.PRESS || state == InputConstants.REPEAT
         //?} else {
-        /*
-        if (code !in 1..Int.SIZE_BITS) return false
+        /*if (code !in 1..Int.SIZE_BITS) return false
         val state = org.lwjgl.sdl.SDLMouse.SDL_GetMouseState(null, null)
         return state and (1 shl (code - 1)) != 0
         *///?}
