@@ -341,10 +341,10 @@ fun <T : Number> ElementScope<*>.rangeSlider(
 
                 if (draggingKnob == 1) {
                     set(currentVal.coerceAtMost(value.second.toDouble()), value.second)
-                    knob1Pos.to(percent.coerceIn(margin, getPercent(value.second)))
+                    knob1Pos.to(percent.coerceAtMost(getPercent(value.second)).coerce())
                 } else {
                     set(value.first, currentVal.coerceAtLeast(value.first.toDouble()))
-                    knob2Pos.to(percent.coerceIn(getPercent(value.first), 1f - margin))
+                    knob2Pos.to(percent.coerceAtLeast(getPercent(value.first)).coerce())
                 }
                 this@rangeSlider.element.redraw()
             }
