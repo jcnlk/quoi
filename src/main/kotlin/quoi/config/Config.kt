@@ -181,7 +181,7 @@ object Config : EventListener {
 
     private fun applyModules(values: Map<String, ModuleValues>, fallback: Map<String, ModuleValues> = emptyMap()) {
         for (module in ModuleManager.modules) {
-            val name = module.name.lowercase()
+            val name = module.jsonName.lowercase()
             // apply defaults first so partial settings don't carry over from the previous config
             for (settings in listOfNotNull(fallback[name]?.settings, values[name]?.settings)) {
                 for ((key, value) in settings) {
@@ -190,7 +190,7 @@ object Config : EventListener {
             }
         }
         for (module in ModuleManager.modules) {
-            val name = module.name.lowercase()
+            val name = module.jsonName.lowercase()
             val enabled = values[name]?.enabled ?: fallback[name]?.enabled ?: continue
             if (enabled != module.enabled) module.toggle()
         }
@@ -202,7 +202,7 @@ object Config : EventListener {
         for (module in ModuleManager.modules) {
             add(
                 JsonObject().apply {
-                    addProperty("name", module.name)
+                    addProperty("name", module.jsonName)
                     addProperty("enabled", module.enabled)
                     add(
                         "settings",

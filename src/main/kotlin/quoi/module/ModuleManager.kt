@@ -47,4 +47,5 @@ object ModuleManager : EventListener {
     }
 
     fun getModuleByName(name: String?): Module? = modules.firstOrNull { it.name.equals(name, true) }
+        ?: modules.firstOrNull { it.jsonName.equals(name, true) }
 }

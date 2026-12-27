@@ -20,6 +20,7 @@ import quoi.utils.ui.notifications.Notifications
 /**
  * @param area where the module handles events. defaults to [Island.Skyblock],
  * pass `null` for modules that must also run outside skyblock
+ * @param jsonName key in the config file. keep the old name here when renaming a module
  */
 abstract class Module(
     val name: String,
@@ -28,7 +29,8 @@ abstract class Module(
     val key: Int = Keybinds.KEY_NONE,
     @Transient val desc: String = "",
     toggled: Boolean = false,
-    val tag: Tag = Tag.NONE
+    val tag: Tag = Tag.NONE,
+    val jsonName: String = name
 ) : SettingsDSL(),
     HudDSL,
     Shortcuts,
