@@ -217,7 +217,7 @@ object HudManager : EventListener {
                                 textSupplied(
                                     supplier = {
                                         var str = "x: ${element.x.toInt()}, y: ${element.y.toInt()}"
-                                        if (element.scaleX != 1.0f) str += ", scale: ${element.scaleX.toFixed(1)}"
+                                        if (hud.scale.value != 1.0f) str += ", scale: ${hud.scale.value.toFixed(1)}"
                                         str
                                     },
                                     colour = theme.onSurfaceVariant,
