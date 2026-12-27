@@ -42,8 +42,8 @@ class RotateAction(
                 relative
             }, listOf(false, true), { if (it) "Turn by" else "Look at" }) { relative = it }
         },
-        { numberField("Yaw", { yaw.toDouble() }, -180.0, 180.0) { yaw = it.toFloat() } },
-        { numberField("Pitch", { pitch.toDouble() }, -90.0, 90.0) { pitch = it.toFloat() } },
+        { numberField("Yaw", { yaw.toString().toDouble() }, -180.0, 180.0) { yaw = it.toFloat() } },
+        { numberField("Pitch", { pitch.toString().toDouble() }, -90.0, 90.0) { pitch = it.toFloat() } },
         { intField("Duration (ms)", { duration }, 0, 10000) { duration = it } },
         { toggleField("Wait until done", ::waitUntilDone) },
     )
