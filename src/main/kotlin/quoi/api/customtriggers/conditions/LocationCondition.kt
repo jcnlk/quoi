@@ -9,7 +9,7 @@ import quoi.config.TypeName
 
 @TypeName("location")
 class LocationCondition(var island: Island = Island.Hub, var subarea: String = "") : TriggerCondition() {
-    override fun matches(ctx: TriggerContext) = Location.currentArea == island &&
+    override fun matches(ctx: TriggerContext) = island.inArea() &&
         (subarea.isBlank() || Location.subarea?.subareaName()?.equals(subarea.subareaName(), true) == true)
 
     override fun displayString() = "In ${island.displayName}${if (subarea.isBlank()) "" else ": $subarea"}"
