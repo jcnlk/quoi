@@ -210,7 +210,9 @@ class Keybinding(
 
     internal fun handleInput(key: InputConstants.Key, pressed: Boolean) {
         if (pressed) {
-            if (this.key != key || !isModifierDown()) return
+            if (this.key != key) return
+            // H shouldn't trigger on Ctrl + H
+            if (modifierKeys.any { it != key && Keyboard.isKeyDown(it) != (it in modifiers) }) return
             pressedKey = key
             onPress?.invoke()
         } else if (pressedKey == key) {
