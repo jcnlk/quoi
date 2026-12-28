@@ -23,6 +23,7 @@ import net.minecraft.world.item.MapItem
 //? if >=26.3
 //import net.minecraft.world.item.component.SwingAnimation
 import quoi.api.events.TickEvent
+import quoi.api.events.WorldEvent
 import quoi.api.events.core.on
 import quoi.module.Module
 import quoi.module.settings.Setting.Companion.json
@@ -205,7 +206,8 @@ object ItemAnimations : Module(
         val pt = mc.deltaTracker.getGameTimeDeltaPartialTick(false)
         if (playerId == player.id) return getSwingAnimation(pt)
 
-        val speed = calcSwingSpeed().takeIf { it != 1.0 } ?: return current.also { thirdPersonSwings.remove(playerId) }
+        val speed = 2.0.pow(swingSpeed).coerceAtMost(3.0)
+        if (speed == 1.0) return current.also { thirdPersonSwings.remove(playerId) }
         val currentTime = level.gameTime.toDouble() + pt
         val existingSwing = thirdPersonSwings[playerId]
         val existingProgress = existingSwing?.progress(currentTime, speed)
@@ -221,13 +223,12 @@ object ItemAnimations : Module(
         swing.previousVanilla = current
 
         return if (progress >= 1f) {
-            thirdPersonSwings.remove(playerId)
+            if (current <= 0f) thirdPersonSwings.remove(playerId)
             0f
         } else progress.coerceIn(0f, 1f)
     }
 
-    private fun ThirdPersonSwing.progress(time: Double, speed: Double) =
-        ((time - startTime) * speed / getCurrentSwingDuration()).toFloat()
+    private fun ThirdPersonSwing.progress(time: Double, speed: Double) = ((time - startTime) * speed / 6).toFloat()
 
     //? if >=26.3 {
     /*@JvmStatic
@@ -270,6 +271,8 @@ object ItemAnimations : Module(
     }
 
     init {
+        on<WorldEvent.Change> { thirdPersonSwings.clear() }
+
         on<TickEvent.End> {
             prevAttackAnim = attackAnim
             val total = getCurrentSwingDuration()
