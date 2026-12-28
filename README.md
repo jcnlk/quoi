@@ -448,7 +448,7 @@ A stopwatch you can use anywhere. Timer rings from Action Rings control the same
 <summary><b>Render</b></summary>
 
 - **Click GUI**
-  - Configures modules, themes, keybinds, HUDs, and the size of menus and HUDs.
+  - Configures modules, themes, keybinds, and HUDs.
 - **Custom Main Menu**
   - Replaces the vanilla menu with custom backgrounds, colours, and server shortcuts.
 - **Etherwarp Overlay**
