@@ -28,6 +28,7 @@ object AutoSprint : Module(
         }
 
         on<TickEvent.End> {
+            if (mc.gui.screen() != null) return@on
             if (inWater) {
                 if (preventSwimming) {
                     if (player.isSprinting) player.isSprinting = false
