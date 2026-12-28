@@ -172,7 +172,7 @@ class TextInput(
         }
 
         registerEventUnit(Keyboard.CharTyped()) { (char, mods) ->
-            if (mods.isCtrlDown && !mods.isShiftDown) {
+            if (mods.isEditKeyDown && !mods.isShiftDown) {
                 when (char) {
                     'v', 'V' -> {
                         val clipboard = ui.clipboard
@@ -211,7 +211,7 @@ class TextInput(
                 Keybinds.KEY_BACKSPACE -> {
                     if (selection != caret) {
                         deleteSelection()
-                    } else if (mods.isCtrlDown) {
+                    } else if (mods.isEditKeyDown) {
                         caret = getPreviousWord()
                         deleteSelection()
                     } else {
@@ -237,7 +237,7 @@ class TextInput(
                         caret = maxOf(caret, selection)
                         selection = caret
                     } else if (caret != text.length) {
-                        caret = if (mods.isCtrlDown) getNextWord() else caret + 1
+                        caret = if (mods.isEditKeyDown) getNextWord() else caret + 1
                         if (!mods.isShiftDown) selection = caret
                     }
                 }
@@ -247,7 +247,7 @@ class TextInput(
                         caret = minOf(caret, selection)
                         selection = caret
                     } else if (caret != 0) {
-                        caret = if (mods.isCtrlDown) getPreviousWord() else caret - 1
+                        caret = if (mods.isEditKeyDown) getPreviousWord() else caret - 1
                         if (!mods.isShiftDown) selection = caret
                     }
                 }

@@ -3,6 +3,7 @@
 package quoi.api.input
 
 import com.mojang.blaze3d.platform.InputConstants
+import net.minecraft.client.input.InputQuirks
 //? if <26.3
 import org.lwjgl.glfw.GLFW
 import quoi.QuoiMod.mc
@@ -21,6 +22,9 @@ object Keyboard {
         val isCtrlDown: Boolean
         val isShiftDown: Boolean
         val isAltDown: Boolean
+        val isEditKeyDown
+            get() = if (!InputQuirks.REPLACE_CTRL_KEY_WITH_CMD_KEY) isCtrlDown
+            else isKeyDown(Keybinds.KEY_LEFT_SUPER) || isKeyDown(Keybinds.KEY_RIGHT_SUPER)
 
         val isLeftCtrlDown: Boolean
         val isLeftShiftDown: Boolean

@@ -9,7 +9,7 @@ import quoi.api.events.GuiEvent
 import quoi.api.events.PacketEvent
 import quoi.api.events.core.on
 import quoi.api.input.Keybinds
-import quoi.api.input.Keyboard.Modifier.isCtrlDown
+import quoi.api.input.Keyboard.Modifier.isEditKeyDown
 import quoi.utils.equalsOneOf
 import quoi.utils.ui.layout.Viewport
 import quoi.utils.ui.rendering.UIRenderer
@@ -74,7 +74,7 @@ class UIContainer(ui: AbobaUI.Instance, viewport: () -> Viewport, val cancelling
                 Keybinds.KEY_A to 'a'
             )
             val shortcut = ctrlHotkeys[key]
-            if (isCtrlDown && shortcut != null) {
+            if (isEditKeyDown && shortcut != null) {
                 charTyped(shortcut)
             }
 

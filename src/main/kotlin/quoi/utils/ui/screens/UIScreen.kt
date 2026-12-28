@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component
 import quoi.QuoiMod.mc
 import quoi.api.abobaui.AbobaUI
 import quoi.api.input.Keybinds
-import quoi.api.input.Keyboard.Modifier.isCtrlDown
+import quoi.api.input.Keyboard.Modifier.isEditKeyDown
 import quoi.utils.ui.layout.Viewport
 import quoi.utils.ui.layout.Viewports
 import quoi.utils.ui.rendering.UIRenderer
@@ -65,7 +65,7 @@ class UIScreen(
         )
         val shortcut = ctrlHotkeys[keyEvent.key]
         var b = false
-        if (isCtrlDown && shortcut != null) {
+        if (isEditKeyDown && shortcut != null) {
             b = instance.eventManager.onKeyTyped(shortcut)
         }
         return a || b || super.keyPressed(keyEvent)
