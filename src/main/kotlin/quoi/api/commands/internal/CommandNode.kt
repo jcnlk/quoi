@@ -71,12 +71,13 @@ abstract class CommandNode<T : CommandNode<T>>(val name: String) {
     // a failing command shouldn't crash the game
     @Suppress("TooGenericExceptionCaught")
     protected fun executeSafe(ctx: CommandContext<FabricClientCommandSource>, cb: () -> Unit): Int {
-        if (!checkRequirement(ctx.source)) return 0
+        if (name != "help" && !checkRequirement(ctx.source)) return 0
         return try {
             cb()
             1
         } catch (e: Exception) {
             logger.error("Failed to execute command /${path()}", e)
+            modMessage("&cSomething went wrong while running &e/${path()}&c. Check the log for details.")
             0
         }
     }

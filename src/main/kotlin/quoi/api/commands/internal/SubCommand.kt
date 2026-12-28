@@ -104,7 +104,7 @@ class SubCommand(name: String, private val path: String, lambda: Function<*>) : 
                     }
                 }
             } else {
-                node.executes { executeSafe(it) { modMessage(buildHelpMessage(), id = name.hashCode()) } }
+                node.executes { executeSafe(it) { modMessage("Usage: &7${getUsage(true)}", id = name.hashCode() + 1) } }
             }
 
             if (!isLast) node.then(argumentNodes[i + 1])

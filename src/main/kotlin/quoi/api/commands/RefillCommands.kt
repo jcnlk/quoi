@@ -1,6 +1,7 @@
 package quoi.api.commands
 
 import quoi.api.commands.internal.BaseCommand
+import quoi.utils.ChatUtils.modMessage
 import quoi.utils.skyblock.player.PlayerUtils
 
 object RefillCommands {
@@ -15,6 +16,7 @@ object RefillCommands {
     }
 
     private fun refill(itemId: String, amount: Int) {
-        if (amount > 0) PlayerUtils.fillItemFromSack(itemId, amount, itemId.lowercase())
+        if (amount > 0 && !PlayerUtils.fillItemFromSack(itemId, amount, itemId.lowercase()))
+            modMessage("You already have at least $amount!")
     }
 }

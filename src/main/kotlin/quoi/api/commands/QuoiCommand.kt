@@ -253,6 +253,7 @@ object QuoiCommand : EventListener {
             var warpToTarget = !currentArea.isArea(island)
             var attemptedInWorld: Long? = null
             var retryAt = Long.MIN_VALUE
+            var failedWarps = 0
 
             modMessage("Starting to look for $criteria $value")
 
@@ -274,8 +275,12 @@ object QuoiCommand : EventListener {
                     if (worldChangeId != attemptWorld) {
                         warpToTarget = !warpToTarget
                         attemptedInWorld = null
+                        failedWarps = 0
                     } else if (now < retryAt) {
                         return@scheduleLoop
+                    } else if (++failedWarps == 5) {
+                        modMessage("&cCancelling, warping failed 5 times!")
+                        return@scheduleLoop it.cancel()
                     }
                 }
 
