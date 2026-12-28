@@ -87,13 +87,15 @@ object Waypoints : Module(
         on<WorldEvent.Change> { waypoints.clear() }
     }
 
+    override fun onDisable() = waypoints.clear()
+
     private fun RenderEvent.World.renderWaypoint(waypoint: Waypoint, distance: Double) {
         val box = AABB(waypoint.pos)
         val colour = waypoint.colour
         renderBeaconBeam(ctx, waypoint.pos, colour.rgb)
         ctx.drawStyledBox("Filled box", box, colour, thickness = 3f)
         val label = Component.literal("${waypoint.name} §7(${distance.toFixed(1)}m)")
-        ctx.drawText(label, waypoint.center.add(0.0, 1.0, 0.0), shadow = true, scale = 1f)
+        ctx.drawText(label, waypoint.center.add(0.0, 1.0, 0.0), scale = maxOf(1f, distance.toFloat() / 8f))
     }
 
     private fun renderBeaconBeam(ctx: LevelRenderContext, pos: BlockPos, colour: Int) {
