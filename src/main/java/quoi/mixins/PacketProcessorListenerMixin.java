@@ -5,10 +5,17 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.network.PacketListener;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
+import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import quoi.api.events.PacketEvent;
+import quoi.api.events.TitleEvent;
 import quoi.api.events.core.EventDispatcher;
+import quoi.utils.StringUtils;
 
 /**
  * based on NoammAddons (CC0-1.0)
@@ -17,6 +24,18 @@ import quoi.api.events.core.EventDispatcher;
  */
 @Mixin(targets = "net.minecraft.network.PacketProcessor$ListenerAndPacket")
 public abstract class PacketProcessorListenerMixin {
+    @Shadow
+    @Final
+    private Packet<?> packet;
+
+    // other mods can cancel the title packet before our packet event
+    @Inject(method = "handle", at = @At("HEAD"))
+    private void quoi$onTitle(CallbackInfo ci) {
+        if (packet instanceof ClientboundSetTitleTextPacket title) {
+            new TitleEvent(StringUtils.INSTANCE.getNoControlCodes(title.text().getString())).post();
+        }
+    }
+
     @WrapOperation(
             method = "handle",
             at = @At(

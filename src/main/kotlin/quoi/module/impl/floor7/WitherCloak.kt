@@ -1,6 +1,5 @@
 package quoi.module.impl.floor7
 
-import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket
 import net.minecraft.world.entity.monster.Creeper
 import quoi.api.abobaui.constraints.impl.positions.Centre
 import quoi.api.abobaui.dsl.at
@@ -9,8 +8,8 @@ import quoi.api.abobaui.elements.impl.Text.Companion.shadow
 import quoi.api.abobaui.elements.impl.Text.Companion.textSupplied
 import quoi.api.colour.Colour
 import quoi.api.events.ChatEvent
-import quoi.api.events.PacketEvent
 import quoi.api.events.RenderEvent
+import quoi.api.events.TitleEvent
 import quoi.api.events.WorldEvent
 import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.Dungeon.getMageCooldownMultiplier
@@ -19,7 +18,6 @@ import quoi.module.Module
 import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.utils.ChatUtils.modMessage
 import quoi.utils.Scheduler.scheduleTask
-import quoi.utils.StringUtils.noControlCodes
 import quoi.utils.StringUtils.toFixed
 import quoi.utils.skyblock.player.PlayerUtils
 import quoi.utils.skyblock.player.SwapManager
@@ -82,9 +80,9 @@ object WitherCloak : Module(
             }
         }
 
-        on<PacketEvent.Received, ClientboundSetTitleTextPacket> {
+        on<TitleEvent> {
             if (!inF7Boss || !autoBossCloak || inCloak || swapBackSlot != -1 ||
-                packet.text.string.noControlCodes != "2"
+                unformatted != "2"
             ) return@on
 
             val originalSlot = player.inventory.selectedSlot
