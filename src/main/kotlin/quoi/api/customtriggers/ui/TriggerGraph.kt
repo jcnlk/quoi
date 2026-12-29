@@ -4,6 +4,7 @@ import quoi.api.customtriggers.Abobable
 import quoi.api.customtriggers.TriggerRule
 import quoi.api.customtriggers.actions.ContainerTaskAction
 import quoi.api.customtriggers.actions.DelayAction
+import quoi.api.customtriggers.actions.LastingAction
 import quoi.api.customtriggers.actions.TriggerAction
 import quoi.api.customtriggers.conditions.TriggerCondition
 import quoi.api.customtriggers.triggers.Trigger
@@ -92,9 +93,11 @@ class TriggerGraph(val rule: TriggerRule) {
         }
         if (!component.allowsDelay) {
             val position = index - boundary
-            val delayed =
-                rule.actions.take(position).any { it is ContainerTaskAction || (it is DelayAction && it.ticks > 0) }
-            if (delayed) return "Must run before any Wait or menu action."
+            val delayed = rule.actions.take(position).any {
+                it is ContainerTaskAction || (it is DelayAction && it.ticks > 0) ||
+                    (it is LastingAction && it.waitUntilDone)
+            }
+            if (delayed) return "Must run before any waiting or menu action."
         }
         return null
     }
