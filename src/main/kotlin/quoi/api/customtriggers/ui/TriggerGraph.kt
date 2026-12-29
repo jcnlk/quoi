@@ -6,6 +6,7 @@ import quoi.api.customtriggers.actions.ContainerTaskAction
 import quoi.api.customtriggers.actions.DelayAction
 import quoi.api.customtriggers.actions.TriggerAction
 import quoi.api.customtriggers.conditions.TriggerCondition
+import quoi.api.customtriggers.triggers.Trigger
 
 /**
  * Nodes in flow order: event, conditions, actions.
@@ -56,6 +57,7 @@ class TriggerGraph(val rule: TriggerRule) {
                 component
             ) else return null
 
+            is Trigger -> rule.trigger = component
             else -> return null
         }
         return slot

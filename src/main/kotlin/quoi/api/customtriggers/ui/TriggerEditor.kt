@@ -114,8 +114,8 @@ class TriggerEditor : NodeCanvas.Host {
             else "Open the trigger list with the button at the top left to $action."
         }
 
-    // last removed step, restored with Ctrl+Z
-    private var removedStep: RemovedStep? = null
+    // removed steps and replaced events, restored with Ctrl+Z
+    private val removedSteps = mutableListOf<RemovedStep>()
 
     private class RemovedStep(val ruleId: String, val index: Int, val component: Abobable)
 
@@ -466,7 +466,7 @@ class TriggerEditor : NodeCanvas.Host {
         val rule = rule ?: return
         canvas.cancelDrag()
         val removed = TriggerGraph(rule).remove(index) ?: return
-        removedStep = RemovedStep(rule.id, index, removed)
+        removedSteps += RemovedStep(rule.id, index, removed)
         commit()
         selected = null
         inspector.refresh()
@@ -474,7 +474,7 @@ class TriggerEditor : NodeCanvas.Host {
     }
 
     private fun undoRemove(): Boolean {
-        val step = removedStep ?: return false
+        val step = removedSteps.lastOrNull { it.ruleId == rule?.id } ?: return false
         val rule = rule?.takeIf { it.id == step.ruleId } ?: return false
         val graph = TriggerGraph(rule)
         // falls back to the end of its section if later edits invalidated the old slot
@@ -482,7 +482,7 @@ class TriggerEditor : NodeCanvas.Host {
         val index = graph.insert(step.index, step.component)
             ?: graph.insert(graph.slots(kind).last, step.component)
             ?: return false
-        removedStep = null
+        removedSteps -= step
         canvas.cancelDrag()
         commit()
         selected = index
@@ -1091,6 +1091,7 @@ class TriggerEditor : NodeCanvas.Host {
                                 )
                             )
                         ) { picked ->
+                            removedSteps += RemovedStep(rule.id, 0, rule.trigger)
                             rule.trigger = picked as quoi.api.customtriggers.triggers.Trigger
                             commit()
                             refreshAll()
