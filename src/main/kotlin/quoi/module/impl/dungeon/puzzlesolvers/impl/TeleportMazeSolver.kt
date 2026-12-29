@@ -119,7 +119,12 @@ object TeleportMazeSolver : SettingGroup(PuzzleSolvers, "Teleport maze") {
         on<RenderEvent.World> {
             if (!solver) return@on
             val maze = maze ?: return@on
-            val leaders = if (exitTarget == null) maze.leadingPads else emptySet()
+            val leaders = when (exitTarget) {
+                null -> maze.leadingPads
+                doorway -> emptySet()
+                // only the exit is left in the final cell
+                else -> setOf(maze.exitPad)
+            }
             val leaderColour = if (leaders.size == 1) colourOne else colourMultiple
             for (pad in maze.pads) {
                 val isLeader = pad in leaders
@@ -131,8 +136,9 @@ object TeleportMazeSolver : SettingGroup(PuzzleSolvers, "Teleport maze") {
                 ctx.drawFilledBox(pad.bounds?.move(pad) ?: pad.aabb, colour, depth = !isLeader)
             }
 
-            if (tracer && exitTarget == null) {
-                val target = maze.nextPad(player.position()) ?: return@on
+            if (tracer) {
+                val target = (if (exitTarget == null) maze.nextPad(player.position()) else leaders.firstOrNull())
+                    ?: return@on
                 ctx.drawTracer(target.center.add(0.0, 0.3, 0.0), tracerColour, depth = false)
             }
         }
