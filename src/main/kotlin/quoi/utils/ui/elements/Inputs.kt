@@ -93,6 +93,8 @@ fun <T : Number> ElementScope<*>.numberInput(
         }
 
         onFocusLost {
+            if (string == format(value)) return@onFocusLost
+
             var num = string
                 .filter { it.isDigit() || it == '.' || it == '-' }
                 .toDoubleOrNull()
