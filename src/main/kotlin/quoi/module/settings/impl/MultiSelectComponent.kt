@@ -85,6 +85,7 @@ class MultiSelectComponent<T>(name: String, defaultSelected: Set<T>, val options
         return name == other.name && options == other.options
     }
 
+    private var cleared = emptySet<T>()
     var popup: Popup? = null
 
     override fun ElementScope<*>.draw(asSub: Boolean): ElementScope<*> = group(size(w = Copying)) {
@@ -138,7 +139,8 @@ class MultiSelectComponent<T>(name: String, defaultSelected: Set<T>, val options
             }
 
             onClick(MOUSE_BUTTON_RIGHT) {
-                selected.clear()
+                if (selected.isEmpty()) selected.addAll(cleared)
+                else cleared = selected.toSet().also { selected.clear() }
                 label.string = selectedName
                 true
             }
