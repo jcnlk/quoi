@@ -5,6 +5,7 @@ import quoi.api.events.core.on
 import quoi.module.impl.general.chat.Chat
 import quoi.module.settings.group.ToggleableGroup
 import quoi.utils.ChatUtils.modMessage
+import quoi.utils.ChatUtils.prefix
 import quoi.utils.StringUtils.noControlCodes
 
 object ChatReplacements : ToggleableGroup(
@@ -22,6 +23,8 @@ object ChatReplacements : ToggleableGroup(
 
     init {
         on<ChatEvent.Receive> {
+            // our own messages can quote chat triggers
+            if (message.startsWith(prefix().string)) return@on
             when (val action = resolveReceivedMessage(message)) {
                 KeepMessage -> Unit
                 HideMessage -> cancel()
