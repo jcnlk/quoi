@@ -1,7 +1,6 @@
 package quoi.module.impl.general
 
 import com.mojang.blaze3d.vertex.PoseStack
-import net.minecraft.sounds.SoundSource
 import net.minecraft.world.item.ItemDisplayContext
 import quoi.api.events.TickEvent
 import quoi.api.events.core.on
@@ -31,8 +30,7 @@ object Tweaks : Module(
     @JvmField
     val obfuscatedChatRender: ScopedValue<Boolean> = ScopedValue.newInstance()
 
-    @JvmStatic
-    val muteSounds by switch("Mute sounds", desc = "Mutes in-game sounds while Minecraft is unfocused.")
+    private val muteSounds by switch("Mute sounds", desc = "Mutes in-game sounds while Minecraft is unfocused.")
     private val legacySkullSizeSetting = switch("1.8 skull size", desc = "Scales held skull items to their 1.8 size.")
     private val legacySkullSize by legacySkullSizeSetting
 
@@ -65,16 +63,9 @@ object Tweaks : Module(
 
     private var time = System.currentTimeMillis()
     private var wasNotNull = false
-    private var wasMuted = false
 
     init {
         on<TickEvent.End> {
-            val muted = should(muteSounds) && !mc.isWindowActive
-            if (muted != wasMuted) {
-                wasMuted = muted
-                SoundSource.entries.forEach(mc.soundManager::refreshCategoryVolume)
-            }
-
             if (mc.gui.screen() != null) {
                 wasNotNull = true
                 time = System.currentTimeMillis()
@@ -87,6 +78,9 @@ object Tweaks : Module(
 
     @JvmStatic
     fun should(condition: Boolean): Boolean = this.enabled && condition // idkman
+
+    @JvmStatic
+    fun shouldMuteSounds(): Boolean = should(muteSounds) && !mc.isWindowActive
 
     @JvmStatic
     fun applyLegacySkullSize(pose: PoseStack, context: ItemDisplayContext) {
