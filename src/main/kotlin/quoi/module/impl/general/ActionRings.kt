@@ -2,9 +2,11 @@ package quoi.module.impl.general
 
 import net.minecraft.world.phys.Vec3
 import quoi.api.actionrings.ActionRing
+import quoi.api.actionrings.RingConfigs
 import quoi.api.actionrings.RingRegistry
 import quoi.api.actionrings.RingRunner
 import quoi.api.actionrings.WorldKey
+import quoi.api.actionrings.mergeMasterMode
 import quoi.api.actionrings.ui.RingEditor
 import quoi.api.colour.Colour
 import quoi.api.colour.withAlpha
@@ -66,7 +68,7 @@ object ActionRings : Module(
 
     private val typeColours = RingRegistry.entries.associate { (type, factory) -> type to factory().colour }
 
-    val rings: ConfigMap<String, MutableList<ActionRing>> by configMap("action_rings.json")
+    val ringConfigs: ConfigMap<String, RingConfigs> by configMap("action_rings.json")
 
     var editMode = false
         set(value) {
@@ -84,7 +86,7 @@ object ActionRings : Module(
     private var lastPos: Vec3? = null
 
     val worldRings: List<ActionRing>
-        get() = worldKey?.let { rings[it] }.orEmpty()
+        get() = worldKey?.let { ringConfigs[it] }?.active?.rings.orEmpty()
 
     init {
         on<TickEvent.Start> {
@@ -214,6 +216,7 @@ object ActionRings : Module(
     private fun switchWorld(key: String?) {
         stopAll()
         worldKey = key
+        key?.let(ringConfigs::mergeMasterMode)
         worldRings.forEach { it.triggered = false }
         armRingsAtPlayer()
     }

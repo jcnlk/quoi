@@ -18,8 +18,11 @@ import quoi.api.abobaui.elements.impl.TextInput.Companion.maxWidth
 import quoi.api.abobaui.elements.impl.refreshableGroup
 import quoi.api.actionrings.ActionRing
 import quoi.api.actionrings.RingArgs
+import quoi.api.actionrings.RingConfig
+import quoi.api.actionrings.RingConfigs
 import quoi.api.actionrings.RingEditing
 import quoi.api.actionrings.RingRegistry
+import quoi.api.actionrings.WorldKey
 import quoi.api.actionrings.rings.AlignRing
 import quoi.api.actionrings.rings.EtherwarpRing
 import quoi.api.actionrings.rings.SneakRing
@@ -54,13 +57,15 @@ object RingEditor : Shortcuts {
     val highlighted: ActionRing?
         get() = if (isOpen && mode == Mode.RING) selected else null
 
-    private enum class Mode { RING, PICK_TYPE }
+    private enum class Mode { RING, PICK_TYPE, CONFIGS }
 
     private var world: String? = null
     private var mode = Mode.RING
     private var showAdvanced = false
 
     private var undoVisible = false
+    private var renaming: RingConfig? = null
+    private var configDeletedAt = 0L
 
     private data class FieldError(val key: String, val message: String, val text: String? = null)
 
@@ -80,7 +85,10 @@ object RingEditor : Shortcuts {
     }
 
     private val rings: List<ActionRing>
-        get() = world?.let { ActionRings.rings[it] }.orEmpty()
+        get() = configs?.active?.rings.orEmpty()
+
+    private val configs: RingConfigs?
+        get() = world?.let { ActionRings.ringConfigs.getOrPut(it) { RingConfigs() } }
 
     private fun build() = aboba("Action Rings") {
         root = this
@@ -89,8 +97,7 @@ object RingEditor : Shortcuts {
         world = ActionRings.worldKey
         fieldError = null
         undoVisible = false
-        if (selected !in rings) selected = nearestToPlayer()
-        mode = if (selected == null) Mode.PICK_TYPE else Mode.RING
+        pickRing()
         ActionRings.stopAll()
 
         onAdd {
@@ -105,7 +112,7 @@ object RingEditor : Shortcuts {
             if (hidHud && mc.gui.hud.isHidden) mc.gui.hud.toggle()
             ui.unfocus()
             isOpen = false
-            ActionRings.rings.save()
+            ActionRings.ringConfigs.save()
             // rings the player stands in after editing must not fire on close
             ActionRings.armRingsAtPlayer()
         }
@@ -172,15 +179,40 @@ object RingEditor : Shortcuts {
 
     private fun ElementScope<*>.sidePanel() =
         group(constrain(0.px, (TOP_H + 1).px, LIST_W.px, Copying - (TOP_H + 1).px)) {
-            button("+  New ring", ButtonStyle.PRIMARY, constrain(12.px, 12.px, Copying - 24.px, 36.px)) {
+            configBar()
+            button("+  New ring", ButtonStyle.PRIMARY, constrain(12.px, 56.px, Copying - 24.px, 36.px)) {
                 root.ui.unfocus()
                 mode = Mode.PICK_TYPE
                 fieldError = null
                 undoVisible = false
                 refreshAll()
             }
-            listGroup = refreshableGroup(constrain(12.px, 60.px, Copying - 24.px, Copying - 72.px)) { ringList() }
+            listGroup = refreshableGroup(constrain(12.px, 104.px, Copying - 24.px, Copying - 116.px)) { ringList() }
         }
+
+    private fun ElementScope<*>.configBar() = block(
+        constrain(12.px, 12.px, Copying - 24.px, 36.px),
+        colour = theme.surfaceContainerHigh,
+        radius = 8.radius()
+    ) {
+        outline(colour { if (mode == Mode.CONFIGS) theme.primary.rgb else theme.outlineVariant.rgb }, 1.px)
+        text(string = "Config", size = SMALL_FONT.px, colour = theme.onSurfaceVariant, pos = at(12.px, Centre))
+        val name = { configs?.active?.name.orEmpty() }
+        label(name, FONT, { theme.onSurface }, constrain(62.px, Centre, Copying - 96.px))
+        image(
+            theme.chevronImage,
+            constrain(10.px.alignOpposite, Centre, 12.px, 12.px),
+            colour = theme.onSurfaceVariant
+        ) {
+            rotation { if (mode == Mode.CONFIGS) 180f else 0f }
+        }
+        tonalHover()
+        cursor(CursorTypes.POINTING_HAND)
+        onClick {
+            if (mode == Mode.CONFIGS) showRings() else showConfigs()
+            true
+        }
+    }
 
     private fun ElementScope<RefreshableGroup>.ringList() {
         val offset = listScroll?.scrollOffset ?: 0f
@@ -188,6 +220,9 @@ object RingEditor : Shortcuts {
         val sorted = rings.sortedBy { it.pos.distanceToSqr(pos) }
         val list = scrollable(size(Copying, Copying)) {
             column(size(w = Copying), gap = 4.px) {
+                if (sorted.isEmpty()) {
+                    paragraph({ "No rings in this config yet." }, SMALL_FONT, { theme.onSurfaceVariant }, size(Copying))
+                }
                 sorted.forEach { ringRow(it, sqrt(it.pos.distanceToSqr(pos))) }
             }
         }
@@ -226,10 +261,14 @@ object RingEditor : Shortcuts {
     }
 
     private fun ElementScope<RefreshableGroup>.inspector() {
-        if (world == null) return
+        val configs = configs ?: return
         val ring = selected
-        if (mode == Mode.PICK_TYPE || ring == null) typePicker() else ringDetails(ring)
-        if (undoVisible && RingEditing.canRestore) undoToast()
+        when {
+            mode == Mode.CONFIGS -> configList(configs)
+            mode == Mode.PICK_TYPE || ring == null -> typePicker()
+            else -> ringDetails(ring)
+        }
+        if (undoVisible && RingEditing.canRestore(configs)) undoToast()
     }
 
     private fun ElementScope<*>.undoToast() = block(
@@ -239,7 +278,8 @@ object RingEditor : Shortcuts {
     ) {
         outline(theme.outline, 1.px)
         row(constrain(16.px, Centre, Bounding, Bounding), gap = 0.px) {
-            text(string = "Ring deleted", size = FONT.px, colour = theme.onSurface, pos = at(y = Centre))
+            val message = if (mode == Mode.CONFIGS) "Config deleted" else "Ring deleted"
+            text(string = message, size = FONT.px, colour = theme.onSurface, pos = at(y = Centre))
             group(size(84.px, 38.px)) {
                 text(string = "Undo", size = FONT.px, colour = theme.primary, pos = at(Centre, Centre))
                 cursor(CursorTypes.POINTING_HAND)
@@ -257,6 +297,159 @@ object RingEditor : Shortcuts {
             inspectorGroup.refresh()
             true
         }
+    }
+
+    private fun ElementScope<*>.configList(configs: RingConfigs) {
+        val title = "Configs for ${WorldKey.displayName()}"
+        label({ title }, 16f, { theme.onSurface }, constrain(0.px, 4.px, Copying - 130.px))
+        button(
+            "+  New config",
+            ButtonStyle.OUTLINE,
+            constrain(0.px.alignOpposite, 0.px, Bounding + 20.px, 30.px),
+            fontSize = SMALL_FONT
+        ) {
+            renaming = RingEditing.createConfig(configs)
+            refreshPage()
+        }
+        val list = scrollable(constrain(0.px, 44.px, Copying, Copying - 44.px)) {
+            column(size(w = Copying), gap = 6.px) {
+                configs.configs.forEach { config ->
+                    configRow(configs, config)
+                    if (config === renaming) fieldError?.let { errorText(it.message) }
+                }
+                // room for the undo toast
+                group(size(Copying, 56.px))
+            }
+        }
+        onScroll { (amount) -> list.scroll(amount * -60f) }
+    }
+
+    private fun ElementScope<*>.configRow(configs: RingConfigs, config: RingConfig) {
+        val active = config === configs.active
+        block(
+            size(Copying, ROW_H.px),
+            colour = if (active) theme.surfaceContainerHighest else theme.surfaceContainerLow,
+            radius = 8.radius()
+        ) {
+            if (config === renaming) {
+                renameField(configs, config)
+                return@block
+            }
+            val count = ringCount(config.rings.size)
+            val detail = if (active) "Active, $count" else count
+            label({ config.name }, FONT, { theme.onSurface }, constrain(24.px, 9.px, Copying - 190.px))
+            label({ detail }, SMALL_FONT, { theme.onSurfaceVariant }, constrain(24.px, 28.px, Copying - 190.px))
+            tonalHover()
+            cursor(CursorTypes.POINTING_HAND)
+            onClick {
+                RingEditing.activate(configs, config)
+                showRings()
+                true
+            }
+            if (active) block(constrain(10.px, Centre, 4.px, 24.px), colour = theme.primary, radius = 2.radius())
+            row(constrain(10.px.alignOpposite, Centre, Bounding, 30.px), gap = 6.px) {
+                button("Rename", ButtonStyle.OUTLINE, size(Bounding + 20.px, 30.px), fontSize = SMALL_FONT) {
+                    renaming = config
+                    refreshPage()
+                }
+                if (configs.configs.size > 1) {
+                    button("Delete", ButtonStyle.DANGER, size(Bounding + 20.px, 30.px), fontSize = SMALL_FONT) {
+                        // the next config moves under the cursor, so a double click cannot delete two
+                        val now = System.currentTimeMillis()
+                        if (now - configDeletedAt < DOUBLE_CLICK_MILLIS) return@button
+                        configDeletedAt = now
+                        RingEditing.removeConfig(configs, config)
+                        renaming = null
+                        fieldError = null
+                        undoVisible = true
+                        refreshAll()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun ElementScope<*>.renameField(configs: RingConfigs, config: RingConfig) {
+        val error = fieldError?.takeIf { it.key == "config" }
+        val before = config.name
+        block(
+            constrain(10.px, Centre, Copying - 20.px, 32.px),
+            colour = theme.surfaceContainerHigh,
+            radius = 7.radius()
+        ) {
+            outline(if (error != null) theme.error else theme.primary, 1.px)
+            val input = textInput(
+                string = error?.text ?: config.name,
+                placeholder = "Config name",
+                pos = at(10.px, Centre),
+                size = FONT.px,
+                colour = theme.onSurface,
+                placeHolderColour = theme.onSurfaceVariant.withAlpha(0.7f),
+                caretColour = theme.primary
+            ) {
+                maxWidth(Copying - 20.px)
+                onKeyPressed { (pressed, _) ->
+                    if (pressed != Keybinds.KEY_ESCAPE) return@onKeyPressed false
+                    // the input already lost focus here, which saved the typed name
+                    RingEditing.renameConfig(configs, config, before)
+                    renaming = null
+                    fieldError = null
+                    root.operation {
+                        inspectorGroup.refresh()
+                        true
+                    }
+                    true
+                }
+                onFocusLost {
+                    val text = element.text
+                    val message = RingEditing.renameConfig(configs, config, text)
+                    fieldError = message?.let { FieldError("config", it, text) }
+                    if (message == null) renaming = null
+                    // a click that took the focus still needs the current elements
+                    var waited = false
+                    operation {
+                        if (waited) inspectorGroup.refresh()
+                        waited.also { waited = true }
+                    }
+                }
+                // selecting needs the laid out width
+                if (error == null) operation {
+                    if (element.width <= 0f) return@operation false
+                    ui.focus(element)
+                    element.selectAll()
+                    true
+                }
+            }.element
+            cursor(CursorTypes.IBEAM)
+            onClick {
+                ui.focus(input)
+                true
+            }
+        }
+    }
+
+    private fun showConfigs() {
+        renaming = null
+        mode = Mode.CONFIGS
+        refreshPage()
+    }
+
+    private fun showRings() {
+        pickRing()
+        refreshPage()
+    }
+
+    private fun pickRing() {
+        if (selected !in rings) selected = nearestToPlayer()
+        mode = if (selected == null) Mode.PICK_TYPE else Mode.RING
+    }
+
+    private fun refreshPage() {
+        fieldError = null
+        undoVisible = false
+        inspectorScroll = null
+        listScroll = null
+        refreshAll()
     }
 
     private fun ElementScope<*>.typePicker() {
@@ -310,7 +503,7 @@ object RingEditor : Shortcuts {
                     capture?.let { label ->
                         label to {
                             val error = ring.recapture(player)
-                            ActionRings.rings.save()
+                            ActionRings.ringConfigs.save()
                             fieldError = error?.let { FieldError("capture", it) }
                             refreshAll()
                         }
@@ -586,9 +779,9 @@ object RingEditor : Shortcuts {
 
     // delete opens the type picker instead of the next ring, so a double click cannot delete two
     private fun delete(ring: ActionRing) {
-        val world = world ?: return
+        val configs = configs ?: return
         root.ui.unfocus()
-        RingEditing.remove(world, ring)
+        RingEditing.remove(configs, ring)
         selected = null
         mode = Mode.PICK_TYPE
         fieldError = null
@@ -598,15 +791,17 @@ object RingEditor : Shortcuts {
     }
 
     private fun undo() {
-        selected = RingEditing.restore() ?: return
+        val configs = configs?.takeIf(RingEditing::canRestore) ?: return
+        selected = RingEditing.restore(configs)
         undoVisible = false
-        mode = Mode.RING
+        renaming = null
+        mode = if (selected == null) Mode.CONFIGS else Mode.RING
         refreshAll()
     }
 
     private fun duplicate(ring: ActionRing) {
-        val world = world ?: return
-        selected = RingEditing.duplicate(world, ring, player)
+        val configs = configs ?: return
+        selected = RingEditing.duplicate(configs, ring, player)
         refreshAll()
     }
 
@@ -615,7 +810,7 @@ object RingEditor : Shortcuts {
         val ring = selected?.takeIf { mode == Mode.RING }
         when {
             key == Keybinds.KEY_DELETE && ring != null -> delete(ring)
-            ctrl && key == Keybinds.KEY_Z && RingEditing.canRestore -> undo()
+            ctrl && key == Keybinds.KEY_Z && configs?.let(RingEditing::canRestore) == true -> undo()
             ctrl && key == Keybinds.KEY_D && ring != null -> duplicate(ring)
             else -> return false
         }
@@ -623,9 +818,9 @@ object RingEditor : Shortcuts {
     }
 
     private fun addRing(type: String) {
-        val world = world ?: return
+        val configs = configs ?: return
         undoVisible = false
-        val (ring, error) = RingEditing.place(world, type, player)
+        val (ring, error) = RingEditing.place(configs, type, player)
         selected = ring
         fieldError = error?.let { FieldError("capture", it) }
         mode = Mode.RING
@@ -762,6 +957,7 @@ object RingEditor : Shortcuts {
     private const val CONTROL_W = 190
     private const val PICK_RANGE = 8.0
     private const val UNDO_MILLIS = 8000L
+    private const val DOUBLE_CLICK_MILLIS = 500L
     private const val FONT = 14f
     private const val SMALL_FONT = 12.5f
     private const val UNIT_FONT = 12.5f
