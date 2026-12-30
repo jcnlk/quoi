@@ -23,6 +23,7 @@ object BarrierBoom : Module(
 ) {
     private val gateBlocks = setOf(Blocks.BARRIER, Blocks.NETHER_BRICKS, Blocks.NETHER_BRICK_STAIRS)
     private var hasClickedBarrier = false
+    private var warned = false
 
     init {
         on<TickEvent.Start> {
@@ -34,7 +35,8 @@ object BarrierBoom : Module(
                 val state = level.getBlockState(result.blockPos)
 
                 if (state.block in gateBlocks && !hasClickedBarrier) {
-                    val swap = SwapManager.swapById("INFINITE_SUPERBOOM_TNT", "SUPERBOOM_TNT")
+                    val swap = SwapManager.swapById("INFINITE_SUPERBOOM_TNT", "SUPERBOOM_TNT", reportMissing = !warned)
+                    warned = swap == SwapResult.NOT_FOUND
 
                     if (swap == SwapResult.SUCCESS || swap == SwapResult.ALREADY_SELECTED) {
                         gameMode.startDestroyBlock(result.blockPos, result.direction)
@@ -44,6 +46,7 @@ object BarrierBoom : Module(
                 }
             } else {
                 hasClickedBarrier = false
+                warned = false
             }
         }
     }
