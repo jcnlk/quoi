@@ -1,5 +1,6 @@
 package quoi.api.customtriggers.triggers
 
+import com.google.gson.annotations.SerializedName
 import quoi.api.abobaui.elements.ElementScope
 import quoi.api.customtriggers.*
 import quoi.api.skyblock.SkyblockPlayer.InvincibilityType
@@ -35,7 +36,7 @@ class LeapTrigger(var target: TextMatcher = TextMatcher(mode = TextMatchMode.EQU
  * Matches an invincibility item or pet saving you, optionally of one [type].
  */
 @TypeName("invincibility_proc")
-class InvincibilityTrigger(var type: InvincibilityType? = null) : Trigger {
+class InvincibilityTrigger(@field:SerializedName("filter") var type: InvincibilityType? = null) : Trigger {
     override val eventKind get() = TriggerContext.Kind.INVINCIBILITY
     override fun matches(ctx: TriggerContext): Boolean {
         if (ctx !is TriggerContext.Invincibility || (type != null && ctx.type != type)) return false

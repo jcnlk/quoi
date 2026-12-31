@@ -1,5 +1,6 @@
 package quoi.api.customtriggers.triggers
 
+import com.google.gson.annotations.SerializedName
 import quoi.api.abobaui.elements.ElementScope
 import quoi.api.customtriggers.TriggerContext
 import quoi.api.customtriggers.choiceField
@@ -99,7 +100,7 @@ class DungeonDoorOpenedTrigger : Trigger {
  * Each block, item or bat counts once per run.
  */
 @TypeName("dungeon_secret_found")
-class DungeonSecretTrigger(var type: SecretType? = null) : Trigger {
+class DungeonSecretTrigger(@field:SerializedName("filter") var type: SecretType? = null) : Trigger {
     enum class SecretType(val label: String) { BLOCK("Chest, lever or essence"), ITEM("Item"), BAT("Bat") }
 
     override val eventKind get() = TriggerContext.Kind.DUNGEON
