@@ -9,25 +9,21 @@ import net.minecraft.world.phys.HitResult
 import net.minecraft.world.phys.Vec3
 import quoi.api.colour.Colour
 import quoi.api.colour.withAlpha
-import quoi.api.events.AreaEvent
+import quoi.api.events.DungeonEvent
 import quoi.api.events.RenderEvent
 import quoi.api.events.TickEvent
 import quoi.api.events.WorldEvent
 import quoi.api.events.core.every
 import quoi.api.events.core.on
-import quoi.api.input.Keyboard
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.enums.Puzzle
 import quoi.api.skyblock.dungeon.enums.PuzzleStatus
 import quoi.api.skyblock.dungeon.odonscanning.tiles.OdonRoom
-import quoi.api.skyblock.location.Island
-import quoi.api.skyblock.location.invoke
 import quoi.api.world.Direction
 import quoi.module.impl.dungeon.autoclear.executor.ClearExecutor
+import quoi.module.impl.dungeon.puzzlesolvers.EtherwarpSolver
 import quoi.module.impl.dungeon.puzzlesolvers.PuzzleSolvers
-import quoi.module.impl.dungeon.puzzlesolvers.Repositionable
 import quoi.module.settings.UIComponent.Companion.childOf
-import quoi.module.settings.group.SettingGroup
 import quoi.utils.*
 import quoi.utils.EntityUtils.getEntities
 import quoi.utils.EntityUtils.getEntity
@@ -52,7 +48,7 @@ import kotlin.math.sin
  * copyright (c) 2025, odtheking
  * original: https://github.com/odtheking/Odin/blob/main/src/main/kotlin/com/odtheking/odin/features/impl/dungeon/puzzlesolvers/BlazeSolver.kt
  */
-object BlazeSolver : SettingGroup(PuzzleSolvers, "Blaze", area = Island.Dungeon(room = "Blaze")), Repositionable {
+object BlazeSolver : EtherwarpSolver("Blaze", room = "Blaze") {
 
     private val solver by switch("Solver", desc = "Shows the solution for the blaze puzzle.")
     private val lineNext by switch("Next line", desc = "Shows the next line to click.").childOf(::solver)
@@ -93,7 +89,7 @@ object BlazeSolver : SettingGroup(PuzzleSolvers, "Blaze", area = Island.Dungeon(
     ).childOf(::solver)
     private val showSpots by switch("Show spots", desc = "Highlights the blocks auto shoots from.").childOf(::solver)
     private val announce by switch("Announce completion", desc = "Sends complete message.").asParent()
-    val auto by switch("Auto")
+    override val auto by switch("Auto")
     private val reposition by switch("Auto reposition").childOf(::auto)
     val triggerbot by switch(
         "Triggerbot",
@@ -101,9 +97,7 @@ object BlazeSolver : SettingGroup(PuzzleSolvers, "Blaze", area = Island.Dungeon(
     ).asParent()
 
     private var blazes = mutableListOf<ArmorStand>()
-    private var sneakingForReposition = false
 
-    override var repositionTicker: Ticker? = null
     private var lastShotTime = 0L
     private var waitingForUpdate = false
     private var currentTarget: ArmorStand? = null
@@ -217,11 +211,11 @@ object BlazeSolver : SettingGroup(PuzzleSolvers, "Blaze", area = Island.Dungeon(
             currentTarget = blaze
         }
 
+        // old blazes would keep their world in memory
         on<WorldEvent.Change> { reset() }
-        on<AreaEvent.Update> { if (!running) reset() }
-    }
 
-    override fun onDisable() = reset()
+        on<DungeonEvent.Room.Enter> { reset() }
+    }
 
     private fun getBlaze() {
         val room = Dungeon.currentRoom?.name ?: return
@@ -387,7 +381,7 @@ object BlazeSolver : SettingGroup(PuzzleSolvers, "Blaze", area = Island.Dungeon(
 
             if (dir != null) {
                 currentSpot = i
-                repositionTo(realSpot)
+                reposition(realSpot)
                 return
             }
 
@@ -400,30 +394,12 @@ object BlazeSolver : SettingGroup(PuzzleSolvers, "Blaze", area = Island.Dungeon(
                     Vec3(realLink.x + 0.5, getEtherwarpLandingY(realLink) + getEyeHeight(true), realLink.z + 0.5)
                 if (getEtherwarpDirection(linkEye, realSpot) != null) {
                     currentSpot = i
-                    repositionTo(realLink)
+                    reposition(realLink)
                     return
                 }
             }
         }
-        fallback?.let { repositionTo(it) }
-    }
-
-    private fun repositionTo(spot: BlockPos) {
-        val wasSneaking = mc.options.keyShift.isDown
-        reposition(spot, bow = true)
-        if (repositionTicker != null && !wasSneaking) sneakingForReposition = true
-    }
-
-    private fun stopRepositioning() {
-        repositionTicker = null
-        if (sneakingForReposition) {
-            val key = mc.options.keyShift.key
-            val physicallyDown = key.value >= 0 && Keyboard.isKeyDown(key)
-            if (mc.options.keyShift.isDown != physicallyDown) {
-                mc.options.keyShift.isDown = physicallyDown || mc.options.toggleCrouch().get()
-            }
-            sneakingForReposition = false
-        }
+        fallback?.let { reposition(it) }
     }
 
     private fun reset() {

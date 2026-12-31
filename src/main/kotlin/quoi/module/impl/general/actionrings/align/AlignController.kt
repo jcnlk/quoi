@@ -101,7 +101,7 @@ class AlignController(
     private fun holdDirection(player: LocalPlayer) {
         val yaw = sentYaw ?: return
         if (silent) {
-            RotationUtils.serverDirection = Direction(yaw, player.xRot)
+            RotationUtils.rotateSilently(Direction(yaw, player.xRot))
         } else {
             player.yRot = yaw
             player.yHeadRot = yaw

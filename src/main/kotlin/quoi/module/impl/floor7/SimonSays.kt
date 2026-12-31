@@ -1,5 +1,6 @@
 package quoi.module.impl.floor7
 
+import kotlinx.coroutines.launch
 import net.minecraft.core.BlockPos
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket
 import net.minecraft.world.InteractionHand
@@ -31,7 +32,7 @@ import quoi.utils.render.drawFilledBox
 import quoi.utils.skyblock.player.PlayerUtils.swingHand
 import quoi.utils.skyblock.player.RotationAnimation
 import quoi.utils.skyblock.player.RotationUtils.rotate
-import quoi.utils.skyblock.player.RotationUtils.rotationTask
+import quoi.utils.skyblock.player.RotationUtils.turn
 import quoi.utils.skyblock.player.interact.AuraManager
 import kotlin.random.Random
 
@@ -384,20 +385,20 @@ object SimonSays : Module(
             return
         }
 
-        val rotatingPlayer = player
         val motion = RotationAnimation(player.yRot.toDouble(), player.xRot.toDouble(), rotationTime, target.mode)
-
-        rotationTask {
-            if (aim !== target || mc.player !== rotatingPlayer || !active || !auto ||
-                rotationMode.selected == RotationAnimation.Mode.None ||
-                rotationMode.selected != target.mode || !doingSS || Dungeon.isDead || distanceToSqr(pos.center) > 25
-            ) return@rotationTask true
-            val direction = getDirection(target.point)
-            val step =
-                motion.sample(direction.yaw.toDouble(), direction.pitch.toDouble(), mc.options.sensitivity().get())
-            rotate(step.yaw, step.pitch)
-            target.ready = step.finished
-            target.ready
+        asyncScope.launch {
+            turn {
+                if (aim !== target || !auto || rotationMode.selected == RotationAnimation.Mode.None ||
+                    rotationMode.selected != target.mode || !doingSS || Dungeon.isDead ||
+                    player.distanceToSqr(pos.center) > 25
+                ) return@turn true
+                val direction = getDirection(target.point)
+                val step =
+                    motion.sample(direction.yaw.toDouble(), direction.pitch.toDouble(), mc.options.sensitivity().get())
+                player.rotate(step.yaw, step.pitch)
+                target.ready = step.finished
+                target.ready
+            }
         }
     }
 

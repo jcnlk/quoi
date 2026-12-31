@@ -77,6 +77,16 @@ suspend fun EventListener.wait(ticks: Int, server: Boolean = false) {
 }
 
 /**
+ * Runs [block] at the end of every client tick, starting with the next one, until the job is cancelled
+ */
+fun EventListener.asyncLoop(block: () -> Unit): Job = asyncScope.launch {
+    while (true) {
+        await<TickEvent.End>()
+        block()
+    }
+}
+
+/**
  * Suspends until an event matches [predicate]
  * @param timeout ticks to wait, independent of the listener's area. negative waits indefinitely, 0 returns immediately
  * @param serverTicks count server ticks, with at least 50 ms elapsed per tick, instead of client ticks

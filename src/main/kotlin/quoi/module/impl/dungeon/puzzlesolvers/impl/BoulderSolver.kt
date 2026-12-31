@@ -2,6 +2,8 @@ package quoi.module.impl.dungeon.puzzlesolvers.impl
 
 import com.google.gson.GsonBuilder
 import com.google.gson.reflect.TypeToken
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext
 import net.minecraft.core.BlockPos
 import net.minecraft.world.InteractionHand
@@ -10,12 +12,10 @@ import net.minecraft.world.phys.Vec3
 import quoi.QuoiMod.logger
 import quoi.api.colour.Colour
 import quoi.api.colour.withAlpha
-import quoi.api.events.AreaEvent
 import quoi.api.events.DungeonEvent
 import quoi.api.events.PlayerEvent
 import quoi.api.events.RenderEvent
 import quoi.api.events.TickEvent
-import quoi.api.events.WorldEvent
 import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.odonscanning.tiles.OdonRoom
@@ -27,9 +27,7 @@ import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.module.settings.group.SettingGroup
 import quoi.utils.WorldUtils.state
 import quoi.utils.render.drawStyledBox
-import quoi.utils.skyblock.player.MovementUtils.cancelMovementTask
 import quoi.utils.skyblock.player.MovementUtils.moveTo
-import quoi.utils.skyblock.player.MovementUtils.resetInput
 import java.io.InputStreamReader
 import java.nio.charset.StandardCharsets
 
@@ -68,7 +66,7 @@ object BoulderSolver : SettingGroup(PuzzleSolvers, "Boulder", area = Island.Dung
         ?.let { InputStreamReader(it, StandardCharsets.UTF_8) }
     private var solutions: Map<String, List<List<Int>>>
     private var currentPositions = mutableListOf<BoxPosition>()
-    private var walking = false
+    private var walk: Job? = null
 
     init {
         // missing or invalid solutions disable the solver instead of crashing the game
@@ -103,9 +101,6 @@ object BoulderSolver : SettingGroup(PuzzleSolvers, "Boulder", area = Island.Dung
             val pos = currentPositions.firstOrNull()?.click ?: return@on
             PuzzleSolvers.triggerBlock(pos)
         }
-
-        on<WorldEvent.Change> { reset() }
-        on<AreaEvent.Update> { if (!running) reset() }
     }
 
     fun onRoomEnter(room: OdonRoom) = with(room) {
@@ -122,8 +117,9 @@ object BoulderSolver : SettingGroup(PuzzleSolvers, "Boulder", area = Island.Dung
             BoxPosition(AABB(render), click)
         }?.toMutableList() ?: mutableListOf()
 
-        if (auto && !walking && data.state != RoomState.GREEN) {
-            runTo(this, 27.5) { runTo(this, 0.0) }
+        if (auto && walk?.isActive != true && data.state != RoomState.GREEN) walk = asyncScope.launch {
+            player.moveTo(getRealCoords(Vec3(15.0, player.y, 27.5)))
+            if (auto) player.moveTo(getRealCoords(Vec3(15.0, player.y, 0.0)))
         }
     }
 
@@ -139,22 +135,5 @@ object BoulderSolver : SettingGroup(PuzzleSolvers, "Boulder", area = Island.Dung
 
     fun onInteract(pos: BlockPos) {
         currentPositions.remove(currentPositions.firstOrNull { it.click == pos })
-    }
-
-    fun reset() {
-        if (walking) {
-            cancelMovementTask()
-            mc.player?.resetInput()
-            walking = false
-        }
-        currentPositions = mutableListOf()
-    }
-
-    private fun runTo(room: OdonRoom, z: Double, onArrival: () -> Unit = {}) {
-        walking = true
-        player.moveTo(room.getRealCoords(Vec3(15.0, player.y, z))) {
-            walking = false
-            if (auto && Dungeon.currentRoom === room) onArrival()
-        }
     }
 }

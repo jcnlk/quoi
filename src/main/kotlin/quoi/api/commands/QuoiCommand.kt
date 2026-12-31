@@ -9,11 +9,13 @@ import quoi.QuoiMod.logger
 import quoi.QuoiMod.mc
 import quoi.api.commands.internal.BaseCommand
 import quoi.api.commands.internal.GreedyString
+import quoi.api.events.KeyEvent
 import quoi.api.events.TickEvent
 import quoi.api.events.WorldEvent
 import quoi.api.events.core.EventDispatcher
 import quoi.api.events.core.EventListener
 import quoi.api.events.core.on
+import quoi.api.events.core.once
 import quoi.api.events.core.until
 import quoi.api.events.core.wait
 import quoi.api.skyblock.SkyblockPlayer
@@ -42,7 +44,6 @@ import quoi.utils.WorldUtils.day
 import quoi.utils.addVec
 import quoi.utils.center
 import quoi.utils.skyblock.PartyUtils
-import quoi.utils.skyblock.player.MovementUtils.hold
 import quoi.utils.skyblock.player.MovementUtils.isMoving
 import quoi.utils.skyblock.player.PetUtils
 import quoi.utils.skyblock.player.RotationUtils.rotate
@@ -63,8 +64,8 @@ object QuoiCommand : EventListener {
     private var transferCooldownEnd = Long.MIN_VALUE
 
     private fun antiAfkTicker(delay: Int) = ticker {
-        action { mc.options.keyLeft.hold(1) }
-        action(delay) { mc.options.keyRight.hold(1) }
+        action { once<KeyEvent.Input> { input.left = true } }
+        action(delay) { once<KeyEvent.Input> { input.right = true } }
         delay(delay)
     }
 

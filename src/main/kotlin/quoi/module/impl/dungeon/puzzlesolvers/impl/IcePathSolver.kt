@@ -12,14 +12,11 @@ import quoi.api.events.TickEvent
 import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.odonscanning.tiles.OdonRoom
-import quoi.api.skyblock.location.Island
-import quoi.api.skyblock.location.invoke
 import quoi.api.vec.Vec2i
 import quoi.module.impl.dungeon.autoclear.executor.ClearExecutor
+import quoi.module.impl.dungeon.puzzlesolvers.EtherwarpSolver
 import quoi.module.impl.dungeon.puzzlesolvers.PuzzleSolvers
-import quoi.module.impl.dungeon.puzzlesolvers.Repositionable
 import quoi.module.settings.UIComponent.Companion.childOf
-import quoi.module.settings.group.SettingGroup
 import quoi.utils.*
 import quoi.utils.Scheduler.scheduleTask
 import quoi.utils.WorldUtils.state
@@ -35,13 +32,7 @@ import quoi.utils.skyblock.player.PlayerUtils.useItem
  * distributed under GPL-3.0; the additional LGPL-3.0 permissions are removed per GPL-3.0 section 7
  * original: https://github.com/SkyblockerMod/Skyblocker/blob/81d1d9e5020e764a5ace1268fc0979fb117786d7/src/main/java/de/hysky/skyblocker/skyblock/dungeon/puzzle/IcePath.java
  */
-object IcePathSolver :
-    SettingGroup(
-        PuzzleSolvers,
-        "Ice path",
-        area = Island.Dungeon(room = "Ice Path")
-    ),
-    Repositionable {
+object IcePathSolver : EtherwarpSolver("Ice path", room = "Ice Path") {
 
     private val solver by switch("Solver", desc = "Shows the solution for the ice path puzzle.")
     private val colour by colourPicker(
@@ -49,7 +40,7 @@ object IcePathSolver :
         Colour.MINECRAFT_GREEN,
         desc = "Colour for the solver."
     ).childOf(::solver)
-    val auto by switch("Auto").asParent()
+    override val auto by switch("Auto").asParent()
 
     private const val BOARD_SIZE = 17
     private val DIRECTIONS = setOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)
@@ -58,7 +49,6 @@ object IcePathSolver :
     private var silverfishPos: Vec2i? = null
     private var silverfishPath = mutableListOf<Vec3>()
 
-    override var repositionTicker: Ticker? = null
     private var lastShotTime = 0L
     private var waitingForUpdate = false
 
@@ -79,7 +69,8 @@ object IcePathSolver :
             val boardChanged = updateBoard(room)
 
             val searchBox = AABB.ofSize(Vec3.atCenterOf(room.getRealCoords(BlockPos(15, 66, 16))), 16.0, 16.0, 16.0)
-            val silverfish = EntityUtils.getEntities<Silverfish>(searchBox).firstOrNull() ?: return@on
+            val silverfish =
+                EntityUtils.getEntities<Silverfish>(searchBox).firstOrNull() ?: return@on stopRepositioning()
 
             val pos = silverfish.position()
             if (pos.distanceToSqr(lastPos) > 0.0001) {
@@ -174,7 +165,8 @@ object IcePathSolver :
     }
 
     private fun auto(player: LocalPlayer, silverfish: Silverfish, shootCd: Long, missCd: Long) {
-        if (PuzzleSolvers.screenBlocksAuto || silverfishPath.size < 2) return
+        if (PuzzleSolvers.screenBlocksAuto) return
+        if (silverfishPath.size < 2) return stopRepositioning()
 
         repositionTicker?.let {
             if (it.tick()) scheduleTask { repositionTicker = null }
@@ -217,7 +209,6 @@ object IcePathSolver :
         silverfishPos = null
         silverfishPath.clear()
 
-        repositionTicker = null
         lastShotTime = 0L
         waitingForUpdate = false
 

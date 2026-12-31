@@ -1,7 +1,10 @@
 package quoi.module.impl.misc.riftsolvers.impl
 
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import quoi.api.colour.Colour
 import quoi.api.events.*
+import quoi.api.events.KeyEvent
 import quoi.api.events.core.on
 import quoi.module.impl.misc.riftsolvers.MirrorverseSolvers
 import quoi.module.settings.group.ToggleableGroup
@@ -9,23 +12,19 @@ import quoi.utils.BlockPos
 import quoi.utils.ChatUtils.modMessage
 import quoi.utils.aabb
 import quoi.utils.render.drawFilledBox
-import quoi.utils.skyblock.player.MovementUtils.cancelMovementTask
+import quoi.utils.skyblock.player.MovementUtils.isMovement
 import quoi.utils.skyblock.player.MovementUtils.moveTo
-import quoi.utils.skyblock.player.MovementUtils.resetInput
 import quoi.utils.skyblock.player.PlayerUtils.at
 import quoi.utils.skyblock.player.RotationUtils.pitch
 import quoi.utils.skyblock.player.RotationUtils.yaw
 
 object LavaMaze : ToggleableGroup(MirrorverseSolvers, "Lava maze") {
-    private var active = false
-    private var current = 0
+    private var walk: Job? = null
+    private val active get() = walk?.isActive == true
     private var waitingTicks = 0
 
     init {
         on<TickEvent.End> {
-            if (player.at(points.last())) {
-                reset()
-            }
             if (player.at(points[0])) {
                 if (++waitingTicks >= 5) start()
             } else {
@@ -36,8 +35,7 @@ object LavaMaze : ToggleableGroup(MirrorverseSolvers, "Lava maze") {
         on<ChatEvent.Packet> {
             if (!active || unformatted != "EEK! THE LAVA OOFED YOU!") return@on
             modMessage("&cStopping!")
-            reset()
-            cancelMovementTask()
+            walk?.cancel()
         }
 
         on<RenderEvent.World> {
@@ -45,9 +43,13 @@ object LavaMaze : ToggleableGroup(MirrorverseSolvers, "Lava maze") {
         }
 
         on<GuiEvent.Open> {
-            if (!active) return@on
-            reset()
-            player.resetInput()
+            walk?.cancel()
+        }
+
+        on<KeyEvent.Press> {
+            if (!active || !isMovement) return@on
+            modMessage("&7Lava Maze stopped by movement input.")
+            walk?.cancel()
         }
 
         on<MouseEvent.Move> {
@@ -56,21 +58,13 @@ object LavaMaze : ToggleableGroup(MirrorverseSolvers, "Lava maze") {
     }
 
     private fun start() {
-        active = true
-        current = 1
         waitingTicks = 0
 
         player.yaw = 90f
         player.pitch = 90f
 
         modMessage("&aStarting!")
-        player.moveTo(points)
-    }
-
-    private fun reset() {
-        active = false
-        waitingTicks = 0
-        current = 0
+        walk = asyncScope.launch { player.moveTo(points) }
     }
 
     /**

@@ -1,5 +1,6 @@
 package quoi.module.impl.misc.dojo.impl
 
+import kotlinx.coroutines.launch
 import net.minecraft.world.entity.monster.skeleton.WitherSkeleton
 import net.minecraft.world.item.Items
 import net.minecraft.world.phys.Vec3
@@ -47,7 +48,7 @@ object Control : ToggleableGroup(Dojo, "Control", area = DojoType.CONTROL, subar
     init {
         on<TickEvent.End> {
             if (keep && !moving() && !player.at(centre)) {
-                player.moveTo(centre)
+                asyncScope.launch { player.moveTo(centre) }
             }
 
             // ignore mobs on the centre platform
@@ -77,7 +78,7 @@ object Control : ToggleableGroup(Dojo, "Control", area = DojoType.CONTROL, subar
             lastRot = currentTime
 
             val dir = getDirection(skeleton.position().add(offset).add(0.0, 1.5, 0.0))
-            player.rotateSmoothly(dir, 150.ms)
+            asyncScope.launch { player.rotateSmoothly(dir, 150.ms) }
         }
 
         on<RenderEvent.World> {

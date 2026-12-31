@@ -1,11 +1,11 @@
 package quoi.module.impl.misc.customtriggers.actions
 
+import kotlinx.coroutines.launch
 import quoi.QuoiMod.mc
 import quoi.api.abobaui.dsl.ms
 import quoi.api.abobaui.elements.ElementScope
 import quoi.config.TypeName
 import quoi.module.impl.misc.customtriggers.*
-import quoi.utils.skyblock.player.RotationUtils
 import quoi.utils.skyblock.player.RotationUtils.pitch
 import quoi.utils.skyblock.player.RotationUtils.rotateSmoothly
 import quoi.utils.skyblock.player.RotationUtils.yaw
@@ -28,10 +28,12 @@ class RotateAction(
         val player = checkNotNull(mc.player) { "Join a world to rotate" }
         val targetYaw = if (relative) player.yaw + yaw else yaw
         val targetPitch = (if (relative) player.pitch + pitch else pitch).coerceIn(-90f, 90f)
-        player.rotateSmoothly(targetYaw, targetPitch, duration.coerceAtLeast(1).ms)
+        val turn = TriggerManager.asyncScope.launch {
+            player.rotateSmoothly(targetYaw, targetPitch, duration.coerceAtLeast(1).ms)
+        }
         return object : ActionHandle {
-            override val done get() = !RotationUtils.rotating
-            override fun cancel() = RotationUtils.cancelRotationTask()
+            override val done get() = turn.isCompleted
+            override fun cancel() = turn.cancel()
         }
     }
 

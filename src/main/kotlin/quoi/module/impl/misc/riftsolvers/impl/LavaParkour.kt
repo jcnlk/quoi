@@ -1,9 +1,12 @@
 package quoi.module.impl.misc.riftsolvers.impl
 
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import net.minecraft.world.phys.Vec3
 import quoi.api.colour.Colour
 import quoi.api.events.*
-import quoi.api.events.core.Event
+import quoi.api.events.KeyEvent
+import quoi.api.events.core.asyncLoop
 import quoi.api.events.core.on
 import quoi.module.impl.misc.riftsolvers.MirrorverseSolvers
 import quoi.module.settings.group.ToggleableGroup
@@ -13,41 +16,36 @@ import quoi.utils.aabb
 import quoi.utils.distanceTo2D
 import quoi.utils.getDirection
 import quoi.utils.render.drawFilledBox
-import quoi.utils.skyblock.player.MovementUtils.cancelMovementTask
+import quoi.utils.skyblock.player.MovementUtils.isMovement
 import quoi.utils.skyblock.player.MovementUtils.moveTo
-import quoi.utils.skyblock.player.MovementUtils.stop
 import quoi.utils.skyblock.player.RotationUtils.rotate
 import kotlin.math.abs
 
 object LavaParkour : ToggleableGroup(MirrorverseSolvers, "Lava parkour") {
-    private var active = false
+    private var job: Job? = null
+    private val active get() = job?.isActive == true
     private var current = 0
     private var waitingTicks = 0
-    private var movementInProgress = false
+    private var walk: Job? = null
 
     init {
         on<TickEvent.End> {
-            if (!active) {
-                if (points[0].aabb.expandTowards(-1.0, 0.0, -1.0).intersects(player.boundingBox)) {
-                    if (++waitingTicks >= 5) start()
-                } else waitingTicks = 0
-                return@on
-            }
+            if (active) return@on
+            if (points[0].aabb.expandTowards(-1.0, 0.0, -1.0).intersects(player.boundingBox)) {
+                if (++waitingTicks >= 5) start()
+            } else waitingTicks = 0
+        }
 
-            if (!waiting()) return@on next()
+        on<KeyEvent.Input> {
+            if (!active) return@on
+            input.stop()
+            input.jump = false
+        }
 
-            if (waitingTicks <= 0) {
-                val targetPos = points[current]
-
-                if (hasLanded(targetPos)) {
-                    cancelMovementTask()
-                    movementInProgress = false
-                    player.stop()
-                    waitingTicks = 3
-                } else if (!movementInProgress) {
-                    move(targetPos)
-                }
-            }
+        on<KeyEvent.Press> {
+            if (!active || !isMovement) return@on
+            modMessage("&7Lava Parkour stopped by movement input.")
+            reset()
         }
 
         on<ChatEvent.Packet> {
@@ -59,7 +57,7 @@ object LavaParkour : ToggleableGroup(MirrorverseSolvers, "Lava parkour") {
 
         on<RenderEvent.World> {
             ctx.drawFilledBox(
-                points[current].aabb.expandTowards(-1.0, 0.0, -1.0).move(0.0, -1.0, 0.0),
+                points[if (active) current else 0].aabb.expandTowards(-1.0, 0.0, -1.0).move(0.0, -1.0, 0.0),
                 Colour.GREEN,
                 depth = true
             )
@@ -72,26 +70,22 @@ object LavaParkour : ToggleableGroup(MirrorverseSolvers, "Lava parkour") {
         on<MouseEvent.Move> {
             if (active) cancel()
         }
-
-        on<WorldEvent.Change> {
-            reset()
-        }
-
-        on<AreaEvent.Sub> {
-            if (!running) reset()
-        }
     }
 
-    override fun onDisable() {
-        reset()
+    private fun step() {
+        if (!waiting()) return next()
+        if (waitingTicks > 0) return
+
+        val target = points[current]
+        if (hasLanded(target)) {
+            walk?.cancel()
+            waitingTicks = 3
+        } else if (walk?.isActive != true) move(target)
     }
 
     private fun move(target: Vec3) {
-        movementInProgress = true
         player.rotate(yaw = getDirection(target).yaw)
-        player.moveTo(target) {
-            movementInProgress = false
-        }
+        walk = asyncScope.launch { player.moveTo(target) }
     }
 
     private fun waiting() = waitingTicks <= 0 || --waitingTicks != 0
@@ -112,21 +106,16 @@ object LavaParkour : ToggleableGroup(MirrorverseSolvers, "Lava parkour") {
     }
 
     private fun start() {
-        active = true
         current = 0
         waitingTicks = 0
         modMessage("&aStarting!")
+        job = asyncLoop { step() }
     }
 
     private fun reset() {
-        if (active) {
-            cancelMovementTask()
-            if (inGame) player.stop()
-        }
-        active = false
+        job?.cancel()
+        walk?.cancel()
         waitingTicks = 0
-        current = 0
-        movementInProgress = false
     }
 
     /**

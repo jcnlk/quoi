@@ -1,5 +1,7 @@
 package quoi.module.impl.misc.slayers.blaze
 
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import net.minecraft.core.BlockPos
 import net.minecraft.world.entity.monster.Blaze
 import net.minecraft.world.level.block.Blocks
@@ -26,7 +28,6 @@ import quoi.utils.WorldUtils.state
 import quoi.utils.aabb
 import quoi.utils.center
 import quoi.utils.distanceToSqr
-import quoi.utils.skyblock.player.MovementUtils.cancelMovementTask
 import quoi.utils.skyblock.player.MovementUtils.moveTo
 import quoi.utils.skyblock.player.simulation.PlayerSimulation
 
@@ -38,6 +39,7 @@ object DamageDodge : ToggleableGroup(
 ) {
     private val fireBlocks = mutableListOf<BlockPos>()
     private val ddrBlocks = mutableListOf<BlockPos>()
+    private var walk: Job? = null
 
     init {
         on<TickEvent.End> {
@@ -55,7 +57,7 @@ object DamageDodge : ToggleableGroup(
 
             // moveTo stops 0.5 short of its target
             val dir = safePos.subtract(danger.center).normalize()
-            player.moveTo(safePos.add(dir.scale(0.8)))
+            walk = asyncScope.launch { player.moveTo(safePos.add(dir.scale(0.8))) }
         }
 
         on<BlockEvent.Update> {
@@ -86,18 +88,14 @@ object DamageDodge : ToggleableGroup(
             if (nearby.isNotEmpty() && willTouchFire(nearby)) input.stop()
         }
 
-        on<AreaEvent.Update> {
-            if (running) return@on
-            if (fireBlocks.isNotEmpty() || ddrBlocks.isNotEmpty()) onDisable()
-        }
+        on<AreaEvent.Update> { if (!running) reset() }
 
-        on<GuiEvent.Open> {
-            cancelMovementTask()
-        }
+        on<GuiEvent.Open> { walk?.cancel() }
     }
 
-    override fun onDisable() {
-        cancelMovementTask()
+    override fun onDisable() = reset()
+
+    private fun reset() {
         fireBlocks.clear()
         ddrBlocks.clear()
     }

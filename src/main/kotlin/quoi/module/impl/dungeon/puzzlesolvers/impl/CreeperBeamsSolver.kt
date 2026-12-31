@@ -13,14 +13,11 @@ import quoi.api.events.*
 import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.odonscanning.tiles.OdonRoom
-import quoi.api.skyblock.location.Island
-import quoi.api.skyblock.location.invoke
 import quoi.module.impl.dungeon.autoclear.executor.ClearExecutor
+import quoi.module.impl.dungeon.puzzlesolvers.EtherwarpSolver
 import quoi.module.impl.dungeon.puzzlesolvers.PuzzleSolvers
-import quoi.module.impl.dungeon.puzzlesolvers.Repositionable
 import quoi.module.settings.Setting.Companion.json
 import quoi.module.settings.UIComponent.Companion.childOf
-import quoi.module.settings.group.SettingGroup
 import quoi.utils.*
 import quoi.utils.WorldUtils.state
 import quoi.utils.render.drawLine
@@ -37,13 +34,7 @@ import kotlin.math.sqrt
  * copyright (c) 2025, odtheking
  * original: https://github.com/odtheking/Odin/blob/main/src/main/kotlin/com/odtheking/odin/features/impl/dungeon/puzzlesolvers/BeamsSolver.kt
  */
-object CreeperBeamsSolver :
-    SettingGroup(
-        PuzzleSolvers,
-        "Creeper beams",
-        area = Island.Dungeon(room = "Creeper Beams")
-    ),
-    Repositionable { // todo cleanup/recode auto
+object CreeperBeamsSolver : EtherwarpSolver("Creeper beams", room = "Creeper Beams") { // todo cleanup/recode auto
 
     private val solver by switch("Solver", desc = "Shows the solution for the creeper beams puzzle.")
     private val tracer by switch("Tracer").json("Beams tracer").childOf(::solver)
@@ -55,7 +46,7 @@ object CreeperBeamsSolver :
     ).childOf(::solver)
     private val alpha by slider("Colour alpha", 0.7f, 0f, 1f, 0.05f).childOf(::solver)
     private val announce by switch("Announce completion", desc = "Sends complete message.").asParent()
-    val auto by switch("Auto").asParent()
+    override val auto by switch("Auto").asParent()
     val triggerbot by switch(
         "Triggerbot",
         desc = "Fires at a valid lantern you aim at, then at its matching lantern."
@@ -66,7 +57,6 @@ object CreeperBeamsSolver :
     private var activePair: LanternPair? = null
     private var lastShotTime = 0L
     private var waitingForUpdate = false
-    override var repositionTicker: Ticker? = null
     private val progress = BeamsPairProgress()
 
     init {
@@ -170,9 +160,10 @@ object CreeperBeamsSolver :
         }
 
         on<TickEvent.End> {
-            if (!auto || ClearExecutor.active || PuzzleSolvers.screenBlocksAuto || progress.solvedPairs >= 4 ||
-                currentLanternPairs.isEmpty()
-            ) return@on
+            if (!auto) return@on
+            // teammates can solve pairs too, so progress isn't reliable here
+            if (currentLanternPairs.isEmpty()) return@on stopRepositioning()
+            if (ClearExecutor.active || PuzzleSolvers.screenBlocksAuto || progress.solvedPairs >= 4) return@on
             val room = Dungeon.currentRoom ?: return@on
 
             val start = room.getRealCoords(BlockPos(16, 74, 14))
@@ -227,7 +218,7 @@ object CreeperBeamsSolver :
     private fun completePairs(keys: Collection<BlockPos>) {
         if (!progress.complete(keys)) return
         if (announce) ChatUtils.command("pc Beams done!")
-        if (auto) mc.options.keyShift.isDown = false
+        sneaking = false
     }
 
     private fun recalculateLanternPairs(room: OdonRoom) {
@@ -253,7 +244,6 @@ object CreeperBeamsSolver :
         activePair = null
         waitingForUpdate = false
         lastShotTime = -1
-        repositionTicker = null
         progress.reset()
     }
 

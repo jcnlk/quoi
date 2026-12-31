@@ -1,12 +1,16 @@
 package quoi.module.impl.misc.riftsolvers.impl
 
+import kotlinx.coroutines.Job
 import net.minecraft.world.phys.Vec3
 import quoi.api.colour.Colour
 import quoi.api.events.GuiEvent
+import quoi.api.events.KeyEvent
 import quoi.api.events.MouseEvent
 import quoi.api.events.RenderEvent
 import quoi.api.events.TickEvent
+import quoi.api.events.core.asyncLoop
 import quoi.api.events.core.on
+import quoi.api.input.MutableInput
 import quoi.module.impl.misc.riftsolvers.MirrorverseSolvers
 import quoi.module.settings.group.ToggleableGroup
 import quoi.utils.ChatUtils.modMessage
@@ -16,51 +20,39 @@ import quoi.utils.blockPos
 import quoi.utils.distanceTo2D
 import quoi.utils.getDirection
 import quoi.utils.render.drawFilledBox
-import quoi.utils.skyblock.player.MovementUtils.stop
+import quoi.utils.skyblock.player.MovementUtils.isMovement
 import quoi.utils.skyblock.player.PlayerUtils.at
 import quoi.utils.skyblock.player.PlayerUtils.eyePosition
 import quoi.utils.skyblock.player.RotationUtils.rotate
 import kotlin.math.abs
 
 object Tubulator : ToggleableGroup(MirrorverseSolvers, "Tubulator") {
-    private var active = false
+    private var job: Job? = null
+    private val active get() = job?.isActive == true
+    private val keys = MutableInput()
     private var current = 0
     private var waitingTicks = 0
 
     init {
         on<TickEvent.End> {
-            if (!active) {
-                if (player.at(points[0].addVec(y = -1.0).blockPos)) {
-                    if (++waitingTicks >= 5) start()
-                } else waitingTicks = 0
-                return@on
-            }
+            if (active) return@on
+            if (player.at(points[0].addVec(y = -1.0).blockPos)) {
+                if (++waitingTicks >= 5) start()
+            } else waitingTicks = 0
+        }
 
-            val prev = points.getOrElse(current - 1) { points[0] }
-            if (player.y < prev.y - 1.0) {
-                modMessage("&cStopping")
-                reset()
-                return@on
-            }
+        on<KeyEvent.Input> {
+            if (active) input = keys.copy(sprint = keys.sprint || input.sprint)
+        }
 
-            if (!waiting()) return@on next()
-
-            if (waitingTicks <= 0) {
-                val targetPos = points[current]
-
-                if (hasLanded(targetPos)) {
-                    player.stop()
-                    mc.options.keyJump.isDown = false
-                    mc.options.keyShift.isDown = false
-                    waitingTicks = 5
-                } else {
-                    move(targetPos)
-                }
-            }
+        on<KeyEvent.Press> {
+            if (!active || !isMovement) return@on
+            modMessage("&7Tubulator stopped by movement input.")
+            reset()
         }
 
         on<RenderEvent.World> {
-            ctx.drawFilledBox(points[current].addVec(y = -1.0).aabb, Colour.GREEN, depth = true)
+            ctx.drawFilledBox(points[if (active) current else 0].addVec(y = -1.0).aabb, Colour.GREEN, depth = true)
         }
 
         on<GuiEvent.Open> {
@@ -69,6 +61,28 @@ object Tubulator : ToggleableGroup(MirrorverseSolvers, "Tubulator") {
 
         on<MouseEvent.Move> {
             if (active) cancel()
+        }
+    }
+
+    private fun step() {
+        val prev = points.getOrElse(current - 1) { points[0] }
+        if (player.y < prev.y - 1.0) {
+            modMessage("&cStopping")
+            reset()
+            return
+        }
+
+        if (!waiting()) return next()
+
+        if (waitingTicks <= 0) {
+            val targetPos = points[current]
+
+            if (hasLanded(targetPos)) {
+                keys.release()
+                waitingTicks = 5
+            } else {
+                move(targetPos)
+            }
         }
     }
 
@@ -85,11 +99,11 @@ object Tubulator : ToggleableGroup(MirrorverseSolvers, "Tubulator") {
         val totalDist = target.distanceTo2D(prev)
 
         val edge = dist >= 0.7 && distNext > totalDist / 2
-        mc.options.keyJump.isDown = player.onGround() && edge
-        mc.options.keyShift.isDown = distNext < 0.6 && !edge
+        keys.jump = player.onGround() && edge
+        keys.shift = distNext < 0.6 && !edge
 
-        mc.options.keyUp.isDown = true
-        mc.options.keySprint.isDown = true
+        keys.forward = true
+        keys.sprint = true
     }
 
     private fun waiting() = waitingTicks <= 0 || --waitingTicks != 0
@@ -112,19 +126,16 @@ object Tubulator : ToggleableGroup(MirrorverseSolvers, "Tubulator") {
     }
 
     private fun start() {
-        active = true
         current = 0
         waitingTicks = 0
+        keys.release()
         modMessage("&aStarting!")
+        job = asyncLoop { step() }
     }
 
     private fun reset() {
-        active = false
+        job?.cancel()
         waitingTicks = 0
-        current = 0
-        player.stop()
-        mc.options.keyShift.isDown = false
-        mc.options.keyJump.isDown = false
     }
 
     private val points = listOf(

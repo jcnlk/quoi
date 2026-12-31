@@ -8,7 +8,6 @@ import quoi.module.impl.general.actionrings.ActionRing
 import quoi.module.impl.general.actionrings.RingArgs
 import quoi.module.impl.general.actionrings.RingRunner
 import quoi.utils.skyblock.player.RotationUtils.rotate
-import quoi.utils.skyblock.player.RotationUtils.rotateSmoothly
 
 @TypeName("rotate")
 class RotateRing : ActionRing() {
@@ -46,7 +45,8 @@ class RotateRing : ActionRing() {
     }
 
     override fun execute(runner: RingRunner): Boolean {
-        if (smooth > 0) player.rotateSmoothly(yaw, pitch, smooth * NANOS_PER_MILLI) else player.rotate(yaw, pitch)
+        if (smooth > 0) runner.turn(yaw, pitch, smooth * NANOS_PER_MILLI)
+        else player.rotate(yaw, pitch)
         return true
     }
 

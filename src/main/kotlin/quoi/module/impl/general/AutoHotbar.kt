@@ -29,9 +29,8 @@ import quoi.utils.skyblock.player.HotbarSwapperUtils.findMatchingInventorySlot
 import quoi.utils.skyblock.player.HotbarSwapperUtils.findPreset
 import quoi.utils.skyblock.player.HotbarSwapperUtils.isSwapping
 import quoi.utils.skyblock.player.HotbarSwapperUtils.swapWithHotbar
-import quoi.utils.skyblock.player.MovementUtils.releaseKeys
-import quoi.utils.skyblock.player.MovementUtils.restoreKeys
-import quoi.utils.skyblock.player.MovementUtils.stop
+import quoi.utils.skyblock.player.InputLock
+import quoi.utils.skyblock.player.InputLocks
 import quoi.utils.ticks
 import quoi.utils.ui.hud.impl.TextHud
 import quoi.utils.wait
@@ -97,7 +96,6 @@ object AutoHotbar : Module(
     private val validFloors = listOf("f1", "f2", "f3", "f4", "f5", "f6", "f7", "m1", "m2", "m3", "m4", "m5", "m6", "m7")
     private val validClasses = listOf("healer", "mage", "berserk", "archer", "tank")
     private var swapJob: Job? = null
-    private var blockingGameInput = false
 
     @Suppress("unused")
     private val hud by textHud("Auto Hotbar HUD", Colour.WHITE, font = TextHud.HudFont.Minecraft) {
@@ -155,39 +153,6 @@ object AutoHotbar : Module(
             } ?: return@on
             load(preset)
         }
-
-        on<TickEvent.Start> {
-            if (blockingGameInput) haltPlayer()
-        }
-
-        on<WorldEvent.Change> {
-            stopSwapping()
-        }
-
-        on<KeyEvent.Press> {
-            if (blockInput && blockingGameInput) cancel()
-        }
-
-        on<KeyEvent.Release> {
-            if (blockInput && blockingGameInput) cancel()
-        }
-
-        on<MouseEvent.Click> {
-            if (blockInput && blockingGameInput) cancel()
-        }
-
-        on<MouseEvent.Scroll> {
-            if (blockInput && blockingGameInput) cancel()
-        }
-
-        on<MouseEvent.Move> {
-            if (blockInput && blockingGameInput) cancel()
-        }
-    }
-
-    override fun onDisable() {
-        stopSwapping()
-        super.onDisable()
     }
 
     private fun save(name: String) {
@@ -233,13 +198,6 @@ object AutoHotbar : Module(
         }
     }
 
-    private fun stopSwapping() {
-        swapJob?.cancel()
-        swapJob = null
-        stopInputBlock()
-        endSwap()
-    }
-
     private suspend fun waitUntilNotInTerminal() {
         while (TerminalUtils.inTerminal) {
             wait(1)
@@ -254,29 +212,14 @@ object AutoHotbar : Module(
         val passes = listOf(true, false, true)
         waitRandomDelay(swapPassDelay, passDelayRandomness)
 
-        blockingGameInput = true
-        haltPlayer()
-        try {
+        InputLocks.locked(if (blockInput) InputLock.EVERYTHING else InputLock.MOVEMENT) {
             var swapped = false
             passes.forEachIndexed { index, includeHotbar ->
                 if (index > 0) waitRandomDelay(swapPassDelay, passDelayRandomness)
                 swapped = runPass(preset, includeHotbar) || swapped
             }
             if (swapped) wait(postSwapDelay)
-        } finally {
-            stopInputBlock()
         }
-    }
-
-    private fun haltPlayer() {
-        if (blockInput) releaseKeys() else player.stop()
-    }
-
-    private fun stopInputBlock() {
-        if (!blockingGameInput) return
-
-        blockingGameInput = false
-        restoreKeys()
     }
 
     private suspend fun runPass(preset: HotbarPreset, includeHotbar: Boolean): Boolean {

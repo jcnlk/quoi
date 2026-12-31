@@ -1,5 +1,7 @@
 package quoi.module.impl.dungeon.puzzlesolvers.impl
 
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import net.minecraft.core.BlockPos
 import net.minecraft.core.Direction.Axis
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket
@@ -10,6 +12,7 @@ import net.minecraft.world.phys.Vec3
 import quoi.api.colour.Colour
 import quoi.api.colour.withAlpha
 import quoi.api.events.*
+import quoi.api.events.KeyEvent
 import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.odonscanning.tiles.OdonRoom
@@ -24,7 +27,6 @@ import quoi.utils.*
 import quoi.utils.WorldUtils.collisionShape
 import quoi.utils.render.drawFilledBox
 import quoi.utils.render.drawTracer
-import quoi.utils.skyblock.player.MovementUtils.cancelMovementTask
 import quoi.utils.skyblock.player.MovementUtils.moveTo
 import quoi.utils.skyblock.player.RotationUtils.rotate
 import kotlin.math.abs
@@ -75,7 +77,8 @@ object TeleportMazeSolver : SettingGroup(
     private val doorway = BlockPos(15, 69, -2)
     private val neutral = Colour.WHITE.withAlpha(0.5f)
 
-    private data class Walk(val target: BlockPos, val usesMoveTo: Boolean)
+    // walks straight ahead without a job
+    private class Walk(val target: BlockPos, val job: Job? = null)
 
     private var maze: TeleportMaze? = null
     private var exitTarget: BlockPos? = null
@@ -83,8 +86,11 @@ object TeleportMazeSolver : SettingGroup(
 
     init {
         on<DungeonEvent.Room.Enter> { reset() }
-        on<WorldEvent.Change> { reset() }
-        on<AreaEvent.Update> { if (!running) reset() }
+
+        on<KeyEvent.Input> {
+            val walk = walk ?: return@on
+            if (walk.job == null) input.forward = true
+        }
 
         on<PacketEvent.Received, ClientboundPlayerPositionPacket> {
             val room = Dungeon.currentRoom ?: return@on
@@ -166,7 +172,7 @@ object TeleportMazeSolver : SettingGroup(
                 doorway -> walkForwardTo(room.getRealCoords(doorway))
                 else -> {
                     if (room.data.state == RoomState.GREEN) return@on stopWalking()
-                    val target = walk?.takeUnless { it.usesMoveTo }?.target ?: maze.nextPad(position)
+                    val target = walk?.takeIf { it.job == null }?.target ?: maze.nextPad(position)
                         ?: maze.startPad.takeIf {
                             room.getRelativeCoords(player.blockPosition()).z < start.z && !maze.wasVisited(
                                 it
@@ -212,9 +218,8 @@ object TeleportMazeSolver : SettingGroup(
         if (walk?.target != target) {
             stopWalking()
             player.rotate(getDirection(player.eyePosition, target.center))
-            walk = Walk(target, usesMoveTo = false)
+            walk = Walk(target)
         }
-        mc.options.keyUp.isDown = true
     }
 
     private fun walkTo(target: BlockPos, approachFrom: BlockPos? = null) {
@@ -234,19 +239,15 @@ object TeleportMazeSolver : SettingGroup(
             padTop.add(center.subtract(approachFrom.center).normalize().scale(0.375))
         }
 
-        if (walk?.target == target) return
+        if (walk?.target == target && walk?.job?.isCompleted != true) return
         stopWalking()
-        walk = Walk(target, usesMoveTo = true)
-        player.moveTo(destination) { walk = null }
+        walk = Walk(target, asyncScope.launch { player.moveTo(destination) })
     }
 
     private fun stopWalking() {
-        val current = walk ?: return
-        if (current.usesMoveTo) cancelMovementTask() else mc.options.keyUp.isDown = false
+        walk?.job?.cancel()
         walk = null
     }
-
-    override fun onDisable() = reset()
 
     private fun reset() {
         stopWalking()

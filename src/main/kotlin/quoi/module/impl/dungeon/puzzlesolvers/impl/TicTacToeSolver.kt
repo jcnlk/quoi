@@ -15,14 +15,11 @@ import quoi.api.events.TickEvent
 import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.odonscanning.tiles.OdonRoom
-import quoi.api.skyblock.location.Island
-import quoi.api.skyblock.location.invoke
 import quoi.module.impl.dungeon.autoclear.executor.ClearExecutor
+import quoi.module.impl.dungeon.puzzlesolvers.EtherwarpSolver
 import quoi.module.impl.dungeon.puzzlesolvers.PuzzleSolvers
-import quoi.module.impl.dungeon.puzzlesolvers.Repositionable
 import quoi.module.impl.dungeon.secrets.impl.SecretAura
 import quoi.module.settings.UIComponent.Companion.childOf
-import quoi.module.settings.group.SettingGroup
 import quoi.utils.*
 import quoi.utils.render.drawWireFrameBox
 import quoi.utils.skyblock.player.PlayerUtils.at
@@ -35,13 +32,7 @@ import quoi.utils.skyblock.player.interact.AuraManager
  * original: https://github.com/SkyblockerMod/Skyblocker/blob/81d1d9e5020e764a5ace1268fc0979fb117786d7/src/main/java/de/hysky/skyblocker/skyblock/dungeon/puzzle/TicTacToe.java
  *           https://github.com/SkyblockerMod/Skyblocker/blob/a257588b836687a7ff73ddecf06fc5b85910a616/src/main/java/de/hysky/skyblocker/utils/tictactoe/TicTacToeUtils.java
  */
-object TicTacToeSolver :
-    SettingGroup(
-        PuzzleSolvers,
-        "Tic tac toe",
-        area = Island.Dungeon(room = "Tic Tac Toe")
-    ),
-    Repositionable {
+object TicTacToeSolver : EtherwarpSolver("Tic tac toe", room = "Tic Tac Toe") {
     private val solver by switch("Solver", desc = "Shows the solution for the Tic tac toe puzzle.")
     private val colour by colourPicker(
         "Colour",
@@ -55,7 +46,7 @@ object TicTacToeSolver :
         Colour.MINECRAFT_YELLOW.withAlpha(0.7f),
         true
     ).childOf(::prediction)
-    private val auto by switch("Auto").asParent()
+    override val auto by switch("Auto").asParent()
     private val autoReposition by switch(
         "Auto reposition",
         desc = "Moves to the chest after the last player move, then moves on once Secret Aura opens it."
@@ -72,7 +63,6 @@ object TicTacToeSolver :
     private var lastClick = 0L
     private var shouldReposition = false
     private var repositionStep = 0
-    override var repositionTicker: Ticker? = null
 
     init {
         on<DungeonEvent.Room.Enter> {
@@ -280,7 +270,6 @@ object TicTacToeSolver :
         bestMove = null
         predictedMove = null
         lastClick = 0L
-        repositionTicker = null
         shouldReposition = false
         repositionStep = 0
     }

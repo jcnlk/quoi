@@ -91,15 +91,6 @@ fun BlockPos(x: Number, y: Number, z: Number) = BlockPos(
     floor(z.toDouble()).toInt(),
 )
 
-fun AABB.copy(
-    minX: Double = this.minX,
-    minY: Double = this.minY,
-    minZ: Double = this.minZ,
-    maxX: Double = this.maxX,
-    maxY: Double = this.maxY,
-    maxZ: Double = this.maxZ
-) = AABB(minX, minY, minZ, maxX, maxY, maxZ)
-
 /**
  * Rotates a Vec3 around the given rotation.
  * @param rotation The rotation to rotate around

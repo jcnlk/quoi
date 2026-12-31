@@ -2,6 +2,8 @@ package quoi.module.impl.dungeon.secrets.impl
 
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import net.minecraft.core.BlockPos
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket
@@ -23,6 +25,7 @@ import quoi.api.events.TickEvent
 import quoi.api.events.WorldEvent
 import quoi.api.events.core.Priority
 import quoi.api.events.core.on
+import quoi.api.events.core.wait
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.Dungeon.currentRoom
 import quoi.api.skyblock.location.Island
@@ -36,7 +39,6 @@ import quoi.utils.*
 import quoi.utils.WorldUtils.state
 import quoi.utils.skyblock.player.PlayerUtils.swingHand
 import quoi.utils.skyblock.player.SwapManager
-import quoi.utils.skyblock.player.SwapResult
 import quoi.utils.skyblock.player.interact.AuraManager
 
 /**
@@ -121,7 +123,7 @@ object SecretAura : ToggleableGroup(
     private var redstoneKey = true
     private val clickedBlocks = Long2LongOpenHashMap()
     val blocksDone = LongOpenHashSet()
-    private var previousSlot = -1
+    private var clicking: Job? = null
     private var pendingChestPos: Long? = null
 
     // toggling tries every secret again
@@ -131,144 +133,10 @@ object SecretAura : ToggleableGroup(
         on<WorldEvent.Change> { clear() }
 
         on<TickEvent.End> {
-            if (ClearExecutor.active) return@on
-            if ((mc.gui.screen() != null && !inContainer) || (Dungeon.inBoss && !inBoss)) return@on
-
-            val currentTime = System.currentTimeMillis()
-            val iterator = clickedBlocks.long2LongEntrySet().fastIterator()
-
-            while (iterator.hasNext()) {
-                val entry = iterator.next()
-                val posLong = entry.longKey
-                if (blocksDone.contains(posLong) || currentTime - entry.longValue > 2000) {
-                    iterator.remove()
-                    continue
-                }
-
-                val tile = level.getBlockEntity(BlockPos.of(posLong))
-                if (tile is ChestBlockEntity && tile.getOpenNess(0f) > 0f) {
-                    blocksDone.add(posLong)
-                    iterator.remove()
-                }
-            }
-
-            currentRoom?.let { room ->
-                when (room.name) {
-                    "Three Weirdos" -> return@on
-                    "Ice Path" if (!room.getRealCoords(BlockPos(15, 68, 25)).state.isAir) -> return@on
-                    "Water Board" if (
-                        (15..19).any {
-                            !room.getRealCoords(
-                                BlockPos(
-                                    15,
-                                    57,
-                                    it
-                                )
-                            ).state.isAir
-                        }
-                        ) -> return@on
-
-                    "Teleport Maze" -> {
-                        val min = room.getRealCoords(Vec3(12, 68, 14))
-                        val max = room.getRealCoords(Vec3(18, 70, 20))
-                        if (!AABB(min, max).intersects(player.blockPosition().aabb)) return@on
-                    }
-
-                    "Ice Fill" if (
-                        room.getRealCoords(
-                            BlockPos(
-                                15,
-                                71,
-                                26
-                            )
-                        ).state.block != Blocks.PACKED_ICE
-                        ) -> return@on
-                }
-            }
-
-            var blockCandidate =
-                BlockDistance(Blocks.AIR, BlockPos(Int.MAX_VALUE, 69, Int.MIN_VALUE), Double.POSITIVE_INFINITY)
-            val eyePos = player.eyePosition
-            val lookVec = player.getViewVector(mc.deltaTracker.getGameTimeDeltaPartialTick(false)).normalize()
-            val minFovDot = minFovDot(auraFov)
-            val fullCircleFov = auraFov >= 360
-
-            val sqEssence = skullRange.sq
-            val interactionRange = if (inBoss && Dungeon.inBoss) bossRange else range
-            val sqRange = interactionRange.sq
-            val maxRange = maxOf(interactionRange, skullRange)
-
-            val searchBox = AABB(eyePos, eyePos).inflate(maxRange)
-            val minPos = BlockPos.containing(searchBox.minX, searchBox.minY, searchBox.minZ)
-            val maxPos = BlockPos.containing(searchBox.maxX, searchBox.maxY, searchBox.maxZ)
-
-            for (pos in BlockPos.betweenClosed(minPos, maxPos)) {
-                val posLong = pos.asLong()
-                if (blocksDone.contains(posLong)) continue
-
-                val state = pos.state
-                val block = state.block
-
-                if (Dungeon.inBoss && !Dungeon.isBossLever(pos, state)) continue
-
-                if (!isValidBlock(block, pos)) continue
-
-                val nextClickTime = clickedBlocks[posLong]
-                if (clickDelay > 0 && nextClickTime == 0L) {
-                    clickedBlocks[pos.immutable().asLong()] = currentTime + clickDelay
-                    continue
-                }
-
-                if (nextClickTime != 0L && nextClickTime > currentTime) continue
-
-                if (!isWithinFov(eyePos, pos.center, lookVec, minFovDot, fullCircleFov)) continue
-
-                val currentDistanceSq = eyePos.distanceToSqr(pos.center)
-
-                if ((block is SkullBlock && currentDistanceSq > sqEssence) || currentDistanceSq > sqRange) continue
-
-                if (currentDistanceSq < blockCandidate.distanceSq) {
-                    blockCandidate = BlockDistance(block, pos.immutable(), currentDistanceSq)
-                }
-            }
-            currentRoom?.let { room ->
-                when (room.name) {
-                    "Water Board" -> if (blockCandidate.block == Blocks.LEVER) return@on
-                    "Lower Blaze" -> {
-                        val chest = room.getRealCoords(BlockPos(15, 20, 15))
-                        if (chest.x == blockCandidate.pos.x && chest.state.block != Blocks.CHEST) return@on
-                    }
-
-                    "Higher Blaze" -> {
-                        val chest = room.getRealCoords(BlockPos(15, 119, 15))
-                        if (chest.x == blockCandidate.pos.x && chest.state.block != Blocks.CHEST) return@on
-                    }
-                }
-            }
-
-            if (blockCandidate.block == Blocks.AIR) {
-                if (previousSlot != -1) {
-                    SwapManager.swapToSlot(previousSlot)
-                    previousSlot = -1
-                }
-                return@on
-            }
-
-            when (swapOn.selected) {
-                "Skulls" -> {
-                    if (blockCandidate.block is SkullBlock) {
-                        if (handleSwap() == SwapResult.SUCCESS) return@on
-                    }
-                }
-
-                "All" -> {
-                    if (handleSwap() == SwapResult.SUCCESS) return@on
-                }
-            }
-
-            clickedBlocks[blockCandidate.pos.asLong()] = System.currentTimeMillis() + 500
-            AuraManager.interactBlock(blockCandidate.pos)
-            if (swing && !player.isShiftKeyDown) player.swingHand()
+            if (clicking?.isActive == true) return@on
+            val target = findTarget() ?: return@on
+            val swap = swapOn.selected == "All" || (swapOn.selected == "Skulls" && target.block is SkullBlock)
+            if (swap) clicking = asyncScope.launch { clickWithItem() } else click(target)
         }
 
         on<PacketEvent.Sent, ServerboundUseItemOnPacket>(Priority.LOWEST) {
@@ -313,9 +181,140 @@ object SecretAura : ToggleableGroup(
         }
     }
 
-    private fun handleSwap(): SwapResult {
-        if (previousSlot == -1 && swapBack) previousSlot = player.inventory.selectedSlot
-        return SwapManager.swapToSlot((swapSlot - 1).coerceIn(0, 8))
+    private fun findTarget(): BlockDistance? {
+        if (ClearExecutor.active) return null
+        if ((mc.gui.screen() != null && !inContainer) || (Dungeon.inBoss && !inBoss)) return null
+
+        val currentTime = System.currentTimeMillis()
+        val iterator = clickedBlocks.long2LongEntrySet().fastIterator()
+
+        while (iterator.hasNext()) {
+            val entry = iterator.next()
+            val posLong = entry.longKey
+            if (blocksDone.contains(posLong) || currentTime - entry.longValue > 2000) {
+                iterator.remove()
+                continue
+            }
+
+            val tile = level.getBlockEntity(BlockPos.of(posLong))
+            if (tile is ChestBlockEntity && tile.getOpenNess(0f) > 0f) {
+                blocksDone.add(posLong)
+                iterator.remove()
+            }
+        }
+
+        currentRoom?.let { room ->
+            when (room.name) {
+                "Three Weirdos" -> return null
+                "Ice Path" if (!room.getRealCoords(BlockPos(15, 68, 25)).state.isAir) -> return null
+                "Water Board" if (
+                    (15..19).any {
+                        !room.getRealCoords(
+                            BlockPos(
+                                15,
+                                57,
+                                it
+                            )
+                        ).state.isAir
+                    }
+                    ) -> return null
+
+                "Teleport Maze" -> {
+                    val min = room.getRealCoords(Vec3(12, 68, 14))
+                    val max = room.getRealCoords(Vec3(18, 70, 20))
+                    if (!AABB(min, max).intersects(player.blockPosition().aabb)) return null
+                }
+
+                "Ice Fill" if (
+                    room.getRealCoords(
+                        BlockPos(
+                            15,
+                            71,
+                            26
+                        )
+                    ).state.block != Blocks.PACKED_ICE
+                    ) -> return null
+            }
+        }
+
+        var blockCandidate =
+            BlockDistance(Blocks.AIR, BlockPos(Int.MAX_VALUE, 69, Int.MIN_VALUE), Double.POSITIVE_INFINITY)
+        val eyePos = player.eyePosition
+        val lookVec = player.getViewVector(mc.deltaTracker.getGameTimeDeltaPartialTick(false)).normalize()
+        val minFovDot = minFovDot(auraFov)
+        val fullCircleFov = auraFov >= 360
+
+        val sqEssence = skullRange.sq
+        val interactionRange = if (inBoss && Dungeon.inBoss) bossRange else range
+        val sqRange = interactionRange.sq
+        val maxRange = maxOf(interactionRange, skullRange)
+
+        val searchBox = AABB(eyePos, eyePos).inflate(maxRange)
+        val minPos = BlockPos.containing(searchBox.minX, searchBox.minY, searchBox.minZ)
+        val maxPos = BlockPos.containing(searchBox.maxX, searchBox.maxY, searchBox.maxZ)
+
+        for (pos in BlockPos.betweenClosed(minPos, maxPos)) {
+            val posLong = pos.asLong()
+            if (blocksDone.contains(posLong)) continue
+
+            val state = pos.state
+            val block = state.block
+
+            if (Dungeon.inBoss && !Dungeon.isBossLever(pos, state)) continue
+
+            if (!isValidBlock(block, pos)) continue
+
+            val nextClickTime = clickedBlocks[posLong]
+            if (clickDelay > 0 && nextClickTime == 0L) {
+                clickedBlocks[pos.immutable().asLong()] = currentTime + clickDelay
+                continue
+            }
+
+            if (nextClickTime != 0L && nextClickTime > currentTime) continue
+
+            if (!isWithinFov(eyePos, pos.center, lookVec, minFovDot, fullCircleFov)) continue
+
+            val currentDistanceSq = eyePos.distanceToSqr(pos.center)
+
+            if ((block is SkullBlock && currentDistanceSq > sqEssence) || currentDistanceSq > sqRange) continue
+
+            if (currentDistanceSq < blockCandidate.distanceSq) {
+                blockCandidate = BlockDistance(block, pos.immutable(), currentDistanceSq)
+            }
+        }
+        currentRoom?.let { room ->
+            when (room.name) {
+                "Water Board" -> if (blockCandidate.block == Blocks.LEVER) return null
+                "Lower Blaze" -> {
+                    val chest = room.getRealCoords(BlockPos(15, 20, 15))
+                    if (chest.x == blockCandidate.pos.x && chest.state.block != Blocks.CHEST) return null
+                }
+
+                "Higher Blaze" -> {
+                    val chest = room.getRealCoords(BlockPos(15, 119, 15))
+                    if (chest.x == blockCandidate.pos.x && chest.state.block != Blocks.CHEST) return null
+                }
+            }
+        }
+
+        return blockCandidate.takeIf { it.block != Blocks.AIR }
+    }
+
+    // keeps the item until nothing is in reach
+    private suspend fun clickWithItem() {
+        val slot = swapSlot - 1
+        SwapManager.withSlot(slot, swapBack = swapBack, retry = false) {
+            while (player.inventory.selectedSlot == slot) {
+                click(findTarget() ?: break)
+                wait(1)
+            }
+        }
+    }
+
+    private fun click(target: BlockDistance) {
+        clickedBlocks[target.pos.asLong()] = System.currentTimeMillis() + 500
+        AuraManager.interactBlock(target.pos)
+        if (swing && !player.isShiftKeyDown) player.swingHand()
     }
 
     private fun isValidBlock(block: Block, position: BlockPos): Boolean {
@@ -361,7 +360,6 @@ object SecretAura : ToggleableGroup(
         blocksDone.clear()
         clickedBlocks.clear()
         redstoneKey = false
-        previousSlot = -1
         pendingChestPos = null
     }
 

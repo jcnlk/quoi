@@ -1,5 +1,7 @@
 package quoi.module.impl.floor7
 
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import net.minecraft.world.entity.monster.Creeper
 import quoi.api.abobaui.constraints.impl.positions.Centre
 import quoi.api.abobaui.dsl.at
@@ -12,12 +14,12 @@ import quoi.api.events.RenderEvent
 import quoi.api.events.TitleEvent
 import quoi.api.events.WorldEvent
 import quoi.api.events.core.on
+import quoi.api.events.core.wait
 import quoi.api.skyblock.dungeon.Dungeon.getMageCooldownMultiplier
 import quoi.api.skyblock.dungeon.Floor7.inF7Boss
 import quoi.module.Module
 import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.utils.ChatUtils.modMessage
-import quoi.utils.Scheduler.scheduleTask
 import quoi.utils.StringUtils.toFixed
 import quoi.utils.skyblock.player.PlayerUtils
 import quoi.utils.skyblock.player.SwapManager
@@ -64,7 +66,7 @@ object WitherCloak : Module(
 
     private var inCloak = false
     private var cloakCooldownEnd = 0L
-    private var swapBackSlot = -1
+    private var cloaking: Job? = null
 
     override fun onDisable() = reset()
 
@@ -79,28 +81,22 @@ object WitherCloak : Module(
         }
 
         on<TitleEvent> {
-            if (!inF7Boss || !autoBossCloak || inCloak || swapBackSlot != -1 ||
+            if (!inF7Boss || !autoBossCloak || inCloak || cloaking?.isActive == true ||
                 unformatted != "2"
             ) return@on
 
-            val originalSlot = player.inventory.selectedSlot
-            if (!SwapManager.swapById("WITHER_CLOAK").success) return@on
+            val slot = SwapManager.findSlot("WITHER_CLOAK")
+                ?: return@on modMessage("Could not find WITHER_CLOAK")
 
-            swapBackSlot = originalSlot
-
-            scheduleTask(autoDelay) {
-                if (!enabled || swapBackSlot == -1) return@scheduleTask
-
-                modMessage("&aCloaking!")
-                PlayerUtils.interact()
-            }
-
-            scheduleTask(autoDelay * 2) {
-                val slot = swapBackSlot
-                swapBackSlot = -1
-
-                if (slot !in 0..8 || !enabled) return@scheduleTask
-                SwapManager.swapToSlot(slot)
+            cloaking = asyncScope.launch {
+                // withSlot only delays after an actual swap
+                if (player.inventory.selectedSlot == slot) wait(autoDelay)
+                SwapManager.withSlot(slot, delay = autoDelay) {
+                    modMessage("&aCloaking!")
+                    PlayerUtils.interact()
+                    // withSlot waits one more tick before swapping back
+                    wait(autoDelay - 1)
+                }
             }
         }
 
@@ -136,6 +132,5 @@ object WitherCloak : Module(
     private fun reset() {
         inCloak = false
         cloakCooldownEnd = 0L
-        swapBackSlot = -1
     }
 }

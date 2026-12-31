@@ -5,7 +5,11 @@ package quoi.mixins;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.Packet;
 *///?}
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
@@ -20,6 +24,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import quoi.api.events.EntityEvent;
+import quoi.api.events.KeyEvent;
 import quoi.api.events.PlayerEvent;
 
 @Mixin(Minecraft.class)
@@ -27,6 +32,9 @@ public class MinecraftMixin {
 
     @Unique
     private static boolean cancelSwing = false;
+
+    @Unique
+    private KeyEvent.Hold quoi$held;
 
     /**
      * based on NoammAddons (CC0-1.0)
@@ -46,6 +54,27 @@ public class MinecraftMixin {
     @Inject(method = "continueAttack", at = @At("HEAD"), cancellable = true)
     private void quoi$onContinueAttack(boolean pressed, CallbackInfo ci) {
         if (pressed && quoi$postInteract(true)) ci.cancel();
+    }
+
+    @Inject(method = "handleKeybinds", at = @At("HEAD"))
+    private void quoi$holdKeys(CallbackInfo ci) {
+        Options options = ((Minecraft) (Object) this).options;
+        quoi$held = new KeyEvent.Hold(options.keyAttack.isDown(), options.keyUse.isDown());
+        quoi$held.post();
+    }
+
+    @WrapOperation(
+            method = "handleKeybinds",
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;isDown()Z")
+    )
+    private boolean quoi$isHeld(KeyMapping key, Operation<Boolean> original) {
+        Minecraft client = (Minecraft) (Object) this;
+        // a screen that was just opened by another key releases everything
+        if (client.gui.screen() != null) return original.call(key);
+        Options options = client.options;
+        if (key == options.keyAttack) return quoi$held.getAttack();
+        if (key == options.keyUse) return quoi$held.getUse();
+        return original.call(key);
     }
 
     @Unique

@@ -12,9 +12,8 @@ import quoi.api.events.core.*
 import quoi.utils.StringUtils.noControlCodes
 import quoi.utils.StringUtils.width
 import quoi.utils.render.DrawContextUtils.drawText
-import quoi.utils.skyblock.player.MovementUtils.releaseKeys
-import quoi.utils.skyblock.player.MovementUtils.restoreKeys
-import quoi.utils.skyblock.player.MovementUtils.stop
+import quoi.utils.skyblock.player.InputLock
+import quoi.utils.skyblock.player.InputLocks
 import quoi.utils.skyblock.player.container.ContainerUtils
 import quoi.utils.ticks
 import quoi.utils.wait
@@ -30,7 +29,6 @@ object ContainerManager : EventListener {
     var activeTask: ContainerTask? = null
         private set
     private var job: Job? = null
-    private var movementKeysSuppressed = false
     private var openingInventory = false
     private var changingWorld = false
 
@@ -39,17 +37,7 @@ object ContainerManager : EventListener {
     init {
         on<TickEvent.Start>(Priority.HIGHEST + 1) {
             val task = activeTask ?: return@on
-            when {
-                task.blocksInput -> {
-                    releaseKeys()
-                    movementKeysSuppressed = true
-                }
-                task.stopsMovement -> {
-                    mc.player?.stop()
-                    movementKeysSuppressed = true
-                }
-                else -> restoreMovementIfAllowed()
-            }
+            updateLock()
             if (task.ticksSinceLastClick < Int.MAX_VALUE) task.ticksSinceLastClick++
         }
         on<TickEvent.Start>(Priority.HIGHEST) {
@@ -73,11 +61,6 @@ object ContainerManager : EventListener {
                 changingWorld = false
             }
         }
-        on<KeyEvent.Press> { if (activeTask?.blocksInput == true) cancel() }
-        on<KeyEvent.Release> { if (activeTask?.blocksInput == true) cancel() }
-        on<MouseEvent.Click> { if (activeTask?.blocksInput == true) cancel() }
-        on<MouseEvent.Scroll> { if (activeTask?.blocksInput == true) cancel() }
-        on<MouseEvent.Move> { if (activeTask?.blocksInput == true) cancel() }
         on<RenderEvent.Overlay> {
             val task = activeTask ?: return@on
             if (!task.settings.showProgress || task.totalActions == 0) return@on
@@ -157,7 +140,7 @@ object ContainerManager : EventListener {
             ) player?.closeContainer()
             task.silentInventoryOpen = false
             inventoryScreen = null
-            restoreMovementIfAllowed()
+            updateLock()
         }
         // any action failure ends the task with a failure result
         @Suppress("TooGenericExceptionCaught")
@@ -231,7 +214,7 @@ object ContainerManager : EventListener {
         val player = mc.player ?: return
         if (task.ownedMenu != null && player.containerMenu === task.ownedMenu) player.closeContainer()
         task.ownedMenu = null
-        restoreMovementIfAllowed()
+        updateLock()
     }
 
     private fun finish(task: ContainerTask, result: ContainerTaskResult) {
@@ -240,20 +223,19 @@ object ContainerManager : EventListener {
         if (activeTask === task) {
             activeTask = null
             job = null
-            restoreMovementIfAllowed()
+            updateLock()
         }
         task.finish(finalResult)
     }
 
-    /**
-     * Restores held movement keys after the task stops blocking them
-     */
-    private fun restoreMovementIfAllowed() {
-        val task = activeTask
-        if (!movementKeysSuppressed || task?.stopsMovement == true || task?.blocksInput == true) return
-        movementKeysSuppressed = false
-        restoreKeys()
-    }
+    private fun updateLock() = InputLocks.set(
+        this,
+        when {
+            activeTask?.blocksInput == true -> InputLock.EVERYTHING
+            activeTask?.stopsMovement == true -> InputLock.MOVEMENT
+            else -> null
+        }
+    )
 
     @JvmStatic
     fun onSetScreen(screen: Screen?): Boolean {

@@ -319,7 +319,7 @@ object DungeonBreaker : Module(
 
         blocks.forEachIndexed { i, pos ->
             if (i >= initialCharges) return true
-            AuraManager.breakBlock(pos, immediate = true)
+            AuraManager.breakBlock(pos)
             recentlyBroken[pos] = System.currentTimeMillis()
             if (!allowZeroTick) return true
         }

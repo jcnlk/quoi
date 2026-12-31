@@ -1,5 +1,7 @@
 package quoi.module.impl.floor7
 
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import net.minecraft.core.BlockPos
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.EquipmentSlot
@@ -26,7 +28,6 @@ import quoi.utils.render.drawLine
 import quoi.utils.skyblock.item.ItemUtils.cleanName
 import quoi.utils.skyblock.player.PlayerUtils.rightClick
 import quoi.utils.skyblock.player.PlayerUtils.swingHand
-import quoi.utils.skyblock.player.RotationUtils
 import quoi.utils.skyblock.player.RotationUtils.rotate
 import quoi.utils.skyblock.player.RotationUtils.rotateSmoothly
 import quoi.utils.skyblock.player.SwapManager
@@ -77,6 +78,7 @@ object Relics : Module(
     private var lastRelicClick = 0L
     private var lastHeldRelic: Relic? = null
     private var runningRelic: Relic? = null
+    private var look: Job? = null
     private var runTicks = 0
 
     private val carriedRelic: Relic? get() = Relic.fromItem(player.inventory.getItem(8))
@@ -171,11 +173,12 @@ object Relics : Module(
         if (relicRun && runYaw != null) {
             runningRelic = relic
             runTicks = 0
-            RotationUtils.cancelRotationTask()
+            look?.cancel()
             player.rotate(runYaw, 0f)
             return
         }
-        player.rotateSmoothly(getDirection(Vec3.atCenterOf(relic.cauldronPos)), relicLookTime * 1_000_000f)
+        val direction = getDirection(Vec3.atCenterOf(relic.cauldronPos))
+        look = asyncScope.launch { player.rotateSmoothly(direction, relicLookTime * 1_000_000f) }
     }
 
     private fun placeRelic(relic: Relic) {

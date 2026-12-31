@@ -185,26 +185,18 @@ object AutoInvincibility : Module(
                 return false
             }
 
-        val previousSlot = player.inventory.selectedSlot
-        val swapped = SwapManager.swapToSlot(rodSlot)
-        if (!swapped.success) return false
-        if (!swapped.already) wait(1)
+        return SwapManager.withSlot(rodSlot, swapBack = swapBackItem) {
+            modMessage("§eRod swapping.")
 
-        modMessage("§eRod swapping.")
-
-        val wasCasted = player.fishing != null
-        player.rightClick()
-
-        if (wasCasted) {
-            wait(4)
+            val wasCasted = player.fishing != null
             player.rightClick()
-        }
+            if (!wasCasted) return@withSlot true
 
-        if (swapBackItem && previousSlot != rodSlot) {
-            wait(1)
-            SwapManager.swapToSlot(previousSlot)
-        }
-        return true
+            wait(4)
+            val held = player.inventory.selectedSlot == rodSlot
+            if (held) player.rightClick()
+            held
+        } == true
     }
 
     private fun schedulePetRestore(message: String, delay: Int = 0) {

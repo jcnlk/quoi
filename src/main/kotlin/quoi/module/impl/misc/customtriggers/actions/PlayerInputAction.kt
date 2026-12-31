@@ -2,8 +2,11 @@ package quoi.module.impl.misc.customtriggers.actions
 
 import quoi.QuoiMod.mc
 import quoi.api.abobaui.elements.ElementScope
+import quoi.api.events.KeyEvent
+import quoi.api.events.core.on
 import quoi.config.TypeName
 import quoi.module.impl.misc.customtriggers.*
+import quoi.module.impl.misc.customtriggers.TriggerManager
 import quoi.utils.Scheduler.scheduleTask
 import quoi.utils.skyblock.player.PlayerUtils.leftClick
 
@@ -23,20 +26,21 @@ class PlayerInputAction(
 
     override fun start(ctx: TriggerContext): ActionHandle {
         val player = checkNotNull(mc.player) { "Join a world to press keys" }
-        val key = when (input) {
-            Input.JUMP -> mc.options.keyJump
-            Input.SNEAK -> mc.options.keyShift
-            Input.LEFT_CLICK -> mc.options.keyAttack.also { player.leftClick() }
+        val hold = when (input) {
+            Input.JUMP -> TriggerManager.on<KeyEvent.Input> { input.jump = true }
+            Input.SNEAK -> TriggerManager.on<KeyEvent.Input> { input.shift = true }
+            Input.LEFT_CLICK -> {
+                player.leftClick()
+                TriggerManager.on<KeyEvent.Hold> { attack = true }
+            }
         }
         val handle = object : ActionHandle {
             override var done = false
             override fun cancel() {
-                if (done) return
                 done = true
-                key.isDown = false
+                hold.unregister()
             }
         }
-        key.isDown = true
         scheduleTask(ticks) { handle.cancel() }
         return handle
     }

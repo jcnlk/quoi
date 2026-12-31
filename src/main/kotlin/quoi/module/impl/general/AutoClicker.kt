@@ -3,6 +3,7 @@ package quoi.module.impl.general
 import com.mojang.blaze3d.platform.InputConstants
 import kotlinx.coroutines.*
 import quoi.api.events.GuiEvent
+import quoi.api.events.KeyEvent
 import quoi.api.events.MouseEvent
 import quoi.api.events.TickEvent
 import quoi.api.events.core.on
@@ -90,7 +91,6 @@ object AutoClicker : Module(
     private var leftBlockedUntilRelease = false
     private var rightBlockedUntilRelease = false
     private var lastHeldSlot = -1
-    private var isMining = false
 
     private fun heldItemKey(): String? {
         val stack = player.mainHandItem.takeUnless { it.isEmpty } ?: return null
@@ -192,8 +192,10 @@ object AutoClicker : Module(
 
             if (shouldAutoClick(false)) startClicking(false)
             else stopClicking(false)
+        }
 
-            updateMiningState()
+        on<KeyEvent.Hold> {
+            if (leftJob?.isActive == true && lookingAtBreakable) attack = true
         }
     }
 
@@ -215,14 +217,6 @@ object AutoClicker : Module(
             rightJob?.cancel()
             rightJob = null
         }
-    }
-
-    private fun updateMiningState() {
-        val shouldMine = leftJob?.isActive == true && lookingAtBreakable
-        if (shouldMine == isMining) return
-
-        mc.options.keyAttack.isDown = shouldMine
-        isMining = shouldMine
     }
 
     private fun randomDelay(cpsRange: Pair<Int, Int>): Long {
@@ -253,8 +247,6 @@ object AutoClicker : Module(
     private fun reset() {
         stopClicking(true)
         stopClicking(false)
-        if (isMining) mc.options.keyAttack.isDown = false
-        isMining = false
         lastHeldSlot = -1
     }
 }

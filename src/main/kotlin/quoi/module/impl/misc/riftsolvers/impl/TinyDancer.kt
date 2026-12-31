@@ -1,20 +1,22 @@
 package quoi.module.impl.misc.riftsolvers.impl
 
-import net.minecraft.client.KeyMapping
+import kotlinx.coroutines.Job
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket
 import net.minecraft.network.protocol.game.ClientboundSoundPacket
 import net.minecraft.sounds.SoundEvents
-import quoi.QuoiMod
 import quoi.api.events.GuiEvent
+import quoi.api.events.KeyEvent
 import quoi.api.events.MouseEvent
 import quoi.api.events.PacketEvent
-import quoi.api.events.TickEvent
+import quoi.api.events.core.asyncLoop
 import quoi.api.events.core.on
+import quoi.api.events.core.wait
+import quoi.api.input.MutableInput
 import quoi.module.impl.misc.riftsolvers.MirrorverseSolvers
 import quoi.module.settings.group.ToggleableGroup
 import quoi.utils.ChatUtils.modMessage
 import quoi.utils.Scheduler.scheduleTask
-import quoi.utils.skyblock.player.MovementUtils.hold
+import quoi.utils.skyblock.player.MovementUtils.isMovement
 import quoi.utils.skyblock.player.PlayerUtils.leftClick
 import quoi.utils.skyblock.player.RotationUtils.rotate
 
@@ -23,30 +25,24 @@ object TinyDancer : ToggleableGroup(MirrorverseSolvers, "Tiny dancer") {
     private val jumpDelay by slider("Jump delay", 2, 0, 20, 1, unit = "t")
     private val punchDelay by slider("Punch delay", 4, 0, 20, 1, unit = "t")
 
-    private var active = false
+    private var job: Job? = null
+    private val active get() = job?.isActive == true
+    private val keys = MutableInput()
     private var beats = 0
     private var currentSegment = 0
     private var currentAction = 0
 
-    private var currentKey: KeyMapping? = null
+    private var walking = false
 
     init {
-        on<TickEvent.End> {
-            if (!active) return@on
+        on<KeyEvent.Input> {
+            if (active) input = keys.copy(sprint = keys.sprint || input.sprint)
+        }
 
-            if (currentKey == null) return@on
-            val segment = segments[currentSegment]
-            val playerPos = if (segment.axis == "x") player.x else player.z
-
-            if (within(segment.target, playerPos)) {
-                setDirection(null)
-
-                currentAction++
-                val action = actions.getOrNull(currentAction) ?: return@on reset()
-                doAction(action)
-
-                currentSegment = (currentSegment + 1) % segments.size
-            }
+        on<KeyEvent.Press> {
+            if (!active || !isMovement) return@on
+            modMessage("&7Tiny Dancer stopped by movement input.")
+            reset()
         }
 
         on<PacketEvent.Received, ClientboundSoundPacket> {
@@ -55,7 +51,7 @@ object TinyDancer : ToggleableGroup(MirrorverseSolvers, "Tiny dancer") {
                 when (packet.pitch.toDouble()) {
                     in validPitches -> {
                         if (++beats % 2 == 1) {
-                            setDirection(segments[currentSegment].key())
+                            walk()
                         }
                     }
 
@@ -85,16 +81,40 @@ object TinyDancer : ToggleableGroup(MirrorverseSolvers, "Tiny dancer") {
         }
     }
 
+    private fun step() {
+        if (!walking) return
+        val segment = segments[currentSegment]
+        val playerPos = if (segment.axis == "x") player.x else player.z
+        if (!within(segment.target, playerPos)) return
+
+        walking = false
+        keys.stop()
+
+        currentAction++
+        val action = actions.getOrNull(currentAction) ?: return reset()
+        doAction(action)
+
+        currentSegment = (currentSegment + 1) % segments.size
+    }
+
+    private fun walk() {
+        walking = true
+        keys.stop()
+        segments[currentSegment].press(keys)
+    }
+
     private fun doAction(action: String) {
         if ("sneak" in action) {
             scheduleTask(sneakDelay) {
-                mc.options.keyShift.hold(10)
+                keys.shift = true
+                scheduleTask(10) { keys.shift = false }
             }
         }
 
         if ("jump" in action) {
             scheduleTask(jumpDelay) {
-                mc.options.keyJump.hold(2)
+                keys.jump = true
+                scheduleTask(2) { keys.jump = false }
             }
         }
 
@@ -105,11 +125,8 @@ object TinyDancer : ToggleableGroup(MirrorverseSolvers, "Tiny dancer") {
         }
     }
 
-    private fun setDirection(newKey: KeyMapping?) {
-        currentKey?.isDown = false
-        newKey?.isDown = true
-        currentKey = newKey
-    }
+    // one more tick because the step runs at the end of a tick
+    private suspend fun delayed(ticks: Int) = wait(ticks.coerceAtLeast(1) + 1)
 
     private fun within(target: Double, pos: Double): Boolean {
         return if (target >= 0) {
@@ -121,22 +138,19 @@ object TinyDancer : ToggleableGroup(MirrorverseSolvers, "Tiny dancer") {
 
     private fun start() {
         beats = 0
-        active = true
+        walking = false
+        keys.release()
         currentSegment = 0
         currentAction = 0
 
         player.rotate(90, 90)
 
         modMessage("&aStarting!")
+        job = asyncLoop { step() }
     }
 
     private fun reset() {
-        active = false
-
-        setDirection(null)
-
-        mc.options.keyShift.isDown = false
-        mc.options.keyJump.isDown = false
+        job?.cancel()
     }
 
     private val validPitches = setOf(
@@ -172,11 +186,11 @@ object TinyDancer : ToggleableGroup(MirrorverseSolvers, "Tiny dancer") {
         )
 
     private val segments = listOf(
-        Segment("z", -105.0) { QuoiMod.mc.options.keyLeft },
-        Segment("x", -262.0) { QuoiMod.mc.options.keyDown },
-        Segment("z", -107.0) { QuoiMod.mc.options.keyRight },
-        Segment("x", -264.0) { QuoiMod.mc.options.keyUp }
+        Segment("z", -105.0) { left = true },
+        Segment("x", -262.0) { backward = true },
+        Segment("z", -107.0) { right = true },
+        Segment("x", -264.0) { forward = true }
     )
 
-    private data class Segment(val axis: String, val target: Double, val key: () -> KeyMapping)
+    private data class Segment(val axis: String, val target: Double, val press: MutableInput.() -> Unit)
 }

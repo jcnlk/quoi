@@ -1,5 +1,7 @@
 package quoi.utils.skyblock.player
 
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import net.minecraft.network.protocol.game.*
 import net.minecraft.world.inventory.ContainerInput
 import net.minecraft.world.item.ItemStack
@@ -9,7 +11,6 @@ import quoi.api.events.core.EventDispatcher.totalTicks
 import quoi.api.events.core.EventListener
 import quoi.api.events.core.Priority
 import quoi.api.events.core.on
-import quoi.api.input.Keyboard
 import quoi.api.skyblock.dungeon.Dungeon.dungeonTeammatesNoSelf
 import quoi.api.skyblock.dungeon.Dungeon.getMageCooldownMultiplier
 import quoi.api.skyblock.dungeon.Dungeon.inDungeons
@@ -45,8 +46,7 @@ object LeapManager : EventListener, Shortcuts {
 
     private var activeLeap: LeapRequest? = null
     private var pendingLeap: LeapRequest? = null
-    private var task: ContainerTask? = null
-    private var useInputSuppressed = false
+    private var leapJob: Job? = null
     private var menuUse: MenuUse? = null
     private var menuItemId: String? = null
     private var lastLeapClick: LeapClick? = null
@@ -138,13 +138,12 @@ object LeapManager : EventListener, Shortcuts {
 
             if (!inProgress) return@on
             modMessage("&cFailed to leap! You're in a solo dungeon!")
-            task?.cancel() ?: resetActiveLeap()
+            cancelLeap()
         }
 
         on<WorldEvent.Change> {
             pendingLeap = null
-            task?.cancel()
-            resetActiveLeap()
+            cancelLeap()
             cooldowns.clear()
             lastLeapClick = null
             lastLeap = null
@@ -153,22 +152,15 @@ object LeapManager : EventListener, Shortcuts {
             leapTargets.clear()
         }
 
-        on<TickEvent.Start>(Priority.HIGHEST) {
-            if (useInputSuppressed) suppressUseInput()
-        }
-
         on<TickEvent.Start>(Priority.LOWEST) {
             val pending = pendingLeap ?: return@on
             if (mc.gui.screen() != null || ContainerUtils.containerId != 0 ||
                 ContainerManager.activeTask != null
             ) return@on
 
-            when (doLeap(pending)) {
-                LeapStartResult.Started,
-                LeapStartResult.Rejected -> if (pendingLeap === pending) pendingLeap = null
-
-                LeapStartResult.Retry -> Unit
-            }
+            if (inProgress) return@on
+            pendingLeap = null
+            doLeap(pending)
         }
     }
 
@@ -214,10 +206,12 @@ object LeapManager : EventListener, Shortcuts {
 
         if (!inProgress && pendingLeap == null && openLeapMenu != null && ContainerManager.activeTask == null) {
             doLeap(request, preOpened = true)
-        } else if (mc.gui.screen() != null || ContainerUtils.containerId != 0 || ContainerManager.activeTask != null) {
+        } else if (inProgress || mc.gui.screen() != null || ContainerUtils.containerId != 0 ||
+            ContainerManager.activeTask != null
+        ) {
             queueLeap(request)
-        } else if (doLeap(request) == LeapStartResult.Retry) {
-            queueLeap(request)
+        } else {
+            doLeap(request)
         }
     }
 
@@ -226,35 +220,18 @@ object LeapManager : EventListener, Shortcuts {
         modMessage("&eQueued leap to ${formatName(request.target)}")
     }
 
-    private fun doLeap(leap: LeapRequest, preOpened: Boolean = false): LeapStartResult {
-        if (inProgress) return LeapStartResult.Retry
+    private fun doLeap(leap: LeapRequest, preOpened: Boolean = false) {
         val hotbarItems = (0..<8).map { player.inventory.getItem(it).skyblockId }
         val leapId = if (preOpened) null else baseCooldownTicks.keys
             .filter { it in hotbarItems }
-            .minByOrNull(::remainingCooldown) ?: run {
-            modMessage("&cFailed to leap: no leap found in hotbar")
-            return LeapStartResult.Rejected
-        }
+            .minByOrNull(::remainingCooldown)
+            ?: return modMessage("&cFailed to leap: no leap found in hotbar")
         val remaining = remainingCooldown(leapId)
         if (remaining > 0) {
-            modMessage("&cFailed to leap! On cooldown: ${(remaining / 20.0).toFixed(1)}s")
-            return LeapStartResult.Rejected
+            return modMessage("&cFailed to leap! On cooldown: ${(remaining / 20.0).toFixed(1)}s")
         }
 
-        val previousSlot = if (!preOpened) {
-            val selectedSlot = player.inventory.selectedSlot
-            val swap = SwapManager.swapById(checkNotNull(leapId))
-            if (swap == SwapResult.TOO_FAST) return LeapStartResult.Retry
-            if (!swap.success) {
-                if (swap != SwapResult.NOT_FOUND) modMessage("&cFailed swapping to leap: ${swap.name}")
-                return LeapStartResult.Rejected
-            }
-            suppressUseInput()
-            selectedSlot.takeIf { leap.swapBack && !swap.already }
-        } else null
-
-        activeLeap = leap
-        val newTask = containerTask(
+        val task = containerTask(
             name = "Leap to ${leap.target.name}",
             settings = leap.settings,
             reportErrors = false,
@@ -276,18 +253,24 @@ object LeapManager : EventListener, Shortcuts {
                 item { it.cleanName.substringAfterLast(' ') == leap.target.name }.menu,
                 failureMessage = "target not found in leap menu",
             )
-
-            onFinished { result -> finishLeap(leap, result, previousSlot) }
         }
 
-        task = newTask
-        newTask.run()
-        return LeapStartResult.Started
+        activeLeap = leap
+        leapJob = asyncScope.launch {
+            try {
+                val result = if (preOpened) task.await() else {
+                    SwapManager.withSlot(hotbarItems.indexOf(leapId), delay = 0, swapBack = leap.swapBack) {
+                        InputLocks.locked(InputLock.USE) { task.await() }
+                    }
+                }
+                reportResult(leap, result ?: ContainerTaskResult.Cancelled)
+            } finally {
+                if (activeLeap === leap) activeLeap = null
+            }
+        }
     }
 
-    private fun finishLeap(leap: LeapRequest, result: ContainerTaskResult, previousSlot: Int?) {
-        if (activeLeap !== leap) return
-
+    private fun reportResult(leap: LeapRequest, result: ContainerTaskResult) {
         when (result) {
             ContainerTaskResult.Success -> modMessage("&aLeaping to ${formatName(leap.target)}")
             ContainerTaskResult.Busy -> modMessage("&cFailed to leap: another container action is active")
@@ -296,10 +279,6 @@ object LeapManager : EventListener, Shortcuts {
                 "&cFailed to leap to ${formatName(leap.target)}&c: ${result.message}"
             )
         }
-
-        previousSlot?.let(SwapManager::swapToSlot)
-
-        resetActiveLeap()
     }
 
     private fun formatName(name: String): String {
@@ -309,33 +288,8 @@ object LeapManager : EventListener, Shortcuts {
 
     private fun formatName(player: DungeonPlayer): String = "&${player.clazz.colourCode}${player.name}"
 
-    private fun resetActiveLeap() {
+    private fun cancelLeap() {
         activeLeap = null
-        task = null
-        restoreUseInput()
-    }
-
-    private fun suppressUseInput() {
-        useInputSuppressed = true
-        mc.options.keyUse.apply {
-            isDown = false
-            while (consumeClick()) {
-                // Drain queued use clicks before opening the leap menu.
-            }
-        }
-    }
-
-    private fun restoreUseInput() {
-        if (!useInputSuppressed) return
-        useInputSuppressed = false
-
-        val useKey = mc.options.keyUse.key
-        mc.options.keyUse.isDown = Keyboard.isKeyDown(useKey)
-    }
-
-    private enum class LeapStartResult {
-        Started,
-        Retry,
-        Rejected
+        leapJob?.cancel()
     }
 }

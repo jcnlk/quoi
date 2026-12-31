@@ -1,5 +1,7 @@
 package quoi.module.impl.dungeon
 
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import net.minecraft.world.phys.Vec3
 import quoi.api.abobaui.dsl.ms
@@ -8,7 +10,6 @@ import quoi.api.abobaui.elements.impl.Text.Companion.textSupplied
 import quoi.api.colour.Colour
 import quoi.api.events.ChatEvent
 import quoi.api.events.TickEvent
-import quoi.api.events.WorldEvent
 import quoi.api.events.core.on
 import quoi.api.events.core.wait
 import quoi.api.skyblock.location.Island
@@ -19,11 +20,9 @@ import quoi.utils.ChatUtils.modMessage
 import quoi.utils.StringUtils.toFixed
 import quoi.utils.ThemeManager.theme
 import quoi.utils.getDirection
-import quoi.utils.skyblock.player.MovementUtils.cancelMovementTask
+import quoi.utils.skyblock.player.MovementUtils.awaitKeyRelease
 import quoi.utils.skyblock.player.MovementUtils.moveTo
-import quoi.utils.skyblock.player.MovementUtils.resetInput
 import quoi.utils.skyblock.player.PlayerUtils.rightClick
-import quoi.utils.skyblock.player.RotationUtils.cancelRotationTask
 import quoi.utils.skyblock.player.RotationUtils.pitch
 import quoi.utils.skyblock.player.RotationUtils.rotateSmoothly
 import quoi.utils.skyblock.player.SwapManager
@@ -38,20 +37,19 @@ object FireFreeze : Module(
 
     @Suppress("unused")
     private val hud by textHud("Fire freeze", Colour.WHITE) {
-        visibleIf { this@FireFreeze.enabled && (preview || startedAt >= 0) }
+        visibleIf { countdown?.isActive == true }
         textSupplied(
-            supplier = { "§bFF§f: ${formatTime(if (preview) 100 else remainingTicks)}" },
+            supplier = { "§bFF§f: ${formatTime(if (preview) FREEZE_TICKS else remainingTicks)}" },
             size = theme.textSize,
             font = font,
             colour = colour
         ).shadow = shadow
     }.setting()
 
-    private var startedAt = -1
-    private var remainingTicks = -1
-    private var autoTriggered = false
-    private var repositioning = false
-    private var repositionTarget: Vec3? = null
+    private const val FREEZE_TICKS = 100
+
+    private var countdown: Job? = null
+    private var remainingTicks = 0
 
     private val autoUsePosition = Vec3(1.5, 72.0, 1.5)
     private val repositionPositions = listOf(
@@ -61,85 +59,38 @@ object FireFreeze : Module(
         Vec3(-1.5, 71.0, 1.5),
     )
 
-    override fun onDisable() {
-        if (repositioning) {
-            cancelMovementTask()
-            player.resetInput()
-        }
-        resetState()
-        super.onDisable()
-    }
-
     init {
-        on<WorldEvent.Change> {
-            resetState()
-        }
-
         on<ChatEvent.Packet> {
             if (unformatted != "[BOSS] The Professor: Oh? You found my Guardians' one weakness?") return@on
-
-            startedAt = 100
-            remainingTicks = startedAt
-            autoTriggered = false
-
-            if (autoReposition) {
-                repositionTarget = repositionPositions.minByOrNull { player.position().distanceToSqr(it) } ?: return@on
-
-                val target = repositionTarget ?: return@on
-                repositioning = true
-                val dir = getDirection(player.position(), target)
-                player.rotateSmoothly(yaw = dir.yaw, pitch = player.pitch, duration = 250.ms)
-            }
+            countdown?.cancel()
+            countdown = asyncScope.launch { countDown() }
         }
 
-        on<TickEvent.Start> {
-            if (!repositioning) return@on
-            val target = repositionTarget ?: run {
-                repositioning = false
-                return@on
-            }
-
-            if (player.position().distanceToSqr(target) <= 0.09) {
-                stopReposition()
-                return@on
-            }
-
-            player.moveTo(target)
-        }
-
-        on<TickEvent.Server> {
-            if (startedAt < 0) return@on
-
-            remainingTicks = startedAt--
-
-            if (!autoTriggered && remainingTicks <= 0) {
-                stopReposition()
-                if (autoUse && player.position().distanceToSqr(autoUsePosition) <= 25.0) {
-                    autoTriggered = true
-                    asyncScope.launch {
-                        val swapped = SwapManager.swapById("FIRE_FREEZE_STAFF")
-                        if (!swapped.success) {
-                            modMessage("§cCould not find Fire Freeze Staff in your hotbar.")
-                            return@launch
-                        }
-
-                        if (!swapped.already) wait(1)
-                        player.rightClick()
-                    }
-                }
-                resetTimer()
-            }
-        }
+        on<TickEvent.Server> { remainingTicks-- }
     }
 
-    private fun stopReposition() {
-        if (repositioning) {
-            cancelMovementTask()
-            player.resetInput()
+    private suspend fun countDown() = coroutineScope {
+        remainingTicks = FREEZE_TICKS + 1
+        val walk = if (autoReposition) launch { reposition() } else null
+        wait(FREEZE_TICKS + 1, server = true)
+        walk?.cancel()
+
+        if (!autoUse || player.position().distanceToSqr(autoUsePosition) > 25.0) return@coroutineScope
+        val slot = SwapManager.findSlot("FIRE_FREEZE_STAFF")
+        if (slot == null) modMessage("§cCould not find Fire Freeze Staff in your hotbar.")
+        else SwapManager.withSlot(slot, swapBack = false) { player.rightClick() }
+    }
+
+    private suspend fun reposition() = coroutineScope {
+        val target = repositionPositions.minBy { player.position().distanceToSqr(it) }
+        val dir = getDirection(player.position(), target)
+        val turn = launch { player.rotateSmoothly(yaw = dir.yaw, pitch = player.pitch, duration = 250.ms) }
+        while (player.position().distanceToSqr(target) > 0.09) {
+            player.moveTo(target)
+            wait(1)
         }
-        cancelRotationTask()
-        repositioning = false
-        repositionTarget = null
+        turn.cancel()
+        awaitKeyRelease()
     }
 
     private fun formatTime(ticks: Int): String {
@@ -150,16 +101,5 @@ object FireFreeze : Module(
             else -> "§c"
         }
         return "$colour$time§fs"
-    }
-
-    private fun resetTimer() {
-        startedAt = -1
-        remainingTicks = -1
-        autoTriggered = false
-    }
-
-    private fun resetState() {
-        stopReposition()
-        resetTimer()
     }
 }

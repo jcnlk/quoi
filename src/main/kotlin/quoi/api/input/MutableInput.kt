@@ -30,6 +30,13 @@ data class MutableInput(
         right = false
     }
 
+    fun release() {
+        stop()
+        jump = false
+        shift = false
+        sprint = false
+    }
+
     fun invert() {
         val f = forward
         val b = backward

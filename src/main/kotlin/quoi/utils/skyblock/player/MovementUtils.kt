@@ -1,6 +1,5 @@
 package quoi.utils.skyblock.player
 
-import net.minecraft.client.KeyMapping
 import net.minecraft.client.player.LocalPlayer
 import net.minecraft.core.BlockPos
 import net.minecraft.world.phys.Vec2
@@ -11,8 +10,8 @@ import quoi.api.events.WorldEvent
 import quoi.api.events.core.EventListener
 import quoi.api.events.core.Priority
 import quoi.api.events.core.on
+import quoi.api.input.Keyboard
 import quoi.api.input.MutableInput
-import quoi.utils.Scheduler.scheduleTask
 import quoi.utils.Shortcuts
 import quoi.utils.WorldUtils.airLike
 import quoi.utils.WorldUtils.solid
@@ -34,44 +33,44 @@ import kotlin.math.sin
 @Init
 object MovementUtils : EventListener, Shortcuts {
 
-    private var movementTask: (LocalPlayer.(MutableInput) -> Boolean)? = null
-    private var currentInput: MutableInput? = null
+    private val movement = SingleTask<MutableInput>()
 
     init {
         on<KeyEvent.Input>(Priority.LOWEST) {
-            currentInput = input
-
-            while (movementTask != null) {
-                val current = movementTask!!
-                if (player.current(input)) {
-                    if (movementTask === current) {
-                        movementTask = null
-                        break
-                    }
-                } else break
-            }
-            currentInput = null
+            movement.step(input)
         }
 
-        on<WorldEvent.Change> {
-            movementTask = null
+        on<WorldEvent.Change> { movement.cancel() }
+    }
+
+    /**
+     * Controls the movement input with [step] every tick until it returns `true`
+     *
+     * A new movement cancels the previous one. Launch it in [EventListener.asyncScope] so it ends with the module.
+     */
+    suspend fun move(step: (MutableInput) -> Boolean) = movement.run(step)
+
+    fun moving() = movement.active
+
+    /**
+     * Ignores held movement keys until they are released
+     */
+    suspend fun awaitKeyRelease() {
+        // a movement that ended in this tick already changed the input
+        var sameTick = true
+        move { input ->
+            val released = !(sameTick || input.forward || input.backward || input.left || input.right)
+            sameTick = false
+            input.stop()
+            released
         }
     }
 
-    fun movementTask(task: (LocalPlayer.(MutableInput) -> Boolean)?): Boolean {
-        movementTask = task
-        val input = currentInput ?: return false
-        return if (task != null) player.task(input) else true
-    }
-
-    fun cancelMovementTask() {
-        movementTask = null
-    }
-
-    fun moving() = movementTask != null
-
-    fun LocalPlayer.fullStop() = movementTask { input ->
-        if (!this.isMoving) return@movementTask this.resetInput()
+    suspend fun LocalPlayer.fullStop() = move { input ->
+        if (!this.isMoving) {
+            input.stop()
+            return@move true
+        }
 
         val s = sin(yaw.rad)
         val c = cos(yaw.rad)
@@ -89,35 +88,19 @@ object MovementUtils : EventListener, Shortcuts {
         false
     }
 
-    fun LocalPlayer.resetInput() = movementTask { input ->
-        val holding = input.forward || input.backward || input.left || input.right
-        if (holding) {
-            input.forward = false
-            input.backward = false
-            input.left = false
-            input.right = false
-        }
-        !holding
-    }
-
+    /**
+     * Walks along [path] and returns on arrival
+     */
     @JvmName("moveTo_")
-    fun LocalPlayer.moveTo(path: List<Vec3>, onFinish: (() -> Unit)? = null) = movementTask {
+    suspend fun LocalPlayer.moveTo(path: List<Vec3>) {
         // todo recode
-        if (path.isEmpty()) {
-            onFinish?.invoke()
-            return@movementTask true
-        }
+        if (path.isEmpty()) return
         var index = 0
 
         var jumpedGap = false
         var gapTarget: Vec3? = null
 
-        movementTask { input ->
-            if (index >= path.size) {
-                onFinish?.invoke()
-                return@movementTask true
-            }
-
+        move { input ->
             val speed = deltaMovement.horizontalDistanceSqr()
             val switchDist = if (index == path.size - 2) 0.3 else (0.5 + speed)
 
@@ -136,9 +119,8 @@ object MovementUtils : EventListener, Shortcuts {
             val dist = hypot(dx, dz)
 
             if (isLast && dist < 0.5) {
-                this.resetInput()
-                onFinish?.invoke()
-                return@movementTask true
+                input.stop()
+                return@move true
             }
 
             val s = sin(yaw.rad)
@@ -242,43 +224,20 @@ object MovementUtils : EventListener, Shortcuts {
         }
     }
 
-    fun LocalPlayer.moveTo(path: List<BlockPos>, onFinish: (() -> Unit)? = null) =
-        moveTo(path.map { it.center }, onFinish)
+    suspend fun LocalPlayer.moveTo(path: List<BlockPos>) = moveTo(path.map { it.center })
 
-    fun LocalPlayer.moveTo(target: Vec3, onFinish: (() -> Unit)? = null) = moveTo(listOf(target), onFinish)
-    fun LocalPlayer.moveTo(target: BlockPos, onFinish: (() -> Unit)? = null) = moveTo(listOf(target.center), onFinish)
+    suspend fun LocalPlayer.moveTo(target: Vec3) = moveTo(listOf(target))
+
+    /**
+     * Whether [KeyEvent.Press.key] is one of the player's movement keys
+     */
+    val KeyEvent.Press.isMovement: Boolean
+        get() = with(mc.options) {
+            val pressed = Keyboard.key(key)
+            listOf(keyUp, keyDown, keyLeft, keyRight, keyJump).any { it.key == pressed }
+        }
 
     val LocalPlayer.isMoving get() = deltaMovement.x != 0.0 || deltaMovement.z != 0.0 || input.hasForwardImpulse()
-
-    fun KeyMapping.hold(ticks: Int) {
-        isDown = true
-        scheduleTask(ticks) {
-            isDown = false
-        }
-    }
-
-    fun LocalPlayer.stop() {
-        mc.options.keyUp.isDown = false
-        mc.options.keyDown.isDown = false
-        mc.options.keyLeft.isDown = false
-        mc.options.keyRight.isDown = false
-        mc.options.keyJump.isDown = false
-        mc.options.keySprint.isDown = false
-    }
-
-    /**
-     * Releases every key like opening a screen does, including toggled sneak/sprint and queued clicks
-     */
-    fun releaseKeys() = KeyMapping.releaseAll()
-
-    /**
-     * Undoes [releaseKeys] like closing a screen does, no-op while a screen is open since closing it restores them
-     */
-    fun restoreKeys() {
-        if (mc.gui.screen() != null) return
-        KeyMapping.restoreToggleStatesOnScreenClosed()
-        KeyMapping.setAll()
-    }
 
     private const val DRAG = 0.546000082
     private const val FRICTION = 0.45399991799999995

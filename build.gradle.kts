@@ -125,6 +125,8 @@ loom {
             runDirectory.set(layout.projectDirectory.dir(providers.gradleProperty("run_directory").orElse("run").get()))
             jvmArguments.addAll(
                 "-Dmixin.debug.export=true",
+                // stops the start when an injection no longer matches
+                "-Dmixin.debug.countInjections=true",
                 "-Ddevauth.configDir=${rootProject.file(".devauth").absolutePath}",
                 "-XX:+AllowEnhancedClassRedefinition",
                 "-XX:+IgnoreUnrecognizedVMOptions",

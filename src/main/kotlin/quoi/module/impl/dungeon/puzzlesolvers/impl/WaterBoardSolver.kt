@@ -13,17 +13,13 @@ import quoi.api.events.core.every
 import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.odonscanning.tiles.OdonRoom
-import quoi.api.skyblock.location.Island
-import quoi.api.skyblock.location.invoke
 import quoi.module.impl.dungeon.autoclear.executor.ClearExecutor
+import quoi.module.impl.dungeon.puzzlesolvers.EtherwarpSolver
 import quoi.module.impl.dungeon.puzzlesolvers.PuzzleSolvers
-import quoi.module.impl.dungeon.puzzlesolvers.Repositionable
 import quoi.module.settings.UIComponent.Companion.childOf
-import quoi.module.settings.group.SettingGroup
 import quoi.utils.ChatUtils
 import quoi.utils.Scheduler
 import quoi.utils.StringUtils.toFixed
-import quoi.utils.Ticker
 import quoi.utils.WorldUtils.state
 import quoi.utils.render.drawLine
 import quoi.utils.render.drawText
@@ -36,13 +32,7 @@ import quoi.utils.skyblock.player.interact.AuraManager
  * copyright (c) 2025, odtheking
  * original: https://github.com/odtheking/Odin/blob/main/src/main/kotlin/com/odtheking/odin/features/impl/dungeon/puzzlesolvers/WaterSolver.kt
  */
-object WaterBoardSolver :
-    SettingGroup(
-        PuzzleSolvers,
-        "Water board",
-        area = Island.Dungeon(room = "Water Board")
-    ),
-    Repositionable {
+object WaterBoardSolver : EtherwarpSolver("Water board", room = "Water Board") {
 
     private val solver by switch("Solver", desc = "Shows the solution to the water board puzzle.")
     private val tracer by switch("Tracer", true, desc = "Shows a tracer to the next lever.").childOf(::solver)
@@ -62,7 +52,7 @@ object WaterBoardSolver :
         "Optimised solutions",
         desc = "Uses optimised solutions for the water board puzzle."
     ).asParent()
-    private val auto by switch("Auto").asParent()
+    override val auto by switch("Auto").asParent()
     private val triggerbot by switch(
         "Triggerbot",
         desc = "Automatically clicks the next correct water board lever when you look at it."
@@ -191,7 +181,6 @@ object WaterBoardSolver :
     private var openedWaterTicks = -1
     private var tickCounter = 0
 
-    override var repositionTicker: Ticker? = null
     private var lastClick = 0L
     private var atChest = false
 
@@ -256,7 +245,6 @@ object WaterBoardSolver :
         openedWaterTicks = -1
         tickCounter = 0
 
-        repositionTicker = null
         lastClick = 0L
         atChest = false
     }
@@ -264,7 +252,7 @@ object WaterBoardSolver :
     private fun chest(player: LocalPlayer, room: OdonRoom) {
         val spot = room.getRealCoords(BlockPos(15, 58, 22))
         if (!player.at(spot)) return reposition(spot, bow = false)
-        mc.options.keyShift.isDown = false
+        sneaking = false
         atChest = true
     }
 

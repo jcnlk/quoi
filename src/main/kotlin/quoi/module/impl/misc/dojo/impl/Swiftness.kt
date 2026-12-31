@@ -1,5 +1,8 @@
 package quoi.module.impl.misc.dojo.impl
 
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import net.minecraft.core.BlockPos
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.Vec3
@@ -7,14 +10,13 @@ import quoi.api.abobaui.dsl.ms
 import quoi.api.animations.Animation
 import quoi.api.events.BlockEvent
 import quoi.api.events.core.on
+import quoi.api.events.core.wait
 import quoi.module.impl.misc.dojo.Dojo
 import quoi.module.impl.misc.dojo.DojoType
 import quoi.module.settings.group.ToggleableGroup
-import quoi.utils.Scheduler.scheduleTask
 import quoi.utils.addVec
 import quoi.utils.center
 import quoi.utils.getDirection
-import quoi.utils.skyblock.player.MovementUtils.cancelMovementTask
 import quoi.utils.skyblock.player.MovementUtils.fullStop
 import quoi.utils.skyblock.player.MovementUtils.moveTo
 import quoi.utils.skyblock.player.RotationUtils.rotateSmoothly
@@ -55,7 +57,7 @@ object Swiftness : ToggleableGroup(Dojo, "Swiftness", area = DojoType.SWIFTNESS,
     private val style by selector("Style", Animation.Style.Linear, desc = "Rotation style")
 
     private val blocks = ArrayDeque<Vec3>()
-    private var moving = false
+    private var walk: Job? = null
 
     private val centre = BlockPos(-207, 99, -598)
 
@@ -69,46 +71,36 @@ object Swiftness : ToggleableGroup(Dojo, "Swiftness", area = DojoType.SWIFTNESS,
 
             if (blocks.contains(target)) return@on
 
-            val wasEmpty = blocks.isEmpty()
             blocks.add(target)
-
-            if (wasEmpty && !moving) {
-                move()
+            if (walk?.isActive != true) walk = asyncScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                try {
+                    walkBlocks()
+                } finally {
+                    blocks.clear()
+                }
             }
         }
     }
 
-    override fun onDisable() {
-        blocks.clear()
-        moving = false
-        cancelMovementTask()
-    }
+    private suspend fun walkBlocks() {
+        while (blocks.isNotEmpty()) {
+            if (!player.onGround()) {
+                wait(1)
+                continue
+            }
 
-    private fun move() {
-        if (blocks.isEmpty()) {
-            moving = false
-            return
-        }
+            val pos = blocks.removeFirst()
+            val dir = pos.subtract(player.position()).normalize()
+            val to = pos.add(dir.scale(magicNumber))
 
-        if (!player.onGround()) {
-            moving = true
-            scheduleTask(1) { move() }
-            return
-        }
+            if (player.blockPosition().center.distanceToSqr(pos) > magicNumber2) {
+                val direction = getDirection(pos).withPitch(90)
+                asyncScope.launch { player.rotateSmoothly(direction, speed.ms, style = style.selected) }
+            }
 
-        moving = true
-
-        val pos = blocks.removeFirst()
-        val dir = pos.subtract(player.position()).normalize()
-        val to = pos.add(dir.scale(magicNumber))
-
-        if (player.blockPosition().center.distanceToSqr(pos) > magicNumber2) {
-            player.rotateSmoothly(getDirection(pos).withPitch(90), speed.ms, style = style.selected)
-        }
-
-        player.moveTo(to) {
-            if (fullStop) player.fullStop()
-            move()
+            player.moveTo(to)
+            // runs until the next walk replaces it, so it has to start before that
+            if (fullStop) asyncScope.launch(start = CoroutineStart.UNDISPATCHED) { player.fullStop() }
         }
     }
 }

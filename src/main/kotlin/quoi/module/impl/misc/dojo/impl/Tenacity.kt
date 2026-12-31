@@ -18,7 +18,6 @@ import quoi.module.impl.misc.dojo.DojoType
 import quoi.module.settings.group.ToggleableGroup
 import quoi.utils.BlockPos
 import quoi.utils.aabb
-import quoi.utils.skyblock.player.MovementUtils.cancelMovementTask
 
 object Tenacity : ToggleableGroup(Dojo, "Tenacity", area = DojoType.TENACITY, subarea = "dojo arena") {
 
@@ -135,11 +134,6 @@ object Tenacity : ToggleableGroup(Dojo, "Tenacity", area = DojoType.TENACITY, su
             }
         }
         false
-    }
-
-    override fun onDisable() {
-        fireballs.clear()
-        cancelMovementTask()
     }
 
     private data class Fireball(

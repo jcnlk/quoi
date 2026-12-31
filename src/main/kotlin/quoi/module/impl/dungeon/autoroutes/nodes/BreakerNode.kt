@@ -80,7 +80,7 @@ class BreakerNode : RouteNode() {
 
         if (AutoRoutes.zeroTickDb) {
             val batch = realBlocks.asSequence().filter { level.isLoaded(it) && !it.state.isAir }.take(initialCharges)
-            batch.forEach { AuraManager.breakBlock(it, immediate = true) }
+            batch.forEach { AuraManager.breakBlock(it) }
             cooldown = 9
         } else {
             if (batchIndex >= batch.size) {
@@ -88,7 +88,7 @@ class BreakerNode : RouteNode() {
                 batchIndex = 0
             }
             val block = batch[batchIndex++]
-            if (level.isLoaded(block) && !block.state.isAir) AuraManager.breakBlock(block, immediate = true)
+            if (level.isLoaded(block) && !block.state.isAir) AuraManager.breakBlock(block)
             if (batchIndex == batch.size) cooldown = 1
         }
         return false

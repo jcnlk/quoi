@@ -1,14 +1,17 @@
 package quoi.module.impl.misc.riftsolvers.impl
 
+import kotlinx.coroutines.Job
 import net.minecraft.core.BlockPos
 import net.minecraft.network.protocol.game.ClientboundSoundPacket
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.Vec3
-import quoi.QuoiMod
 import quoi.api.colour.Colour
 import quoi.api.events.*
+import quoi.api.events.KeyEvent
+import quoi.api.events.core.asyncLoop
 import quoi.api.events.core.on
+import quoi.api.input.MutableInput
 import quoi.module.impl.misc.riftsolvers.MirrorverseSolvers
 import quoi.module.settings.group.ToggleableGroup
 import quoi.utils.*
@@ -16,7 +19,7 @@ import quoi.utils.ChatUtils.modMessage
 import quoi.utils.WorldUtils.state
 import quoi.utils.render.drawFilledBox
 import quoi.utils.skyblock.item.TeleportUtils
-import quoi.utils.skyblock.player.MovementUtils.stop
+import quoi.utils.skyblock.player.MovementUtils.isMovement
 import quoi.utils.skyblock.player.PlayerUtils.at
 import quoi.utils.skyblock.player.RotationUtils.rotate
 import quoi.utils.skyblock.player.interact.AuraManager
@@ -25,7 +28,9 @@ object RedGreen : ToggleableGroup(MirrorverseSolvers, "Red green") {
     private val actionsDelay by slider("Action delay", 3, 2, 5, 1, unit = "t")
     private val interactDelay by slider("Interact delay", 0, 0, 5, 1, unit = "t")
 
-    private var active = false
+    private var job: Job? = null
+    private val active get() = job?.isActive == true
+    private val keys = MutableInput()
     private var currentRoom: Room? = null
     private var currentStep = 0
     private var waitingTicks = 0
@@ -35,84 +40,23 @@ object RedGreen : ToggleableGroup(MirrorverseSolvers, "Red green") {
 
     init {
         on<TickEvent.End> {
-            if (!active) {
-                rooms.forEach {
-                    if (!player.at(it.start)) return@forEach
-                    if (++waitingTicks >= 5) start(it)
-                    return@on
-                }
-                waitingTicks = 0
+            if (active) return@on
+            rooms.forEach {
+                if (!player.at(it.start)) return@forEach
+                if (++waitingTicks >= 5) start(it)
                 return@on
             }
+            waitingTicks = 0
+        }
 
-            if (awaitingSound) return@on
+        on<KeyEvent.Input> {
+            if (active) input = keys.copy(sprint = keys.sprint || input.sprint)
+        }
 
-            if (waitingTicks > 0) {
-                waitingTicks--
-                if (waitingTicks > 0) return@on
-            }
-
-            val room = currentRoom ?: return@on reset()
-            val action = room.actions.getOrNull(currentStep)
-
-            if (action == null) {
-                modMessage("&aCompleted room!")
-                reset()
-                return@on
-            }
-
-            when (action) {
-                is Action.Move -> {
-                    if (player.distanceToSqr(action.pos.x, player.y, action.pos.z) < 0.2) {
-                        player.stop()
-                        waitingTicks = actionsDelay
-                        currentStep++
-                    } else {
-                        val dir = getDirection(player.eyePosition, action.pos)
-                        player.rotate(yaw = dir.yaw)
-                        QuoiMod.mc.options.keyUp.isDown = true
-                        QuoiMod.mc.options.keySprint.isDown = true
-                    }
-                }
-
-                is Action.Interact -> {
-                    if (interactStage == 0) {
-                        val dir = TeleportUtils.getEtherwarpDirection(action.pos)
-                            ?: getDirection(player.eyePosition, Vec3.atCenterOf(action.pos))
-                        player.rotate(dir)
-
-                        interactStage = 1
-                        waitingTicks = interactDelay
-                    } else {
-                        if (player.distanceToSqr(action.pos.vec3) < 25) {
-                            AuraManager.interactBlock(action.pos)
-                        }
-                        interactStage = 0
-                        waitingTicks = actionsDelay
-                        currentStep++
-                    }
-                }
-
-                is Action.Swap -> {
-                    action.target?.let { target ->
-                        if (player.distanceToSqr(target) < 25) {
-                            AuraManager.interactBlock(target.blockPos)
-                        }
-                        waitingTicks = actionsDelay
-                    }
-
-                    currentStep++
-                }
-
-                is Action.Wait -> {
-                    waitingTicks = action.ticks
-                    currentStep++
-                }
-
-                is Action.AwaitSound -> {
-                    awaitingSound = true
-                }
-            }
+        on<KeyEvent.Press> {
+            if (!active || !isMovement) return@on
+            modMessage("&7Red Green stopped by movement input.")
+            reset()
         }
 
         on<RenderEvent.World> {
@@ -148,24 +92,91 @@ object RedGreen : ToggleableGroup(MirrorverseSolvers, "Red green") {
         }
     }
 
+    private fun step() {
+        if (awaitingSound) return
+
+        if (waitingTicks > 0) {
+            waitingTicks--
+            if (waitingTicks > 0) return
+        }
+
+        val room = currentRoom ?: return reset()
+        val action = room.actions.getOrNull(currentStep)
+
+        if (action == null) {
+            modMessage("&aCompleted room!")
+            reset()
+            return
+        }
+
+        when (action) {
+            is Action.Move -> {
+                if (player.distanceToSqr(action.pos.x, player.y, action.pos.z) < 0.2) {
+                    keys.release()
+                    waitingTicks = actionsDelay
+                    currentStep++
+                } else {
+                    val dir = getDirection(player.eyePosition, action.pos)
+                    player.rotate(yaw = dir.yaw)
+                    keys.forward = true
+                    keys.sprint = true
+                }
+            }
+
+            is Action.Interact -> {
+                if (interactStage == 0) {
+                    val dir = TeleportUtils.getEtherwarpDirection(action.pos)
+                        ?: getDirection(player.eyePosition, Vec3.atCenterOf(action.pos))
+                    player.rotate(dir)
+
+                    interactStage = 1
+                    waitingTicks = interactDelay
+                } else {
+                    if (player.distanceToSqr(action.pos.vec3) < 25) {
+                        AuraManager.interactBlock(action.pos)
+                    }
+                    interactStage = 0
+                    waitingTicks = actionsDelay
+                    currentStep++
+                }
+            }
+
+            is Action.Swap -> {
+                action.target?.let { target ->
+                    if (player.distanceToSqr(target) < 25) {
+                        AuraManager.interactBlock(target.blockPos)
+                    }
+                    waitingTicks = actionsDelay
+                }
+
+                currentStep++
+            }
+
+            is Action.Wait -> {
+                waitingTicks = action.ticks
+                currentStep++
+            }
+
+            is Action.AwaitSound -> {
+                awaitingSound = true
+            }
+        }
+    }
+
     private fun start(room: Room) {
-        active = true
         currentRoom = room
         currentStep = 0
         waitingTicks = 0
         interactStage = 0
         awaitingSound = false
+        keys.release()
         modMessage("&aStarting!")
+        job = asyncLoop { step() }
     }
 
     private fun reset() {
-        active = false
-        currentRoom = null
-        currentStep = 0
+        job?.cancel()
         waitingTicks = 0
-        interactStage = 0
-        awaitingSound = false
-        player.stop()
     }
 
     private val rooms = listOf(

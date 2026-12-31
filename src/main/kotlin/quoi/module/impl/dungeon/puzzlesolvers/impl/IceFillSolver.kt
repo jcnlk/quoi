@@ -12,15 +12,11 @@ import quoi.api.colour.Colour
 import quoi.api.events.*
 import quoi.api.events.core.*
 import quoi.api.skyblock.dungeon.Dungeon
-import quoi.api.skyblock.location.Island
-import quoi.api.skyblock.location.invoke
 import quoi.module.impl.dungeon.autoclear.executor.ClearExecutor
+import quoi.module.impl.dungeon.puzzlesolvers.EtherwarpSolver
 import quoi.module.impl.dungeon.puzzlesolvers.PuzzleSolvers
-import quoi.module.impl.dungeon.puzzlesolvers.Repositionable
 import quoi.module.settings.UIComponent.Companion.childOf
-import quoi.module.settings.group.SettingGroup
 import quoi.utils.ChatUtils.modMessage
-import quoi.utils.Ticker
 import quoi.utils.WorldUtils.state
 import quoi.utils.blockPos
 import quoi.utils.equalsOneOf
@@ -32,16 +28,10 @@ import quoi.utils.skyblock.player.PlayerUtils.useItem
 import kotlin.time.DurationUnit
 import kotlin.time.measureTimedValue
 
-object IceFillSolver :
-    SettingGroup(
-        PuzzleSolvers,
-        "Ice fill",
-        area = Island.Dungeon(room = "Ice Fill")
-    ),
-    Repositionable {
+object IceFillSolver : EtherwarpSolver("Ice fill", room = "Ice Fill") {
     private val solver by switch("Solver", desc = "Shows the solution for the ice fill puzzle.")
     private val colour by colourPicker("Colour", Colour.MAGENTA, allowAlpha = true).childOf(::solver)
-    private val auto by switch("Auto", desc = "Automatically completes the ice fill puzzle.")
+    override val auto by switch("Auto", desc = "Automatically completes the ice fill puzzle.")
     private val delay by slider(
         "Delay",
         2,
@@ -56,8 +46,6 @@ object IceFillSolver :
     private var currentPatterns: List<Vec3> = emptyList()
     private var solveJob: Job? = null
     private var scanTicks = 0
-
-    override var repositionTicker: Ticker? = null
 
     init {
         on<RenderEvent.World> {
@@ -169,6 +157,5 @@ object IceFillSolver :
         scanTicks = 0
         ticks = 0
         lastIndex = -1
-        repositionTicker = null
     }
 }

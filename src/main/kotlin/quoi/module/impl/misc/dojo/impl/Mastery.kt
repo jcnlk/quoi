@@ -1,10 +1,12 @@
 package quoi.module.impl.misc.dojo.impl
 
+import kotlinx.coroutines.launch
 import net.minecraft.core.BlockPos
 import net.minecraft.world.level.block.Blocks
 import quoi.api.abobaui.dsl.ms
 import quoi.api.colour.Colour
 import quoi.api.events.BlockEvent
+import quoi.api.events.KeyEvent
 import quoi.api.events.RenderEvent
 import quoi.api.events.TickEvent
 import quoi.api.events.core.on
@@ -54,13 +56,17 @@ object Mastery : ToggleableGroup(Dojo, "Mastery", area = DojoType.MASTERY, subar
             }
         }
 
+        on<KeyEvent.Hold> {
+            if (!auto || state == BowState.IDLE) return@on
+            use = state == BowState.DRAWING && (blocks[currentTarget] ?: 0) > System.currentTimeMillis()
+        }
+
         on<TickEvent.End> {
             // maybe use ticker
             val currentTime = System.currentTimeMillis()
             blocks.entries.removeIf { it.value < currentTime }
             if (!auto) return@on
             if (player.isCrouching && sneakToDisable) {
-                if (state == BowState.DRAWING) mc.options.keyUse.isDown = false
                 state = BowState.IDLE
                 return@on
             }
@@ -75,9 +81,9 @@ object Mastery : ToggleableGroup(Dojo, "Mastery", area = DojoType.MASTERY, subar
                         return@on
                     }
 
-                    player.rotateSmoothly(getArrowDirection(currentTarget!!.center), 150.ms)
+                    val direction = getArrowDirection(closest.key.center)
+                    asyncScope.launch { player.rotateSmoothly(direction, 150.ms) }
 
-                    mc.options.keyUse.isDown = true
                     state = BowState.DRAWING
                 }
 
@@ -85,7 +91,6 @@ object Mastery : ToggleableGroup(Dojo, "Mastery", area = DojoType.MASTERY, subar
                     val target = currentTarget
 
                     if (target == null || !blocks.containsKey(target)) {
-                        mc.options.keyUse.isDown = false
                         state = BowState.IDLE
                         currentTarget = null
                         return@on
@@ -95,7 +100,6 @@ object Mastery : ToggleableGroup(Dojo, "Mastery", area = DojoType.MASTERY, subar
                     val remaining = expires - currentTime
 
                     if (remaining < offset) {
-                        mc.options.keyUse.isDown = false
                         state = BowState.RELEASED
                         blocks.remove(target)
                         currentTarget = null
@@ -109,8 +113,6 @@ object Mastery : ToggleableGroup(Dojo, "Mastery", area = DojoType.MASTERY, subar
 
     override fun onDisable() {
         state = BowState.IDLE
-        currentTarget = null
-        mc.options.keyUse.isDown = false
     }
 
     private enum class BowState { IDLE, DRAWING, RELEASED }

@@ -1,5 +1,7 @@
 package quoi.module.impl.dungeon.secrets.impl
 
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import net.minecraft.core.BlockPos
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.phys.BlockHitResult
@@ -8,25 +10,23 @@ import quoi.api.events.DungeonEvent
 import quoi.api.events.TickEvent
 import quoi.api.events.WorldEvent
 import quoi.api.events.core.on
+import quoi.api.events.core.wait
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.Dungeon.inBoss
 import quoi.api.skyblock.location.Island
+import quoi.api.skyblock.location.invoke
 import quoi.module.impl.dungeon.secrets.Secrets
 import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.module.settings.group.ToggleableGroup
-import quoi.utils.Ticker
-import quoi.utils.equalsOneOf
 import quoi.utils.skyblock.player.PlayerUtils.swingHand
 import quoi.utils.skyblock.player.SwapManager
-import quoi.utils.skyblock.player.SwapResult
-import quoi.utils.ticker
 
 // Kyleen
 object SecretTriggerbot : ToggleableGroup(
     Secrets,
     "Triggerbot",
     desc = "Automatically collects secrets when looking at them.",
-    area = Island.Dungeon
+    area = Island.Dungeon.except(Island.Dungeon(room = "Water Board"), Island.Dungeon(room = "Three Weirdos"))
 ) {
     private val itemSwapping by switch("Item swapping", desc = "Swaps to the configured hotbar slot before clicking.")
     private val swapSlot by slider(
@@ -44,11 +44,10 @@ object SecretTriggerbot : ToggleableGroup(
     private val reactionDelay by slider("Interact delay", 0, 0, 5, 1, desc = "Ticks to wait before triggering.")
 
     private val clickedBlocks = HashSet<BlockPos>()
+    private var triggering: Job? = null
 
-    override fun onDisable() {
-        clickedBlocks.clear()
-        tBotTicker = null
-    }
+    // toggling tries every secret again
+    override fun onDisable() = clickedBlocks.clear()
 
     init {
         on<WorldEvent.Change> { clickedBlocks.clear() }
@@ -59,15 +58,7 @@ object SecretTriggerbot : ToggleableGroup(
 
         on<TickEvent.End> {
             if (mc.gui.screen() != null) return@on
-            if (Dungeon.currentRoom?.name.equalsOneOf("Water Board", "Three Weirdos")) {
-                tBotTicker = null
-                return@on
-            }
-
-            tBotTicker?.let {
-                if (it.tick()) tBotTicker = null
-                return@on
-            }
+            if (triggering?.isActive == true) return@on
 
             val result = mc.hitResult
             if (result !is BlockHitResult || result.type != HitResult.Type.BLOCK) return@on
@@ -81,41 +72,23 @@ object SecretTriggerbot : ToggleableGroup(
             }
 
             if (isTriggerable && !clickedBlocks.contains(pos)) {
-                tBotTicker = triggerBotTicker(pos)
+                triggering = trigger(pos)
             }
         }
     }
 
-    private var tBotTicker: Ticker? = null
+    private fun trigger(pos: BlockPos) = asyncScope.launch {
+        // never click in the tick it came into view
+        wait(reactionDelay + 1)
+        if (!itemSwapping) return@launch click(pos)
+        SwapManager.withSlot(swapSlot - 1, delay = 0, swapBack = swapBack) { click(pos) }
+    }
 
-    fun triggerBotTicker(pos: BlockPos) = ticker {
-        val desiredSlot = swapSlot - 1
-        var originalSlot = -1
-        delay(reactionDelay)
-        if (itemSwapping) {
-            await {
-                originalSlot = player.inventory.selectedSlot
-                if (originalSlot == desiredSlot) return@await true
-                val result = SwapManager.swapToSlot(desiredSlot)
-                result.equalsOneOf(SwapResult.ALREADY_SELECTED, SwapResult.SUCCESS)
-            }
-        }
-        action {
-            val result = mc.hitResult
-            if (result is BlockHitResult && result.blockPos == pos) {
-                gameMode.useItemOn(player, InteractionHand.MAIN_HAND, result)
-                player.swingHand()
-                clickedBlocks.add(pos)
-            }
-        }
-
-        if (itemSwapping && swapBack) {
-            await {
-                if (player.inventory.selectedSlot != desiredSlot) return@await true
-
-                val result = SwapManager.swapToSlot(originalSlot)
-                result.equalsOneOf(SwapResult.ALREADY_SELECTED, SwapResult.SUCCESS)
-            }
-        }
+    private fun click(pos: BlockPos) {
+        val result = mc.hitResult
+        if (mc.gui.screen() != null || result !is BlockHitResult || result.blockPos != pos) return
+        gameMode.useItemOn(player, InteractionHand.MAIN_HAND, result)
+        player.swingHand()
+        clickedBlocks.add(pos)
     }
 }

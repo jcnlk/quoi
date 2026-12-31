@@ -1,5 +1,6 @@
 package quoi.module.impl.general.actionrings
 
+import kotlinx.coroutines.launch
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.level.BlockCollisions
 import net.minecraft.world.phys.AABB
@@ -13,6 +14,7 @@ import quoi.utils.Shortcuts
 import quoi.utils.rad
 import quoi.utils.skyblock.player.MovementUtils
 import quoi.utils.skyblock.player.RotationUtils
+import quoi.utils.skyblock.player.RotationUtils.rotateSmoothly
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -52,6 +54,10 @@ object RingRunner : Shortcuts {
             player.yHeadRot = yaw
         }
         walk = Walk(yaw, sprint, look, jump, if (ticks > 0) ticks else HOLD)
+    }
+
+    fun turn(yaw: Float, pitch: Float, duration: Float) {
+        ActionRings.asyncScope.launch { player.rotateSmoothly(yaw, pitch, duration) }
     }
 
     fun sneak(ticks: Int) {
@@ -173,7 +179,7 @@ object RingRunner : Shortcuts {
         input.right = false
         input.sprint = state.sprint
         if (!state.sprint && player.isSprinting) player.isSprinting = false
-        if (!state.look) RotationUtils.serverDirection = Direction(state.yaw, player.xRot)
+        if (!state.look) RotationUtils.rotateSilently(Direction(state.yaw, player.xRot))
         if (state.jump && player.onGround()) input.jump = true
         if (state.ticks > 0 && --state.ticks == 0) walk = null
     }

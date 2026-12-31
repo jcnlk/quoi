@@ -6,7 +6,6 @@ import quoi.annotations.Init
 import quoi.api.animations.Animation
 import quoi.api.events.MouseEvent
 import quoi.api.events.RenderEvent
-import quoi.api.events.RotationUpdateEvent
 import quoi.api.events.TickEvent
 import quoi.api.events.WorldEvent
 import quoi.api.events.core.EventListener
@@ -22,62 +21,47 @@ import kotlin.math.sin
 @Init
 object RotationUtils : EventListener, Shortcuts { // todo cleanup
 
-    private var rotationTask: (LocalPlayer.() -> Boolean)? = null
+    private val turn = SingleTask<Unit>()
 
+    // null while the server sees the camera direction
     @JvmStatic
     var serverDirection: Direction? = null
-    private var targetDirection: Direction? = null
-
-    private var adjustMovement: Boolean = true
+        private set
 
     init {
-        on<TickEvent.Start>(Priority.HIGHEST) {
-            RotationUpdateEvent().post()
-            if (targetDirection != null) {
-                val curr = serverDirection ?: Direction(player.yRot, player.xRot)
-                serverDirection = targetDirection!!.normalise(curr)
-            } else {
-                serverDirection = null
-            }
-        }
+        on<TickEvent.Start>(Priority.HIGHEST) { serverDirection = null }
 
-        on<RenderEvent.World> {
-            while (rotationTask != null) {
-                val current = rotationTask!!
-                if (player.current()) {
-                    if (rotationTask === current) {
-                        rotationTask = null
-                        break
-                    }
-                } else break
-            }
-        }
+        on<RenderEvent.World> { turn.step(Unit) }
 
         on<MouseEvent.Move> {
-            if (rotationTask != null) cancel()
+            if (turn.active) cancel()
         }
 
         on<WorldEvent.Change> {
-            rotationTask = null
-            targetDirection = null
+            turn.cancel()
             serverDirection = null
         }
     }
 
-    fun rotationTask(task: (LocalPlayer.() -> Boolean)?): Boolean {
-        rotationTask = task
-        return if (task != null) player.task() else true
+    /**
+     * Turns the camera with [step] every frame until it returns `true`, mouse movement is ignored meanwhile
+     *
+     * A new turn cancels the previous one. Launch it in [EventListener.asyncScope] so it ends with the module.
+     */
+    suspend fun turn(step: () -> Boolean) = turn.run { step() }
+
+    /**
+     * Sends [dir] to the server without turning the camera. Only lasts for this tick, so call it every tick
+     */
+    fun rotateSilently(dir: Direction) {
+        serverDirection = dir
     }
 
-    val rotating get() = rotationTask != null
-
-    fun cancelRotationTask() {
-        rotationTask = null
-    }
-
+    /**
+     * Keeps walking in the camera direction during a silent rotation
+     */
     @JvmStatic
     fun adjustInputFromDirection(input: MutableInput) {
-        if (!adjustMovement) return
         val dir = serverDirection ?: return
 
         val z = (if (input.forward) 1f else 0f) - (if (input.backward) 1f else 0f)
@@ -112,22 +96,6 @@ object RotationUtils : EventListener, Shortcuts { // todo cleanup
             this.xRot = v
         }
 
-    fun LocalPlayer.rotateSilently(dir: Direction, adjustInput: Boolean = true) {
-        targetDirection = dir
-        adjustMovement = adjustInput
-    }
-
-    fun LocalPlayer.rotateSilently(yaw: Number = this.yaw, pitch: Number = this.pitch, adjustInput: Boolean = true) =
-        rotateSilently(Direction(yaw.toFloat(), pitch.toFloat()), adjustInput)
-
-    /**
-     * Resets silent rotations to normal
-     */
-    fun LocalPlayer.resetRotation() {
-        targetDirection = null
-        serverDirection = null
-    }
-
     fun LocalPlayer.rotate(yaw: Number = this.yaw, pitch: Number = this.pitch) {
         this.yaw = yaw.toFloat()
         this.pitch = pitch.toFloat()
@@ -135,45 +103,28 @@ object RotationUtils : EventListener, Shortcuts { // todo cleanup
 
     fun LocalPlayer.rotate(dir: Direction) = this.rotate(dir.yaw, dir.pitch)
 
-    fun LocalPlayer.rotateSmoothly(
+    suspend fun LocalPlayer.rotateSmoothly(
         yaw: Float,
         pitch: Float,
         duration: Float,
-        style: Animation.Style = Animation.Style.EaseOutQuint,
-        onFinish: (() -> Unit)? = null
+        style: Animation.Style = Animation.Style.EaseOutQuint
     ) {
-        var initialised = false
-        var startYaw = 0f
-        var startPitch = 0f
-        var deltaYaw = 0f
-        var deltaPitch = 0f
-        lateinit var anim: Animation
+        val startYaw = this.yaw
+        val startPitch = this.pitch
+        val deltaYaw = wrapDegrees(yaw - startYaw)
+        val deltaPitch = pitch - startPitch
+        val animation = Animation(duration, style)
 
-        rotationTask {
-            if (!initialised) {
-                startYaw = this.yaw
-                startPitch = this.pitch
-                deltaYaw = wrapDegrees(yaw - startYaw)
-                deltaPitch = pitch - startPitch
-                anim = Animation(duration, style).onFinish { onFinish?.invoke() }
-                initialised = true
-            }
-
-            val progress = anim.get()
-
-            this.rotate(
-                startYaw + (deltaYaw * progress),
-                startPitch + (deltaPitch * progress)
-            )
-
-            anim.finished
+        turn {
+            val progress = animation.get()
+            rotate(startYaw + deltaYaw * progress, startPitch + deltaPitch * progress)
+            animation.finished
         }
     }
 
-    fun LocalPlayer.rotateSmoothly(
+    suspend fun LocalPlayer.rotateSmoothly(
         dir: Direction,
         duration: Float,
-        style: Animation.Style = Animation.Style.EaseOutQuint,
-        onFinish: (() -> Unit)? = null
-    ) = this.rotateSmoothly(dir.yaw, dir.pitch, duration, style, onFinish)
+        style: Animation.Style = Animation.Style.EaseOutQuint
+    ) = rotateSmoothly(dir.yaw, dir.pitch, duration, style)
 }

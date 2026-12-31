@@ -43,9 +43,6 @@ object WorldUtils { // todo cleanup
     inline val BlockPos.airLike: Boolean
         get() = /*!solid &&*/ state.block in BlockTypes.AirLike
 
-    inline val BlockPos.walkable: Boolean
-        get() = this.airLike && this.above().airLike
-
     inline val BlockPos.etherwarpable: Boolean
         get() {
             val level = mc.level ?: return false
