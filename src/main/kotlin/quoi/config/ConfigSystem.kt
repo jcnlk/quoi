@@ -8,13 +8,13 @@ import com.google.gson.stream.JsonWriter
 import net.minecraft.core.BlockPos
 import net.minecraft.world.phys.Vec3
 import quoi.QuoiMod.logger
-import quoi.api.actionrings.ActionRing
-import quoi.api.autoroutes.RouteAwait
-import quoi.api.autoroutes.RouteNode
-import quoi.api.autoroutes.RouteRegistry
-import quoi.api.customtriggers.actions.TriggerAction
-import quoi.api.customtriggers.conditions.TriggerCondition
-import quoi.api.customtriggers.triggers.Trigger
+import quoi.module.impl.dungeon.autoroutes.RouteAwait
+import quoi.module.impl.dungeon.autoroutes.RouteNode
+import quoi.module.impl.dungeon.autoroutes.RouteRegistry
+import quoi.module.impl.general.actionrings.ActionRing
+import quoi.module.impl.misc.customtriggers.actions.TriggerAction
+import quoi.module.impl.misc.customtriggers.conditions.TriggerCondition
+import quoi.module.impl.misc.customtriggers.triggers.Trigger
 import quoi.utils.ChatUtils
 import quoi.utils.ChatUtils.modMessage
 import java.io.File
@@ -23,7 +23,7 @@ import kotlin.properties.ReadOnlyProperty
 import kotlin.reflect.KClass
 import kotlin.reflect.full.createInstance
 import kotlin.reflect.full.findAnnotation
-import quoi.api.actionrings.RingRegistry as ActionRingRegistry
+import quoi.module.impl.general.actionrings.RingRegistry as ActionRingRegistry
 
 /**
  * based on CatgirlAddons (Unlicense)

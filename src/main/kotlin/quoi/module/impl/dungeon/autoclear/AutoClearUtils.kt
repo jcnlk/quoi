@@ -15,8 +15,8 @@ import quoi.api.skyblock.dungeon.odonscanning.tiles.RoomTile
 import quoi.api.skyblock.dungeon.odonscanning.tiles.Rotations
 import quoi.module.impl.dungeon.autoclear.executor.ClearExecutor
 import quoi.module.impl.dungeon.autoclear.executor.nodes.ClearEtherNode
-import quoi.module.impl.dungeon.autoclear.impl.AutoRoutes.routeNodes
 import quoi.module.impl.dungeon.autoclear.impl.InteractiveMap
+import quoi.module.impl.dungeon.autoroutes.AutoRoutes.routeNodes
 import quoi.utils.ChatUtils.modMessage
 import quoi.utils.StringUtils.containsOneOf
 import quoi.utils.WorldUtils.etherwarpable

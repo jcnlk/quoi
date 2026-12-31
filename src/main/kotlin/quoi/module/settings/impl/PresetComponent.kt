@@ -11,13 +11,13 @@ import quoi.api.abobaui.elements.impl.Text.Companion.maxWidth
 import quoi.api.abobaui.elements.impl.Text.Companion.string
 import quoi.api.abobaui.elements.impl.TextInput
 import quoi.api.colour.Colour
-import quoi.api.customtriggers.ui.Computed
-import quoi.api.customtriggers.ui.label
 import quoi.api.input.Keybinds
 import quoi.module.impl.render.clickgui.ClickGui.description
 import quoi.module.settings.UIComponent
 import quoi.utils.ThemeManager.theme
 import quoi.utils.ui.cursor
+import quoi.utils.ui.elements.Computed
+import quoi.utils.ui.elements.label
 import quoi.utils.ui.elements.themedInput
 import quoi.api.abobaui.elements.impl.TextInput.Companion.maxWidth as inputMaxWidth
 

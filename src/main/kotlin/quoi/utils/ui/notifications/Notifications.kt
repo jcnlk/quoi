@@ -7,12 +7,12 @@ import quoi.api.abobaui.dsl.ms
 import quoi.api.animations.Animation
 import quoi.api.colour.Colour
 import quoi.api.colour.withAlpha
-import quoi.api.customtriggers.ui.ellipsize
 import quoi.api.events.GuiEvent
 import quoi.api.events.RenderEvent
 import quoi.api.events.core.EventListener
 import quoi.api.events.core.on
 import quoi.utils.ThemeManager.theme
+import quoi.utils.ui.elements.ellipsize
 import quoi.utils.ui.layout.Viewport
 import quoi.utils.ui.layout.Viewports
 import quoi.utils.ui.rendering.UIRenderer

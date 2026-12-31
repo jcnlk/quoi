@@ -24,6 +24,7 @@ import quoi.module.Module
 import quoi.module.impl.dungeon.autoclear.getLockedDoor
 import quoi.module.impl.dungeon.autoclear.pathToDoor
 import quoi.module.impl.dungeon.autoclear.pathToRoom
+import quoi.module.impl.dungeon.autoroutes.AutoRoutes
 import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.module.settings.impl.KeybindComponent
 import quoi.utils.commas

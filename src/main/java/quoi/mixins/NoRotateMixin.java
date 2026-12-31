@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import quoi.module.impl.dungeon.autoclear.executor.ClearExecutor;
-import quoi.module.impl.dungeon.autoclear.impl.AutoRoutes;
+import quoi.module.impl.dungeon.autoroutes.AutoRoutes;
 
 import java.util.concurrent.CopyOnWriteArrayList;
 
