@@ -438,9 +438,9 @@ A stopwatch you can use anywhere. Timer rings from Action Rings control the same
 - **Rift**
   - **Wilted Berberis** - Tracks bushes from particles and highlights learned respawn sequences in Dreadfarm while holding a Farming Wand.
 - **Slayers**
-  - Adds boss ESP, spawn alerts, and spawn and kill time messages.
+  - Adds boss ESP, spawn alerts, spawn and kill time messages, and a Gummy Polar Bear timer.
   - **Enderman** - Highlights the Yang Glyph beacon and draws a tracer.
-  - **Blaze** - Adds dagger attunement, damage dodging, and a Gummy Polar Bear timer.
+  - **Blaze** - Adds dagger attunement and damage dodging.
 
 </details>
 

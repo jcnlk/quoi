@@ -14,16 +14,20 @@ import quoi.api.events.*
 import quoi.api.events.core.Event
 import quoi.api.events.core.on
 import quoi.api.events.core.trackedBy
+import quoi.api.skyblock.location.Island
+import quoi.api.skyblock.location.Location
 import quoi.module.Module
 import quoi.module.impl.misc.slayers.blaze.BlazeSlayer
 import quoi.module.impl.misc.slayers.enderman.BeaconESP
 import quoi.module.impl.misc.slayers.enderman.EndermanSlayer
+import quoi.module.settings.Setting.Companion.json
 import quoi.module.settings.group.SettingGroup.Companion.childOf
 import quoi.module.settings.group.SettingGroup.Companion.json
 import quoi.utils.ChatUtils.modMessage
 import quoi.utils.EntityUtils.getEntities
 import quoi.utils.EntityUtils.getEntity
 import quoi.utils.EntityUtils.interpolatedBox
+import quoi.utils.Scheduler.scheduleLoop
 import quoi.utils.StringUtils.formatTime
 import quoi.utils.StringUtils.noControlCodes
 import quoi.utils.romanToInt
@@ -49,6 +53,22 @@ object Slayers : Module(
     private val spawnAlert by switch("Spawn Alert", desc = "Shows an alert when your Slayer boss spawns.")
     private val spawnTime by switch("Spawn Time", desc = "Shows how long your Slayer boss took to spawn in chat.")
     private val killTime by switch("Kill Time", desc = "Shows how long your Slayer boss took to kill in chat.")
+
+    private var gummyRemaining by slider("remaining", 0L, 0L, Long.MAX_VALUE).json("Blaze.remaining").hide()
+
+    @Suppress("unused")
+    private val gummyBear by textHud("Gummy bear timer") {
+        visibleIf { questState != QuestState.NONE || Location.currentArea == Island.CrimsonIsle }
+        textPair(
+            string = "Gummy bear:",
+            supplier = { if (gummyRemaining <= 0) "&cInactive" else formatTime(gummyRemaining, 0) },
+            labelColour = colour,
+            shadow = shadow,
+            font = font
+        )
+    }.withSettings(::gummyRemaining)
+        .setting(desc = "Re-heated gummy polar bear timer. Shows during any slayer quest and on the Crimson Isle.")
+        .json("Blaze.Gummy bear timer")
 
     private var spawnStartedAt = 0L
     private var killStartedAt = 0L
@@ -98,6 +118,16 @@ object Slayers : Module(
                 else -> return@on
             }
             updateQuestState(new)
+        }
+
+        on<ChatEvent.Packet> {
+            if (unformatted == "You ate a Re-heated Gummy Polar Bear!") gummyRemaining = 3_600_000L
+        }
+
+        scheduleLoop {
+            if (Location.inSkyblock && gummyRemaining > 0) {
+                gummyRemaining = (gummyRemaining - 50).coerceAtLeast(0)
+            }
         }
 
         on<WorldEvent.Change> { reset() }

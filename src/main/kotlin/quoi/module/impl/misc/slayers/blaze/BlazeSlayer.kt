@@ -6,22 +6,16 @@ import net.minecraft.world.entity.monster.Blaze
 import net.minecraft.world.entity.monster.skeleton.WitherSkeleton
 import net.minecraft.world.entity.monster.zombie.ZombifiedPiglin
 import quoi.api.colour.Colour
-import quoi.api.events.ChatEvent
 import quoi.api.events.TickEvent
-import quoi.api.events.core.on
 import quoi.api.events.core.trackedBy
 import quoi.api.skyblock.location.Island
-import quoi.api.skyblock.location.Location
 import quoi.module.impl.misc.slayers.ISlayer
 import quoi.module.impl.misc.slayers.QuestState
 import quoi.module.impl.misc.slayers.Slayers
 import quoi.module.settings.group.SettingGroup
 import quoi.utils.EntityUtils.getEntities
 import quoi.utils.EntityUtils.getEntity
-import quoi.utils.Scheduler.scheduleLoop
-import quoi.utils.StringUtils.formatTime
 import quoi.utils.StringUtils.noControlCodes
-import quoi.utils.ui.textPair
 
 // todo auto aim.
 object BlazeSlayer : SettingGroup(Slayers, "Blaze", area = Island.CrimsonIsle, subarea = "smoldering tomb"), ISlayer {
@@ -30,33 +24,6 @@ object BlazeSlayer : SettingGroup(Slayers, "Blaze", area = Island.CrimsonIsle, s
         AutoAttune,
         DamageDodge
     )
-
-    private var gummyRemaining by slider("remaining", 0L, 0L, Long.MAX_VALUE).hide()
-
-    @Suppress("unused")
-    private val gummyBear by textHud("Gummy bear timer") {
-        visibleIf { Location.currentArea == Island.CrimsonIsle }
-        textPair(
-            string = "Gummy bear:",
-            supplier = { if (gummyRemaining <= 0) "&cInactive" else formatTime(gummyRemaining, 0) },
-            labelColour = colour,
-            shadow = shadow,
-            font = font
-        )
-    }.withSettings(::gummyRemaining).setting(desc = "Re-heated gummy polar bear timer").asParent()
-
-    init {
-        Slayers.on<ChatEvent.Packet> {
-            if (inArea() && unformatted == "You ate a Re-heated Gummy Polar Bear!")
-                gummyRemaining = 3_600_000L
-        }
-
-        scheduleLoop {
-            if (Location.inSkyblock && gummyRemaining > 0) {
-                gummyRemaining = (gummyRemaining - 50).coerceAtLeast(0)
-            }
-        }
-    }
 
     inline val blazeBoss: Blaze?
         get() = Slayers.currentBoss as? Blaze
