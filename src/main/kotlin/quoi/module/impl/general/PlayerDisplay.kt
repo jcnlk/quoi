@@ -26,7 +26,6 @@ import quoi.api.skyblock.SkyblockPlayer.VITALITY_REGEX
 import quoi.api.skyblock.SkyblockPlayer.currentSecrets
 import quoi.api.skyblock.SkyblockPlayer.maxSecrets
 import quoi.api.skyblock.dungeon.Dungeon.inDungeons
-import quoi.api.skyblock.location.Location.inSkyblock
 import quoi.module.Module
 import quoi.module.settings.Setting.Companion.json
 import quoi.module.settings.UIComponent.Companion.childOf
@@ -266,7 +265,7 @@ object PlayerDisplay : Module(
 
     @JvmStatic
     fun shouldCancelHud(type: HudType): Boolean {
-        return enabled && inSkyblock && when (type) {
+        return active && when (type) {
             HudType.HEALTH -> hideHealth
             HudType.ABSORPTION -> hideAbsorption
             HudType.MOUNT_HEALTH -> hideMountHealth
@@ -278,7 +277,6 @@ object PlayerDisplay : Module(
 
     fun bar(name: String, defaultColour: Colour, current: () -> Int, max: () -> Int) =
         resizableHud(name, BAR_WIDTH, BAR_HEIGHT, defaultColour, Colour.RGB(208, 208, 208), 1f) {
-            visibleIf { inSkyblock }
             block(
                 size(width, height),
                 Colour.RGB(35, 35, 35),
@@ -308,7 +306,7 @@ object PlayerDisplay : Module(
         visibility: () -> Boolean = { true },
         settings: List<KProperty0<*>> = emptyList()
     ) = textHud(name, defaultColour) {
-        visibleIf { inSkyblock && visibility() }
+        visibleIf(visibility)
         textSupplied(
             supplier = if (preview) previewText else text,
             colour = colour,

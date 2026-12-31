@@ -43,7 +43,7 @@ object WitherCloak : Module(
 
     @Suppress("unused")
     private val hud by textHud("Wither cloak", Colour.CYAN, toggleable = false) {
-        visibleIf { this@WitherCloak.enabled && (preview || inCloak || (timer && remainingCloakMillis() != null)) }
+        visibleIf { inCloak || (timer && remainingCloakMillis() != null) }
         group {
             textSupplied(
                 supplier = ::displayTitle,
@@ -66,9 +66,7 @@ object WitherCloak : Module(
     private var cloakCooldownEnd = 0L
     private var swapBackSlot = -1
 
-    override fun onDisable() {
-        reset()
-    }
+    override fun onDisable() = reset()
 
     init {
         on<ChatEvent.Packet> {

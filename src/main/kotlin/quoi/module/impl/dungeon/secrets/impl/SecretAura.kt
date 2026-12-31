@@ -124,9 +124,8 @@ object SecretAura : ToggleableGroup(
     private var previousSlot = -1
     private var pendingChestPos: Long? = null
 
-    override fun onDisable() {
-        clear()
-    }
+    // toggling tries every secret again
+    override fun onDisable() = clear()
 
     init {
         on<WorldEvent.Change> { clear() }
@@ -358,7 +357,7 @@ object SecretAura : ToggleableGroup(
         }
     }
 
-    fun clear() {
+    private fun clear() {
         blocksDone.clear()
         clickedBlocks.clear()
         redstoneKey = false

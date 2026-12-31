@@ -6,8 +6,6 @@ import quoi.module.impl.misc.slayers.Slayers
 import quoi.module.settings.group.SettingGroup
 
 object EndermanSlayer : SettingGroup(Slayers, "Enderman", area = Island.TheEnd), ISlayer {
-    override val features = setOf(BeaconESP)
-
-    override val running: Boolean
-        get() = super.running && features.any { it.enabled }
+    @Suppress("unused")
+    private val feat = listOf(BeaconESP)
 }

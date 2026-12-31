@@ -2,6 +2,7 @@ package quoi.api.skyblock.dungeon
 
 import net.minecraft.client.player.AbstractClientPlayer
 import quoi.annotations.Init
+import quoi.api.events.AreaEvent
 import quoi.api.events.BossBarEvent
 import quoi.api.events.ChatEvent
 import quoi.api.events.DungeonEvent
@@ -127,6 +128,7 @@ object Floor7 : EventListener, Shortcuts {
 
         phase = newPhase ?: phase
         stage = newStage ?: stage
+        if (phase != oldPhase || stage != oldStage) AreaEvent.Update().post()
 
         // explicitly setting the same phase/stage should still complete it, while
         // updating only one part of the state must not complete the other one

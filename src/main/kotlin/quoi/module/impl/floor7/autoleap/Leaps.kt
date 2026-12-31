@@ -43,11 +43,9 @@ object Leaps : Module(
         private set
     private val melodyProgress = setOf("1/3", "2/3", "33%", "66%", "67%")
 
-    private val autoLeap = AutoLeap(this)
-
-    override fun onDisable() = reset()
-
     init {
+        AutoLeap(this)
+
         command.sub("leap") { target: String ->
             DungeonClass.entries
                 .firstOrNull { it != DungeonClass.Unknown && it.name.equals(target, true) }
@@ -57,7 +55,7 @@ object Leaps : Module(
                 dungeonTeammatesNoSelf.map { it.name } + (DungeonClass.entries - DungeonClass.Unknown).map { it.name }
             }
 
-        on<WorldEvent.Change> { reset() }
+        on<WorldEvent.Change> { melodyTarget = null }
         on<PartyEvent.Message> {
             if (!content.endsWith(')') && melodyProgress.any { it in content }) melodyTarget = sender
         }
@@ -65,11 +63,6 @@ object Leaps : Module(
 
     fun leap(name: String) = LeapManager.leap(name, settings = containerSettings, swapBack = swapBack)
     fun leap(clazz: DungeonClass) = LeapManager.leap(clazz, settings = containerSettings, swapBack = swapBack)
-
-    private fun reset() {
-        melodyTarget = null
-        autoLeap.reset()
-    }
 
     @Suppress("unused")
     private enum class LeapMode { Name, Class }

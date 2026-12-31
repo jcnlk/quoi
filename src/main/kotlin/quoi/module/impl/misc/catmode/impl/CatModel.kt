@@ -26,7 +26,7 @@ object CatModel : ToggleableGroup(
     private val baby by switch("Baby cat")
 
     @JvmStatic
-    fun shouldRender(player: AbstractClientPlayer): Boolean = running && if (player == mc.player) self else others
+    fun shouldRender(player: AbstractClientPlayer): Boolean = switchedOn && if (player == mc.player) self else others
 
     class RenderState : CatRenderState()
 

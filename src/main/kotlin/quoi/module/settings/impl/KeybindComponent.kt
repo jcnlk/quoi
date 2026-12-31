@@ -20,6 +20,7 @@ import quoi.api.input.Keyboard
 import quoi.api.input.Keyboard.modifierKeys
 import quoi.api.input.Mouse
 import quoi.config.KeyCodeAdapter
+import quoi.module.Feature
 import quoi.module.settings.Saving
 import quoi.module.settings.UIComponent
 import quoi.utils.ThemeManager.theme
@@ -33,6 +34,9 @@ class KeybindComponent(name: String, override val default: Keybinding = Keybindi
     Saving {
 
     constructor(name: String, defaultKeyCode: Int, desc: String = "") : this(name, Keybinding(defaultKeyCode), desc)
+
+    // presses only count while this runs, always if null
+    internal var owner: Feature? = null
 
     private val initialKey = default.key
     private val initialModifiers = default.modifiers.toSet()
@@ -52,6 +56,9 @@ class KeybindComponent(name: String, override val default: Keybinding = Keybindi
         value.onRelease = block
         return this
     }
+
+    internal fun handleInput(key: InputConstants.Key, pressed: Boolean) =
+        value.handleInput(key, pressed, active = owner?.running != false)
 
     override fun write(): JsonElement = JsonObject().apply {
         add("keyName", keyCodeAdapter.toJsonTree(value.key))
@@ -212,13 +219,13 @@ class Keybinding(
 
     private var pressedKey: InputConstants.Key? = null
 
-    internal fun handleInput(key: InputConstants.Key, pressed: Boolean) {
+    internal fun handleInput(key: InputConstants.Key, pressed: Boolean, active: Boolean) {
         if (pressed) {
             if (this.key != key) return
             // H shouldn't trigger on Ctrl + H
             if (modifierKeys.any { it != key && Keyboard.isKeyDown(it) != (it in modifiers) }) return
             pressedKey = key
-            onPress?.invoke()
+            if (active) onPress?.invoke()
         } else if (pressedKey == key) {
             pressedKey = null
             onRelease?.invoke()

@@ -4,7 +4,6 @@ package quoi.module.impl.render.clickgui
 import com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.util.Util
-import quoi.annotations.AlwaysActive
 import quoi.annotations.Internal
 import quoi.api.abobaui.AbobaUI
 import quoi.api.abobaui.constraints.impl.measurements.Animatable
@@ -30,6 +29,7 @@ import quoi.api.colour.withAlpha
 import quoi.api.input.Keybinds
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.enums.Floor
+import quoi.api.skyblock.location.Location
 import quoi.config.Config
 import quoi.module.Category
 import quoi.module.Module
@@ -40,7 +40,6 @@ import quoi.module.impl.render.clickgui.impl.VisualsSettings
 import quoi.module.settings.UIComponent
 import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.module.settings.impl.HudComponent
-import quoi.module.settings.impl.SelectorComponent
 import quoi.utils.StringUtils.noControlCodes
 import quoi.utils.ThemeManager.theme
 import quoi.utils.ui.elements.themedInput
@@ -59,27 +58,22 @@ import java.net.URI
  *  - add proper debug
  */
 
-@AlwaysActive
 @OptIn(Internal::class)
 object ClickGui : Module(
     "Click GUI",
     area = null,
     key = Keybinds.KEY_RIGHT_SHIFT
 ) {
-    val forceSkyblock by switch("Force skyblock")
-    val forceDungeons by switch("Force dungeon").onValueChanged { new ->
-        if (new) Dungeon.setFloor(dungeonFloor.selected)
-    }
-    val dungeonFloor: SelectorComponent<Floor> by selector("Floor", Floor.F7).childOf(::forceDungeons)
-        .onValueChanged { new ->
-            if (forceDungeons) Dungeon.setFloor(new.selected)
-        }
+    private val forceSkyblock by switch("Force skyblock").onValueChanged { forceLocation() }
+    private val forceDungeons by switch("Force dungeon").onValueChanged { forceLocation() }
+    private val dungeonFloor by selector("Floor", Floor.F7).childOf(::forceDungeons)
+        .onValueChanged { forceLocation() }
     val hypixelProxy by textInput(
         "Hypixel proxy",
         length = 0,
         desc = "Proxy IP used for Join Hypixel and treated as Hypixel. Unused when empty.",
         placeholder = "Proxy IP"
-    )
+    ).onValueChanged { Location.hypixelProxy = it }
 
     @Suppress("unused")
     private val sett = listOf(
@@ -87,6 +81,12 @@ object ClickGui : Module(
         PathSettings,
         Data
     )
+
+    private fun forceLocation() {
+        val floor = dungeonFloor.selected.takeIf { forceDungeons }
+        floor?.let(Dungeon::setFloor)
+        Location.force(forceSkyblock, floor)
+    }
 
     override fun onKeybind() {
         if (mc.gui.screen() != null) return

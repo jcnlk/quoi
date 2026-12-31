@@ -21,8 +21,8 @@ object HotbarSwapperUtils {
         activePresetName = presetName
     }
 
-    fun endSwap(presetName: String? = activePresetName) {
-        if (presetName == null || activePresetName == presetName) activePresetName = null
+    fun endSwap() {
+        activePresetName = null
     }
 
     fun captureHotbar(name: String): HotbarPreset {

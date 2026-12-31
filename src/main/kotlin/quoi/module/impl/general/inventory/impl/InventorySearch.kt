@@ -102,10 +102,15 @@ object InventorySearch : SettingGroup(Inventory, HudComponent("Search Bar", Hud(
         }
     }.container().withSettings(::bgColour, ::outlineColour, ::nameColour, ::loreColour)
 
-    override val running: Boolean
-        get() = super.running && searchBar.enabled
+    override var enabled: Boolean
+        get() = searchBar.enabled
+        set(value) {
+            searchBar.enabled = value
+        }
 
     init {
+        searchBar.onToggle = ::update
+
         @Suppress("unchecked_cast")
         (component as HudComponent<Hud>).hud = searchBar
 

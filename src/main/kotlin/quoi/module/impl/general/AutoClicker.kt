@@ -5,8 +5,6 @@ import kotlinx.coroutines.*
 import quoi.api.events.GuiEvent
 import quoi.api.events.MouseEvent
 import quoi.api.events.TickEvent
-import quoi.api.events.WorldEvent
-import quoi.api.events.core.asyncScope
 import quoi.api.events.core.on
 import quoi.api.input.Keybinds
 import quoi.config.Config
@@ -117,12 +115,7 @@ object AutoClicker : Module(
 
     private val lookingAtBreakable get() = breakBlocks && player.isLookingAtBreakable
 
-    override fun onDisable() {
-        reset()
-        leftBlockedUntilRelease = false
-        rightBlockedUntilRelease = false
-        super.onDisable()
-    }
+    override fun onDisable() = reset()
 
     init {
         leftClickKeybind.onRelease = { leftBlockedUntilRelease = false }
@@ -201,12 +194,6 @@ object AutoClicker : Module(
             else stopClicking(false)
 
             updateMiningState()
-        }
-
-        on<WorldEvent.Change> {
-            reset()
-            leftBlockedUntilRelease = false
-            rightBlockedUntilRelease = false
         }
     }
 

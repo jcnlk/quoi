@@ -8,7 +8,6 @@ import net.minecraft.world.phys.Vec3
 import quoi.api.events.BlockEvent
 import quoi.api.events.TickEvent
 import quoi.api.events.WorldEvent
-import quoi.api.events.core.Event
 import quoi.api.events.core.on
 import quoi.module.Module
 import quoi.utils.EntityUtils.getEntities
@@ -52,8 +51,6 @@ object AutoCarnival : Module(
 
         on<WorldEvent.Change> { lamp = null }
     }
-
-    override fun shouldHandle(event: Event): Boolean = event is WorldEvent.Change || super.shouldHandle(event)
 
     override fun onDisable() {
         lamp = null

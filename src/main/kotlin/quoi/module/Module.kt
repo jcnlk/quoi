@@ -2,78 +2,45 @@ package quoi.module
 
 import com.google.gson.JsonObject
 import quoi.api.commands.QuoiCommand
-import quoi.api.events.core.AreaBoundListener
-import quoi.api.events.core.removeAsyncScope
 import quoi.api.input.Keybinds
 import quoi.api.skyblock.location.Area
 import quoi.api.skyblock.location.Island
-import quoi.api.skyblock.location.Location
 import quoi.module.settings.Saving
 import quoi.module.settings.Setting
-import quoi.module.settings.SettingsDSL
+import quoi.module.settings.impl.KeybindComponent
 import quoi.module.settings.impl.Keybinding
 import quoi.module.settings.impl.PresetComponent
-import quoi.utils.Shortcuts
-import quoi.utils.ui.hud.HudDSL
 import quoi.utils.ui.notifications.Notifications
 
 /**
- * @param area where the module handles events. defaults to [Island.Skyblock],
+ * @param area where the module runs. defaults to [Island.Skyblock],
  * pass `null` for modules that must also run outside skyblock
  * @param jsonName key in the config file. keep the old name here when renaming a module
  */
 abstract class Module(
     val name: String,
-    override val area: Area? = Island.Skyblock,
-    override val subarea: String? = null,
+    area: Area? = Island.Skyblock,
+    subarea: String? = null,
     val key: Int = Keybinds.KEY_NONE,
     @Transient val desc: String = "",
     toggled: Boolean = false,
     val tag: Tag = Tag.NONE,
     val jsonName: String = name
-) : SettingsDSL(),
-    HudDSL,
-    Shortcuts,
-    AreaBoundListener {
-
-    override val running: Boolean
-        get() = enabled
+) : Feature(null, area, subarea) {
 
     inline val active: Boolean
-        get() = running && inEnvironment()
-
-    // subarea rarely changes but gets checked for every event, so cache the match per subarea string
-    @Transient
-    private var lastSubarea: String? = null
-
-    @Transient
-    private var subareaMatches: Boolean = false
-
-    override fun inSubarea(): Boolean {
-        val wanted = subarea ?: return true
-        val current = Location.subarea
-        if (current !== lastSubarea) {
-            subareaMatches = current?.contains(wanted, true) == true
-            lastSubarea = current
-        }
-        return subareaMatches
-    }
+        get() = running
 
     @Transient
     val category: Category = getCategory(this::class.java) ?: Category.RENDER
 
     val keybinding: Keybinding = Keybinding(key).apply { onPress = ::onKeybind } // todo on press/release/hold
 
-    var enabled: Boolean = toggled
-        private set
+    override var enabled: Boolean = toggled
 
     protected inline val command get() = QuoiCommand.command
 
     val settings: ArrayList<Setting<*>> = ArrayList()
-
-    open fun onEnable() {}
-
-    open fun onDisable() {}
 
     open fun onKeybind() {
         if (mc.gui.screen() != null) return
@@ -88,11 +55,7 @@ abstract class Module(
 
     fun toggle() {
         enabled = !enabled
-        if (enabled) onEnable()
-        else {
-            removeAsyncScope()
-            onDisable()
-        }
+        update()
     }
 
     fun addSettings(vararg setArray: Setting<*>) {
@@ -103,6 +66,7 @@ abstract class Module(
 
     override fun <K : Setting<T>, T> register(setting: K): K {
         addSettings(setting)
+        if (setting is KeybindComponent && setting.owner == null) setting.owner = this
         return setting
     }
 
@@ -130,6 +94,8 @@ abstract class Module(
                 }
             },
         )
+
+    override fun toString() = name
 
     enum class Tag(val desc: String = "") {
         NONE,

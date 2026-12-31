@@ -51,9 +51,7 @@ object SecretTriggerbot : ToggleableGroup(
     }
 
     init {
-        on<WorldEvent.Change> {
-            clickedBlocks.clear()
-        }
+        on<WorldEvent.Change> { clickedBlocks.clear() }
 
         on<DungeonEvent.Secret.Interact> {
             clickedBlocks.add(blockPos)

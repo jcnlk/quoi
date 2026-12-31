@@ -36,7 +36,7 @@ object Trail : Module(
     @Suppress("unused")
     private val resetKey by keybind("Reset trail", desc = "Clears the current trail when pressed in game.")
         .onPress {
-            if (enabled && mc.gui.screen() == null) history.clear()
+            if (mc.gui.screen() == null) history.clear()
         }
 
     init {
@@ -54,9 +54,7 @@ object Trail : Module(
         on<WorldEvent.Change> { history.clear() }
     }
 
-    override fun onDisable() {
-        history.clear()
-    }
+    override fun onDisable() = history.clear()
 }
 
 internal class TrailHistory {

@@ -11,7 +11,6 @@ import quoi.api.events.core.on
 import quoi.api.skyblock.SkyblockPlayer.InvincibilityType
 import quoi.api.skyblock.dungeon.Dungeon.inBoss
 import quoi.api.skyblock.location.Island
-import quoi.api.skyblock.location.Location.inSkyblock
 import quoi.module.Module
 import quoi.utils.ui.textPair
 import quoi.utils.ChatUtils.command as sendCommand
@@ -29,7 +28,7 @@ object InvincibilityTimer : Module(
 
     @Suppress("unused")
     private val hud by textHud("Invincibility timer", Colour.PINK, toggleable = false) {
-        visibleIf { inSkyblock && (!bossOnly || inBoss) }
+        visibleIf { !bossOnly || inBoss }
         column {
             InvincibilityType.entries.forEach { type ->
                 val displayTime = {

@@ -7,25 +7,26 @@ import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.block.state.properties.BlockStateProperties
 import quoi.api.events.BlockEvent
 import quoi.api.events.core.on
+import quoi.api.skyblock.location.Area
 import quoi.api.skyblock.location.Island
 import quoi.api.skyblock.location.Location.currentArea
 import quoi.module.Module
 
+private val affectedIslands = setOf(
+    Island.DwarvenMines,
+    Island.CrystalHollows,
+    Island.Mineshaft,
+    Island.CrimsonIsle,
+    Island.Rift,
+)
+
 object NoGemstoneDesync : Module(
     "No Gemstone Desync",
+    area = Area { currentArea in affectedIslands },
     desc = "Fixes adjacent gemstone blocks not updating correctly after mining."
 ) {
-    private val affectedIslands = setOf(
-        Island.DwarvenMines,
-        Island.CrystalHollows,
-        Island.Mineshaft,
-        Island.CrimsonIsle,
-        Island.Rift,
-    )
-
     init {
         on<BlockEvent.Update> {
-            if (!active || currentArea !in affectedIslands) return@on
             if (!updated.isAir || !isStainedGlass(old)) return@on
             updated.updateNeighbourShapes(level, pos, Block.UPDATE_ALL)
         }
@@ -33,7 +34,6 @@ object NoGemstoneDesync : Module(
 
     @JvmStatic
     fun shouldFillDisconnectedPane(state: BlockState): Boolean = active &&
-        currentArea in affectedIslands &&
         state.block is StainedGlassPaneBlock &&
         !state.getValue(BlockStateProperties.NORTH) &&
         !state.getValue(BlockStateProperties.EAST) &&

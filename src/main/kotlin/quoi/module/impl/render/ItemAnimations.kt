@@ -72,7 +72,6 @@ object ItemAnimations : Module(
     )
 
     override fun onDisable() {
-        super.onDisable()
         swinging = false
         //? if >=26.3
         //swingDescription = null

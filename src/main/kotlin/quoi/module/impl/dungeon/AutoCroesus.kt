@@ -20,7 +20,6 @@ import quoi.api.commands.internal.GreedyString
 import quoi.api.events.ChatEvent
 import quoi.api.events.TickEvent
 import quoi.api.events.WorldEvent
-import quoi.api.events.core.asyncScope
 import quoi.api.events.core.await
 import quoi.api.events.core.on
 import quoi.api.input.Keybinds
@@ -205,10 +204,7 @@ object AutoCroesus : Module(
         }
     }
 
-    override fun onDisable() {
-        reset()
-        super.onDisable()
-    }
+    override fun onDisable() = reset()
 
     private fun registerCommands() {
         val ac = command.sub("autocroesus")
@@ -262,7 +258,7 @@ object AutoCroesus : Module(
     }
 
     private fun startFromKeybind() {
-        if (!enabled || mc.gui.screen() != null) return
+        if (mc.gui.screen() != null) return
         startWithPriceUpdate()
     }
 

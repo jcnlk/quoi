@@ -24,7 +24,7 @@ import quoi.utils.skyblock.player.MovementUtils.moving
 import quoi.utils.skyblock.player.PlayerUtils.at
 import quoi.utils.skyblock.player.RotationUtils.rotateSmoothly
 
-object Control : ToggleableGroup(Dojo, "Control", subarea = "dojo arena") {
+object Control : ToggleableGroup(Dojo, "Control", area = DojoType.CONTROL, subarea = "dojo arena") {
     private val highlight by switch("Highlight correct")
     private val style = highlight(glow = false).childOf(::highlight)
 
@@ -87,19 +87,11 @@ object Control : ToggleableGroup(Dojo, "Control", subarea = "dojo arena") {
             }
         }
 
-        on<WorldEvent.Change> { onDisable() }
+        on<WorldEvent.Change> { target = null }
     }
 
     private fun distanceFromCentreSqr(skeleton: WitherSkeleton) =
         skeleton.position().subtract(centre).horizontalDistanceSqr()
-
-    override fun onDisable() {
-        target = null
-        lastRot = 0L
-    }
-
-    override val running: Boolean
-        get() = super.running && Dojo.dojoType == DojoType.CONTROL
 
     private data class Target(val skeleton: WitherSkeleton, val offset: Vec3)
 }

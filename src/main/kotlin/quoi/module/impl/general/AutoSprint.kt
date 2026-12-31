@@ -2,6 +2,7 @@ package quoi.module.impl.general
 
 import quoi.api.events.KeyEvent
 import quoi.api.events.TickEvent
+import quoi.api.events.core.Priority
 import quoi.api.events.core.on
 import quoi.api.input.Keyboard
 import quoi.module.Module
@@ -21,6 +22,11 @@ object AutoSprint : Module(
     private val inWater get() = player.isInWater || player.isUnderWater
 
     init {
+        // runs first so other modules can still change it
+        on<KeyEvent.Input>(Priority.HIGHEST) {
+            if (!inWater && mc.gui.screen() == null) input.sprint = true
+        }
+
         on<KeyEvent.Input> {
             if (!preventSwimming || !inWater) return@on
             input.sprint = false
@@ -41,6 +47,13 @@ object AutoSprint : Module(
                 wasInWater = false
             }
         }
+
+        // double tapping forward starts sprinting after the input event
+        on<TickEvent.End> { if (preventSwimming && inWater) stopSprinting() }
+    }
+
+    private fun stopSprinting() {
+        if (player.isSprinting) player.isSprinting = false
     }
 
     override fun onDisable() {

@@ -27,7 +27,7 @@ class ConfigGroupTest {
     private val defaults = profile(false)
 
     private fun profile(group: Boolean) =
-        mapOf("config group test" to ModuleValues(false, mapOf("group" to JsonPrimitive(group))))
+        mapOf("config group test" to ModuleValues(true, mapOf("group" to JsonPrimitive(group))))
 
     @BeforeEach
     fun addModule() {
@@ -37,6 +37,7 @@ class ConfigGroupTest {
     @AfterEach
     fun removeModule() {
         ModuleManager.modules -= TestModule
+        if (TestModule.enabled) TestModule.toggle()
         TestModule.group.enabled = false
         TestModule.calls.clear()
     }

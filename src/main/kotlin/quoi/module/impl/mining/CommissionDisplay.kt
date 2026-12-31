@@ -11,7 +11,6 @@ import quoi.api.colour.withAlpha
 import quoi.api.events.ChatEvent
 import quoi.api.events.GuiEvent
 import quoi.api.events.PacketEvent
-import quoi.api.events.WorldEvent
 import quoi.api.events.core.on
 import quoi.api.skyblock.location.Island
 import quoi.api.skyblock.location.Location.currentArea
@@ -44,7 +43,7 @@ object CommissionDisplay : Module(
 
     @Suppress("unused")
     private val hud by textHud("Commission Display") {
-        visibleIf { this@CommissionDisplay.enabled && inCommissionArea() }
+        visibleIf { inCommissionArea() }
         column {
             text(
                 string = "&cCommissions:",
@@ -74,10 +73,6 @@ object CommissionDisplay : Module(
 
     override fun onEnable() = refreshCommissions()
 
-    override fun onDisable() {
-        commissionLines = emptyList()
-    }
-
     init {
         on<PacketEvent.ReceivedPost, ClientboundPlayerInfoUpdatePacket> {
             if (packet.actions().none {
@@ -87,10 +82,6 @@ object CommissionDisplay : Module(
             ) return@on
 
             refreshCommissions()
-        }
-
-        on<WorldEvent.Change> {
-            commissionLines = emptyList()
         }
 
         on<ChatEvent.Packet> {

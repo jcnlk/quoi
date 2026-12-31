@@ -88,16 +88,10 @@ object FuckDiorite : Module(
     private val pillarColors = intArrayOf(5, 4, 10, 14)
 
     private val dirtyPillars = BooleanArray(4) { true }
-    private var wasP2 = false
 
     init {
         on<TickEvent.End> {
-            val inP2 = Floor7.inPhaseAt(Phase.P2)
-            if (inP2) {
-                if (!wasP2) dirtyPillars.fill(true)
-                replaceDiorite()
-            }
-            wasP2 = inP2
+            if (Floor7.inPhaseAt(Phase.P2)) replaceDiorite()
         }
 
         on<BlockEvent.Update> {
@@ -120,10 +114,6 @@ object FuckDiorite : Module(
                 }
             }
         }
-
-        on<WorldEvent.Change> {
-            wasP2 = false
-        }
     }
 
     private fun replaceDiorite() {
@@ -143,10 +133,6 @@ object FuckDiorite : Module(
                 }
             }
         }
-    }
-
-    override fun onDisable() {
-        wasP2 = false
     }
 
     private fun setGlass(pos: BlockPos, pillarIndex: Int) {

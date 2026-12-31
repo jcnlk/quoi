@@ -10,16 +10,18 @@ import net.minecraft.world.phys.Vec3
 import quoi.QuoiMod.logger
 import quoi.api.colour.Colour
 import quoi.api.colour.withAlpha
+import quoi.api.events.AreaEvent
 import quoi.api.events.DungeonEvent
 import quoi.api.events.PlayerEvent
 import quoi.api.events.RenderEvent
 import quoi.api.events.TickEvent
 import quoi.api.events.WorldEvent
-import quoi.api.events.core.Event
 import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.odonscanning.tiles.OdonRoom
 import quoi.api.skyblock.dungeon.odonscanning.tiles.RoomState
+import quoi.api.skyblock.location.Island
+import quoi.api.skyblock.location.invoke
 import quoi.module.impl.dungeon.puzzlesolvers.PuzzleSolvers
 import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.module.settings.group.SettingGroup
@@ -36,7 +38,7 @@ import java.nio.charset.StandardCharsets
  * copyright (c) 2025, odtheking
  * original: https://github.com/odtheking/Odin/blob/main/src/main/kotlin/com/odtheking/odin/features/impl/dungeon/puzzlesolvers/BoulderSolver.kt
  */
-object BoulderSolver : SettingGroup(PuzzleSolvers, "Boulder") {
+object BoulderSolver : SettingGroup(PuzzleSolvers, "Boulder", area = Island.Dungeon(room = "Boulder")) {
     private val solver by switch("Solver", desc = "Shows the solution for the boulder puzzle.")
     private val showAll by switch("Show all clicks", desc = "Shows all clicks instead of only the next click.").childOf(
         ::solver
@@ -81,7 +83,7 @@ object BoulderSolver : SettingGroup(PuzzleSolvers, "Boulder") {
         }
 
         on<DungeonEvent.Room.Enter> {
-            onRoomEnter(room)
+            room?.let(::onRoomEnter)
         }
 
         on<RenderEvent.World> {
@@ -102,21 +104,11 @@ object BoulderSolver : SettingGroup(PuzzleSolvers, "Boulder") {
             PuzzleSolvers.triggerBlock(pos)
         }
 
-        on<WorldEvent.Change> {
-            reset()
-        }
+        on<WorldEvent.Change> { reset() }
+        on<AreaEvent.Update> { if (!running) reset() }
     }
 
-    override fun shouldHandle(event: Event): Boolean {
-        if (event is WorldEvent.Change) return true
-        if (!super.shouldHandle(event)) return false
-        if (event is DungeonEvent.Room.Enter) return true
-        return Dungeon.currentRoom?.name == "Boulder"
-    }
-
-    fun onRoomEnter(room: OdonRoom?) = with(room) {
-        if (this?.name != "Boulder") return@with reset()
-
+    fun onRoomEnter(room: OdonRoom) = with(room) {
         var identifier = ""
         for (z in 24 downTo 9 step 3) {
             for (x in 24 downTo 6 step 3) {
@@ -136,7 +128,7 @@ object BoulderSolver : SettingGroup(PuzzleSolvers, "Boulder") {
     }
 
     fun onRenderWorld(ctx: LevelRenderContext, showAllClicks: Boolean, style: String, colour: Colour) {
-        if (Dungeon.currentRoom?.name != "Boulder" || currentPositions.isEmpty()) return
+        if (currentPositions.isEmpty()) return
 
         if (showAllClicks) currentPositions.forEach {
             ctx.drawStyledBox(style, it.render, colour, depth = false)

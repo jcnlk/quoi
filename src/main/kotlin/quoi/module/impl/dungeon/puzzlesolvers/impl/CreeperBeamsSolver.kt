@@ -10,10 +10,11 @@ import net.minecraft.world.phys.Vec3
 import quoi.api.colour.Colour
 import quoi.api.colour.withAlpha
 import quoi.api.events.*
-import quoi.api.events.core.Event
 import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.odonscanning.tiles.OdonRoom
+import quoi.api.skyblock.location.Island
+import quoi.api.skyblock.location.invoke
 import quoi.module.impl.dungeon.autoclear.executor.ClearExecutor
 import quoi.module.impl.dungeon.puzzlesolvers.PuzzleSolvers
 import quoi.module.impl.dungeon.puzzlesolvers.Repositionable
@@ -36,7 +37,13 @@ import kotlin.math.sqrt
  * copyright (c) 2025, odtheking
  * original: https://github.com/odtheking/Odin/blob/main/src/main/kotlin/com/odtheking/odin/features/impl/dungeon/puzzlesolvers/BeamsSolver.kt
  */
-object CreeperBeamsSolver : SettingGroup(PuzzleSolvers, "Creeper beams"), Repositionable { // todo cleanup/recode auto
+object CreeperBeamsSolver :
+    SettingGroup(
+        PuzzleSolvers,
+        "Creeper beams",
+        area = Island.Dungeon(room = "Creeper Beams")
+    ),
+    Repositionable { // todo cleanup/recode auto
 
     private val solver by switch("Solver", desc = "Shows the solution for the creeper beams puzzle.")
     private val tracer by switch("Tracer").json("Beams tracer").childOf(::solver)
@@ -64,8 +71,8 @@ object CreeperBeamsSolver : SettingGroup(PuzzleSolvers, "Creeper beams"), Reposi
 
     init {
         on<DungeonEvent.Room.Enter> {
-            if (room?.name != "Creeper Beams") return@on reset()
-            else recalculateLanternPairs(room)
+            reset()
+            room?.let(::recalculateLanternPairs)
         }
 
         on<RenderEvent.World> {
@@ -97,7 +104,7 @@ object CreeperBeamsSolver : SettingGroup(PuzzleSolvers, "Creeper beams"), Reposi
                 val room = Dungeon.currentRoom ?: return@on
                 val world = mc.level
                 mc.schedule {
-                    if (!module.active || mc.level !== world || Dungeon.currentRoom !== room) return@schedule
+                    if (!running || mc.level !== world) return@schedule
                     val previous = currentLanternPairs.keys.toSet()
 
                     recalculateLanternPairs(room)
@@ -213,19 +220,6 @@ object CreeperBeamsSolver : SettingGroup(PuzzleSolvers, "Creeper beams"), Reposi
             lastShotTime = currentTime
             waitingForUpdate = true
         }
-
-        on<WorldEvent.Change> {
-            reset()
-        }
-    }
-
-    override fun shouldHandle(event: Event): Boolean {
-        if (event is WorldEvent.Change) return true
-        if (!super.shouldHandle(event)) return false
-
-        if (event is DungeonEvent.Room.Enter) return true
-
-        return Dungeon.currentRoom?.name == "Creeper Beams"
     }
 
     private val currentLanternPairs = mutableMapOf<BlockPos, Pair<BlockPos, Colour>>()

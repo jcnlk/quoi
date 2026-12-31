@@ -1,6 +1,6 @@
 package quoi.utils.skyblock.player.container
 
-import quoi.api.events.core.AreaBoundListener
+import quoi.module.Feature
 import quoi.module.settings.group.SettingGroup
 
 interface IContainerSettings {
@@ -14,7 +14,7 @@ interface IContainerSettings {
 }
 
 class ContainerSettings(
-    parent: AreaBoundListener,
+    parent: Feature,
     startDelay: Pair<Int, Int> = CONTAINER_MENU.startDelay,
     clickDelay: Pair<Int, Int> = CONTAINER_MENU.clickDelay,
     endDelay: Pair<Int, Int> = CONTAINER_MENU.endDelay,

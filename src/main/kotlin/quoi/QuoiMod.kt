@@ -32,6 +32,7 @@ object QuoiMod : ClientModInitializer, EventListener {
         }
         QuoiCommand.init()
         Config.load()
+        ModuleManager.start()
     }
 
     private fun discoveryEntries(name: String): List<String> {

@@ -7,6 +7,7 @@ import quoi.api.events.ChatEvent
 import quoi.api.events.DungeonEvent
 import quoi.api.events.PacketEvent
 import quoi.api.events.TickEvent
+import quoi.api.events.WorldEvent
 import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.Floor7
@@ -71,6 +72,8 @@ class AutoLeap(parent: Module) : LeapSettings(parent, "Auto Leap", automatic = t
         setOf("GREEN_KING_RELIC", "PURPLE_KING_RELIC", "BLUE_KING_RELIC", "ORANGE_KING_RELIC", "RED_KING_RELIC")
 
     init {
+        on<WorldEvent.Change> { reset() }
+
         on<DungeonEvent.StageComplete> { if (!whenBlown) completeSection(stage) }
         on<DungeonEvent.StageComplete.Full> { if (whenBlown) completeSection(stage) }
 
@@ -147,7 +150,7 @@ class AutoLeap(parent: Module) : LeapSettings(parent, "Auto Leap", automatic = t
         if (p3.value && Floor7.inPhaseAt(Phase.P3) && !i4.matches()) leapToSection(stage)
     }
 
-    fun reset() {
+    private fun reset() {
         crystalCount = 0
         crushCount = 0
         maxorDead = false

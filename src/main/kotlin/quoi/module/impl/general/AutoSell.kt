@@ -56,6 +56,7 @@ object AutoSell : Module(
 
     private val normalizedEntries get() = sellList.map { it.normalizeItemName() }.filter(String::isNotEmpty).distinct()
 
+    @Suppress("unused")
     private val sellTask = containerTask(
         name = name,
         settings = containerSettings,
@@ -107,11 +108,6 @@ object AutoSell : Module(
             val name = screen.hoveredSlot?.item.normalizedName ?: return@on
             setSellEntry(name, add = name !in normalizedEntries)
         }
-    }
-
-    override fun onDisable() {
-        sellTask.cancel()
-        super.onDisable()
     }
 
     private fun AbstractContainerMenu.isSellMenu(): Boolean {

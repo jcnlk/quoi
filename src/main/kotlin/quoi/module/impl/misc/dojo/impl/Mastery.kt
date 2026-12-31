@@ -19,7 +19,7 @@ import quoi.utils.skyblock.player.RotationUtils.rotateSmoothly
 import quoi.utils.skyblock.player.SwapManager
 
 // bow shit
-object Mastery : ToggleableGroup(Dojo, "Mastery", subarea = "dojo arena") {
+object Mastery : ToggleableGroup(Dojo, "Mastery", area = DojoType.MASTERY, subarea = "dojo arena") {
 
     private val tracer = tracer(colour = null, distance = null)
     private val amount by slider("Amount", 3, 1, 4).childOf(tracer.component)
@@ -108,14 +108,10 @@ object Mastery : ToggleableGroup(Dojo, "Mastery", subarea = "dojo arena") {
     }
 
     override fun onDisable() {
-        blocks.clear()
         state = BowState.IDLE
         currentTarget = null
         mc.options.keyUse.isDown = false
     }
 
     private enum class BowState { IDLE, DRAWING, RELEASED }
-
-    override val running: Boolean
-        get() = super.running && Dojo.dojoType == DojoType.MASTERY
 }

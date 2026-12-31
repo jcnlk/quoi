@@ -4,10 +4,8 @@ import net.minecraft.world.entity.Mob
 import net.minecraft.world.entity.decoration.ArmorStand
 import quoi.api.events.TickEvent
 import quoi.api.events.WorldEvent
-import quoi.api.events.core.Event
 import quoi.api.events.core.on
 import quoi.api.skyblock.location.Island
-import quoi.api.skyblock.location.Location.currentArea
 import quoi.module.Module
 import quoi.utils.DelayTimer
 import quoi.utils.EntityUtils.distanceTo
@@ -21,6 +19,14 @@ import quoi.utils.skyblock.player.PlayerUtils.interact
 object AutoLasso : Module(
     "Auto Lasso",
     desc = "Automatically reels in your Hunting Lasso on the REEL prompt.",
+    area = Island.Skyblock.except(
+        Island.Rift,
+        Island.Safari,
+        Island.Dungeon,
+        Island.JerryWorkshop,
+        Island.BackwaterBayou,
+        Island.LotusAtoll,
+    ),
 ) {
     private val reelDelay by rangeSlider(
         "Reel delay",
@@ -63,20 +69,6 @@ object AutoLasso : Module(
 
         on<WorldEvent.Change> { reset() }
     }
-
-    override fun shouldHandle(event: Event): Boolean {
-        if (event is WorldEvent.Change) return true
-        return super.shouldHandle(event) && !currentArea.isArea(
-            Island.Rift,
-            Island.Safari,
-            Island.Dungeon,
-            Island.JerryWorkshop,
-            Island.BackwaterBayou,
-            Island.LotusAtoll,
-        )
-    }
-
-    override fun onDisable() = reset()
 
     private fun reset() {
         reeledTarget = null

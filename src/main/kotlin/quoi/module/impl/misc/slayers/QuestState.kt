@@ -1,9 +1,13 @@
 package quoi.module.impl.misc.slayers
 
-enum class QuestState {
+import quoi.api.skyblock.location.Area
+
+enum class QuestState : Area {
     SPAWNING,
     KILLING,
     FAILED,
     SLAIN,
-    NONE
+    NONE;
+
+    override fun inArea(): Boolean = Slayers.questState == this
 }

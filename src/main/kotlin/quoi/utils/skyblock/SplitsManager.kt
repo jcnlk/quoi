@@ -25,7 +25,7 @@ import quoi.utils.Scheduler.scheduleTask
 @Init
 object SplitsManager : EventListener {
 
-    override fun parent() = Splits
+    override val running get() = Splits.enabled
 
     var currentSplits: List<Split> = emptyList()
     private var tickCounter: Long = 0L
@@ -53,7 +53,7 @@ object SplitsManager : EventListener {
             tickCounter++
         }
 
-        on<WorldEvent.Load.Start> {
+        on<WorldEvent.Change> {
             currentSplits = emptyList()
             tickCounter = 0L
         }

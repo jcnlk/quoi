@@ -2,7 +2,7 @@ package quoi.api.events.core
 
 /**
  * Holds every [Subscription] registered for a single [Event] type.
- * All elements are ordered descending by [Subscription.priority]
+ * All elements are ordered by [Subscription.comesBefore]
  */
 class SubscriptionRegistry<T : Event> {
     private val subscriptions = mutableListOf<Subscription<T>>()
@@ -13,14 +13,9 @@ class SubscriptionRegistry<T : Event> {
 
     @Synchronized
     fun add(subscription: Subscription<T>) {
-        var index = subscriptions.size
-        for (i in subscriptions.indices) {
-            if (subscription.priority > subscriptions[i].priority) {
-                index = i
-                break
-            }
-        }
-        subscriptions.add(index, subscription)
+        if (subscription in subscriptions) return
+        val index = subscriptions.indexOfFirst(subscription::comesBefore)
+        subscriptions.add(if (index == -1) subscriptions.size else index, subscription)
         dispatchSnapshot = subscriptions.toTypedArray()
     }
 

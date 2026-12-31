@@ -19,10 +19,10 @@ import quoi.utils.skyblock.player.MovementUtils.fullStop
 import quoi.utils.skyblock.player.MovementUtils.moveTo
 import quoi.utils.skyblock.player.RotationUtils.rotateSmoothly
 
-// parkour shit
+// parkour shit, kinda rng but good enough for 2-3k
 
 // todo fix it randomly stopping
-object Swiftness : ToggleableGroup(Dojo, "Swiftness", subarea = "dojo arena") { // kinda rng but good enough for 2-3k
+object Swiftness : ToggleableGroup(Dojo, "Swiftness", area = DojoType.SWIFTNESS, subarea = "dojo arena") {
     private val fullStop by switch(
         "Full stop",
         desc = "Fully stops after walking."
@@ -111,7 +111,4 @@ object Swiftness : ToggleableGroup(Dojo, "Swiftness", subarea = "dojo arena") { 
             move()
         }
     }
-
-    override val running: Boolean
-        get() = super.running && Dojo.dojoType == DojoType.SWIFTNESS
 }

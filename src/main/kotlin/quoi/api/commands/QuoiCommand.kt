@@ -13,7 +13,6 @@ import quoi.api.events.TickEvent
 import quoi.api.events.WorldEvent
 import quoi.api.events.core.EventDispatcher
 import quoi.api.events.core.EventListener
-import quoi.api.events.core.asyncScope
 import quoi.api.events.core.on
 import quoi.api.events.core.until
 import quoi.api.events.core.wait

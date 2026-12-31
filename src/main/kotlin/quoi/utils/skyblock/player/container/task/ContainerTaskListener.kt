@@ -27,7 +27,7 @@ class ContainerTaskListener internal constructor(
     private val subscriptions = listOf(
         // Run before ContainerUtils handles silent menus, so it sees the normal AwaitContainer action.
         on<PacketEvent.Received, ClientboundOpenScreenPacket>(Priority.LOWEST) {
-            if (!owner.running || !owner.shouldHandle(event) || ContainerManager.active || !menu(packet)) return@on
+            if (!owner.shouldHandle(event) || ContainerManager.active || !menu(packet)) return@on
             val next = containerTask(name = name, force = force, settings = settings, reportErrors = reportErrors) {
                 builder()
                 if (actions.isEmpty()) return@containerTask
@@ -51,7 +51,7 @@ class ContainerTaskListener internal constructor(
         },
         on<TickEvent.Start>(Priority.HIGHEST + 2) {
             val current = task ?: return@on
-            if (!owner.running || !owner.shouldHandle(this) ||
+            if (!owner.shouldHandle(this) ||
                 (current.ownedMenu != null && mc.player?.containerMenu !== current.ownedMenu)
             ) cancel()
         },

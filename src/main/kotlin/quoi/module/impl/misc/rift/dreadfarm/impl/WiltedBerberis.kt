@@ -14,8 +14,6 @@ import quoi.api.events.BlockEvent
 import quoi.api.events.PacketEvent
 import quoi.api.events.RenderEvent
 import quoi.api.events.TickEvent
-import quoi.api.events.WorldEvent
-import quoi.api.events.core.Event
 import quoi.api.events.core.on
 import quoi.module.impl.misc.rift.dreadfarm.DreadFarm
 import quoi.module.settings.UIComponent.Companion.childOf
@@ -149,21 +147,10 @@ object WiltedBerberis : ToggleableGroup(DreadFarm, "Wilted berberis") {
             advanceAt(pos)
         }
 
-        on<WorldEvent.Change> {
-            reset()
-        }
-
-        on<AreaEvent.Sub> {
-            if (!inEnvironment()) reset()
-        }
+        on<AreaEvent.Update> { if (!running) reset() }
     }
 
-    override fun shouldHandle(event: Event): Boolean =
-        event is WorldEvent.Change || event is AreaEvent.Sub || super.shouldHandle(event)
-
-    override fun onDisable() {
-        reset()
-    }
+    override fun onDisable() = reset()
 
     private fun reset() {
         wand = false

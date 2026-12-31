@@ -25,7 +25,7 @@ object AutoLoadout : Module(
     }
 
     private fun onLoadoutKey(slot: Int) {
-        if (!active || mc.gui.screen() != null) return
+        if (mc.gui.screen() != null) return
         containerTask(name = "Loadout $slot", settings = containerSettings) {
             equipLoadout(slot)
             onComplete { modMessage("&aEquipped loadout &f$slot") }

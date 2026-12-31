@@ -9,10 +9,11 @@ import net.minecraft.world.phys.EntityHitResult
 import quoi.api.colour.Colour
 import quoi.api.colour.withAlpha
 import quoi.api.events.*
-import quoi.api.events.core.Event
 import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.odonscanning.tiles.RoomState
+import quoi.api.skyblock.location.Island
+import quoi.api.skyblock.location.invoke
 import quoi.module.impl.dungeon.autoclear.executor.ClearExecutor
 import quoi.module.impl.dungeon.puzzlesolvers.PuzzleSolvers
 import quoi.module.settings.UIComponent.Companion.childOf
@@ -31,7 +32,11 @@ import kotlin.math.abs
  * copyright (c) 2025, odtheking
  * original: https://github.com/odtheking/Odin/blob/main/src/main/kotlin/com/odtheking/odin/features/impl/dungeon/puzzlesolvers/WeirdosSolver.kt
  */
-object ThreeWeirdosSolver : SettingGroup(PuzzleSolvers, "Three weirdos") {
+object ThreeWeirdosSolver : SettingGroup(
+    PuzzleSolvers,
+    "Three weirdos",
+    area = Island.Dungeon(room = "Three Weirdos")
+) {
     private val solver by switch("Solver", desc = "Shows the solution for the Weirdos puzzle.")
     private val colour by colourPicker(
         "Correct colour",
@@ -66,7 +71,7 @@ object ThreeWeirdosSolver : SettingGroup(PuzzleSolvers, "Three weirdos") {
 
     init {
         on<DungeonEvent.Room.Enter> {
-            if (room?.name == "Three Weirdos" && room.data.state == RoomState.FAILED) reset()
+            if (room?.data?.state == RoomState.FAILED) reset()
         }
 
         on<ChatEvent.Packet> {
@@ -77,7 +82,7 @@ object ThreeWeirdosSolver : SettingGroup(PuzzleSolvers, "Three weirdos") {
                 val wrong = wrong.any { it.matches(msg) }
                 if (!solution && !wrong) return@on
 
-                val room = Dungeon.currentRoom?.takeIf { it.name == "Three Weirdos" } ?: return@on
+                val room = Dungeon.currentRoom ?: return@on
                 val correctNPC = getEntities<ArmorStand>().find { it.name.string == npc } ?: return@on
                 val relativePos =
                     room.getRelativeCoords(BlockPos(correctNPC.x.toInt() - 1, 69, correctNPC.z.toInt() - 1))
@@ -158,15 +163,6 @@ object ThreeWeirdosSolver : SettingGroup(PuzzleSolvers, "Three weirdos") {
         on<WorldEvent.Change> {
             reset()
         }
-    }
-
-    override fun shouldHandle(event: Event): Boolean {
-        if (event is WorldEvent.Change) return true
-        if (!super.shouldHandle(event)) return false
-
-        if (event is DungeonEvent.Room.Enter) return true
-
-        return Dungeon.currentRoom?.name == "Three Weirdos"
     }
 
     private fun reset() {

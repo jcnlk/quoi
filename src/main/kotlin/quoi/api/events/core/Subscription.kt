@@ -1,11 +1,13 @@
 package quoi.api.events.core
 
+import java.util.concurrent.atomic.AtomicLong
+
 /**
  * A single registration of a handler for [Event]s
  *
  * Created via the [on], [until], [once], or [repeated] extensions
  *
- * @param listener the owner of this subscription; gates dispatch via [EventListener.running] or [EventListener.shouldHandle]
+ * @param listener the owner of this subscription; gates dispatch via [EventListener.shouldHandle]
  * @param eventClass the runtime [Class] o the event being listened to
  * @param priority the execution order priority (see [Priority]). higher values run first
  * @param acceptCancelled accepts cancelled [CancellableEvent]s
@@ -19,9 +21,33 @@ class Subscription<T : Event>(
     val callback: T.() -> Unit,
 ) {
     /**
+     * Creation order, used for equal priorities
+     */
+    val id: Long = counter.incrementAndGet()
+
+    /**
+     * Whether this runs before [other]
+     */
+    fun comesBefore(other: Subscription<*>): Boolean =
+        if (priority != other.priority) priority > other.priority else id < other.id
+
+    /**
+     * Adds this subscription so it receives events
+     */
+    fun register() = listener.subscribe(this)
+
+    /**
      * Removes this subscription so it no longer receives events
      */
-    fun unregister() {
-        EventManager.unregister(this)
+    fun unregister() = listener.unsubscribe(this)
+
+    companion object {
+        private val counter = AtomicLong()
+
+        /**
+         * [id] of the newest subscription
+         */
+        val latestId: Long
+            get() = counter.get()
     }
 }

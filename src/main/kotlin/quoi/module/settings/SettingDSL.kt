@@ -3,8 +3,8 @@ package quoi.module.settings
 import com.mojang.blaze3d.platform.InputConstants
 import quoi.api.colour.Colour
 import quoi.api.colour.withAlpha
-import quoi.api.events.core.AreaBoundListener
 import quoi.api.input.Keybinds
+import quoi.module.Feature
 import quoi.module.settings.impl.*
 import quoi.utils.ui.HighlightSettings
 import quoi.utils.ui.SoundSettings
@@ -122,7 +122,7 @@ abstract class SettingsDSL {
         aabbOffset: Boolean = false,
         defaultStyle: String = "Box",
     ) = HighlightSettings(
-        this as AreaBoundListener,
+        this as Feature,
         name,
         desc,
         colour,
@@ -139,7 +139,7 @@ abstract class SettingsDSL {
         colour: Colour? = Colour.WHITE,
         customColour: Boolean = false,
         distance: Int? = null
-    ) = TracerSettings(this as AreaBoundListener, name, colour, customColour, distance)
+    ) = TracerSettings(this as Feature, name, colour, customColour, distance)
 
-    protected fun sound(name: String) = SoundSettings(this as AreaBoundListener, name)
+    protected fun sound(name: String) = SoundSettings(this as Feature, name)
 }

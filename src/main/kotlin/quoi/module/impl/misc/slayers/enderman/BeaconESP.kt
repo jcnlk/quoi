@@ -14,7 +14,6 @@ import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
 import quoi.api.events.PacketEvent
 import quoi.api.events.RenderEvent
-import quoi.api.events.SlayerEvent
 import quoi.api.events.core.on
 import quoi.module.impl.misc.slayers.QuestState
 import quoi.module.impl.misc.slayers.Slayers
@@ -25,7 +24,8 @@ import quoi.utils.EntityUtils.interpolatedBox
 object BeaconESP : ToggleableGroup(
     EndermanSlayer,
     "Beacon ESP",
-    desc = "Highlights the Voidgloom Yang Glyph and draws a tracer to it."
+    desc = "Highlights the Voidgloom Yang Glyph and draws a tracer to it.",
+    area = QuestState.KILLING
 ) {
     private val highlight get() = Slayers.beaconHighlight
     private val tracer get() = Slayers.beaconTracer
@@ -34,7 +34,6 @@ object BeaconESP : ToggleableGroup(
 
     init {
         on<PacketEvent.Received> {
-            if (Slayers.questState != QuestState.KILLING) return@on
             when (val packet = packet) {
                 is ClientboundBlockUpdatePacket -> updateBeacon(packet.pos, packet.blockState.block == Blocks.BEACON)
                 is ClientboundSectionBlocksUpdatePacket -> packet.runUpdates { pos, state ->
@@ -43,13 +42,7 @@ object BeaconESP : ToggleableGroup(
             }
         }
 
-        on<SlayerEvent.State> {
-            if (new != QuestState.KILLING) placedBeacons.clear()
-        }
-
         on<RenderEvent.World> {
-            if (Slayers.questState != QuestState.KILLING) return@on
-
             val now = System.currentTimeMillis()
             placedBeacons.entries.removeIf { now - it.value > 7_000L }
 
@@ -78,10 +71,5 @@ object BeaconESP : ToggleableGroup(
         val immutable = pos.immutable()
         if (isBeacon) placedBeacons[immutable] = System.currentTimeMillis()
         else placedBeacons.remove(immutable)
-    }
-
-    override fun onDisable() {
-        placedBeacons.clear()
-        super.onDisable()
     }
 }

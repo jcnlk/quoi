@@ -85,16 +85,8 @@ object AutoInvincibility : Module(
 
     private val rodSwapBlacklist = setOf("SOUL_WHIP", "FLAMING_FLAY", "GRAPPLING_HOOK")
 
-    override fun onDisable() {
-        resetAllState()
-        super.onDisable()
-    }
-
     init {
-        on<WorldEvent.Change> {
-            removeAsyncScope()
-            resetAllState()
-        }
+        on<WorldEvent.Change> { previousPet = null }
 
         on<PetEvent.Change> {
             if (pet?.matches("Phoenix") != true) phoenixWatchJob?.cancel()
@@ -148,7 +140,7 @@ object AutoInvincibility : Module(
         }
     }
 
-    private fun canSwap(): Boolean = inEnvironment() && !Dungeon.isDead &&
+    private fun canSwap(): Boolean = running && !Dungeon.isDead &&
         (!bossOnly || Dungeon.inBoss) && (!p3Only || Floor7.inPhase(Phase.P3))
 
     private suspend fun equipMask(maskName: String) {
@@ -243,14 +235,6 @@ object AutoInvincibility : Module(
 
     private fun isPhoenixEquipped(): Boolean {
         return PetUtils.currentPet?.matches("Phoenix") == true
-    }
-
-    private fun resetAllState() {
-        swapJob?.cancel()
-        swapJob = null
-        phoenixWatchJob?.cancel()
-        phoenixWatchJob = null
-        previousPet = null
     }
 
     private enum class PhoenixSwapMethod {

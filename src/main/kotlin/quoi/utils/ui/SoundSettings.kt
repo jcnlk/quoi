@@ -3,14 +3,14 @@ package quoi.utils.ui
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.resources.Identifier
 import net.minecraft.sounds.SoundEvent
-import quoi.api.events.core.AreaBoundListener
+import quoi.module.Feature
 import quoi.module.settings.UIComponent.Companion.visibleIf
 import quoi.module.settings.group.SettingGroup
 import quoi.module.settings.impl.SelectorComponent
 import quoi.utils.SoundUtils
 
 // todo docs when I'm not lazy
-class SoundSettings(parent: AreaBoundListener, name: String = "Sound",) :
+class SoundSettings(parent: Feature, name: String = "Sound",) :
     SettingGroup(parent, SelectorComponent(name, SoundUtils.SoundSetting.BlazeHurt)) {
 
     @Suppress("unchecked_cast")

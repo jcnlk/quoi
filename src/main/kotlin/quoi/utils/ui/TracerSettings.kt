@@ -4,7 +4,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.phys.Vec3
 import quoi.api.colour.Colour
-import quoi.api.events.core.AreaBoundListener
+import quoi.module.Feature
 import quoi.module.settings.SettingsDSL
 import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.module.settings.group.ToggleableGroup
@@ -26,7 +26,7 @@ import quoi.utils.render.drawTracer
  * @see [SettingsDSL.tracer]
  */
 class TracerSettings(
-    parent: AreaBoundListener,
+    parent: Feature,
     name: String = "Tracer",
     colour: Colour? = Colour.WHITE,
     customColour: Boolean = false,

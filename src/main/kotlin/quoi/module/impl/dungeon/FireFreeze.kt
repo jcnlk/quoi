@@ -9,7 +9,6 @@ import quoi.api.colour.Colour
 import quoi.api.events.ChatEvent
 import quoi.api.events.TickEvent
 import quoi.api.events.WorldEvent
-import quoi.api.events.core.asyncScope
 import quoi.api.events.core.on
 import quoi.api.events.core.wait
 import quoi.api.skyblock.location.Island

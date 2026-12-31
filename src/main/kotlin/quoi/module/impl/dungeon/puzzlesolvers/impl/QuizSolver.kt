@@ -10,7 +10,6 @@ import quoi.api.abobaui.elements.impl.Text.Companion.textSupplied
 import quoi.api.colour.Colour
 import quoi.api.colour.withAlpha
 import quoi.api.events.*
-import quoi.api.events.core.Event
 import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.module.impl.dungeon.autoclear.executor.ClearExecutor
@@ -50,7 +49,7 @@ object QuizSolver : SettingGroup(PuzzleSolvers, "Quiz") {
     ).asParent()
 
     private val timerHud by textHud("Quiz timer") {
-        visibleIf { preview || timerTicks > 0 }
+        visibleIf { timerTicks > 0 }
         textSupplied(
             supplier = {
                 val ticks = if (preview) START_DURATION else timerTicks
@@ -94,7 +93,7 @@ object QuizSolver : SettingGroup(PuzzleSolvers, "Quiz") {
         }
 
         on<RenderEvent.World> {
-            if (!solver || triviaAnswers == null) return@on
+            if (!solver || triviaAnswers == null || !inRoom) return@on
             triviaOptions.forEach { answer ->
                 if (!answer.correct) return@forEach
                 answer.pos?.below()?.let {
@@ -104,7 +103,7 @@ object QuizSolver : SettingGroup(PuzzleSolvers, "Quiz") {
         }
 
         on<TickEvent.End> {
-            if ((!auto && !triggerbot) || ClearExecutor.active || PuzzleSolvers.screenBlocksAuto) return@on
+            if (!inRoom || (!auto && !triggerbot) || ClearExecutor.active || PuzzleSolvers.screenBlocksAuto) return@on
             if (System.currentTimeMillis() - lastClick < 500L) return@on
             if (getEntities<ArmorStand>(20.0) { it.name.string.contains("ⓒ") }.isEmpty()) return@on
 
@@ -140,14 +139,8 @@ object QuizSolver : SettingGroup(PuzzleSolvers, "Quiz") {
         }
     }
 
-    override fun shouldHandle(event: Event): Boolean {
-        if (event is WorldEvent.Change) return true
-        if (!super.shouldHandle(event)) return false
-
-        if (event is DungeonEvent.Room.Enter || event is ChatEvent.Packet || event is TickEvent.Server) return true
-
-        return Dungeon.currentRoom?.name == "Quiz"
-    }
+    // questions and timer continue outside of the room
+    private val inRoom get() = Dungeon.currentRoom?.name == "Quiz"
 
     private fun reset() {
         triviaOptions = List(3) { TriviaAnswer(null, false) }

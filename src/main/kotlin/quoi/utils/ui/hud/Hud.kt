@@ -26,6 +26,12 @@ import kotlin.reflect.KProperty0
 
 open class Hud(val name: String, val module: Module, val toggleable: Boolean, open val builder: Scope.() -> Unit = {}) {
     var enabled: Boolean = false
+        set(value) {
+            field = value
+            onToggle()
+        }
+
+    var onToggle: () -> Unit = {}
 
     val placement = PlacementSetting()
     val scale = SliderComponent("scale", 1.0f, 0.3f, 5f, 0.1f).hide()
@@ -125,7 +131,7 @@ open class Hud(val name: String, val module: Module, val toggleable: Boolean, op
         override var enabled: Boolean = true
             get() =
                 field &&
-                    (if (inHudEditor) this@Hud.module.running else this@Hud.module.active) &&
+                    (if (inHudEditor) this@Hud.module.enabled else this@Hud.module.active) &&
                     (this@Hud.enabled || !this@Hud.toggleable)
 
         // text changes here should not relayout other HUDs

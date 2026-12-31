@@ -15,13 +15,10 @@ import net.minecraft.world.phys.Vec3
 import quoi.api.events.EntityEvent
 import quoi.api.events.PacketEvent
 import quoi.api.events.WorldEvent
-import quoi.api.events.core.Event
-import quoi.api.events.core.asyncScope
 import quoi.api.events.core.await
 import quoi.api.events.core.on
 import quoi.api.events.core.wait
 import quoi.api.skyblock.location.Island
-import quoi.api.skyblock.location.Location.currentArea
 import quoi.module.Module
 import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.utils.EntityUtils.getEntities
@@ -41,6 +38,7 @@ import kotlin.math.abs
 object AutoFish : Module(
     "Auto Fish",
     desc = "Automatically reels in your fishing rod on bites, with optional recasting.",
+    area = Island.Skyblock.except(Island.Dungeon, Island.Kuudra),
 ) {
     private val reelDelay by rangeSlider(
         "Reel delay",
@@ -125,7 +123,6 @@ object AutoFish : Module(
     private var petJob: Job? = null
     private var lastBiteId = -1
 
-    private inline val inAllowedArea get() = !currentArea.isArea(Island.Dungeon, Island.Kuudra)
     private inline val activeHook get() = player.fishing?.takeIf { it.isAlive }
 
     init {
@@ -160,9 +157,6 @@ object AutoFish : Module(
         on<EntityEvent.Despawn> { if (entity.id == lastBiteId) lastBiteId = -1 }
         on<WorldEvent.Change> { reset() }
     }
-
-    override fun shouldHandle(event: Event): Boolean =
-        event is WorldEvent.Change || (super.shouldHandle(event) && inAllowedArea)
 
     override fun onDisable() = reset()
 
@@ -204,8 +198,7 @@ object AutoFish : Module(
         player.mainHandItem.item is FishingRodItem &&
         player.mainHandItem.skyblockId !in nonFishingRods
 
-    private fun canAct(slot: Int): Boolean =
-        active && inAllowedArea && canFish() && player.inventory.selectedSlot == slot
+    private fun canAct(slot: Int): Boolean = running && canFish() && player.inventory.selectedSlot == slot
 
     private fun isOwnedBite(pos: Vec3, hook: FishingHook): Boolean {
         if (abs(pos.y - hook.y) > 1.0) return false

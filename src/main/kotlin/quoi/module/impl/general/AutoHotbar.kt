@@ -8,7 +8,6 @@ import quoi.api.abobaui.elements.impl.Text.Companion.textSupplied
 import quoi.api.colour.Colour
 import quoi.api.commands.internal.GreedyString
 import quoi.api.events.*
-import quoi.api.events.core.asyncScope
 import quoi.api.events.core.on
 import quoi.api.events.core.wait
 import quoi.api.skyblock.dungeon.Dungeon
@@ -102,7 +101,7 @@ object AutoHotbar : Module(
 
     @Suppress("unused")
     private val hud by textHud("Auto Hotbar HUD", Colour.WHITE, font = TextHud.HudFont.Minecraft) {
-        visibleIf { this@AutoHotbar.enabled && (preview || isSwapping) }
+        visibleIf { isSwapping }
         column {
             textSupplied(
                 supplier = {
@@ -229,8 +228,7 @@ object AutoHotbar : Module(
                 if (equipped) modMessage("&aPreset &e${preset.name} &aequipped.")
                 else modMessage("&cPreset &e${preset.name} &ccould not be fully equipped.")
             } finally {
-                endSwap(preset.name)
-                if (swapJob == this.coroutineContext[Job]) swapJob = null
+                endSwap()
             }
         }
     }

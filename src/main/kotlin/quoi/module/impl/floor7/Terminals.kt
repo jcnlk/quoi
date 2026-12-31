@@ -4,10 +4,7 @@ import net.minecraft.network.protocol.game.ServerboundInteractPacket
 import net.minecraft.world.InteractionHand
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.phys.EntityHitResult
-import quoi.api.events.SkyblockPlayerEvent
 import quoi.api.events.TickEvent
-import quoi.api.events.WorldEvent
-import quoi.api.events.core.Event
 import quoi.api.events.core.EventDispatcher
 import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.Dungeon.isDead
@@ -22,6 +19,7 @@ import quoi.utils.DualTime
 import quoi.utils.EntityUtils
 import quoi.utils.isWithinFov
 import quoi.utils.minFovDot
+import quoi.utils.skyblock.player.LeapManager
 import quoi.utils.skyblock.player.PlayerUtils.swingHand
 
 @Suppress("UNNECESSARY_SAFE_CALL")
@@ -51,14 +49,13 @@ object Terminals : Module(
     ).json("Leap delay ticks")
 
     private var lastClick = 0L
-    private var lastLeap: DualTime? = null
 
     init {
         on<TickEvent.Start> {
             if (inTerminal || isDead || mc.gui.screen() != null) return@on
             if (System.currentTimeMillis() - lastClick < delay) return@on
 
-            lastLeap?.let {
+            LeapManager.lastLeap?.let {
                 val elapsed = DualTime(EventDispatcher.totalTicks.toLong()) - it
                 if (elapsed.ticks < leapDelay) return@on
             }
@@ -122,22 +119,5 @@ object Terminals : Module(
 
             lastClick = System.currentTimeMillis()
         }
-
-        on<SkyblockPlayerEvent.Leap> {
-            lastLeap = DualTime(EventDispatcher.totalTicks.toLong())
-        }
-
-        on<WorldEvent.Change> {
-            lastLeap = null
-        }
-    }
-
-    override fun shouldHandle(event: Event): Boolean = when (event) {
-        is SkyblockPlayerEvent.Leap, is WorldEvent.Change -> true
-        else -> super.shouldHandle(event)
-    }
-
-    override fun onDisable() {
-        lastLeap = null
     }
 }

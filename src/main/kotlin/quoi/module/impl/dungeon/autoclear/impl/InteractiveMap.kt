@@ -58,7 +58,7 @@ object InteractiveMap : Module(
 
     private val openKey: KeybindComponent = register(keybind("Open key"))
         .onPress {
-            if (!enabled || !Dungeon.inClear || Dungeon.isDead) return@onPress
+            if (Dungeon.isDead) return@onPress
             if (mapOpen && closeOn.index == 1) {
                 mc.gui.setScreen(null)
             } else if (mc.gui.screen() == null) {
@@ -66,14 +66,13 @@ object InteractiveMap : Module(
             }
         }
         .onRelease {
-            if (!enabled || closeOn.index != 0 || !Dungeon.inClear || Dungeon.isDead) return@onRelease
-            if (mapOpen) mc.gui.setScreen(null)
+            if (closeOn.index == 0 && mapOpen) mc.gui.setScreen(null)
         }
 
     private val lockedKey: KeybindComponent =
         register(keybind("Locked door key", desc = "Teleports to the closest locked door"))
             .onPress {
-                if (!enabled || !Dungeon.inClear || Dungeon.isDead) return@onPress
+                if (Dungeon.isDead) return@onPress
                 if (Dungeon.currentRoom == null) return@onPress Notifications.warning(
                     name,
                     "Your current room hasn't been detected yet."

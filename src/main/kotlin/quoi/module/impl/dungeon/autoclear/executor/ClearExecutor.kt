@@ -18,6 +18,7 @@ import quoi.api.pathfinding.PathConfig
 import quoi.api.pathfinding.impl.EtherwarpPathfinder
 import quoi.api.vec.MutableVec3
 import quoi.api.world.Direction
+import quoi.module.Feature
 import quoi.module.impl.dungeon.autoclear.executor.nodes.ClearEtherNode
 import quoi.module.impl.dungeon.autoclear.toEther
 import quoi.utils.ChatUtils.modMessage
@@ -37,7 +38,8 @@ object ClearExecutor : EventListener {
     var active = false
         private set
 
-    var owner: Any? = null
+    // the route is cancelled when this stops running
+    var owner: Feature? = null
         private set
 
     val routing: Boolean
@@ -89,6 +91,7 @@ object ClearExecutor : EventListener {
         }
 
         on<TickEvent.Start> {
+            if (owner?.running == false) cancel()
             if (onFailure != null && (syncDelay != 0 || !nodes.isNullOrEmpty()) &&
                 ++ticksWithoutProgress >= STALL_TIMEOUT_TICKS
             ) {
@@ -131,7 +134,7 @@ object ClearExecutor : EventListener {
     fun etherPath(
         to: BlockPos,
         config: PathConfig = PathConfig(),
-        owner: Any? = null,
+        owner: Feature,
         onAlreadyThere: (() -> Unit)? = null,
         onFailure: ((String) -> Unit)? = null,
         onComplete: (() -> Unit)? = null,
@@ -174,7 +177,7 @@ object ClearExecutor : EventListener {
         }
     }
 
-    fun clearPath(path: List<ClearNode>, owner: Any? = null, onComplete: (() -> Unit)? = null) {
+    private fun clearPath(path: List<ClearNode>, owner: Feature, onComplete: (() -> Unit)? = null) {
         this.owner = owner
         nodes = path.toMutableList()
         position = null

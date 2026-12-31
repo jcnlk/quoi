@@ -13,6 +13,7 @@ import quoi.api.skyblock.dungeon.odonscanning.tiles.OdonDoor
 import quoi.api.skyblock.dungeon.odonscanning.tiles.OdonRoom
 import quoi.api.skyblock.dungeon.odonscanning.tiles.RoomTile
 import quoi.api.skyblock.dungeon.odonscanning.tiles.Rotations
+import quoi.module.Feature
 import quoi.module.impl.dungeon.autoclear.executor.ClearExecutor
 import quoi.module.impl.dungeon.autoclear.executor.nodes.ClearEtherNode
 import quoi.module.impl.dungeon.autoclear.impl.InteractiveMap
@@ -101,7 +102,12 @@ fun getLockedDoor(): OdonDoor? {
  *
  * @param door Destination door
  */
-fun pathToDoor(door: OdonDoor, faceOnArrival: Boolean = false, owner: Any? = null, mapFeedback: Boolean = false) {
+fun pathToDoor(
+    door: OdonDoor,
+    faceOnArrival: Boolean = false,
+    owner: Feature = InteractiveMap,
+    mapFeedback: Boolean = false
+) {
     pathBlockedReason()?.let {
         if (mapFeedback) Notifications.warning(InteractiveMap.name, it)
         return
@@ -188,6 +194,7 @@ private fun pathToMapTarget(goal: BlockPos, target: String, onArrival: (() -> Un
     ClearExecutor.etherPath(
         to = goal,
         config = PathConfig(feedback = InteractiveMap.pathStats),
+        owner = InteractiveMap,
         onAlreadyThere = {
             Notifications.info(
                 InteractiveMap.name,

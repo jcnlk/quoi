@@ -2,7 +2,6 @@ package quoi.utils.ui.screens
 
 import quoi.api.abobaui.AbobaUI
 import quoi.api.events.core.EventListener
-import quoi.api.events.core.EventManager
 import quoi.api.events.core.Subscription
 import quoi.utils.ui.layout.Viewport
 import quoi.utils.ui.layout.Viewports
@@ -13,7 +12,7 @@ abstract class UIHandler(val ui: AbobaUI.Instance, private val viewport: () -> V
 
     open fun open() {
         ui.init(viewport())
-        events.forEach { EventManager.register(it) }
+        events.forEach { it.register() }
     }
 
     open fun close() {

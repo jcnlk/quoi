@@ -9,11 +9,11 @@ import quoi.api.colour.Colour
 import quoi.api.events.DungeonEvent
 import quoi.api.events.RenderEvent
 import quoi.api.events.TickEvent
-import quoi.api.events.WorldEvent
-import quoi.api.events.core.Event
 import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.odonscanning.tiles.OdonRoom
+import quoi.api.skyblock.location.Island
+import quoi.api.skyblock.location.invoke
 import quoi.api.vec.Vec2i
 import quoi.module.impl.dungeon.autoclear.executor.ClearExecutor
 import quoi.module.impl.dungeon.puzzlesolvers.PuzzleSolvers
@@ -35,7 +35,13 @@ import quoi.utils.skyblock.player.PlayerUtils.useItem
  * distributed under GPL-3.0; the additional LGPL-3.0 permissions are removed per GPL-3.0 section 7
  * original: https://github.com/SkyblockerMod/Skyblocker/blob/81d1d9e5020e764a5ace1268fc0979fb117786d7/src/main/java/de/hysky/skyblocker/skyblock/dungeon/puzzle/IcePath.java
  */
-object IcePathSolver : SettingGroup(PuzzleSolvers, "Ice path"), Repositionable {
+object IcePathSolver :
+    SettingGroup(
+        PuzzleSolvers,
+        "Ice path",
+        area = Island.Dungeon(room = "Ice Path")
+    ),
+    Repositionable {
 
     private val solver by switch("Solver", desc = "Shows the solution for the ice path puzzle.")
     private val colour by colourPicker(
@@ -60,18 +66,9 @@ object IcePathSolver : SettingGroup(PuzzleSolvers, "Ice path"), Repositionable {
     private var ticks = 0
     private var isMoving = false
 
-    override fun shouldHandle(event: Event): Boolean {
-        if (event is WorldEvent.Change) return true
-        if (!super.shouldHandle(event)) return false
-
-        if (event is DungeonEvent.Room.Enter) return true
-
-        return Dungeon.currentRoom?.name == "Ice Path"
-    }
-
     init {
         on<DungeonEvent.Room.Enter> {
-            if (room?.name == "Ice Path") reset()
+            reset()
         }
 
         on<TickEvent.End> {
@@ -115,10 +112,6 @@ object IcePathSolver : SettingGroup(PuzzleSolvers, "Ice path"), Repositionable {
             val points = silverfishPath.map { it.addVec(0.5, 1.0, 0.5) }
             ctx.drawLine(points, colour, depth = true)
             if (silverfishPath.size > 2) ctx.drawWireFrameBox(silverfishPath[1].aabb, Colour.RED, depth = true)
-        }
-
-        on<WorldEvent.Change> {
-            reset()
         }
     }
 

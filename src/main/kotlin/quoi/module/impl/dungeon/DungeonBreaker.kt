@@ -12,6 +12,7 @@ import quoi.api.colour.withAlpha
 import quoi.api.events.BlockEvent
 import quoi.api.events.RenderEvent
 import quoi.api.events.TickEvent
+import quoi.api.events.core.every
 import quoi.api.events.core.on
 import quoi.api.input.Keybinds
 import quoi.api.skyblock.dungeon.Dungeon.currentRoom
@@ -25,7 +26,6 @@ import quoi.module.settings.Setting.Companion.json
 import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.module.settings.UIComponent.Companion.visibleIf
 import quoi.utils.ChatUtils.modMessage
-import quoi.utils.Scheduler.scheduleLoop
 import quoi.utils.WorldUtils.state
 import quoi.utils.aabb
 import quoi.utils.equalsOneOf
@@ -178,8 +178,7 @@ object DungeonBreaker : Module(
         desc = "Adds or removes the block you are currently looking at."
     )
         .onPress {
-            if (!enabled || !inF7Boss) return@onPress
-            if (disableInGUI()) return@onPress
+            if (!inF7Boss || disableInGUI()) return@onPress
             toggleLookedBlock()
         }
 
@@ -226,8 +225,8 @@ object DungeonBreaker : Module(
             if (triggerbot) tickTriggerBot()
         }
 
-        scheduleLoop(10) {
-            if (enabled && (aura || triggerbot)) {
+        every(10) {
+            if (aura || triggerbot) {
                 val now = System.currentTimeMillis()
                 recentlyBroken.entries.removeIf { (pos, time) -> now - time > 10_500 || !pos.state.isAir }
             }

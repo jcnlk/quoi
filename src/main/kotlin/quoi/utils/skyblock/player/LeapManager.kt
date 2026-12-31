@@ -51,6 +51,9 @@ object LeapManager : EventListener, Shortcuts {
     private var menuItemId: String? = null
     private var lastLeapClick: LeapClick? = null
 
+    var lastLeap: DualTime? = null
+        private set
+
     private val inProgress: Boolean
         get() = activeLeap != null
 
@@ -113,6 +116,7 @@ object LeapManager : EventListener, Shortcuts {
             val confirmedItemId = itemId.takeIf { now.real >= previousExpiry }
             lastLeapClick = LeapClick(target.name, confirmedItemId, baseTicks, now.real + 2_000L)
 
+            lastLeap = now
             SkyblockPlayerEvent.Leap(target).post()
         }
 
@@ -143,6 +147,7 @@ object LeapManager : EventListener, Shortcuts {
             resetActiveLeap()
             cooldowns.clear()
             lastLeapClick = null
+            lastLeap = null
             menuUse = null
             menuItemId = null
             leapTargets.clear()

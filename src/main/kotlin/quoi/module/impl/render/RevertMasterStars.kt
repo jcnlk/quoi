@@ -4,7 +4,6 @@ import net.minecraft.ChatFormatting
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Style
 import net.minecraft.util.StringDecomposer
-import quoi.api.skyblock.location.Location.inSkyblock
 import quoi.module.Module
 
 object RevertMasterStars : Module(
@@ -15,7 +14,7 @@ object RevertMasterStars : Module(
 
     @JvmStatic
     fun modifyHoverName(component: Component): Component {
-        if (!active || !inSkyblock) return component
+        if (!active) return component
 
         val text = StringDecomposer.getPlainText(component)
         val stars = masterStarPattern.find(text)?.range ?: return component

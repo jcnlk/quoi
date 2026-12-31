@@ -10,11 +10,12 @@ import net.minecraft.world.phys.Vec3
 import quoi.api.colour.Colour
 import quoi.api.colour.withAlpha
 import quoi.api.events.*
-import quoi.api.events.core.Event
 import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.odonscanning.tiles.OdonRoom
 import quoi.api.skyblock.dungeon.odonscanning.tiles.RoomState
+import quoi.api.skyblock.location.Island
+import quoi.api.skyblock.location.invoke
 import quoi.module.impl.dungeon.autoclear.executor.ClearExecutor
 import quoi.module.impl.dungeon.puzzlesolvers.PuzzleSolvers
 import quoi.module.settings.UIComponent.Companion.childOf
@@ -34,7 +35,11 @@ import kotlin.math.atan2
  * author: Noamm9
  * original: https://github.com/Noamm9/NoammAddons/blob/bf040bdcce6346390ad2989e61b261b58e03402d/src/main/kotlin/com/github/noamm9/features/impl/dungeon/solvers/puzzles/TeleportMazeSolver.kt
  */
-object TeleportMazeSolver : SettingGroup(PuzzleSolvers, "Teleport maze") {
+object TeleportMazeSolver : SettingGroup(
+    PuzzleSolvers,
+    "Teleport maze",
+    area = Island.Dungeon(room = "Teleport Maze")
+) {
     private val solver by switch("Solver", desc = "Shows the solution for the TP maze puzzle.")
     private val colourOne by colourPicker(
         "Colour for one",
@@ -76,15 +81,10 @@ object TeleportMazeSolver : SettingGroup(PuzzleSolvers, "Teleport maze") {
     private var exitTarget: BlockPos? = null
     private var walk: Walk? = null
 
-    override fun shouldHandle(event: Event): Boolean = when (event) {
-        is WorldEvent.Change, is DungeonEvent.Room.Enter -> true
-        is TickEvent.End -> walk != null || (super.shouldHandle(event) && Dungeon.currentRoom?.name == "Teleport Maze")
-        else -> super.shouldHandle(event) && maze != null
-    }
-
     init {
         on<DungeonEvent.Room.Enter> { reset() }
         on<WorldEvent.Change> { reset() }
+        on<AreaEvent.Update> { if (!running) reset() }
 
         on<PacketEvent.Received, ClientboundPlayerPositionPacket> {
             val room = Dungeon.currentRoom ?: return@on
@@ -144,8 +144,8 @@ object TeleportMazeSolver : SettingGroup(PuzzleSolvers, "Teleport maze") {
         }
 
         on<TickEvent.End> {
-            val room = Dungeon.currentRoom
-            if (room?.name != "Teleport Maze" || !inEnvironment() || Dungeon.isDead) return@on reset()
+            val room = Dungeon.currentRoom ?: return@on
+            if (Dungeon.isDead) return@on reset()
 
             if (maze == null && (solver || auto)) maze = scan(room)
             val maze = maze ?: return@on
@@ -246,7 +246,9 @@ object TeleportMazeSolver : SettingGroup(PuzzleSolvers, "Teleport maze") {
         walk = null
     }
 
-    internal fun reset() {
+    override fun onDisable() = reset()
+
+    private fun reset() {
         stopWalking()
         maze = null
         exitTarget = null

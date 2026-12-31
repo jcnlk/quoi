@@ -9,5 +9,5 @@ object KeepChatHistory : ToggleableGroup(
     desc = "Keeps chat history when vanilla tries to clear it on disconnect."
 ) {
     @JvmStatic
-    fun keepChat(): Boolean = running
+    fun keepChat(): Boolean = switchedOn
 }

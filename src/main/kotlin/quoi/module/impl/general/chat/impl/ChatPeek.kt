@@ -13,11 +13,11 @@ object ChatPeek : ToggleableGroup(
 ) {
     private val peekKey by keybind("Peek key", Keybinds.KEY_Z)
         .onRelease {
-            if (running) scroll(-Int.MAX_VALUE)
+            if (switchedOn) scroll(-Int.MAX_VALUE)
         }
 
     @JvmStatic
-    fun isDown(): Boolean = running && this.peekKey.isDown()
+    fun isDown(): Boolean = switchedOn && this.peekKey.isDown()
 
     @JvmStatic
     fun displayMode(mode: ChatComponent.DisplayMode): ChatComponent.DisplayMode {

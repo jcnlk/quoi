@@ -38,7 +38,7 @@ object InfoHud : Module(
     private val pingType by selector("Ping type", PingType.Average).visibleIf { showPing }
 
     private val hud: TextHud = textHud("Info HUD", toggleable = false) hudScope@{
-        visibleIf { preview || enabledMetrics().isNotEmpty() }
+        visibleIf { enabledMetrics().isNotEmpty() }
 
         object : Element(size(InfoSize(true), InfoSize(false))), InfoElement {
             init {

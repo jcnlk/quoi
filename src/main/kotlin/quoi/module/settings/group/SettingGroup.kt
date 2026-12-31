@@ -1,19 +1,16 @@
 package quoi.module.settings.group
 
-import quoi.api.events.core.AreaBoundListener
-import quoi.api.events.core.EventListener
 import quoi.api.skyblock.location.Area
 import quoi.api.skyblock.location.Location
+import quoi.module.Feature
 import quoi.module.Module
 import quoi.module.impl.render.clickgui.ClickGui
 import quoi.module.settings.Setting
 import quoi.module.settings.Setting.Companion.json
-import quoi.module.settings.SettingsDSL
 import quoi.module.settings.UIComponent
 import quoi.module.settings.UIComponent.Companion.childOf
+import quoi.module.settings.impl.KeybindComponent
 import quoi.module.settings.impl.TextComponent
-import quoi.utils.Shortcuts
-import quoi.utils.ui.hud.HudDSL
 import kotlin.reflect.KProperty0
 
 /**
@@ -22,26 +19,19 @@ import kotlin.reflect.KProperty0
  *
  * It's purely organisational and for categorising settings.
  *
- * @param parent The [AreaBoundListener] that owns this group. Must be [Module] or [SettingGroup]
+ * @param parent The [Feature] that owns this group. Must be [Module] or [SettingGroup]
  * @param component The [UIComponent] that serves as the header and UI parent for this group.
- * @param area Optional [Area] condition for this group's [EventListener]s to be active.
- * @param subarea Optinal [Location.subarea] string condition for this group's [EventListener]s.
+ * @param area Optional [Area] condition for this group to run, on top of its parent's.
+ * @param subarea Optional [Location.subarea] string condition for this group to run, on top of its parent's.
  */
-open class SettingGroup(
-    val parent: AreaBoundListener,
-    val component: UIComponent<*>,
-    override val area: Area? = null,
-    override val subarea: String? = null
-) : SettingsDSL(),
-    HudDSL,
-    Shortcuts,
-    AreaBoundListener {
+open class SettingGroup(parent: Feature, val component: UIComponent<*>, area: Area? = null, subarea: String? = null) :
+    Feature(parent, area, subarea) {
 
     /**
      * Creates a [SettingGroup] with a [TextComponent] as the header
      */
     constructor(
-        parent: AreaBoundListener,
+        parent: Feature,
         name: String,
         desc: String = "",
         area: Area? = null,
@@ -51,6 +41,8 @@ open class SettingGroup(
     val module: Module = (parent as? Module)
         ?: (parent as? SettingGroup)?.module
         ?: error("parent must be a module or a settinggroup. got ${parent::class.simpleName}")
+
+    override var enabled: Boolean = true
 
     private val settings: ArrayList<Setting<*>> = ArrayList()
 
@@ -71,20 +63,14 @@ open class SettingGroup(
     override val hudModule: Module
         get() = module
 
-    override fun parent() = this.parent
-
-    override fun inArea(): Boolean = super.inArea() && parent.inArea()
-
-    override fun inSubarea(): Boolean = super.inSubarea() && parent.inSubarea()
-
-    // checks only this group's own conditions here, parent.inEnvironment() covers the parent chain once
-    override fun inEnvironment(): Boolean = (area?.inArea() ?: true) && super.inSubarea() && parent.inEnvironment()
+    override fun toString() = "$parent > ${component.name}"
 
     override fun <K : Setting<T>, T> register(setting: K): K {
         if (setting.jsonName == setting.name) {
             setting.json("${component.jsonName}.${setting.name}")
         }
 
+        if (setting is KeybindComponent) setting.owner = this
         settings.add(setting)
         module.register(setting)
 

@@ -15,10 +15,6 @@ object MirrorverseSolvers : Module(
         "Craft Room, Red Green, Tiny Dancer, and Tubulator.",
     subarea = "Mirrorverse"
 ) {
-    override fun onDisable() {
-        LavaParkour.onDisable()
-    }
-
     init {
         LavaMaze
         LavaParkour

@@ -11,7 +11,6 @@ import quoi.api.colour.Colour
 import quoi.api.colour.alpha
 import quoi.api.colour.withAlpha
 import quoi.api.events.*
-import quoi.api.events.core.Event
 import quoi.api.events.core.on
 import quoi.api.events.core.trackedBy
 import quoi.api.skyblock.location.Island
@@ -196,13 +195,7 @@ object Slayers : Module(
         }
     }
 
-    override fun onDisable() {
-        reset()
-        slayers.forEach { s -> s.features.forEach { it.onDisable() } }
-        super.onDisable()
-    }
-
-    override fun shouldHandle(event: Event): Boolean = event is WorldEvent.Change || super.shouldHandle(event)
+    override fun onDisable() = reset()
 
     var questTier = 0
         private set
@@ -219,6 +212,7 @@ object Slayers : Module(
             currentBoss = null
             questTier = 0
         }
+        AreaEvent.Update().post()
         SlayerEvent.State(old, new).post()
     }
 

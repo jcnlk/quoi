@@ -38,7 +38,7 @@ object ActionRings : Module(
 
     @Suppress("unused")
     private val editorKey by keybind("Editor", Keybinds.KEY_NONE, desc = "Opens the ring editor.")
-        .onPress { if (enabled && inGame && mc.gui.screen() == null) RingEditor.open() }
+        .onPress { if (inGame && mc.gui.screen() == null) RingEditor.open() }
 
     @Suppress("unused")
     private val editModeKey by keybind(
@@ -46,7 +46,7 @@ object ActionRings : Module(
         Keybinds.KEY_NONE,
         desc = "Toggles edit mode. Rings do not run while it is on."
     )
-        .onPress { if (enabled && inGame && mc.gui.screen() == null) toggleEditMode() }
+        .onPress { if (inGame && mc.gui.screen() == null) toggleEditMode() }
 
     val silent by switch(
         "Silent rotations",
@@ -221,12 +221,7 @@ object ActionRings : Module(
         worldRings.forEach { it.triggered = it.contains(pos) }
     }
 
-    override fun onEnable() {
-        worldKey = null
-    }
-
     override fun onDisable() {
-        stopAll()
         editMode = false
         worldKey = null
     }

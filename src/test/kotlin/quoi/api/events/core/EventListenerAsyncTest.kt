@@ -148,6 +148,22 @@ class EventListenerAsyncTest {
     }
 
     @Test
+    fun `timeouts still expire while the listener receives no events`() = runBlocking {
+        val muted = object : EventListener {
+            override fun shouldHandle(event: Event) = false
+        }
+        val result = async(Dispatchers.Unconfined, start = CoroutineStart.UNDISPATCHED) {
+            muted.await<MenuOpened>(timeout = 2)
+        }
+        try {
+            repeat(2) { TickEvent.Start().post() }
+            assertNull(result.await())
+        } finally {
+            result.cancel()
+        }
+    }
+
+    @Test
     fun `cancellation removes a server wait after a tick burst`() = runBlocking {
         val result = async(Dispatchers.Unconfined, start = CoroutineStart.UNDISPATCHED) {
             listener.await<MenuOpened>(timeout = 60, serverTicks = true)

@@ -9,10 +9,12 @@ import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.Vec3
 import quoi.api.colour.Colour
 import quoi.api.events.*
-import quoi.api.events.core.Event
+import quoi.api.events.core.every
 import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.odonscanning.tiles.OdonRoom
+import quoi.api.skyblock.location.Island
+import quoi.api.skyblock.location.invoke
 import quoi.module.impl.dungeon.autoclear.executor.ClearExecutor
 import quoi.module.impl.dungeon.puzzlesolvers.PuzzleSolvers
 import quoi.module.impl.dungeon.puzzlesolvers.Repositionable
@@ -20,7 +22,6 @@ import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.module.settings.group.SettingGroup
 import quoi.utils.ChatUtils
 import quoi.utils.Scheduler
-import quoi.utils.Scheduler.scheduleLoop
 import quoi.utils.StringUtils.toFixed
 import quoi.utils.Ticker
 import quoi.utils.WorldUtils.state
@@ -35,7 +36,13 @@ import quoi.utils.skyblock.player.interact.AuraManager
  * copyright (c) 2025, odtheking
  * original: https://github.com/odtheking/Odin/blob/main/src/main/kotlin/com/odtheking/odin/features/impl/dungeon/puzzlesolvers/WaterSolver.kt
  */
-object WaterBoardSolver : SettingGroup(PuzzleSolvers, "Water board"), Repositionable {
+object WaterBoardSolver :
+    SettingGroup(
+        PuzzleSolvers,
+        "Water board",
+        area = Island.Dungeon(room = "Water Board")
+    ),
+    Repositionable {
 
     private val solver by switch("Solver", desc = "Shows the solution to the water board puzzle.")
     private val tracer by switch("Tracer", true, desc = "Shows a tracer to the next lever.").childOf(::solver)
@@ -64,13 +71,12 @@ object WaterBoardSolver : SettingGroup(PuzzleSolvers, "Water board"), Reposition
     private var waterSolutions: JsonObject = PuzzleSolvers.loadSolution("waterSolutions.json", JsonObject())
 
     init {
-        scheduleLoop(10) {
-            if (!module.active) return@scheduleLoop
+        every(10) {
             if (solver || auto || triggerbot) scan(optimised)
         }
 
         on<DungeonEvent.Room.Enter> {
-            if (room?.name == "Water Board") reset()
+            reset()
         }
 
         on<RenderEvent.World> {
@@ -178,19 +184,6 @@ object WaterBoardSolver : SettingGroup(PuzzleSolvers, "Water board"), Reposition
 
             PuzzleSolvers.triggerBlock(lever.leverPos)
         }
-
-        on<WorldEvent.Change> {
-            reset()
-        }
-    }
-
-    override fun shouldHandle(event: Event): Boolean {
-        if (event is WorldEvent.Change) return true
-        if (!super.shouldHandle(event)) return false
-
-        if (event is DungeonEvent.Room.Enter) return true
-
-        return Dungeon.currentRoom?.name == "Water Board"
     }
 
     private var solutions = HashMap<LeverBlock, Array<Double>>()
@@ -214,7 +207,7 @@ object WaterBoardSolver : SettingGroup(PuzzleSolvers, "Water board"), Reposition
             )
 
     private fun scan(optimized: Boolean) = with(Dungeon.currentRoom) {
-        if (this?.name != "Water Board" || patternIdentifier != -1) return@with
+        if (this == null || patternIdentifier != -1) return@with
         val extendedSlots = WoolColour.entries.joinToString("") { if (it.isExtended) it.ordinal.toString() else "" }
             .takeIf { it.length == 3 } ?: return@with
 

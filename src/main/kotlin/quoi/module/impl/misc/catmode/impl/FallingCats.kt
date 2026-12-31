@@ -17,9 +17,6 @@ object FallingCats : ToggleableGroup(CatMode, "Falling cats", desc = "THEY'RE EV
     private val catSize by slider("Size", 15, 10, 50, 1, desc = "Size of the falling cats.", unit = "px")
     private val catSpeed by slider("Speed", 1.0f, 0.5f, 3.0f, 0.1f, desc = "Speed of the falling cats.")
 
-    override val running: Boolean
-        get() = super.running && inGame
-
     private val renderer = FallingCatsRenderer()
 
     init {

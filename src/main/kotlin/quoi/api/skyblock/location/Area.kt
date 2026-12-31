@@ -1,33 +1,24 @@
 package quoi.api.skyblock.location
 
-import quoi.api.events.core.UnfilteredEvent
+import quoi.api.events.AreaEvent
 
 /**
- * represents a checkable area conditions
+ * represents a checkable area condition. every change has to be announced with an [AreaEvent.Update]
  *
  * decouples main [Island] location from active state conditions.
  * simple locations (like [Island.Hub]) implement this directly via the [Island] enum,
  * while complex states (like specific dungeon floors) use dedicated data classes
- * created via the [invoke] operator.
+ * created via the [invoke] operator. the state of a feature works too, like the current slayer quest.
  */
-interface Area {
+fun interface Area {
 
     /**
-     * checks if the player is in the correct base location.
-     * used primarily for [UnfilteredEvent] filtering
-     * where we want to process events in the general area regardless of stat.e
+     * checks if the player is in this area and all conditions are met
      */
-    fun inBase(): Boolean
+    fun inArea(): Boolean
 
     /**
-     * checks if the specific active state conditions are met
-     * for simple islands this always returns `true`, for complex areas
-     * like [DungeonInstance] this checks floor, clear, or boss states
+     * this area without [others]
      */
-    fun inActive(): Boolean
-
-    /**
-     * combined [inBase] and [inArea] check
-     */
-    fun inArea(): Boolean = inBase() && inActive()
+    fun except(vararg others: Area): Area = Area { inArea() && others.none { it.inArea() } }
 }

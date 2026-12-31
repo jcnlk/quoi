@@ -13,11 +13,13 @@ import net.minecraft.world.level.block.state.BlockState
 import quoi.annotations.Init
 import quoi.api.colour.Colour
 import quoi.api.colour.withAlpha
+import quoi.api.events.AreaEvent
 import quoi.api.events.DungeonEvent
 import quoi.api.events.PacketEvent
 import quoi.api.events.TickEvent
 import quoi.api.events.WorldEvent
 import quoi.api.events.core.EventListener
+import quoi.api.events.core.Priority
 import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.enums.*
 import quoi.api.skyblock.dungeon.odonscanning.ScanUtils
@@ -25,7 +27,6 @@ import quoi.api.skyblock.dungeon.odonscanning.tiles.OdonRoom
 import quoi.api.skyblock.location.Island
 import quoi.api.skyblock.location.Location
 import quoi.api.skyblock.location.Location.onAlpha
-import quoi.module.impl.render.clickgui.ClickGui
 import quoi.utils.*
 import quoi.utils.EntityUtils.getEntities
 import quoi.utils.StringUtils.noControlCodes
@@ -54,8 +55,8 @@ object Dungeon : EventListener, Shortcuts {
     var floor: Floor? = null
         private set
 
-    inline val inBoss: Boolean
-        get() = inGame && getBoss()
+    var inBoss = false
+        private set
 
     inline val secretCount: Int
         get() = dungeonStats.secretsFound
@@ -177,10 +178,14 @@ object Dungeon : EventListener, Shortcuts {
             dungeonTeammates.clear()
             Puzzle.entries.forEach { it.status = null }
             puzzles.clear()
-            floor = if (ClickGui.forceDungeons) ClickGui.dungeonFloor.selected
-            else if (Location.onP3Sim) Floor.F7
-            else null
+            floor = Location.forcedFloor ?: Floor.F7.takeIf { Location.onP3Sim }
+            inBoss = false
         }
+
+        on<TickEvent.End>(Priority.HIGHEST) { updateBoss() }
+
+        // the first boss message can arrive before the tick after the teleport
+        on<PacketEvent.ReceivedPost, ClientboundPlayerPositionPacket>(Priority.HIGHEST) { updateBoss() }
 
         on<TickEvent.Server> {
             if (!inClear || deathTick < 0) return@on
@@ -224,7 +229,7 @@ object Dungeon : EventListener, Shortcuts {
                         floorRegex.find(text)?.groupValues?.get(1)?.let {
                             val detectedFloor = Floor.valueOf(it)
                             if (floor != detectedFloor) {
-                                floor = detectedFloor
+                                setFloor(detectedFloor)
                                 DungeonEvent.Enter(detectedFloor).post()
                             }
                         }
@@ -411,7 +416,16 @@ object Dungeon : EventListener, Shortcuts {
         return state.block in blacklistedDBBlocks
     }
 
-    fun getBoss(): Boolean = with(player) {
+    private fun updateBoss() {
+        // a new player stands at 0 0, which is in every boss room, until the server sends the real position.
+        // nobody leaves the boss room alive, so being outside means the last position was wrong
+        val new = isInBossRoom() || (inBoss && isDead)
+        if (new == inBoss) return
+        inBoss = new
+        AreaEvent.Update().post()
+    }
+
+    private fun isInBossRoom(): Boolean = with(mc.player ?: return false) {
         when (floor?.floorNumber) {
             1 -> x > -71 && z > -39
             in 2..4 -> x > -39 && z > -39
@@ -422,7 +436,9 @@ object Dungeon : EventListener, Shortcuts {
     }
 
     fun setFloor(floor: Floor) {
+        if (this.floor == floor) return
         this.floor = floor
+        AreaEvent.Update().post()
     }
 
     private fun getDungeonPuzzles(tabList: List<String>) {

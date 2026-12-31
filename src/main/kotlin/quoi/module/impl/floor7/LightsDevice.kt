@@ -82,24 +82,15 @@ object LightsDevice : Module(
 
     @JvmStatic
     fun shouldGhostLever(pos: BlockPos): Boolean {
-        return enabled && hideUselessLevers && pos in uselessLevers && inArea() && Floor7.inPhaseAt(Phase.P3)
+        return running && hideUselessLevers && pos in uselessLevers && Floor7.inPhaseAt(Phase.P3)
     }
 
     private fun BlockState.isUnpoweredDeviceLever(): Boolean {
         return block == Blocks.LEVER && hasProperty(LeverBlock.POWERED) && !getValue(LeverBlock.POWERED)
     }
 
-    override fun onDisable() {
-        lastTriggerAt = 0L
-        pendingLevers.clear()
-        super.onDisable()
-    }
-
     init {
-        on<WorldEvent.Change> {
-            lastTriggerAt = 0L
-            pendingLevers.clear()
-        }
+        on<WorldEvent.Change> { pendingLevers.clear() }
 
         on<TickEvent.End> {
             if (!Floor7.inPhaseAt(Phase.P3)) return@on

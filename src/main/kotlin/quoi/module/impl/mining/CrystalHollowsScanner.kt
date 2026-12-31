@@ -11,12 +11,12 @@ import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.state.BlockState
 import net.minecraft.world.level.chunk.LevelChunk
+import net.minecraft.world.level.chunk.status.ChunkStatus
+import quoi.QuoiMod
 import quoi.api.colour.Colour
 import quoi.api.colour.withAlpha
 import quoi.api.events.RenderEvent
 import quoi.api.events.WorldEvent
-import quoi.api.events.core.EventListener
-import quoi.api.events.core.asyncScope
 import quoi.api.events.core.on
 import quoi.api.skyblock.location.Island
 import quoi.module.Module
@@ -76,8 +76,6 @@ object CrystalHollowsScanner : Module(
     private val routeScannedChunks = HashSet<Long>()
     val foundStructures = mutableMapOf<Structure, MutableList<BlockPos>>()
     val foundRouteBlocks = mutableListOf<BlockPos>()
-    private var worldGeneration = 0L
-    private val lifecycle = object : EventListener {}
 
     init {
         on<WorldEvent.Chunk.Load> {
@@ -91,13 +89,13 @@ object CrystalHollowsScanner : Module(
             if (scannedChunks.add(chunkKey)) isDirty = true
 
             val world = chunk.level
-            val generation = worldGeneration
             val stateAt = snapshot(chunk, scanRoutes)
-            lifecycle.asyncScope.launch {
+            // not bound to the module since every chunk is only scanned once
+            QuoiMod.asyncScope.launch {
                 val result = withContext(Dispatchers.Default) {
                     scanCrystalHollowsChunk(chunkPos, scanStructures, scanRoutes, stateAt)
                 }
-                if (worldGeneration != generation || mc.level !== world) return@launch
+                if (mc.level !== world) return@launch
 
                 result.structures.forEach { (structure, positions) ->
                     positions.forEach position@{ realPos ->
@@ -158,8 +156,7 @@ object CrystalHollowsScanner : Module(
             }
         }
 
-        lifecycle.on<WorldEvent.Change> {
-            worldGeneration++
+        on<WorldEvent.Change> {
             scannedChunks.clear()
             structureScannedChunks.clear()
             routeScannedChunks.clear()
@@ -175,30 +172,27 @@ internal data class CrystalHollowsChunkScan(
     val routeBlocks: List<BlockPos>,
 )
 
+/**
+ * Copies [chunk] so it can be read on another thread. Routes also need the neighbouring chunks
+ */
 private fun snapshot(chunk: LevelChunk, scanRoutes: Boolean): (BlockPos) -> BlockState {
-    val sections = chunk.sections.map { it.states.copy() }
     val minY = chunk.minY
-    val minX = chunk.pos.minBlockX
-    val minZ = chunk.pos.minBlockZ
-    val borders = mutableMapOf<BlockPos, BlockState>()
-    if (scanRoutes) {
-        for (y in 0..70) {
-            for (i in 0..15) {
-                for (pos in listOf(
-                    BlockPos(minX - 1, y, minZ + i),
-                    BlockPos(minX + 16, y, minZ + i),
-                    BlockPos(minX + i, y, minZ - 1),
-                    BlockPos(minX + i, y, minZ + 16),
-                )) {
-                    borders[pos] = chunk.level.getBlockState(pos)
-                }
-            }
+    val chunkX = chunk.pos.x
+    val chunkZ = chunk.pos.z
+    val sections = chunk.sections.map { it.states.copy() }
+    val neighbours = if (!scanRoutes) emptyMap() else Direction.Plane.HORIZONTAL.mapNotNull { direction ->
+        val x = chunkX + direction.stepX
+        val z = chunkZ + direction.stepZ
+        chunk.level.chunkSource.getChunk(x, z, ChunkStatus.FULL, false)?.let { neighbour ->
+            (x to z) to neighbour.sections.take(((MAX_ROUTE_Y - minY) shr 4) + 1).map { it.states.copy() }
         }
-    }
+    }.toMap()
     return { pos ->
-        if (pos.x in minX..minX + 15 && pos.z in minZ..minZ + 15) {
-            sections[(pos.y - minY) shr 4].get(pos.x and 15, pos.y and 15, pos.z and 15)
-        } else borders.getValue(pos)
+        val x = pos.x shr 4
+        val z = pos.z shr 4
+        val states = if (x == chunkX && z == chunkZ) sections else neighbours[x to z]
+        states?.get((pos.y - minY) shr 4)?.get(pos.x and 15, pos.y and 15, pos.z and 15)
+            ?: Blocks.AIR.defaultBlockState()
     }
 }
 
@@ -211,7 +205,7 @@ internal fun scanCrystalHollowsChunk(
     val structures = mutableMapOf<Structure, MutableList<BlockPos>>()
     val routeBlocks = mutableListOf<BlockPos>()
     val fromY = if (scanStructures && !scanRoutes) 30 else 0
-    val toY = if (scanRoutes && !scanStructures) 70 else 180
+    val toY = if (scanRoutes && !scanStructures) MAX_ROUTE_Y else 180
     val scanPos = BlockPos.MutableBlockPos()
     for (x in 0..15) {
         for (z in 0..15) {
@@ -236,7 +230,7 @@ internal fun scanCrystalHollowsChunk(
                 }
 
                 if (scanRoutes) {
-                    if (firstBlock != Blocks.COBBLESTONE || y > 70) continue
+                    if (firstBlock != Blocks.COBBLESTONE || y > MAX_ROUTE_Y) continue
                     val valid = routeDirections.all {
                         val state = stateAt(pos.relative(it))
                         state.isAir || state.block in glassBlocks
@@ -295,5 +289,7 @@ private val skullBlocks = setOf(
 private val glassBlocks by lazy {
     BuiltInRegistries.BLOCK.filter { BuiltInRegistries.BLOCK.getKey(it).toString().contains("glass") }.toSet()
 }
+
+private const val MAX_ROUTE_Y = 70
 
 private val routeDirections = Direction.entries.filter { it != Direction.DOWN }

@@ -1,6 +1,6 @@
 package quoi.api.events.core
 
-import quoi.module.Module
+import quoi.module.Feature
 
 // todo clean up all events and usages some day.
 
@@ -24,7 +24,7 @@ abstract class Event {
      * Unregisters the [Subscription] currently handling this event.
      */
     fun unregister() {
-        subscription?.let { EventManager.unregister(it) }
+        subscription?.unregister()
     }
 
     /**
@@ -38,6 +38,6 @@ abstract class Event {
 }
 
 /**
- * An event that skips [Module]'s [Module.area] and [Module.subarea] filtering and always gets delivered
+ * An event about the player's location. Reaches every [Feature] that is switched on, even outside its area
  */
 abstract class UnfilteredEvent : Event()

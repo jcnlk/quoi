@@ -77,10 +77,7 @@ object AutoBookCombine : Module(
         }
     }
 
-    override fun onDisable() {
-        reset()
-        super.onDisable()
-    }
+    override fun onDisable() = reset()
 
     private fun finish(screen: AbstractContainerScreen<*>) {
         finishedForCurrentAnvil = true

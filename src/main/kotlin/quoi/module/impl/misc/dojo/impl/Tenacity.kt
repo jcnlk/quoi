@@ -11,6 +11,7 @@ import quoi.api.events.EntityEvent
 import quoi.api.events.PacketEvent
 import quoi.api.events.RenderEvent
 import quoi.api.events.TickEvent
+import quoi.api.events.WorldEvent
 import quoi.api.events.core.on
 import quoi.module.impl.misc.dojo.Dojo
 import quoi.module.impl.misc.dojo.DojoType
@@ -19,7 +20,7 @@ import quoi.utils.BlockPos
 import quoi.utils.aabb
 import quoi.utils.skyblock.player.MovementUtils.cancelMovementTask
 
-object Tenacity : ToggleableGroup(Dojo, "Tenacity", subarea = "dojo arena") {
+object Tenacity : ToggleableGroup(Dojo, "Tenacity", area = DojoType.TENACITY, subarea = "dojo arena") {
 
     private val highlight by switch("Highlight trajectories")
     private val style = highlight(glow = false).childOf(::highlight)
@@ -56,6 +57,8 @@ object Tenacity : ToggleableGroup(Dojo, "Tenacity", subarea = "dojo arena") {
                 nearest.offset = pos.subtract(nearest.entity.position())
             }
         }
+
+        on<WorldEvent.Change> { fireballs.clear() }
 
         on<TickEvent.End> {
             penis()
@@ -148,7 +151,4 @@ object Tenacity : ToggleableGroup(Dojo, "Tenacity", subarea = "dojo arena") {
         var blocks: MutableSet<BlockPos> = mutableSetOf(),
         var box: AABB? = null
     )
-
-    override val running: Boolean
-        get() = super.running && Dojo.dojoType == DojoType.TENACITY
 }

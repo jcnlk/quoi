@@ -12,11 +12,11 @@ import quoi.api.colour.withAlpha
 import quoi.api.events.DungeonEvent
 import quoi.api.events.RenderEvent
 import quoi.api.events.TickEvent
-import quoi.api.events.WorldEvent
-import quoi.api.events.core.Event
 import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.odonscanning.tiles.OdonRoom
+import quoi.api.skyblock.location.Island
+import quoi.api.skyblock.location.invoke
 import quoi.module.impl.dungeon.autoclear.executor.ClearExecutor
 import quoi.module.impl.dungeon.puzzlesolvers.PuzzleSolvers
 import quoi.module.impl.dungeon.puzzlesolvers.Repositionable
@@ -35,7 +35,13 @@ import quoi.utils.skyblock.player.interact.AuraManager
  * original: https://github.com/SkyblockerMod/Skyblocker/blob/81d1d9e5020e764a5ace1268fc0979fb117786d7/src/main/java/de/hysky/skyblocker/skyblock/dungeon/puzzle/TicTacToe.java
  *           https://github.com/SkyblockerMod/Skyblocker/blob/a257588b836687a7ff73ddecf06fc5b85910a616/src/main/java/de/hysky/skyblocker/utils/tictactoe/TicTacToeUtils.java
  */
-object TicTacToeSolver : SettingGroup(PuzzleSolvers, "Tic tac toe"), Repositionable {
+object TicTacToeSolver :
+    SettingGroup(
+        PuzzleSolvers,
+        "Tic tac toe",
+        area = Island.Dungeon(room = "Tic Tac Toe")
+    ),
+    Repositionable {
     private val solver by switch("Solver", desc = "Shows the solution for the Tic tac toe puzzle.")
     private val colour by colourPicker(
         "Colour",
@@ -70,7 +76,7 @@ object TicTacToeSolver : SettingGroup(PuzzleSolvers, "Tic tac toe"), Repositiona
 
     init {
         on<DungeonEvent.Room.Enter> {
-            if (room?.name != "Tic Tac Toe") reset()
+            reset()
         }
 
         on<RenderEvent.World> {
@@ -205,19 +211,6 @@ object TicTacToeSolver : SettingGroup(PuzzleSolvers, "Tic tac toe"), Repositiona
                 } else if (triggerbot && PuzzleSolvers.triggerBlock(it)) lastClick = System.currentTimeMillis()
             }
         }
-
-        on<WorldEvent.Change> {
-            reset()
-        }
-    }
-
-    override fun shouldHandle(event: Event): Boolean {
-        if (event is WorldEvent.Change) return true
-        if (!super.shouldHandle(event)) return false
-
-        if (event is DungeonEvent.Room.Enter) return true
-
-        return Dungeon.currentRoom?.name == "Tic Tac Toe"
     }
 
     private fun indexToPos(i: Int, room: OdonRoom) = room.getRealCoords(BlockPos(8, 72 - (i / 3), 17 - (i % 3)))

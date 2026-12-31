@@ -107,10 +107,12 @@ class SettingListenerTest {
     fun `loading a value starts and stops a group`() {
         val group = TestGroup()
         val switch = group.component as SwitchComponent
+        TestModule.toggle()
 
         switch.read(JsonPrimitive(true))
         switch.read(JsonPrimitive(true))
         switch.read(JsonPrimitive(false))
+        TestModule.toggle()
 
         assertEquals(listOf("enable", "disable"), group.calls)
     }

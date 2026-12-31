@@ -1,8 +1,9 @@
 package quoi.api.events.core
 
+import kotlinx.coroutines.CoroutineScope
 import net.minecraft.network.protocol.Packet
 import quoi.api.events.PacketEvent
-import quoi.api.events.core.EventManager.register
+import quoi.api.events.TickEvent
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
 
@@ -12,20 +13,31 @@ import kotlin.reflect.KProperty
 interface EventListener {
 
     /**
-     * Whether this listener should currently receive events. Checked before [shouldHandle]
+     * Whether this listener should currently receive events
      */
     val running: Boolean
-        get() = parent()?.running ?: true
+        get() = true
 
     /**
-     * Parent listener to inherit [running] and [shouldHandle] from
+     * Checked for every event before it is delivered
      */
-    fun parent(): EventListener? = null
+    fun shouldHandle(event: Event): Boolean = running
 
     /**
-     * Extra per event check. Runs after [running]
+     * Client thread scope for everything this listener does over time
      */
-    fun shouldHandle(event: Event): Boolean = parent()?.shouldHandle(event) ?: true
+    val asyncScope: CoroutineScope
+        get() = sharedAsyncScope
+
+    /**
+     * Adds a [Subscription] of this listener
+     */
+    fun subscribe(subscription: Subscription<*>) = EventManager.register(subscription)
+
+    /**
+     * Removes a [Subscription] of this listener
+     */
+    fun unsubscribe(subscription: Subscription<*>) = EventManager.unregister(subscription)
 }
 
 /**
@@ -38,7 +50,7 @@ inline fun <reified T : Event> EventListener.on(
     noinline block: T.() -> Unit
 ): Subscription<T> {
     val sub = Subscription(this, T::class.java, priority, acceptCancelled, block)
-    if (register) register(sub)
+    if (register) sub.register()
     return sub
 }
 
@@ -50,9 +62,7 @@ inline fun <reified T : Event> EventListener.until(
     acceptCancelled: Boolean = false,
     noinline block: T.() -> Boolean
 ): Subscription<T> = on<T>(priority, acceptCancelled) {
-    if (!this@until.running || block(this)) {
-        unregister()
-    }
+    if (block(this)) unregister()
 }
 
 /**
@@ -62,9 +72,9 @@ inline fun <reified T : Event> EventListener.once(
     priority: Int = 0,
     acceptCancelled: Boolean = false,
     noinline block: T.() -> Unit
-): Subscription<T> = until<T>(priority, acceptCancelled) {
+): Subscription<T> = on<T>(priority, acceptCancelled) {
+    unregister()
     block(this)
-    true
 }
 
 /**
@@ -81,6 +91,18 @@ inline fun <reified T : Event> EventListener.repeated(
     return until<T>(priority, acceptCancelled) {
         block(this)
         ++i >= times
+    }
+}
+
+/**
+ * Runs [block] every [ticks] client ticks
+ */
+fun EventListener.every(ticks: Int, block: () -> Unit): Subscription<TickEvent.End> {
+    var passed = 0
+    return on<TickEvent.End> {
+        if (++passed < ticks) return@on
+        passed = 0
+        block()
     }
 }
 
@@ -117,9 +139,9 @@ inline fun <reified E, reified P : Packet<*>> EventListener.once(
     priority: Int = 0,
     acceptCancelled: Boolean = false,
     noinline block: PacketScope<E, P>.() -> Unit
-): Subscription<E> where E : Event, E : PacketEvent = until<E, P>(priority, acceptCancelled) {
+): Subscription<E> where E : Event, E : PacketEvent = on<E, P>(priority, acceptCancelled) {
+    unregister()
     block(this)
-    true
 }
 
 /**

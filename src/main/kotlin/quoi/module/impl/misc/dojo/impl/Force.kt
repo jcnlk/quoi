@@ -16,7 +16,7 @@ import quoi.utils.EntityUtils.helmet
 import quoi.utils.EntityUtils.interpolatedBox
 
 // sumo shit
-object Force : ToggleableGroup(Dojo, "Force", subarea = "dojo arena") {
+object Force : ToggleableGroup(Dojo, "Force", area = DojoType.FORCE, subarea = "dojo arena") {
     private val highlight by switch("Highlight negative" /*desc = "Highlights mobs with negative points."*/)
     private val style =
         highlight(colour = Colour.RED, fillColour = Colour.RED.withAlpha(67), glow = false).childOf(::highlight)
@@ -46,7 +46,4 @@ object Force : ToggleableGroup(Dojo, "Force", subarea = "dojo arena") {
 
     private val LivingEntity.negative: Boolean
         get() = helmet.item == Items.LEATHER_HELMET
-
-    override val running: Boolean
-        get() = super.running && Dojo.dojoType == DojoType.FORCE
 }

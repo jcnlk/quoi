@@ -15,9 +15,8 @@ import quoi.utils.EntityUtils.helmet
 import quoi.utils.EntityUtils.interpolatedBox
 import quoi.utils.skyblock.player.SwapManager
 
-// sword shit
-object Discipline :
-    ToggleableGroup(Dojo, "Discipline", subarea = "dojo arena") { // maybe add timers when mobs will despawn..
+// sword shit, maybe add timers when mobs will despawn..
+object Discipline : ToggleableGroup(Dojo, "Discipline", area = DojoType.DISCIPLINE, subarea = "dojo arena") {
 
     private val highlight by switch("Highlight correct" /*desc = "Highlights mobs based on held weapon."*/)
     private val style = highlight(glow = false).childOf(::highlight)
@@ -65,7 +64,4 @@ object Discipline :
             }
         }
     }
-
-    override val running: Boolean
-        get() = super.running && Dojo.dojoType == DojoType.DISCIPLINE
 }

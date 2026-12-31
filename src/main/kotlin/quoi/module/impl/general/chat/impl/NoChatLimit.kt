@@ -9,5 +9,5 @@ object NoChatLimit : ToggleableGroup(
     desc = "Keeps all chat messages instead of trimming chat history at 100 messages."
 ) {
     @JvmStatic
-    fun keepChat(): Boolean = running
+    fun keepChat(): Boolean = switchedOn
 }

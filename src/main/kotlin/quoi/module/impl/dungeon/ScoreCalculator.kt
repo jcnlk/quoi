@@ -26,7 +26,7 @@ object ScoreCalculator : Module(
 
     @Suppress("unused")
     private val hud by textHud("Dungeon score", toggleable = false) {
-        visibleIf { preview || (hasStarted && !(hideInBoss && inBoss)) }
+        visibleIf { hasStarted && !(hideInBoss && inBoss) }
         textSupplied(
             supplier = {
                 val s = if (preview) 300 else score

@@ -3,68 +3,31 @@ package quoi.api.events.core
 import kotlinx.coroutines.*
 import net.minecraft.network.protocol.Packet
 import quoi.QuoiMod
+import quoi.QuoiMod.logger
 import quoi.QuoiMod.mc
 import quoi.api.events.PacketEvent
 import quoi.api.events.TickEvent
 import quoi.utils.DualTime
-import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.Executor
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.coroutines.*
 
 class ListenerInactiveException(listener: EventListener) :
     CancellationException("listener ${listener::class.simpleName} is no longer active")
 
-/**
- * prevents suspended code from executing after [EventListener.running] is set to false
- */
-private class ActiveStateInterceptor(private val cont: ContinuationInterceptor?, private val listener: EventListener,) :
-    AbstractCoroutineContextElement(ContinuationInterceptor),
-    ContinuationInterceptor {
+private val clientThread = Executor { mc.execute(it) }.asCoroutineDispatcher()
 
-    override fun <T> interceptContinuation(continuation: Continuation<T>): Continuation<T> {
-        val cont = cont?.interceptContinuation(continuation) ?: continuation
-
-        return object : Continuation<T> {
-
-            override val context get() = continuation.context
-
-            override fun resumeWith(result: Result<T>) {
-                val res = if (listener.running) result
-                else Result.failure(ListenerInactiveException(listener))
-                cont.resumeWith(res)
-            }
-        }
-    }
-}
-
-private val asyncScopes = ConcurrentHashMap<EventListener, CoroutineScope>()
-
-val EventListener.asyncScope: CoroutineScope
-    get() = asyncScopes.compute(this) { listener, scope ->
-        if (scope != null && scope.coroutineContext[Job]?.isActive == true) {
-            return@compute scope
-        }
-
-        val parentJob = listener.parent()?.asyncScope?.coroutineContext?.get(Job)
-        val job = if (parentJob != null) SupervisorJob(parentJob) else SupervisorJob()
-
-        job.invokeOnCompletion {
-            asyncScopes.remove(listener)
-        }
-
-        CoroutineScope(
-            job +
-                CoroutineExceptionHandler { _, t -> if (t !is ListenerInactiveException) t.printStackTrace() } +
-                ActiveStateInterceptor(mc.asCoroutineDispatcher(), listener)
-        )
-    }!!
+private val exceptionHandler = CoroutineExceptionHandler { _, t -> logger.error("Err in a coroutine", t) }
 
 /**
- * cancels all running async tasks for this [EventListener]
+ * Shared scope of all listeners that never stop
  */
-fun EventListener.removeAsyncScope() {
-    asyncScopes.remove(this)?.cancel(ListenerInactiveException(this))
-}
+internal val sharedAsyncScope = CoroutineScope(SupervisorJob() + exceptionHandler + clientThread)
+
+/**
+ * Scope for a single run of a listener. Suspended code doesn't continue once it is cancelled
+ */
+internal fun newAsyncScope() = CoroutineScope(SupervisorJob() + exceptionHandler + clientThread)
 
 /**
  * asynccronouseaelye subscribes to [Event]
@@ -108,14 +71,14 @@ suspend fun EventListener.wait(ticks: Int, server: Boolean = false) {
             settled.set(true)
             subscription.unregister()
         }
-        EventManager.register(subscription)
+        subscription.register()
         if (settled.get()) subscription.unregister()
     }
 }
 
 /**
  * Suspends until an event matches [predicate]
- * @param timeout ticks to wait. negative waits indefinitely, 0 returns immediately
+ * @param timeout ticks to wait, independent of the listener's area. negative waits indefinitely, 0 returns immediately
  * @param serverTicks count server ticks, with at least 50 ms elapsed per tick, instead of client ticks
  * @return the matching event, or `null` on timeout
  */
@@ -165,14 +128,14 @@ suspend inline fun <reified T : Event> EventListener.await(
                 }
             }
             timeoutSub = if (serverTicks) {
-                on<TickEvent.Server>(priority, register = false) { onTimeoutTick() }
+                QuoiMod.on<TickEvent.Server>(priority, register = false) { onTimeoutTick() }
             } else {
-                on<TickEvent.Start>(priority, register = false) { onTimeoutTick() }
+                QuoiMod.on<TickEvent.Start>(priority, register = false) { onTimeoutTick() }
             }
         }
 
-        EventManager.register(sub)
-        timeoutSub?.let(EventManager::register)
+        sub.register()
+        timeoutSub?.register()
         cont.invokeOnCancellation {
             settled.set(true)
             sub.unregister()

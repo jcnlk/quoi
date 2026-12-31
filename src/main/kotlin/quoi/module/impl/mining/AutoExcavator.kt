@@ -7,7 +7,6 @@ import net.minecraft.world.item.Item
 import net.minecraft.world.item.Items
 import quoi.api.events.TickEvent
 import quoi.api.events.WorldEvent
-import quoi.api.events.core.Event
 import quoi.api.events.core.on
 import quoi.api.skyblock.location.Island
 import quoi.module.Module
@@ -63,8 +62,6 @@ object AutoExcavator : Module(
 
         on<WorldEvent.Change> { excavation = null }
     }
-
-    override fun shouldHandle(event: Event): Boolean = event is WorldEvent.Change || super.shouldHandle(event)
 
     override fun onDisable() {
         excavation = null

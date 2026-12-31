@@ -10,14 +10,15 @@ import net.minecraft.world.level.ClipContext
 import net.minecraft.world.phys.HitResult
 import net.minecraft.world.phys.Vec3
 import quoi.api.colour.Colour
+import quoi.api.events.AreaEvent
 import quoi.api.events.ChatEvent
 import quoi.api.events.GuiEvent
 import quoi.api.events.MouseEvent
 import quoi.api.events.PacketEvent
 import quoi.api.events.RenderEvent
 import quoi.api.events.TickEvent
-import quoi.api.events.WorldEvent
 import quoi.api.events.core.on
+import quoi.api.skyblock.location.Area
 import quoi.api.skyblock.location.Island
 import quoi.api.skyblock.location.Location
 import quoi.module.Module
@@ -29,9 +30,13 @@ import quoi.utils.render.drawLine
 import quoi.utils.render.drawText
 import quoi.utils.skyblock.item.ItemUtils.skyblockId
 
+private val subareas = setOf("Dwarven Base Camp", "Glacite Tunnels", "Great Glacite Lake")
+
 object GlaciteTunnels : Module(
     "Glacite Tunnels",
-    area = Island.DwarvenMines,
+    area = Area {
+        Island.DwarvenMines.inArea() && subareas.any { Location.subarea?.contains(it, ignoreCase = true) == true }
+    },
     desc = "Navigation and utilities for the Glacite Tunnels.",
 ) {
     private val commissionRoutes by switch(
@@ -42,7 +47,7 @@ object GlaciteTunnels : Module(
     @Suppress("unused")
     private val baseWarpKey by keybind("Base warp", desc = "Warps to the Dwarven Base Camp with /warp basecamp.")
         .onPress {
-            if (active && inGlaciteEnvironment() && mc.gui.screen() == null) command("warp basecamp")
+            if (mc.gui.screen() == null) command("warp basecamp")
         }
     private val pathColour by colourPicker("Path colour", Colour.RGB(76, 235, 160), allowAlpha = true)
     private val pathWidth by slider("Path width", 4f, 1f, 12f, 1f)
@@ -57,10 +62,6 @@ object GlaciteTunnels : Module(
 
     init {
         on<TickEvent.End> {
-            if (!inGlaciteEnvironment()) {
-                reset()
-                return@on
-            }
             ticks++
             if (!commissionRoutes) {
                 navigator.hideRoute()
@@ -70,7 +71,6 @@ object GlaciteTunnels : Module(
         }
 
         on<RenderEvent.World> {
-            if (!inGlaciteEnvironment()) return@on
             val destination = navigator.target ?: return@on
             if (navigator.route.isEmpty()) return@on
             val points = buildList {
@@ -95,7 +95,7 @@ object GlaciteTunnels : Module(
             )
         }
 
-        on<WorldEvent.Change> { reset() }
+        on<AreaEvent.Update> { if (!running) reset() }
 
         on<ChatEvent.Packet> {
             if (COMMISSION_COMPLETE_TEXT in unformatted) awaitClaim()
@@ -120,9 +120,7 @@ object GlaciteTunnels : Module(
         }
     }
 
-    override fun onDisable() {
-        reset()
-    }
+    override fun onDisable() = reset()
 
     private fun updateRoute() {
         if (!navigator.hasCommission && !hasPigeonData && !awaitingClaim && ticks % TABLIST_FALLBACK_TICKS == 1) {
@@ -197,14 +195,9 @@ object GlaciteTunnels : Module(
         ).type == HitResult.Type.MISS
     }
 
-    private fun inGlaciteEnvironment(): Boolean = Location.subarea?.let { subarea ->
-        GLACITE_SUBAREAS.any { subarea.contains(it, ignoreCase = true) }
-    } == true
-
     private const val TABLIST_FALLBACK_TICKS = 20
     private const val MIN_TEXT_DISTANCE = 5.0
     private const val MAX_TEXT_DISTANCE = 50.0
     private const val COMMISSIONS_MENU = "Commissions"
     private const val COMMISSION_COMPLETE_TEXT = " Commission Complete!"
-    private val GLACITE_SUBAREAS = setOf("Dwarven Base Camp", "Glacite Tunnels", "Great Glacite Lake")
 }

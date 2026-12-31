@@ -324,7 +324,6 @@ object SimonSays : Module(
         reset()
     }
 
-    override fun onEnable() = fullReset()
     override fun onDisable() = fullReset()
 
     private fun reset() {

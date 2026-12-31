@@ -113,14 +113,12 @@ object AutoGFS : Module( // untested
             }
         }
 
-        on<WorldEvent.Change> {
-            reset()
-        }
+        on<WorldEvent.Change> { reset() }
 
         on<TickEvent.End> {
             if (commandCooldown > 0) commandCooldown--
 
-            if (Dungeon.isDead || !Location.inSkyblock || mc.gui.screen() != null) return@on
+            if (Dungeon.isDead || mc.gui.screen() != null) return@on
             if (!SkyblockPlayer.canUseCommands || commandCooldown > 0) return@on
 
             pendingPoisonArea?.let { area ->

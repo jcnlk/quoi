@@ -171,6 +171,7 @@ object AutoRoutes : Module(
         on<DungeonEvent.Secret.Bat> { activeNode?.onSecret() }
 
         on<DungeonEvent.Room.Enter> {
+            AutoRoutesCommand.stopEditing()
             updateCache(room)
         }
 
@@ -188,11 +189,6 @@ object AutoRoutes : Module(
                 val y = ctx.guiHeight() / 2f + 10 + i * 10
                 ctx.drawText(string, x, y)
             }
-        }
-
-        on<WorldEvent.Change> {
-            resetExecution()
-            roomNodes = emptyList()
         }
     }
 
@@ -303,16 +299,6 @@ object AutoRoutes : Module(
         interactDelay = 0
         lastChainName = null
         lastChainIndex = -1
-    }
-
-    override fun onEnable() {
-        updateCache(Dungeon.currentRoom)
-    }
-
-    override fun onDisable() {
-        resetExecution()
-        roomNodes = emptyList()
-        AutoRoutesCommand.stopEditing()
     }
 
     fun updateCache(room: OdonRoom?) {

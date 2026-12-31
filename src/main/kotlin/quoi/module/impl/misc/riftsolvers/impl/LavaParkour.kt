@@ -78,12 +78,9 @@ object LavaParkour : ToggleableGroup(MirrorverseSolvers, "Lava parkour") {
         }
 
         on<AreaEvent.Sub> {
-            if (!inEnvironment()) reset()
+            if (!running) reset()
         }
     }
-
-    override fun shouldHandle(event: Event): Boolean =
-        event is WorldEvent.Change || event is AreaEvent.Sub || super.shouldHandle(event)
 
     override fun onDisable() {
         reset()

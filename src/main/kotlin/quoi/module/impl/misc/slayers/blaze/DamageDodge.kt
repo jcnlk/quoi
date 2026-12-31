@@ -9,7 +9,6 @@ import quoi.api.events.AreaEvent
 import quoi.api.events.BlockEvent
 import quoi.api.events.GuiEvent
 import quoi.api.events.KeyEvent
-import quoi.api.events.SlayerEvent
 import quoi.api.events.TickEvent
 import quoi.api.events.core.Priority
 import quoi.api.events.core.on
@@ -34,14 +33,14 @@ import quoi.utils.skyblock.player.simulation.PlayerSimulation
 object DamageDodge : ToggleableGroup(
     BlazeSlayer,
     "Damage dodge",
-    desc = "Walks off fire pit markings and stops you from walking into fire."
+    desc = "Walks off fire pit markings and stops you from walking into fire.",
+    area = QuestState.KILLING
 ) {
     private val fireBlocks = mutableListOf<BlockPos>()
     private val ddrBlocks = mutableListOf<BlockPos>()
 
     init {
         on<TickEvent.End> {
-            if (Slayers.questState != QuestState.KILLING) return@on
             if (mc.gui.screen() != null) return@on
             if (!blazeBoss.canDDR) return@on
 
@@ -60,8 +59,6 @@ object DamageDodge : ToggleableGroup(
         }
 
         on<BlockEvent.Update> {
-            if (Slayers.questState != QuestState.KILLING) return@on
-
             if (old.isFire && !updated.isFire) fireBlocks.remove(pos)
             if (!old.isFire && updated.isFire) fireBlocks.add(pos)
 
@@ -82,19 +79,16 @@ object DamageDodge : ToggleableGroup(
         }
 
         on<KeyEvent.Input>(Priority.LOW) {
-            if (Slayers.questState != QuestState.KILLING || !input.moving) return@on
+            if (!input.moving) return@on
             if (player.blocksAtFeet { it in fireBlocks }.any()) return@on
 
             val nearby = player.position().nearbyBlocks(5f) { it in fireBlocks }
             if (nearby.isNotEmpty() && willTouchFire(nearby)) input.stop()
         }
 
-        on<SlayerEvent.State> {
-            if (new != QuestState.KILLING) onDisable()
-        }
-
-        on<AreaEvent.Sub> {
-            onDisable()
+        on<AreaEvent.Update> {
+            if (running) return@on
+            if (fireBlocks.isNotEmpty() || ddrBlocks.isNotEmpty()) onDisable()
         }
 
         on<GuiEvent.Open> {

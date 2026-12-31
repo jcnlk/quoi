@@ -5,7 +5,7 @@ import net.minecraft.world.phys.AABB
 import quoi.api.colour.Colour
 import quoi.api.colour.withAlpha
 import quoi.api.events.EntityEvent
-import quoi.api.events.core.AreaBoundListener
+import quoi.module.Feature
 import quoi.module.settings.SettingsDSL
 import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.module.settings.UIComponent.Companion.visibleIf
@@ -34,7 +34,7 @@ import quoi.utils.render.drawStyledBoxes
  */
 class HighlightSettings(
     // kinda ugly but it works
-    parent: AreaBoundListener,
+    parent: Feature,
     name: String = "Style",
     desc: String = "Esp render style to be used.",
     colour: Colour? = Colour.WHITE,

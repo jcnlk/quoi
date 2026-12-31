@@ -26,9 +26,7 @@ object AutoJoinSkyBlock : Module(
             joinTicks = 0
         }
 
-        on<ServerEvent.Disconnect> {
-            reset()
-        }
+        on<ServerEvent.Disconnect> { reset() }
 
         on<TickEvent.End> {
             if (!armed) return@on
@@ -53,9 +51,7 @@ object AutoJoinSkyBlock : Module(
         }
     }
 
-    override fun onDisable() {
-        reset()
-    }
+    override fun onDisable() = reset()
 
     private fun reset() {
         armed = false

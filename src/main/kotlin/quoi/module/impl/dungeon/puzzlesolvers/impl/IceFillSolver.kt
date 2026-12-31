@@ -8,12 +8,12 @@ import net.minecraft.core.BlockPos
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.phys.Vec3
-import quoi.QuoiMod.scope
 import quoi.api.colour.Colour
 import quoi.api.events.*
 import quoi.api.events.core.*
 import quoi.api.skyblock.dungeon.Dungeon
-import quoi.api.skyblock.dungeon.odonscanning.tiles.OdonRoom
+import quoi.api.skyblock.location.Island
+import quoi.api.skyblock.location.invoke
 import quoi.module.impl.dungeon.autoclear.executor.ClearExecutor
 import quoi.module.impl.dungeon.puzzlesolvers.PuzzleSolvers
 import quoi.module.impl.dungeon.puzzlesolvers.Repositionable
@@ -32,7 +32,13 @@ import quoi.utils.skyblock.player.PlayerUtils.useItem
 import kotlin.time.DurationUnit
 import kotlin.time.measureTimedValue
 
-object IceFillSolver : SettingGroup(PuzzleSolvers, "Ice fill"), Repositionable {
+object IceFillSolver :
+    SettingGroup(
+        PuzzleSolvers,
+        "Ice fill",
+        area = Island.Dungeon(room = "Ice Fill")
+    ),
+    Repositionable {
     private val solver by switch("Solver", desc = "Shows the solution for the ice fill puzzle.")
     private val colour by colourPicker("Colour", Colour.MAGENTA, allowAlpha = true).childOf(::solver)
     private val auto by switch("Auto", desc = "Automatically completes the ice fill puzzle.")
@@ -48,7 +54,6 @@ object IceFillSolver : SettingGroup(PuzzleSolvers, "Ice fill"), Repositionable {
     private val reposition by switch("Auto reposition").childOf(::auto)
 
     private var currentPatterns: List<Vec3> = emptyList()
-    private var patternRoom: OdonRoom? = null
     private var solveJob: Job? = null
     private var scanTicks = 0
 
@@ -56,18 +61,16 @@ object IceFillSolver : SettingGroup(PuzzleSolvers, "Ice fill"), Repositionable {
 
     init {
         on<RenderEvent.World> {
-            if (!solver || Dungeon.currentRoom !== patternRoom) return@on
-            ctx.drawLine(currentPatterns, colour, true)
+            if (solver) ctx.drawLine(currentPatterns, colour, true)
         }
 
         on<DungeonEvent.Room.Enter> {
-            if (room !== patternRoom) reset(room?.takeIf { it.name == "Ice Fill" })
+            reset()
         }
 
         on<TickEvent.End> {
             if (!solver && !auto) return@on
             val room = Dungeon.currentRoom ?: return@on
-            if (room !== patternRoom) reset(room)
             if (currentPatterns.isEmpty() && solveJob?.isActive != true && scanTicks-- <= 0) {
                 scanTicks = 10
                 val spaces = IceFillPathfinder.scan { pos ->
@@ -76,12 +79,12 @@ object IceFillSolver : SettingGroup(PuzzleSolvers, "Ice fill"), Repositionable {
                     val floor = chunk.getBlockState(realPos.below()).block
                     floor.equalsOneOf(Blocks.ICE, Blocks.PACKED_ICE) && chunk.getBlockState(realPos).isAir
                 } ?: return@on
-                if (spaces.isNotEmpty()) solveJob = scope.launch(Dispatchers.Default) {
+                if (spaces.isNotEmpty()) solveJob = asyncScope.launch(Dispatchers.Default) {
                     val (path, duration) = measureTimedValue {
                         IceFillPathfinder.solve(spaces) ?: return@launch
                     }
                     mc.submit {
-                        if (isActive && patternRoom === room) {
+                        if (isActive) {
                             currentPatterns = path.map { room.getRealCoords(it) }
                             modMessage(
                                 "Ice Fill solved in &e${
@@ -100,7 +103,7 @@ object IceFillSolver : SettingGroup(PuzzleSolvers, "Ice fill"), Repositionable {
         onAsync<TickEvent.End> {
             val room = Dungeon.currentRoom ?: return@onAsync
             do {
-                if (currentPatterns.isEmpty() || Dungeon.currentRoom !== room || !inEnvironment()) return@onAsync
+                if (currentPatterns.isEmpty() || Dungeon.currentRoom !== room) return@onAsync
                 if (!auto || ClearExecutor.active || PuzzleSolvers.screenBlocksAuto) return@onAsync
                 if (room.getRealCoords(BlockPos(15, 71, 26)).state.block == Blocks.PACKED_ICE) return@onAsync
 
@@ -151,19 +154,6 @@ object IceFillSolver : SettingGroup(PuzzleSolvers, "Ice fill"), Repositionable {
                 }
             } while (delay == 0)
         }
-
-        on<WorldEvent.Change> {
-            reset()
-        }
-    }
-
-    override fun shouldHandle(event: Event): Boolean {
-        if (event is WorldEvent.Change) return true
-        if (!super.shouldHandle(event)) return false
-
-        if (event is DungeonEvent.Room.Enter) return true
-
-        return Dungeon.currentRoom?.name == "Ice Fill"
     }
 
     private var ticks = 0
@@ -173,12 +163,9 @@ object IceFillSolver : SettingGroup(PuzzleSolvers, "Ice fill"), Repositionable {
         vec.blockPos.below().takeIf { it.state.block == Blocks.ICE }
     }
 
-    private fun reset(room: OdonRoom? = null) {
-        solveJob?.cancel()
-        solveJob = null
-        removeAsyncScope()
+    private fun reset() {
+        cancelJobs()
         currentPatterns = emptyList()
-        patternRoom = room
         scanTicks = 0
         ticks = 0
         lastIndex = -1

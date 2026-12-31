@@ -19,8 +19,10 @@ object EventManager {
     }
 
     /**
-     * Dispatches [event] to its [Subscription]s in [Subscription.priority] order skipping any that aren't
-     * running or eligible. Stops early if a [CancellableEvent] gets cancelled.
+     * Dispatches [event] to its [Subscription]s in [Subscription.priority] order skipping any whose
+     * listener doesn't want it. Stops early if a [CancellableEvent] gets cancelled.
+     *
+     * A listener started by [event] still receives it, but a [Subscription] created by it doesn't.
      *
      * @return `true` if the event is [CancellableEvent] and was cancelled. otherwise `false`
      */
@@ -29,26 +31,40 @@ object EventManager {
 
         event.completed = false
 
-        for (sub in registry.dispatchSnapshot) {
+        val latestId = Subscription.latestId
+        var subs = registry.dispatchSnapshot
+        var i = 0
+        while (i < subs.size) {
+            val sub = subs[i++]
+            if (sub.id > latestId) continue
             if (event is CancellableEvent && event.cancelled && !sub.acceptCancelled) continue
-            if (!sub.listener.running) continue
             if (!sub.listener.shouldHandle(event)) continue
 
-            event.subscription = sub
+            deliver(event, sub)
 
-            // one failing listener shouldn't stop the others or crash the game
-            @Suppress("TooGenericExceptionCaught")
-            try {
-                @Suppress("UNCHECKED_CAST")
-                (sub.callback as T.() -> Unit).invoke(event)
-            } catch (e: Exception) {
-                logger.error("Err in ${sub.listener::class.simpleName} ${event::class.simpleName}", e)
+            if (registry.dispatchSnapshot !== subs) {
+                subs = registry.dispatchSnapshot
+                i = subs.indexOfFirst(sub::comesBefore)
+                if (i == -1) break
             }
         }
 
         event.subscription = null
         event.completed = true
         return if (event is CancellableEvent) event.cancelled else false
+    }
+
+    internal fun <T : Event> deliver(event: T, sub: Subscription<*>) {
+        event.subscription = sub
+
+        // one failing listener shouldn't stop the others or crash the game
+        @Suppress("TooGenericExceptionCaught")
+        try {
+            @Suppress("UNCHECKED_CAST")
+            (sub.callback as T.() -> Unit).invoke(event)
+        } catch (e: Exception) {
+            logger.error("Err in ${sub.listener::class.simpleName} ${event::class.simpleName}", e)
+        }
     }
 
     @Suppress("UNCHECKED_CAST")

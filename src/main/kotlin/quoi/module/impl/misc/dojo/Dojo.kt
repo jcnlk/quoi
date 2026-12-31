@@ -1,15 +1,17 @@
 package quoi.module.impl.misc.dojo
 
 import net.minecraft.world.phys.Vec3
+import quoi.api.events.AreaEvent
 import quoi.api.events.ChatEvent
 import quoi.api.events.RenderEvent
+import quoi.api.events.WorldEvent
 import quoi.api.events.core.on
-import quoi.api.events.core.trackedBy
 import quoi.module.Module
 import quoi.module.impl.misc.dojo.impl.*
 import quoi.module.impl.misc.dojo.impl.Discipline
 import quoi.utils.render.DrawContextUtils.drawText
 
+@Suppress("UNUSED_EXPRESSION")
 object Dojo : Module(
     "Dojo",
     desc = "Auto dojo",
@@ -17,37 +19,35 @@ object Dojo : Module(
     tag = Tag.BETA
 ) {
 
-    private val features = setOf(
-        Force,
-        Mastery,
-        Discipline,
-        Swiftness,
-        Control,
-        Tenacity
-    )
-
     init {
+        Force
+        Mastery
+        Discipline
+        Swiftness
+        Control
+        Tenacity
 
         on<RenderEvent.Overlay> {
             // temp
             ctx.drawText(dojoType.name, 0, 0)
         }
+
+        on<WorldEvent.Change> { dojoType = DojoType.NONE }
+
+        on<ChatEvent.Packet> {
+            if ("Your Rank:" in message) dojoType = DojoType.NONE
+            else if ("OBJECTIVES" in message) dojoType = DojoType.fromString(message.uppercase())
+        }
     }
 
     val centre = Vec3(-207.0, 99.0, -598.0)
 
-    var dojoType by trackedBy<ChatEvent.Packet, DojoType>(DojoType.NONE) { prev ->
-        if (message.contains("Your Rank:")) {
-            features.forEach { it.onDisable() }
-            return@trackedBy DojoType.NONE
+    var dojoType = DojoType.NONE
+        private set(value) {
+            if (field == value) return
+            field = value
+            AreaEvent.Update().post()
         }
-        if (!message.contains("OBJECTIVES")) prev
-        else DojoType.fromString(message.uppercase())
-    }
-
-    override fun onDisable() {
-        Control.onDisable()
-    }
 }
 
 /*

@@ -79,11 +79,6 @@ object SecretHighlights : ToggleableGroup(
     private val clickedSecrets = mutableListOf<Secret>()
     private val itemEntities = mutableSetOf<ItemEntity>()
 
-    override fun onDisable() {
-        clickedSecrets.clear()
-        itemEntities.clear()
-    }
-
     init {
         on<DungeonEvent.Secret.Interact> {
             secretHighlight(blockPos)
@@ -137,10 +132,7 @@ object SecretHighlights : ToggleableGroup(
             }
         }
 
-        on<WorldEvent.Change> {
-            clickedSecrets.clear()
-            itemEntities.clear()
-        }
+        on<WorldEvent.Change> { itemEntities.clear() }
     }
 
     private fun secretHighlight(blockPos: BlockPos) {

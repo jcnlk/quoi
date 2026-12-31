@@ -80,47 +80,17 @@ class EventManagerTest {
     }
 
     @Test
-    fun `inactive listeners are skipped before checking their event filter`() {
-        var filterCalls = 0
+    fun `listeners that are not running are skipped`() {
         var calls = 0
         val gated = object : EventListener {
             override var running = false
-            override fun shouldHandle(event: Event): Boolean {
-                filterCalls++
-                return true
-            }
         }
         gated.on<TestEvent> { calls++ }.track()
 
         TestEvent().post()
-        assertEquals(0, filterCalls)
         assertEquals(0, calls)
 
         gated.running = true
-        TestEvent().post()
-        assertEquals(1, filterCalls)
-        assertEquals(1, calls)
-    }
-
-    @Test
-    fun `child listeners inherit running state and event filtering from their parent`() {
-        var allowed = false
-        val parent = object : EventListener {
-            override var running = false
-            override fun shouldHandle(event: Event) = allowed
-        }
-        val child = object : EventListener {
-            override fun parent() = parent
-        }
-        var calls = 0
-        child.on<TestEvent> { calls++ }.track()
-
-        TestEvent().post()
-        parent.running = true
-        TestEvent().post()
-        assertEquals(0, calls)
-
-        allowed = true
         TestEvent().post()
         assertEquals(1, calls)
     }
@@ -146,7 +116,7 @@ class EventManagerTest {
     }
 
     @Test
-    fun `changes to subscriptions during dispatch take effect on the next event`() {
+    fun `a handler removed during dispatch is not called anymore and a new one waits for the next event`() {
         val calls = mutableListOf<String>()
         var removed: Subscription<TestEvent>? = null
         listener.once<TestEvent>(Priority.HIGH) {
@@ -155,13 +125,59 @@ class EventManagerTest {
             listener.on<TestEvent> { calls.add("added") }.track()
         }.track()
         removed = listener.on<TestEvent> { calls.add("removed") }.track()
+        listener.on<TestEvent> { calls.add("kept") }.track()
 
         TestEvent().post()
-        assertEquals(listOf("mutate", "removed"), calls)
+        assertEquals(listOf("mutate", "kept"), calls)
 
         calls.clear()
         TestEvent().post()
-        assertEquals(listOf("added"), calls)
+        assertEquals(listOf("kept", "added"), calls)
+    }
+
+    @Test
+    fun `an existing handler registered during dispatch is called if it is still its turn`() {
+        val calls = mutableListOf<String>()
+        val early = listener.on<TestEvent>(Priority.HIGH, register = false) { calls.add("early") }.track()
+        val late = listener.on<TestEvent>(register = false) { calls.add("late") }.track()
+        listener.once<TestEvent>(Priority.MEDIUM + Priority.HIGH) {
+            calls.add("source")
+            early.register()
+            late.register()
+        }.track()
+
+        TestEvent().post()
+        assertEquals(listOf("source", "late"), calls)
+
+        calls.clear()
+        TestEvent().post()
+        assertEquals(listOf("early", "late"), calls)
+    }
+
+    @Test
+    fun `registering again keeps the original order`() {
+        val calls = mutableListOf<String>()
+        val first = listener.on<TestEvent> { calls.add("first") }.track()
+        listener.on<TestEvent> { calls.add("second") }.track()
+
+        first.unregister()
+        first.register()
+        TestEvent().post()
+
+        assertEquals(listOf("first", "second"), calls)
+    }
+
+    @Test
+    fun `a once handler that throws is still removed`() {
+        var calls = 0
+        listener.once<TestEvent> {
+            calls++
+            error("broken")
+        }.track()
+
+        repeat(3) { TestEvent().post() }
+
+        assertEquals(1, calls)
     }
 
     @Test
@@ -214,7 +230,7 @@ class EventManagerTest {
         TestEvent().post()
         assertEquals(0, calls)
 
-        EventManager.register(sub)
+        sub.register()
         TestEvent().post()
         assertEquals(1, calls)
 

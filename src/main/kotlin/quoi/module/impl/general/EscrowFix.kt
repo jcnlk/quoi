@@ -1,10 +1,8 @@
 package quoi.module.impl.general
 
 import quoi.api.events.ChatEvent
-import quoi.api.events.WorldEvent
 import quoi.api.events.core.on
 import quoi.api.skyblock.SkyblockPlayer
-import quoi.api.skyblock.location.Location
 import quoi.module.Module
 import quoi.utils.ChatUtils.command
 
@@ -15,13 +13,7 @@ object EscrowFix : Module(
     private var lastCommandAt = 0L
 
     init {
-        on<WorldEvent.Change> {
-            lastCommandAt = 0L
-        }
-
         on<ChatEvent.Packet> {
-            if (!Location.inSkyblock) return@on
-
             val cmd = when {
                 unformatted in auctionHouseCloseMessages -> "ah"
                 bazaarEscrowRefund.matches(unformatted) -> "bz"

@@ -9,6 +9,7 @@ import net.minecraft.network.protocol.game.ClientboundMapItemDataPacket
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.chunk.LevelChunk
 import quoi.QuoiMod.logger
+import quoi.api.events.AreaEvent
 import quoi.api.events.DungeonEvent
 import quoi.api.events.PacketEvent
 import quoi.api.events.TickEvent
@@ -53,6 +54,11 @@ object ScanUtils : EventListener, Shortcuts {
 
     var currentRoom: OdonRoom? = null
         private set
+
+    // currentRoom is set but its Room.Enter event wasn't posted yet
+    internal var enteringRoom = false
+        private set
+
     val passedRooms: MutableSet<OdonRoom> = mutableSetOf()
     val scannedRooms: MutableSet<OdonRoom> = mutableSetOf()
     val scannedDoors: MutableSet<OdonDoor> = mutableSetOf()
@@ -82,7 +88,7 @@ object ScanUtils : EventListener, Shortcuts {
     fun init() {
         on<TickEvent.End> {
             if ((!Dungeon.inDungeons && !Location.currentArea.isArea(Island.SinglePlayer)) || Dungeon.inBoss) {
-                currentRoom?.let { DungeonEvent.Room.Enter(null).post() }
+                if (currentRoom != null) enterRoom(null)
                 return@on
             } // We want the current room to register as null if we are not in a dungeon
 
@@ -91,12 +97,7 @@ object ScanUtils : EventListener, Shortcuts {
             scannedRooms.filter { it.identified && it.rotation == Rotations.NONE }.forEach { it.updateRotation() }
 
             val room = getRoomFromPos(player.blockX, player.blockZ)?.takeIf { it.ready }
-            if (room !== currentRoom) DungeonEvent.Room.Enter(room).post()
-        }
-
-        on<DungeonEvent.Room.Enter> {
-            currentRoom = room
-            room?.let { passedRooms.add(it) }
+            if (room !== currentRoom) enterRoom(room)
         }
 
         on<DungeonEvent.Room.Scan> {
@@ -135,6 +136,15 @@ object ScanUtils : EventListener, Shortcuts {
             MapScan.reset()
             MapRenderer.refresh()
         }
+    }
+
+    private fun enterRoom(room: OdonRoom?) {
+        currentRoom = room
+        room?.let(passedRooms::add)
+        enteringRoom = true
+        AreaEvent.Update().post()
+        enteringRoom = false
+        DungeonEvent.Room.Enter(room).post()
     }
 
     private fun scanDungeon() {
@@ -258,7 +268,7 @@ object ScanUtils : EventListener, Shortcuts {
         scannedRooms.remove(other)
         if (passedRooms.remove(other)) passedRooms.add(room)
         if (mimicRoom === other) mimicRoom = room
-        if (currentRoom === other) DungeonEvent.Room.Enter(room.takeIf { it.ready }).post()
+        if (currentRoom === other) enterRoom(room.takeIf { it.ready })
     }
 
     internal fun addMapRoom(indices: List<Int>, type: RoomType): OdonRoom {

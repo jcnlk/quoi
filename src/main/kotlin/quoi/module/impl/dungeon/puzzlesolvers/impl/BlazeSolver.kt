@@ -9,17 +9,19 @@ import net.minecraft.world.phys.HitResult
 import net.minecraft.world.phys.Vec3
 import quoi.api.colour.Colour
 import quoi.api.colour.withAlpha
-import quoi.api.events.DungeonEvent
+import quoi.api.events.AreaEvent
 import quoi.api.events.RenderEvent
 import quoi.api.events.TickEvent
 import quoi.api.events.WorldEvent
-import quoi.api.events.core.Event
+import quoi.api.events.core.every
 import quoi.api.events.core.on
 import quoi.api.input.Keyboard
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.enums.Puzzle
 import quoi.api.skyblock.dungeon.enums.PuzzleStatus
 import quoi.api.skyblock.dungeon.odonscanning.tiles.OdonRoom
+import quoi.api.skyblock.location.Island
+import quoi.api.skyblock.location.invoke
 import quoi.api.world.Direction
 import quoi.module.impl.dungeon.autoclear.executor.ClearExecutor
 import quoi.module.impl.dungeon.puzzlesolvers.PuzzleSolvers
@@ -30,7 +32,6 @@ import quoi.utils.*
 import quoi.utils.EntityUtils.getEntities
 import quoi.utils.EntityUtils.getEntity
 import quoi.utils.EntityUtils.renderPos
-import quoi.utils.Scheduler.scheduleLoop
 import quoi.utils.render.drawFilledBox
 import quoi.utils.render.drawLine
 import quoi.utils.render.drawStyledBox
@@ -44,12 +45,14 @@ import quoi.utils.skyblock.player.PlayerUtils.useItem
 import kotlin.math.cos
 import kotlin.math.sin
 
+// todo cleanup/recode auto
+
 /**
  * modified Odin (BSD-3-Clause)
  * copyright (c) 2025, odtheking
  * original: https://github.com/odtheking/Odin/blob/main/src/main/kotlin/com/odtheking/odin/features/impl/dungeon/puzzlesolvers/BlazeSolver.kt
  */
-object BlazeSolver : SettingGroup(PuzzleSolvers, "Blaze"), Repositionable { // todo cleanup/recode auto
+object BlazeSolver : SettingGroup(PuzzleSolvers, "Blaze", area = Island.Dungeon(room = "Blaze")), Repositionable {
 
     private val solver by switch("Solver", desc = "Shows the solution for the blaze puzzle.")
     private val lineNext by switch("Next line", desc = "Shows the next line to click.").childOf(::solver)
@@ -107,13 +110,8 @@ object BlazeSolver : SettingGroup(PuzzleSolvers, "Blaze"), Repositionable { // t
     private var currentSpot = 0
 
     init {
-        scheduleLoop(10) {
-            if (!module.active) return@scheduleLoop reset()
+        every(10) {
             if (solver || auto || triggerbot) getBlaze()
-        }
-
-        on<DungeonEvent.Room.Enter> {
-            if (!room?.name.equalsOneOf("Lower Blaze", "Higher Blaze")) return@on reset()
         }
 
         on<RenderEvent.World> {
@@ -219,23 +217,14 @@ object BlazeSolver : SettingGroup(PuzzleSolvers, "Blaze"), Repositionable { // t
             currentTarget = blaze
         }
 
-        on<WorldEvent.Change> {
-            reset()
-        }
+        on<WorldEvent.Change> { reset() }
+        on<AreaEvent.Update> { if (!running) reset() }
     }
 
-    override fun shouldHandle(event: Event): Boolean {
-        if (event is WorldEvent.Change) return true
-        if (!super.shouldHandle(event)) return false
-
-        if (event is DungeonEvent.Room.Enter) return true
-
-        return Dungeon.currentRoom?.name?.equalsOneOf("Lower Blaze", "Higher Blaze") == true
-    }
+    override fun onDisable() = reset()
 
     private fun getBlaze() {
         val room = Dungeon.currentRoom?.name ?: return
-        if (!Dungeon.inDungeons || !room.equalsOneOf("Lower Blaze", "Higher Blaze")) return
         pruneBlazes()
         val hpMap = mutableMapOf<ArmorStand, Int>()
         blazes.clear()

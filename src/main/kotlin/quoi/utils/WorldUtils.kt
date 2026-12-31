@@ -11,6 +11,7 @@ import net.minecraft.world.level.GameType
 import net.minecraft.world.level.block.Block
 import net.minecraft.world.level.block.Blocks
 import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.level.chunk.LevelChunk
 import net.minecraft.world.level.chunk.status.ChunkStatus
 import net.minecraft.world.phys.Vec3
 import net.minecraft.world.phys.shapes.Shapes
@@ -134,20 +135,22 @@ object WorldUtils { // todo cleanup
 
     val ClientLevel.day get() = this.defaultClockTime / 24000
 
-    fun getBlockEntityList(): List<BlockPos> {
-        val renderDistance = mc.options.renderDistance().get()
-        val pX = player.chunkPosition().x
-        val pZ = player.chunkPosition().z
-
-        return buildList {
-            for (x in (pX - renderDistance)..(pX + renderDistance)) {
-                for (z in (pZ - renderDistance)..(pZ + renderDistance)) {
-                    val chunk = level.getChunk(x, z, ChunkStatus.FULL, false) ?: continue
-                    addAll(chunk.blockEntitiesPos)
+    val loadedChunks: List<LevelChunk>
+        get() {
+            if (!inGame) return emptyList()
+            val center = player.chunkPosition()
+            // same range as ClientChunkCache, the server can send more than the client renders
+            val radius = maxOf(2, connection.serverChunkRadius) + 3
+            return buildList {
+                for (x in center.x - radius..center.x + radius) {
+                    for (z in center.z - radius..center.z + radius) {
+                        level.chunkSource.getChunk(x, z, ChunkStatus.FULL, false)?.let(::add)
+                    }
                 }
             }
         }
-    }
+
+    fun getBlockEntityList(): List<BlockPos> = loadedChunks.flatMap { it.blockEntitiesPos }
 
     inline fun Vec3.nearbyBlocks(radius: Float, predicate: (BlockPos) -> Boolean = { true }): List<BlockPos> {
         val res = mutableListOf<BlockPos>()

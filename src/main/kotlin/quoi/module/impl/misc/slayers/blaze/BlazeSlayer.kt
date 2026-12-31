@@ -20,7 +20,8 @@ import quoi.utils.StringUtils.noControlCodes
 // todo auto aim.
 object BlazeSlayer : SettingGroup(Slayers, "Blaze", area = Island.CrimsonIsle, subarea = "smoldering tomb"), ISlayer {
 
-    override val features = setOf(
+    @Suppress("unused")
+    private val feat = listOf(
         AutoAttune,
         DamageDodge
     )
@@ -46,6 +47,7 @@ object BlazeSlayer : SettingGroup(Slayers, "Blaze", area = Island.CrimsonIsle, s
 
     // could fail if someone next to you spawns demons at the same time, but it's very unlikely it'd every happen
     val demons by trackedBy<TickEvent.End, Pair<LivingEntity, LivingEntity>?>(null) { demons ->
+        if (!Slayers.esp && !AutoAttune.enabled) return@trackedBy null
         // boss becomes invisible during demons phase
         if (Slayers.questState != QuestState.KILLING || blazeBoss?.isInvisible == false) return@trackedBy null
 
@@ -100,7 +102,4 @@ object BlazeSlayer : SettingGroup(Slayers, "Blaze", area = Island.CrimsonIsle, s
 
     override val debugString: String
         get() = "${activeDemon?.displayName?.string} $attune"
-
-    override val running: Boolean
-        get() = super.running && (Slayers.esp || features.any { it.enabled })
 }

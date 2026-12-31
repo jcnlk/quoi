@@ -6,7 +6,6 @@ import net.minecraft.world.phys.Vec3
 import quoi.api.events.PacketEvent
 import quoi.api.events.TickEvent
 import quoi.api.events.WorldEvent
-import quoi.api.events.core.Event
 import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.odonscanning.tiles.OdonDoor
@@ -64,7 +63,7 @@ object AutoBloodRush : Module(
 
     init {
         on<TickEvent.End> {
-            if (!Dungeon.hasStarted || !Dungeon.inClear || Dungeon.isDead ||
+            if (!Dungeon.hasStarted || Dungeon.isDead ||
                 (mc.gui.screen() != null && !InteractiveMap.mapOpen) ||
                 mode.selected != "Doorcamp"
             ) {
@@ -93,22 +92,13 @@ object AutoBloodRush : Module(
         }
 
         on<PacketEvent.Received, ClientboundForgetLevelChunkPacket> {
-            if (Dungeon.hasStarted && Dungeon.inClear && !Dungeon.isDead) cancel()
+            if (Dungeon.hasStarted && !Dungeon.isDead) cancel()
         }
 
         on<WorldEvent.Change> { reset() }
     }
 
-    override fun onDisable() {
-        reset()
-    }
-
-    override fun shouldHandle(event: Event): Boolean = when (event) {
-        is WorldEvent.Change -> true
-        // Let the tick handler cancel an existing route when the clear phase ends.
-        is TickEvent.End -> targetDoor != null || super.shouldHandle(event)
-        else -> super.shouldHandle(event)
-    }
+    override fun onDisable() = reset()
 
     private fun reset() {
         if (ClearExecutor.owner === this) ClearExecutor.cancel()

@@ -16,7 +16,6 @@ import quoi.api.events.TickEvent
 import quoi.api.events.WorldEvent
 import quoi.api.events.core.EventListener
 import quoi.api.events.core.Subscription
-import quoi.api.events.core.asyncScope
 import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.Dungeon.currentRoom
 import quoi.api.skyblock.dungeon.Dungeon.inClear
@@ -272,7 +271,7 @@ object AutoRoutesCommand : EventListener {
 
         modMessage("Breaker editor &aenabled&r.")
 
-        interactListener = on<PacketEvent.Sent, ServerboundUseItemOnPacket> {
+        interactListener = AutoRoutes.on<PacketEvent.Sent, ServerboundUseItemOnPacket> {
             val editing = breakerRing ?: return@on
             val pos = packet.hitResult.blockPos
             val adding = !player.isCrouching
@@ -304,7 +303,7 @@ object AutoRoutesCommand : EventListener {
             save()
         }
 
-        tickListener = on<TickEvent.Start> {
+        tickListener = AutoRoutes.on<TickEvent.Start> {
             lastClickedBlock = null
         }
     }

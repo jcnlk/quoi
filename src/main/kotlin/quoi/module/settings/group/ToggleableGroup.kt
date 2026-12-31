@@ -1,18 +1,15 @@
 package quoi.module.settings.group
 
-import quoi.api.events.core.AreaBoundListener
-import quoi.api.events.core.EventListener
-import quoi.api.events.core.removeAsyncScope
 import quoi.api.skyblock.location.Area
 import quoi.api.skyblock.location.Location
+import quoi.module.Feature
 import quoi.module.Module
 import quoi.module.settings.impl.SwitchComponent
 
 /**
  * Unlike a [SettingGroup], a [ToggleableGroup] has a state that can be toggled on and off
- * controlled by [SwitchComponent]. It also integrates with the event system so that registered
- * handlers are only active when the state is on. It also calls [onEnable] nad [onDisable] when
- * the state is toggled.
+ * controlled by [SwitchComponent]. It only runs while the state and its parent are on,
+ * [onEnable] and [onDisable] are called when that changes.
  *
  * ### Example
  * ```kotlin
@@ -41,11 +38,11 @@ import quoi.module.settings.impl.SwitchComponent
  * @param name The switch display name
  * @param default Initial enabled/disabled state of the switch
  * @param desc Description for the switch.
- * @param area Optional [Area] condition for this group's [EventListener]s to be active.
- * @param subarea Optinal [Location.subarea] string condition for this group's [EventListener]s.
+ * @param area Optional [Area] condition for this group to run, on top of its parent's.
+ * @param subarea Optional [Location.subarea] string condition for this group to run, on top of its parent's.
  */
 abstract class ToggleableGroup(
-    parent: AreaBoundListener,
+    parent: Feature,
     name: String,
     default: Boolean = false,
     desc: String = "",
@@ -53,24 +50,11 @@ abstract class ToggleableGroup(
     subarea: String? = null
 ) : SettingGroup(parent, SwitchComponent(name, default, desc), area, subarea) {
 
-    private val switch = (component as SwitchComponent).onValueChanged { new ->
-        if (new) onEnable()
-        else {
-            removeAsyncScope()
-            onDisable()
-        }
-    }
+    private val switch = (component as SwitchComponent).onValueChanged { update() }
 
-    var enabled: Boolean
+    override var enabled: Boolean
         get() = switch.value
-        set(value) {
+        public set(value) {
             switch.value = value
         }
-
-    open fun onEnable() {}
-
-    open fun onDisable() {}
-
-    override val running: Boolean
-        get() = super.running && enabled
 }

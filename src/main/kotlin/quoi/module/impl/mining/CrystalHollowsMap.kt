@@ -92,10 +92,7 @@ object CrystalHollowsMap : Module(
     private val mapPlayers = mutableMapOf<String, MapPlayer>()
 
     init {
-        on<WorldEvent.Change> {
-            mapPlayers.clear()
-            meshedChunks = emptyList()
-        }
+        on<WorldEvent.Change> { mapPlayers.clear() }
 
         on<TickEvent.End> {
             mapPlayers.keys.retainAll(WorldUtils.players.map { it.profile.name }.toSet())
