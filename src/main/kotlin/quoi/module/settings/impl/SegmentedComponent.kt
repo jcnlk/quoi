@@ -43,6 +43,7 @@ class SegmentedComponent<T>(name: String, val defaultSelected: T, val options: L
             if (prev != field) {
                 cols[prev].animate()
                 cols[field].animate()
+                changed()
             }
         }
 

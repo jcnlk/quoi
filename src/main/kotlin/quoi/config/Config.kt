@@ -15,6 +15,7 @@ import quoi.module.impl.dungeon.autoroutes.AutoRoutesCommand
 import quoi.module.impl.misc.customtriggers.TriggerManager
 import quoi.module.impl.render.clickgui.ClickGui
 import quoi.module.settings.Saving
+import quoi.module.settings.Setting
 import quoi.utils.ui.hud.HudManager
 import quoi.utils.ui.hud.LegacyPlacement
 import quoi.utils.ui.screens.UIScreen
@@ -179,13 +180,15 @@ object Config : EventListener {
         }
     }
 
-    private fun applyModules(values: Map<String, ModuleValues>, fallback: Map<String, ModuleValues> = emptyMap()) {
-        for (module in ModuleManager.modules) {
-            val name = module.jsonName.lowercase()
-            // apply defaults first so partial settings don't carry over from the previous config
-            for (settings in listOfNotNull(fallback[name]?.settings, values[name]?.settings)) {
-                for ((key, value) in settings) {
-                    (module.getSettingByName(key) as? Saving)?.read(value)
+    internal fun applyModules(values: Map<String, ModuleValues>, fallback: Map<String, ModuleValues> = emptyMap()) {
+        Setting.batch {
+            for (module in ModuleManager.modules) {
+                val name = module.jsonName.lowercase()
+                // apply defaults first so partial settings don't carry over from the previous config
+                for (settings in listOfNotNull(fallback[name]?.settings, values[name]?.settings)) {
+                    for ((key, value) in settings) {
+                        (module.getSettingByName(key) as? Saving)?.read(value)
+                    }
                 }
             }
         }
@@ -196,7 +199,7 @@ object Config : EventListener {
         }
     }
 
-    private data class ModuleValues(val enabled: Boolean?, val settings: Map<String, JsonElement>)
+    internal data class ModuleValues(val enabled: Boolean?, val settings: Map<String, JsonElement>)
 
     private fun snapshot() = JsonArray().apply {
         for (module in ModuleManager.modules) {

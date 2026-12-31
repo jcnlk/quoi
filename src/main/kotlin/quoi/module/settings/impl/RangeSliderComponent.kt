@@ -30,6 +30,10 @@ class RangeSliderComponent<E>(
     Saving where E : Number, E : Comparable<E> {
 
     override var value: Pair<E, E> = default
+        set(value) {
+            field = value
+            changed()
+        }
 
     val incrementD = increment.toDouble()
 
@@ -104,7 +108,7 @@ class RangeSliderComponent<E>(
                 colour = theme.onSurfaceVariant,
                 pos = at(if (asSub) Undefined else 0.px.alignOpposite, y = 0.px)
             ) {
-                onValueChanged {
+                onValueUpdated {
                     string = text
                     redraw()
                 }

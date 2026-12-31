@@ -41,6 +41,7 @@ class SelectorComponent<T>(name: String, val defaultSelected: T, var options: Li
             else if (value > options.size - 1) 0
             else if (value < 0) options.size - 1
             else value
+            changed()
         }
 
     var selected: T
@@ -108,7 +109,7 @@ class SelectorComponent<T>(name: String, val defaultSelected: T, var options: Li
                 size = theme.textSize,
                 colour = theme.onSurface
             ) {
-                onValueChanged {
+                onValueUpdated {
                     string = selectedName
                 }
             }

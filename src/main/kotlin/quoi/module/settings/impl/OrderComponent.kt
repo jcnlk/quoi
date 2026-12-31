@@ -95,6 +95,7 @@ class OrderComponent<T>(
         val target = to.coerceIn(entries.indices)
         if (from == target) return
         entries.add(target, entries.removeAt(from))
+        changed()
     }
 
     /**
@@ -105,6 +106,7 @@ class OrderComponent<T>(
         entries.clear()
         entries.addAll(known)
         entries.addAll(defaults.filter { it !in known })
+        changed()
     }
 
     fun nameOf(item: T): String = displayString?.invoke(item) ?: if (item is Enum<*>) item.name.replace(
@@ -112,10 +114,7 @@ class OrderComponent<T>(
         " "
     ) else item.toString()
 
-    override fun reset() {
-        entries.clear()
-        entries.addAll(defaults)
-    }
+    override fun reset() = setOrder(defaults)
 
     override fun write(): JsonElement = JsonArray().apply {
         entries.forEach { add(JsonPrimitive(nameOf(it))) }
@@ -214,6 +213,6 @@ class OrderComponent<T>(
             }
         }
 
-        list.onValueChanged { refresh() }
+        list.onValueUpdated { refresh() }
     }
 }

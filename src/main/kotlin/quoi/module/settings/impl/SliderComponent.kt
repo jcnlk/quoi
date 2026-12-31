@@ -31,6 +31,11 @@ class SliderComponent<E>(
     Saving where E : Number, E : Comparable<E> {
 
     override var value: E = default
+        set(value) {
+            field = value
+            changed()
+        }
+
     private var hidden = false
 
     val incrementD = increment.toDouble()

@@ -35,6 +35,7 @@ class ColourPickerComponent(name: String, colour: Colour, private var allowAlpha
                 storedValue.alpha = value.alpha
                 field = hsb { Colour.RAINBOW.withAlpha(storedValue.alpha).toHSB() }
             }
+            changed()
         }
 
     private var stupid = false

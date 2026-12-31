@@ -67,11 +67,11 @@ object ClickGui : Module(
     key = Keybinds.KEY_RIGHT_SHIFT
 ) {
     val forceSkyblock by switch("Force skyblock")
-    val forceDungeons by switch("Force dungeon").onValueChanged { _, new ->
+    val forceDungeons by switch("Force dungeon").onValueChanged { new ->
         if (new) Dungeon.setFloor(dungeonFloor.selected)
     }
     val dungeonFloor: SelectorComponent<Floor> by selector("Floor", Floor.F7).childOf(::forceDungeons)
-        .onValueChanged { _, new ->
+        .onValueChanged { new ->
             if (forceDungeons) Dungeon.setFloor(new.selected)
         }
     val hypixelProxy by textInput(

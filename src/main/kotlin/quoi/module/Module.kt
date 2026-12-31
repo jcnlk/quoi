@@ -123,8 +123,10 @@ abstract class Module(
                 }
             },
             apply = { preset ->
-                preset.entrySet().forEach { (settingName, value) ->
-                    (getSettingByName(settingName) as? Saving)?.read(value)
+                Setting.batch {
+                    preset.entrySet().forEach { (settingName, value) ->
+                        (getSettingByName(settingName) as? Saving)?.read(value)
+                    }
                 }
             },
         )

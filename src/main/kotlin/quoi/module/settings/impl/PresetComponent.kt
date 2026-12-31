@@ -168,7 +168,7 @@ class PresetComponent(
                 element.redraw()
             }
             rebuild()
-            onValueChanged { rebuild() }
+            onValueUpdated { rebuild() }
         }
 
         val list = column(size(w = Copying), gap = 3.px) {}
@@ -267,7 +267,7 @@ class PresetComponent(
         }
 
         rebuildList()
-        list.onValueChanged { rebuildList() }
+        list.onValueUpdated { rebuildList() }
 
         lateinit var input: ElementScope<TextInput>
 

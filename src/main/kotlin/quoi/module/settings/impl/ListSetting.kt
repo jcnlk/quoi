@@ -24,10 +24,15 @@ class ListSetting<E, T : MutableCollection<E>>(name: String, override val defaul
     private val initialContents = default.toList()
 
     override var value: T = default
+        set(value) {
+            field = value
+            changed()
+        }
 
     override fun reset() {
         value.clear()
         value.addAll(initialContents)
+        changed()
     }
 
     override fun write(): JsonElement = gson.toJsonTree(value)
@@ -37,6 +42,7 @@ class ListSetting<E, T : MutableCollection<E>>(name: String, override val defaul
             val temp = gson.fromJson<T>(it, type)
             value.clear()
             value.addAll(temp)
+            changed()
         }
     }
 }

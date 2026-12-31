@@ -29,6 +29,7 @@ class TextInputComponent(
                 value.take(length)
             } else
                 value
+            changed()
         }
 
     private var censors = false

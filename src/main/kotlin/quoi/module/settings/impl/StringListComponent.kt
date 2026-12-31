@@ -60,6 +60,10 @@ class StringListComponent<T : MutableCollection<String>>(
     private val editor = CollapsibleEditor(name, collapsible)
 
     override var value: T = default
+        set(value) {
+            field = value
+            changed()
+        }
 
     private var suggestions: () -> List<String> = { emptyList() }
 
@@ -87,10 +91,10 @@ class StringListComponent<T : MutableCollection<String>>(
     fun add(entry: String): Boolean {
         val normalised = normalise(entry)
         if (normalised.isEmpty() || contains(normalised)) return false
-        return value.add(normalised)
+        return value.add(normalised).also { changed() }
     }
 
-    fun remove(entry: String): Boolean = value.remove(entry)
+    fun remove(entry: String): Boolean = value.remove(entry).also { changed() }
 
     /**
      * Defaults that aren't in the list yet.
@@ -101,11 +105,12 @@ class StringListComponent<T : MutableCollection<String>>(
     /**
      * Adds every missing default. Returns the number of added entries.
      */
-    fun addDefaults(): Int = defaults.count(::add)
+    fun addDefaults(): Int = batch { defaults.count(::add) }
 
     override fun reset() {
         value.clear()
         value.addAll(initialContents)
+        changed()
     }
 
     override fun write(): JsonElement = JsonArray().apply {
@@ -114,9 +119,12 @@ class StringListComponent<T : MutableCollection<String>>(
 
     override fun read(element: JsonElement) {
         if (!element.isJsonArray) return
-        value.clear()
-        element.asJsonArray.forEach { entry ->
-            runCatching { entry.asString }.getOrNull()?.let(::add)
+        batch {
+            value.clear()
+            element.asJsonArray.forEach { entry ->
+                runCatching { entry.asString }.getOrNull()?.let(::add)
+            }
+            changed()
         }
     }
 
@@ -161,7 +169,7 @@ class StringListComponent<T : MutableCollection<String>>(
 
         rebuild()
         watch({ editor.expanded }) { rebuild() }
-        onValueChanged { rebuild() }
+        onValueUpdated { rebuild() }
     }
 
     override fun ElementScope<*>.draw(asSub: Boolean): ElementScope<*> = editor.draw(this, header = { drawHeader() }) {
@@ -249,7 +257,7 @@ class StringListComponent<T : MutableCollection<String>>(
             true
         }
 
-        list.onValueChanged { rebuild() }
+        list.onValueUpdated { rebuild() }
 
         lateinit var input: ElementScope<TextInput>
 

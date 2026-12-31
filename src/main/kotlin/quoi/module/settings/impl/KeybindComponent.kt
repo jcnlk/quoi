@@ -38,6 +38,10 @@ class KeybindComponent(name: String, override val default: Keybinding = Keybindi
     private val initialModifiers = default.modifiers.toSet()
 
     override var value: Keybinding = default
+        set(value) {
+            field = value
+            changed()
+        }
 
     fun onPress(block: () -> Unit): KeybindComponent {
         value.onPress = block
@@ -68,12 +72,14 @@ class KeybindComponent(name: String, override val default: Keybinding = Keybindi
         value.key = keyCodeAdapter.fromJsonTree(key)
         value.modifiers.clear()
         value.modifiers.addAll(loadedModifiers)
+        changed()
     }
 
     override fun reset() {
         value.key = initialKey
         value.modifiers.clear()
         value.modifiers.addAll(initialModifiers)
+        changed()
     }
 
     fun getKeyName(): String {
@@ -108,11 +114,8 @@ class KeybindComponent(name: String, override val default: Keybinding = Keybindi
     private fun updateBind(mainKey: InputConstants.Key) {
         value.key = mainKey
         value.modifiers.clear()
-        if (mainKey in modifierKeys) return
-
-        modifierKeys.forEach { mod ->
-            if (Keyboard.isKeyDown(mod)) value.modifiers.add(mod)
-        }
+        if (mainKey !in modifierKeys) modifierKeys.filterTo(value.modifiers, Keyboard::isKeyDown)
+        changed()
     }
 
     private fun isAllowed(key: InputConstants.Key) = includesOnly?.contains(key) ?: (key !in excludes)
@@ -148,7 +151,7 @@ class KeybindComponent(name: String, override val default: Keybinding = Keybindi
                 size = theme.textSize,
                 colour = theme.onSurfaceVariant
             ) {
-                onValueChanged {
+                onValueUpdated {
                     string = getKeyName()
                 }
             }
@@ -169,6 +172,7 @@ class KeybindComponent(name: String, override val default: Keybinding = Keybindi
                 val input = Keyboard.key(key)
                 if (key == Keybinds.KEY_ESCAPE) {
                     value.clear()
+                    changed()
                     ui.unfocus()
                 } else if (key == Keybinds.KEY_ENTER) {
                     ui.unfocus()

@@ -53,7 +53,7 @@ abstract class ToggleableGroup(
     subarea: String? = null
 ) : SettingGroup(parent, SwitchComponent(name, default, desc), area, subarea) {
 
-    private val switch = (component as SwitchComponent).onValueChanged { _, new ->
+    private val switch = (component as SwitchComponent).onValueChanged { new ->
         if (new) onEnable()
         else {
             removeAsyncScope()

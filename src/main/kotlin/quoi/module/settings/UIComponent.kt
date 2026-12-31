@@ -21,7 +21,6 @@ abstract class UIComponent<T>(name: String, desc: String,) : Setting<T>(name, de
 
     private var visibilityDependency: (() -> Boolean)? = null
     private var isParent = { children.isNotEmpty() }
-    private var onValueChanged: (old: T, new: T) -> Unit = { _, _ -> }
 
     private val isLocallyVisible: Boolean
         get() = (visibilityDependency?.invoke() ?: true) && !hidden
@@ -40,14 +39,6 @@ abstract class UIComponent<T>(name: String, desc: String,) : Setting<T>(name, de
         private set
 
     val valueUpdated = ValueUpdated()
-
-    /**
-     * Changes whenever [value] changes, used to update the rendered component
-     *
-     * Components that use themselves as [value] override this, since their [hashCode] has to match [equals]
-     */
-    protected open val valueState: Any?
-        get() = value.hashCode()
 
     /**
      * Hides the component from the [ClickGui]
@@ -70,13 +61,6 @@ abstract class UIComponent<T>(name: String, desc: String,) : Setting<T>(name, de
     fun asParent() = apply {
         isParent = { true }
         forceParent = true
-    }
-
-    /**
-     * Callback that's invoked on component value change
-     */
-    fun onValueChanged(action: (old: T, new: T) -> Unit) = apply {
-        this.onValueChanged = action
     }
 
     // todo recode this mess some day
@@ -151,7 +135,6 @@ abstract class UIComponent<T>(name: String, desc: String,) : Setting<T>(name, de
         }
 
         val element = rendering.element
-        var oldValue = value
 
         rendering.animateSettingVisibility { isVisible }
 
@@ -175,14 +158,12 @@ abstract class UIComponent<T>(name: String, desc: String,) : Setting<T>(name, de
         }
 
         rendering.watch({ valueState }) {
-            onValueChanged.invoke(oldValue, value)
-            oldValue = value
             rendering.ui.eventManager.postToAll(valueUpdated, element)
         }
         return rendering
     }
 
-    inline fun ElementScope<*>.onValueChanged(crossinline block: (ValueUpdated) -> Unit) {
+    inline fun ElementScope<*>.onValueUpdated(crossinline block: (ValueUpdated) -> Unit) {
         element.registerEvent(valueUpdated) {
             block(it)
             element.redraw()

@@ -44,12 +44,6 @@ class TextHud(
     override fun createScope(base: Hud.Scope): Scope {
         val element = base.element
 
-        alignmentSetting?.onValueChanged { _, _ ->
-            if (element.ui.initialised) {
-                base.rebuildHuds()
-            }
-        }
-
         if (alignmentSetting != null && alignmentParent != element) {
             alignmentParent = element
             base.operation {

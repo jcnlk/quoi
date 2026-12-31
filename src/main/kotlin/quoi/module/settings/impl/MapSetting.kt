@@ -25,10 +25,15 @@ class MapSetting<K : Any, V : Any, T : MutableMap<K, V>>(
     private val initialContents = default.toMap()
 
     override var value: T = default
+        set(value) {
+            field = value
+            changed()
+        }
 
     override fun reset() {
         value.clear()
         value.putAll(initialContents)
+        changed()
     }
 
     override fun write(): JsonElement = gson.toJsonTree(value)
@@ -37,6 +42,7 @@ class MapSetting<K : Any, V : Any, T : MutableMap<K, V>>(
         val temp = gson.fromJson<Map<K, V>>(element, type)
         value.clear()
         value.putAll(temp)
+        changed()
     }
 }
 

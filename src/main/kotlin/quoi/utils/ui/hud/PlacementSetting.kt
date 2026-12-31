@@ -16,6 +16,7 @@ class PlacementSetting :
         set(value) {
             field = value
             legacy = null
+            changed()
         }
 
     // set until the HUD can be measured

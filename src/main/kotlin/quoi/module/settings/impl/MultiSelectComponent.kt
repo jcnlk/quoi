@@ -38,10 +38,7 @@ class MultiSelectComponent<T>(name: String, defaultSelected: Set<T>, val options
 
     override var value: MultiSelectComponent<T>
         get() = this
-        set(value) {
-            selected.clear()
-            selected.addAll(value.selected)
-        }
+        set(value) = select(value.selected.toSet())
 
     operator fun contains(value: T): Boolean = selected.contains(value)
 
@@ -65,13 +62,15 @@ class MultiSelectComponent<T>(name: String, defaultSelected: Set<T>, val options
     override fun read(element: JsonElement) {
         if (!element.isJsonArray) return
         val names = element.asJsonArray.mapNotNull { (it as? JsonPrimitive)?.asString }.toSet()
-        selected.clear()
-        selected.addAll(options.filter { nameOf(it) in names })
+        select(options.filter { nameOf(it) in names })
     }
 
-    override fun reset() {
+    override fun reset() = select(options.filter { nameOf(it) in defaultNames })
+
+    private fun select(items: Collection<T>) {
         selected.clear()
-        selected.addAll(options.filter { nameOf(it) in defaultNames })
+        selected.addAll(items)
+        changed()
     }
 
     override val valueState: Any?
@@ -114,7 +113,7 @@ class MultiSelectComponent<T>(name: String, defaultSelected: Set<T>, val options
                 size = theme.textSize,
                 colour = theme.onSurface
             ) {
-                onValueChanged {
+                onValueUpdated {
                     string = selectedName
                 }
             }
@@ -133,14 +132,18 @@ class MultiSelectComponent<T>(name: String, defaultSelected: Set<T>, val options
                     closeOnSelect = false
                 ) { option ->
                     if (option in selected) selected.remove(option) else selected.add(option)
+                    changed()
                     label.string = selectedName
                 }
                 true
             }
 
             onClick(MOUSE_BUTTON_RIGHT) {
-                if (selected.isEmpty()) selected.addAll(cleared)
-                else cleared = selected.toSet().also { selected.clear() }
+                if (selected.isEmpty()) select(cleared)
+                else {
+                    cleared = selected.toSet()
+                    select(emptySet())
+                }
                 label.string = selectedName
                 true
             }

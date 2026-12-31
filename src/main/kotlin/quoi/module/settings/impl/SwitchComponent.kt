@@ -21,6 +21,11 @@ class SwitchComponent(name: String, override val default: Boolean = false, desc:
     Saving {
 
     override var value: Boolean = default
+        set(value) {
+            field = value
+            changed()
+        }
+
     var enabled: Boolean by this::value
 
     override fun write(): JsonElement = JsonPrimitive(enabled)
