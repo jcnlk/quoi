@@ -14,6 +14,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
 import net.fabricmc.fabric.api.client.screen.v1.ScreenMouseEvents
 import net.minecraft.client.multiplayer.ClientLevel
+import net.minecraft.client.multiplayer.ClientPacketListener
 import net.minecraft.core.BlockPos
 import net.minecraft.network.protocol.Packet
 import net.minecraft.network.protocol.common.ClientboundPingPacket
@@ -35,6 +36,7 @@ import quoi.utils.StringUtils.containsOneOf
 import quoi.utils.StringUtils.noControlCodes
 import quoi.utils.equalsOneOf
 import quoi.utils.inGame
+import java.util.concurrent.atomic.AtomicReference
 
 /**
  * Bridges fabric's own event hooks and packet handling.
@@ -45,6 +47,10 @@ object EventDispatcher {
         private set
 
     private var lastWorld: ClientLevel? = null
+
+    // fabric posts this on the network thread and minecraft drops queued tasks while disconnecting
+    private val disconnected = AtomicReference<ClientPacketListener?>()
+
     private val secretBlocks = hashSetOf<BlockPos>()
     private val secretItems = hashSetOf<Int>()
     private val secretBats = hashSetOf<Int>()
@@ -53,6 +59,8 @@ object EventDispatcher {
         ClientEntityEvents.ENTITY_UNLOAD.register { entity, _ -> EntityEvent.Despawn(entity).post() }
 
         ClientTickEvents.START_CLIENT_TICK.register {
+            handleDisconnect()
+
             val world = mc.level
             if (world != lastWorld) {
                 if (world != null) WorldEvent.Load.Start().post()
@@ -82,15 +90,12 @@ object EventDispatcher {
         }
 
         ClientPlayConnectionEvents.JOIN.register { handler, _, _ ->
+            handleDisconnect()
             ServerEvent.Connect(handler.serverData?.ip ?: "SinglePlayer").post()
         }
 
         ClientPlayConnectionEvents.DISCONNECT.register { handler, _ ->
-            secretBlocks.clear()
-            secretItems.clear()
-            secretBats.clear()
-            WorldEvent.Change().post()
-            ServerEvent.Disconnect(handler.serverData?.ip ?: "SinglePlayer").post()
+            disconnected.set(handler)
         }
 
         ScreenEvents.BEFORE_INIT.register { _, screen, _, _ ->
@@ -118,6 +123,15 @@ object EventDispatcher {
             if (mc.gui.hud.isHidden || mc.level == null || mc.player == null) return@attachElementBefore
             RenderEvent.Overlay(ctx, a).post()
         }
+    }
+
+    private fun handleDisconnect() {
+        val handler = disconnected.getAndSet(null) ?: return
+        secretBlocks.clear()
+        secretItems.clear()
+        secretBats.clear()
+        WorldEvent.Change().post()
+        ServerEvent.Disconnect(handler.serverData?.ip ?: "SinglePlayer").post()
     }
 
     @JvmStatic
