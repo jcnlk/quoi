@@ -1,7 +1,9 @@
 package quoi.api.actionrings
 
+import net.minecraft.world.entity.Entity
 import net.minecraft.world.level.BlockCollisions
 import net.minecraft.world.phys.AABB
+import net.minecraft.world.phys.Vec3
 import quoi.api.actionrings.align.AlignController
 import quoi.api.events.KeyEvent
 import quoi.api.input.MutableInput
@@ -22,6 +24,7 @@ object RingRunner : Shortcuts {
     private var walk: Walk? = null
 
     private var sneakTicks = 0
+    private var edgeSneakTicks = 0
     private var jumpTicks = 0
     private var edgeTicks = 0
     private var edgeSupported = false
@@ -33,7 +36,7 @@ object RingRunner : Shortcuts {
         get() = align != null || jumpTicks > 0 || brakeTicks > 0 || holdTicks > 0
 
     val active: Boolean
-        get() = busy || walk != null || sneakTicks != 0 || edgeTicks > 0
+        get() = busy || walk != null || sneakTicks != 0 || edgeSneakTicks != 0 || edgeTicks > 0
 
     fun align(x: Double, z: Double, look: Direction?) {
         walk = null
@@ -56,8 +59,13 @@ object RingRunner : Shortcuts {
         sneakTicks = if (ticks > 0) ticks else HOLD
     }
 
+    fun edgeSneak(ticks: Int) {
+        edgeSneakTicks = if (ticks > 0) ticks else HOLD
+    }
+
     fun unsneak() {
         sneakTicks = 0
+        edgeSneakTicks = 0
     }
 
     fun jump(waitTicks: Int) {
@@ -86,6 +94,7 @@ object RingRunner : Shortcuts {
         align = null
         walk = null
         sneakTicks = 0
+        edgeSneakTicks = 0
         jumpTicks = 0
         edgeTicks = 0
     }
@@ -101,7 +110,7 @@ object RingRunner : Shortcuts {
         val input = event.input
 
         if (pressed != 0 && ActionRings.cancelOnInput &&
-            (align != null || walk != null || brakeTicks > 0 || sneakTicks != 0)
+            (align != null || walk != null || brakeTicks > 0 || sneakTicks != 0 || edgeSneakTicks != 0)
         ) {
             reset()
             modMessage("&7Action Rings stopped by movement input.")
@@ -149,6 +158,12 @@ object RingRunner : Shortcuts {
         if (edgeTicks > 0) {
             edgeTicks--
             if (edgeJump(input)) edgeTicks = 0
+        }
+
+        if (edgeSneakTicks != 0) {
+            // sneaking would keep an edge jump from reaching the edge
+            if (edgeTicks == 0 && leavesEdge(input)) input.shift = true
+            if (edgeSneakTicks > 0) edgeSneakTicks--
         }
     }
 
@@ -204,6 +219,19 @@ object RingRunner : Shortcuts {
         if (!edgeSupported || level.noCollision(player, feet.setMinY(bb.minY - 0.5)).not()) return false
         input.jump = true
         return true
+    }
+
+    // true if this tick's movement would leave the block, sneaking after that is too late
+    private fun leavesEdge(input: MutableInput): Boolean {
+        if (!player.onGround() || input.jump) return false
+        val left = (if (input.left) 1.0 else 0.0) - (if (input.right) 1.0 else 0.0)
+        val forward = (if (input.forward) 1.0 else 0.0) - (if (input.backward) 1.0 else 0.0)
+        // diagonal keys push at full strength
+        val accel = AlignController.groundModel(player).accel.toFloat() / AlignController.keyImpulse
+        val yaw = RotationUtils.serverDirection?.yaw ?: player.yRot
+        val move = player.deltaMovement.add(Entity.getInputVector(Vec3(left, 0.0, forward), accel, yaw))
+        val bb = player.boundingBox.move(move.x, 0.0, move.z).deflate(1.0E-7)
+        return level.noCollision(player, bb.setMaxY(player.y).setMinY(player.y - player.maxUpStep()))
     }
 
     private const val HOLD = -1

@@ -3,6 +3,7 @@ package quoi.api.actionrings
 import quoi.api.actionrings.rings.AlignRing
 import quoi.api.actionrings.rings.CommandRing
 import quoi.api.actionrings.rings.EdgeJumpRing
+import quoi.api.actionrings.rings.EdgeSneakRing
 import quoi.api.actionrings.rings.EtherwarpRing
 import quoi.api.actionrings.rings.JumpRing
 import quoi.api.actionrings.rings.RotateRing
@@ -28,6 +29,7 @@ object RingRegistry {
         UseItemRing::class,
         CommandRing::class,
         SneakRing::class,
+        EdgeSneakRing::class,
         SwapRing::class,
         EtherwarpRing::class,
         TimerRing::class,
