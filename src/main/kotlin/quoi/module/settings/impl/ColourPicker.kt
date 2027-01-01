@@ -1,4 +1,4 @@
-package quoi.utils.ui.elements
+package quoi.module.settings.impl
 
 import com.mojang.blaze3d.platform.cursor.CursorTypes
 import quoi.api.abobaui.constraints.Constraint
@@ -27,6 +27,10 @@ import quoi.utils.ThemeManager.theme
 import quoi.utils.ui.*
 import quoi.utils.ui.data.Gradient
 import quoi.utils.ui.data.Radii
+import quoi.utils.ui.elements.hexInput
+import quoi.utils.ui.elements.numberInput
+import quoi.utils.ui.elements.selector
+import quoi.utils.ui.elements.slider
 import quoi.utils.ui.rendering.UIRenderer
 import quoi.utils.ui.rendering.UIRenderer.image
 import java.awt.Color.HSBtoRGB

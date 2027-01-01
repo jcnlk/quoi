@@ -21,6 +21,7 @@ import quoi.api.world.Direction
 import quoi.module.Feature
 import quoi.module.impl.dungeon.autoclear.executor.nodes.ClearEtherNode
 import quoi.module.impl.dungeon.autoclear.toEther
+import quoi.module.impl.render.clickgui.impl.PathSettings
 import quoi.utils.ChatUtils.modMessage
 import quoi.utils.player
 import quoi.utils.skyblock.player.PlayerUtils.at
@@ -129,12 +130,14 @@ object ClearExecutor : EventListener {
             cancel()
             compDelay = 0
         }
+
+        on<ConfigEvent.Switch> { if (routing) cancel() }
     }
 
     fun etherPath(
         to: BlockPos,
-        config: PathConfig = PathConfig(),
         owner: Feature,
+        config: PathConfig = PathSettings.config,
         onAlreadyThere: (() -> Unit)? = null,
         onFailure: ((String) -> Unit)? = null,
         onComplete: (() -> Unit)? = null,

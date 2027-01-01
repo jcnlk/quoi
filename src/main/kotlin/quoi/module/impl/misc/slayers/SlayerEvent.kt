@@ -1,7 +1,6 @@
-package quoi.api.events
+package quoi.module.impl.misc.slayers
 
 import quoi.api.events.core.Event
-import quoi.module.impl.misc.slayers.QuestState
 
 abstract class SlayerEvent {
     class State(val old: QuestState, val new: QuestState) : Event()

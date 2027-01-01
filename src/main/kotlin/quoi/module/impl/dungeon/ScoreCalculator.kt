@@ -16,12 +16,19 @@ object ScoreCalculator : Module(
     desc = "Calculates dungeon score, including secrets, time and bonus points.",
     area = Island.Dungeon()
 ) {
-    val forcePaul by selector(
+    @Suppress("unused")
+    private val forcePaul by selector(
         "Force Paul",
         "Automatic",
         listOf("Automatic", "Always on", "Always off"),
         desc = "Automatic adds the EZPZ bonus when the mayor API reports the perk."
-    )
+    ).onValueChanged {
+        ScoreCalculation.forcedPaul = when (it.selected) {
+            "Always on" -> true
+            "Always off" -> false
+            else -> null
+        }
+    }
     private val hideInBoss by switch("Hide in boss", desc = "Hides the score in the boss room.")
 
     @Suppress("unused")

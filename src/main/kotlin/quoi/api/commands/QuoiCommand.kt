@@ -33,9 +33,6 @@ import quoi.api.skyblock.location.Location.subarea
 import quoi.config.Config
 import quoi.config.ConfigProfiles
 import quoi.config.configProfiles
-import quoi.module.impl.general.actionrings.TimerCommands
-import quoi.module.impl.general.chat.impl.CompactChat
-import quoi.module.impl.render.clickgui.ClickGui
 import quoi.utils.ChatUtils.command
 import quoi.utils.ChatUtils.literal
 import quoi.utils.ChatUtils.modMessage
@@ -53,10 +50,7 @@ import quoi.utils.ui.notifications.Notifications
 import quoi.utils.ui.screens.UIScreen.Companion.open
 
 object QuoiCommand : EventListener {
-    val command = BaseCommand("quoi", "requise") {
-        // https://imgur.com/a/tpz09C5
-        ClickGui.openClickGui()
-    }
+    val command = BaseCommand("quoi", "requise") // https://imgur.com/a/tpz09C5
 
     val devCommand = BaseCommand("quoidev")
 
@@ -332,15 +326,8 @@ object QuoiCommand : EventListener {
     fun init() {
         RefillCommands.addTo(command)
         SwapCommands.addTo(command)
-        TimerCommands.addTo(command)
         command.register()
         devCommand.register()
-
-        BaseCommand("clearchat") {
-            mc.gui.hud.chat.clearMessages(false)
-            CompactChat.chatList.clear()
-            modMessage("Cleared chat.")
-        }.register()
 
         BaseCommand("ptr") {
             val target = PartyUtils.membersNoSelf.randomOrNull()

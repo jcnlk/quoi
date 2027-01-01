@@ -10,10 +10,9 @@ import quoi.api.commands.internal.BaseCommand
 import quoi.api.commands.internal.GreedyString
 import quoi.api.commands.internal.SubCommand
 import quoi.api.commands.parsers.arg
-import quoi.api.events.DungeonEvent
+import quoi.api.events.ConfigEvent
 import quoi.api.events.PacketEvent
 import quoi.api.events.TickEvent
-import quoi.api.events.WorldEvent
 import quoi.api.events.core.EventListener
 import quoi.api.events.core.Subscription
 import quoi.api.events.core.on
@@ -52,8 +51,12 @@ object AutoRoutesCommand : EventListener {
     private var lastClickedBlock: BlockPos? = null
 
     init {
-        on<WorldEvent.Change> { stopEditing() }
-        on<DungeonEvent.Room.Enter> { stopEditing() }
+        on<ConfigEvent.Switch> {
+            stopEditing()
+            editMode = false
+            currentChain = null
+            AutoRoutes.updateCache(currentRoom)
+        }
     }
 
     fun register() {

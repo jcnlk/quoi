@@ -1,6 +1,7 @@
 package quoi.module.impl.dungeon.autoroutes
 
-import quoi.config.TypeName
+import quoi.config.TypeNameAdapter
+import quoi.config.typedEntries
 import quoi.module.impl.dungeon.autoroutes.awaits.RaycastAwait
 import quoi.module.impl.dungeon.autoroutes.awaits.SecretAwait
 import quoi.module.impl.dungeon.autoroutes.nodes.BoomNode
@@ -8,9 +9,6 @@ import quoi.module.impl.dungeon.autoroutes.nodes.BreakerNode
 import quoi.module.impl.dungeon.autoroutes.nodes.EtherwarpNode
 import quoi.module.impl.dungeon.autoroutes.nodes.RotateNode
 import quoi.module.impl.dungeon.autoroutes.nodes.UseItemNode
-import kotlin.error
-import kotlin.reflect.full.createInstance
-import kotlin.reflect.full.findAnnotation
 
 object RouteRegistry {
     val registeredNodeTypes = listOf(
@@ -26,17 +24,10 @@ object RouteRegistry {
         RaycastAwait::class
     )
 
-    val nodeEntries by lazy { getNodeEntries() }
+    val nodeEntries by lazy { typedEntries<RouteNode>(registeredNodeTypes) }
     val nodeTypes by lazy { nodeEntries.map { it.first } }
-
-    @JvmName("getNodeEntries_")
-    private fun getNodeEntries(): List<Pair<String, () -> RouteNode>> = registeredNodeTypes.map { kClass ->
-        val name = kClass.findAnnotation<TypeName>()?.value ?: error("this should never happen")
-        val instance = {
-            runCatching {
-                kClass.createInstance()
-            }.getOrNull() ?: error("no good. ensure all constructors have default params (x: Int = 0, etc)")
-        }
-        name to instance
-    }
 }
+
+class RouteNodeAdapter : TypeNameAdapter({ RouteRegistry.registeredNodeTypes })
+
+class RouteAwaitAdapter : TypeNameAdapter({ RouteRegistry.awaitTypes })

@@ -1,5 +1,6 @@
 package quoi.module.impl.dungeon.autoroutes
 
+import com.google.gson.annotations.JsonAdapter
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
@@ -17,6 +18,7 @@ import quoi.utils.render.drawFilledBox
 import quoi.utils.render.drawText
 import quoi.utils.render.drawWireFrameBox
 
+@JsonAdapter(RouteNodeAdapter::class)
 abstract class RouteNode(
     var relative: Vec3 = Vec3.ZERO,
     var radius: Float? = null,

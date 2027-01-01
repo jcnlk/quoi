@@ -4,11 +4,18 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal
 import quoi.utils.ChatUtils.modMessage
 
-class BaseCommand(name: String, vararg aliases: String = emptyArray(), private val cb: (() -> Unit)? = null) :
+class BaseCommand(name: String, vararg aliases: String = emptyArray(), private var cb: (() -> Unit)? = null) :
     CommandNode<BaseCommand>(name) {
     private val aliases = aliases.toList()
 
     override fun path() = name
+
+    /**
+     * Runs [block] when the command is used without a subcommand
+     */
+    fun onExecute(block: () -> Unit) {
+        cb = block
+    }
 
     fun register() {
         addHelp()

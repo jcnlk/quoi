@@ -3,11 +3,8 @@ package quoi.api.skyblock.dungeon.odonscanning.tiles
 import net.minecraft.core.BlockPos
 import net.minecraft.world.level.block.Blocks
 import quoi.QuoiMod.mc
-import quoi.api.colour.Colour
-import quoi.api.colour.multiply
 import quoi.api.skyblock.dungeon.odonscanning.ScanUtils
 import quoi.api.vec.Vec2i
-import quoi.module.impl.dungeon.DungeonMap
 import quoi.utils.equalsOneOf
 
 class OdonDoor(val pos: Vec2i, var type: DoorType) {
@@ -40,20 +37,6 @@ class OdonDoor(val pos: Vec2i, var type: DoorType) {
             val xPos = (x shr 1) * 20 + xEven * 16 + (xEven xor 1) * thicknessOffset
             val zPos = (z shr 1) * 20 + zEven * 16 + (zEven xor 1) * thicknessOffset
             return Vec2i(xPos, zPos)
-        }
-
-    val colour: Colour
-        get() {
-            val col = when (type) {
-                DoorType.BLOOD -> DungeonMap.bloodDoor
-                DoorType.WITHER if (mapLocked) -> DungeonMap.witherDoor
-                DoorType.ENTRANCE -> DungeonMap.entranceDoor
-                else -> DungeonMap.normalDoor
-            }
-
-            return if (state == RoomState.UNDISCOVERED) {
-                Colour.RGB(col.rgb.multiply(1f - DungeonMap.darkenMultiplier))
-            } else col
         }
 
     fun updateState(col: Int) {

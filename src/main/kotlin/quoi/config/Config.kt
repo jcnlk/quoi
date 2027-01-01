@@ -4,19 +4,13 @@ import com.google.gson.*
 import net.fabricmc.loader.api.FabricLoader
 import quoi.QuoiMod.logger
 import quoi.QuoiMod.mc
+import quoi.api.events.ConfigEvent
 import quoi.api.events.GameEvent
 import quoi.api.events.core.EventListener
 import quoi.api.events.core.once
-import quoi.api.skyblock.dungeon.Dungeon
 import quoi.module.ModuleManager
-import quoi.module.impl.dungeon.autoclear.executor.ClearExecutor
-import quoi.module.impl.dungeon.autoroutes.AutoRoutes
-import quoi.module.impl.dungeon.autoroutes.AutoRoutesCommand
-import quoi.module.impl.misc.customtriggers.TriggerManager
-import quoi.module.impl.render.clickgui.ClickGui
 import quoi.module.settings.Saving
 import quoi.module.settings.Setting
-import quoi.utils.ui.hud.HudManager
 import quoi.utils.ui.hud.LegacyPlacement
 import quoi.utils.ui.screens.UIScreen
 import java.io.File
@@ -120,21 +114,17 @@ object Config : EventListener {
                 change.apply()
             }
             applyModules(next, defaults)
-            refreshRoutes()
             configProfiles.select(target)
             loaded = true
         } catch (error: Exception) {
             runCatching {
                 applied.asReversed().forEach { it.rollback() }
                 applyModules(decode(previous))
-                refreshRoutes()
                 loaded = previouslyLoaded
             }.onFailure { error.addSuppressed(it) }
             throw error
         }
-        TriggerManager.reset()
-        ClickGui.resetLayout()
-        HudManager.reloadLayout()
+        ConfigEvent.Switch().post()
         return target.name
     }
 
@@ -148,14 +138,6 @@ object Config : EventListener {
         val backup = File(file.parentFile, "${file.nameWithoutExtension}.before-hud-update.json")
         if (!outdated || backup.exists()) return
         runCatching { file.copyTo(backup) }.onFailure { logger.warn("Could not back up ${file.name}", it) }
-    }
-
-    private fun refreshRoutes() {
-        if (ClearExecutor.routing) ClearExecutor.cancel()
-        AutoRoutesCommand.stopEditing()
-        AutoRoutes.editMode = false
-        AutoRoutes.currentChain = null
-        AutoRoutes.updateCache(Dungeon.currentRoom.takeIf { AutoRoutes.enabled })
     }
 
     private fun readModules(file: File): Map<String, ModuleValues> {

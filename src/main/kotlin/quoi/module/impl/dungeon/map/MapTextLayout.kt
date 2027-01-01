@@ -1,4 +1,4 @@
-package quoi.api.skyblock.dungeon.odonscanning
+package quoi.module.impl.dungeon.map
 
 import quoi.api.vec.Vec2i
 

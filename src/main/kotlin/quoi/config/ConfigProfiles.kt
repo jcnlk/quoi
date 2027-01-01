@@ -17,7 +17,7 @@ internal class ConfigProfiles(
     private val profilesDirectory = File(configDirectory, "profiles")
     private val selectionFile = File(profilesDirectory, "selected.txt")
     private val namePattern = Regex("[a-z0-9_-]{1,32}")
-    private val reloads = mutableListOf<(File) -> ConfigChange>()
+    private val reloads = linkedMapOf<String, (File) -> ConfigChange>()
 
     var active = readSelection()
         private set
@@ -50,7 +50,7 @@ internal class ConfigProfiles(
             val modules = File(staging, MODULE_CONFIG)
             writeModules(modules)
             check(modules.isFile) { "Could not write the module settings." }
-            for (fileName in SETTINGS_FILES) {
+            for (fileName in reloads.keys) {
                 val source = File(active.settingsDirectory, fileName)
                 if (!source.exists()) continue
                 check(source.isFile) { "Expected $fileName to be a regular file." }
@@ -92,11 +92,18 @@ internal class ConfigProfiles(
         }
     }
 
-    fun registerReload(prepare: (File) -> ConfigChange) {
-        reloads += prepare
+    /**
+     * Adds [fileName] to every profile
+     *
+     * @param prepare reads the file of the next profile, it may not exist
+     */
+    fun registerFile(fileName: String, prepare: (File) -> ConfigChange) {
+        reloads[fileName] = prepare
     }
 
-    fun prepareReloads(config: Entry): List<ConfigChange> = reloads.map { it(config.settingsDirectory) }
+    fun prepareReloads(config: Entry): List<ConfigChange> = reloads.map { (fileName, prepare) ->
+        prepare(File(config.settingsDirectory, fileName))
+    }
 
     private fun normalize(name: String): String {
         val normalized = name.lowercase(Locale.ROOT)
@@ -120,12 +127,6 @@ internal class ConfigProfiles(
         const val DEFAULT = "default"
         private const val PROFILE_PREFIX = "profile-"
         private const val MODULE_CONFIG = "quoi-config.json"
-        private val SETTINGS_FILES = listOf(
-            "custom_triggers.json",
-            "leap_presets.json",
-            "route_nodes.json",
-            "dungeonbreaker_blocks.json"
-        )
     }
 }
 

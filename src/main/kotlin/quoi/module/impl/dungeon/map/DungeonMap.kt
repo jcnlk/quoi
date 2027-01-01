@@ -1,11 +1,11 @@
-package quoi.module.impl.dungeon
+package quoi.module.impl.dungeon.map
 
 import quoi.api.colour.Colour
-import quoi.api.skyblock.dungeon.odonscanning.MapRenderer.MapConfig
-import quoi.api.skyblock.dungeon.odonscanning.MapRenderer.renderMap
 import quoi.api.skyblock.location.Island
 import quoi.api.skyblock.location.invoke
 import quoi.module.Module
+import quoi.module.impl.dungeon.map.MapRenderer.MapConfig
+import quoi.module.impl.dungeon.map.MapRenderer.renderMap
 import quoi.module.settings.Setting.Companion.json
 import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.utils.ui.hud.impl.TextHud

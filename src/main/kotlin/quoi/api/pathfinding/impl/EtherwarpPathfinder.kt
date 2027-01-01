@@ -60,7 +60,7 @@ object EtherwarpPathfinder {
     fun findPath(
         from: Vec3,
         to: BlockPos,
-        config: PathConfig = PathConfig(),
+        config: PathConfig,
         dist: Double = 61.0,
         offset: Boolean = true,
         withLast: Boolean = false
@@ -78,7 +78,7 @@ object EtherwarpPathfinder {
     fun findDungeonPath(
         from: Vec3,
         to: BlockPos,
-        config: PathConfig = PathConfig(),
+        config: PathConfig,
         dist: Double = 61.0,
         offset: Boolean = true
     ): List<TeleportPathNode>? {

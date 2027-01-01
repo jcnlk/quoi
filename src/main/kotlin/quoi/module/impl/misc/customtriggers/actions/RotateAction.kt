@@ -28,7 +28,7 @@ class RotateAction(
         val player = checkNotNull(mc.player) { "Join a world to rotate" }
         val targetYaw = if (relative) player.yaw + yaw else yaw
         val targetPitch = (if (relative) player.pitch + pitch else pitch).coerceIn(-90f, 90f)
-        val turn = TriggerManager.asyncScope.launch {
+        val turn = CustomTriggers.asyncScope.launch {
             player.rotateSmoothly(targetYaw, targetPitch, duration.coerceAtLeast(1).ms)
         }
         return object : ActionHandle {

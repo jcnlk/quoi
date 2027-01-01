@@ -101,11 +101,11 @@ object ScanUtils : EventListener, Shortcuts {
         }
 
         on<DungeonEvent.Room.Scan> {
-            MapRenderer.refresh()
+            MapScan.changed()
         }
 
         on<DungeonEvent.Room.State> {
-            MapRenderer.refresh()
+            MapScan.changed()
         }
 
         on<DungeonEvent.Enter> { MapScan.initFloor(floor.floorNumber) }
@@ -134,7 +134,7 @@ object ScanUtils : EventListener, Shortcuts {
             mimicRoom = null
             lastScanTime = 0L
             MapScan.reset()
-            MapRenderer.refresh()
+            MapScan.changed()
         }
     }
 
@@ -205,7 +205,7 @@ object ScanUtils : EventListener, Shortcuts {
                 }
                 val door = OdonDoor(Vec2i(x, z), type)
                 scannedDoors.add(door)
-                MapRenderer.refresh()
+                MapScan.changed()
                 door
             }
 
@@ -217,7 +217,7 @@ object ScanUtils : EventListener, Shortcuts {
                         if (tile.data.type == RoomType.ENTRANCE) {
                             val door = OdonDoor(Vec2i(x, z), DoorType.NORMAL)
                             scannedDoors.add(door)
-                            MapRenderer.refresh()
+                            MapScan.changed()
                             door
                         } else {
                             tile
@@ -297,7 +297,7 @@ object ScanUtils : EventListener, Shortcuts {
             grid[index] = room
         }
         if (room.rotation == Rotations.NONE) room.highestBlock?.let { updateRotation(room, it) }
-        if (changed) MapRenderer.refresh()
+        if (changed) MapScan.changed()
         return room
     }
 
@@ -313,7 +313,7 @@ object ScanUtils : EventListener, Shortcuts {
             (grid[index] as? OdonDoor) ?: OdonDoor(Vec2i(START + index % 11 * 16, START + index / 11 * 16), type).also {
                 grid[index] = it
                 scannedDoors.add(it)
-                MapRenderer.refresh()
+                MapScan.changed()
             }
         door.type = type
         door.updateState(colour)

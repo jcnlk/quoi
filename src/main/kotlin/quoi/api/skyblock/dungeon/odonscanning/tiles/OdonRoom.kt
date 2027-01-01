@@ -7,15 +7,11 @@ import com.google.gson.reflect.TypeToken
 import net.minecraft.core.BlockPos
 import net.minecraft.util.Mth.wrapDegrees
 import net.minecraft.world.phys.Vec3
-import quoi.api.colour.Colour
-import quoi.api.colour.mix
-import quoi.api.colour.multiply
 import quoi.api.events.DungeonEvent
-import quoi.api.skyblock.dungeon.odonscanning.MapRenderer
+import quoi.api.skyblock.dungeon.odonscanning.MapScan
 import quoi.api.skyblock.dungeon.odonscanning.ScanUtils
 import quoi.api.vec.MutableVec3
 import quoi.api.vec.Vec2i
-import quoi.module.impl.dungeon.DungeonMap
 import quoi.utils.equalsOneOf
 import quoi.utils.mutable
 import quoi.utils.rotateAroundNorth
@@ -38,10 +34,8 @@ class OdonRoom(
         set(value) {
             if (field == value) return
             field = value
-            MapRenderer.refresh()
+            MapScan.changed()
         }
-
-    val colour: Colour get() = if (this === ScanUtils.mimicRoom) data.colour.mix(DungeonMap.mimicRoom) else data.colour
 
     fun getRelativeCoords(pos: BlockPos) = pos.subtract(clayPos.atY(0)).rotateToNorth(rotation)
     fun getRelativeCoords(vec: Vec3) =
@@ -75,14 +69,6 @@ class OdonRoom(
             val maxZ = placements.maxOf { it.z }
 
             return Vec2i((minX + maxX) / 2, (minZ + maxZ) / 2)
-        }
-
-    val textColour: Colour
-        get() = when (data.state) {
-            RoomState.CLEARED -> Colour.WHITE
-            RoomState.GREEN -> Colour.MINECRAFT_GREEN
-            RoomState.FAILED -> Colour.MINECRAFT_RED
-            else -> Colour.MINECRAFT_GRAY
         }
 
     fun updateState(col: Int, roomColour: Int = 0) {
@@ -137,26 +123,7 @@ data class RoomData(
     val trappedChests: Int,
     var state: RoomState = RoomState.UNDISCOVERED,
     val shape: String = "1x1",
-) {
-    val colour: Colour
-        get() {
-            val base = when (type) {
-                RoomType.ENTRANCE -> DungeonMap.entranceRoom
-                RoomType.BLOOD -> DungeonMap.bloodRoom
-                RoomType.FAIRY -> DungeonMap.fairyRoom
-                RoomType.PUZZLE -> DungeonMap.puzzleRoom
-                RoomType.TRAP -> DungeonMap.trapRoom
-                RoomType.CHAMPION -> DungeonMap.miniRoom
-                RoomType.RARE -> DungeonMap.rareRoom
-                RoomType.UNKNOWN -> DungeonMap.unknownRoom
-                else -> DungeonMap.normalRoom
-            }
-
-            return if (state.equalsOneOf(RoomState.UNDISCOVERED, RoomState.UNOPENED)) {
-                Colour.RGB(base.rgb.multiply(1f - DungeonMap.darkenMultiplier))
-            } else base
-        }
-}
+)
 
 class RoomDataDeserializer : JsonDeserializer<RoomData> {
     override fun deserialize(json: JsonElement?, typeOfT: Type?, context: JsonDeserializationContext?): RoomData {

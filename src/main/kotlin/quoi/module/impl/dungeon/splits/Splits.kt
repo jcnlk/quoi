@@ -1,4 +1,4 @@
-package quoi.module.impl.dungeon
+package quoi.module.impl.dungeon.splits
 
 import quoi.api.abobaui.dsl.bounds
 import quoi.api.abobaui.elements.impl.RefreshableGroup
@@ -6,16 +6,19 @@ import quoi.api.abobaui.elements.impl.refreshableGroup
 import quoi.api.colour.Colour
 import quoi.api.colour.colour
 import quoi.api.events.AreaEvent
+import quoi.api.events.ChatEvent
 import quoi.api.events.DungeonEvent
-import quoi.api.events.core.Priority
+import quoi.api.events.TickEvent
+import quoi.api.events.WorldEvent
 import quoi.api.events.core.on
+import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.enums.Stage
 import quoi.api.skyblock.location.Island
 import quoi.module.Module
+import quoi.module.impl.dungeon.splits.SplitsManager.Split
+import quoi.module.impl.dungeon.splits.SplitsManager.SplitTrigger
 import quoi.utils.StringUtils.formatTime
 import quoi.utils.StringUtils.toFixed
-import quoi.utils.skyblock.SplitsManager
-import quoi.utils.skyblock.SplitsManager.Split
 import quoi.utils.ui.data.TextAlignment
 import quoi.utils.ui.textPair
 
@@ -176,9 +179,28 @@ object Splits : Module( // todo section split info hud, task (terms, levers, dev
     )
 
     init {
-        // after SplitsManager
-        on<AreaEvent.Main>(Priority.LOW) { refresh() }
-        on<DungeonEvent.Enter>(Priority.LOW) { refresh() }
+        on<ChatEvent.Packet> {
+            SplitsManager.complete { it is SplitTrigger.ChatMessage && it.regex.matches(unformatted) }
+        }
+        on<DungeonEvent.PhaseComplete> {
+            SplitsManager.complete { it is SplitTrigger.PhaseReached && it.phase.ordinal == phase.ordinal + 1 }
+        }
+        on<DungeonEvent.StageComplete.Full> {
+            SplitsManager.complete { it is SplitTrigger.StageReached && it.stage.number == stage.number + 1 }
+        }
+        on<TickEvent.Server> { SplitsManager.tick() }
+        on<WorldEvent.Change> { SplitsManager.clear() }
+
+        on<AreaEvent.Main> {
+            SplitsManager.clear()
+            // a forced floor is already known here
+            if (area == Island.Dungeon) Dungeon.floor?.let(SplitsManager::start)
+            refresh()
+        }
+        on<DungeonEvent.Enter> {
+            SplitsManager.start(floor)
+            refresh()
+        }
     }
 
     private fun refresh() {

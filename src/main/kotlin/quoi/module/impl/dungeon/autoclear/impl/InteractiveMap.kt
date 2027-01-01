@@ -16,8 +16,6 @@ import quoi.api.events.PacketEvent
 import quoi.api.events.core.on
 import quoi.api.skyblock.SkyblockPlayer
 import quoi.api.skyblock.dungeon.Dungeon
-import quoi.api.skyblock.dungeon.odonscanning.MapRenderer
-import quoi.api.skyblock.dungeon.odonscanning.MapRenderer.renderMap
 import quoi.api.skyblock.location.Island
 import quoi.api.skyblock.location.invoke
 import quoi.module.Module
@@ -25,6 +23,8 @@ import quoi.module.impl.dungeon.autoclear.getLockedDoor
 import quoi.module.impl.dungeon.autoclear.pathToDoor
 import quoi.module.impl.dungeon.autoclear.pathToRoom
 import quoi.module.impl.dungeon.autoroutes.AutoRoutes
+import quoi.module.impl.dungeon.map.MapRenderer
+import quoi.module.impl.dungeon.map.MapRenderer.renderMap
 import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.module.settings.impl.KeybindComponent
 import quoi.utils.commas

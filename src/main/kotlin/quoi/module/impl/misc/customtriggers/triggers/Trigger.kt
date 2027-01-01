@@ -1,5 +1,7 @@
 package quoi.module.impl.misc.customtriggers.triggers
 
+import com.google.gson.annotations.JsonAdapter
+import quoi.config.SealedTypeAdapter
 import quoi.config.TypeNamed
 import quoi.module.impl.misc.customtriggers.Abobable
 import quoi.module.impl.misc.customtriggers.TriggerContext
@@ -7,6 +9,7 @@ import quoi.module.impl.misc.customtriggers.TriggerContext
 /**
  * Filters one [eventKind] and creates the context passed to conditions and actions.
  */
+@JsonAdapter(SealedTypeAdapter::class)
 sealed interface Trigger :
     TypeNamed,
     Abobable {

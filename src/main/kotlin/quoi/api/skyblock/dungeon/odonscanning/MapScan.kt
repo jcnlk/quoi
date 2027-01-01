@@ -23,6 +23,10 @@ object MapScan {
     var mapSize = Vec2i(6, 6)
         private set
 
+    // changes with everything visible on the map
+    var revision = 0
+        private set
+
     private val gap get() = roomSize + 4
     private val directions = arrayOf(1 to 0, -1 to 0, 0 to 1, 0 to -1)
     private var layoutDetected = false
@@ -35,6 +39,10 @@ object MapScan {
         val x = (position.x + 128) / 2f - start.x - roomSize / 2f
         val z = (position.z + 128) / 2f - start.z - roomSize / 2f
         return (x * 20 / gap + 8) to (z * 20 / gap + 8)
+    }
+
+    internal fun changed() {
+        revision++
     }
 
     fun initFloor(floor: Int? = Dungeon.floor?.floorNumber) {
@@ -62,7 +70,7 @@ object MapScan {
             else -> Vec2i(6, 6)
         }
         mapSize = size
-        MapRenderer.refresh()
+        changed()
     }
 
     fun update(packet: ClientboundMapItemDataPacket) {
@@ -201,7 +209,7 @@ object MapScan {
                     2, 3 -> Vec2i(5, 5)
                     else -> Vec2i(if (sx == 5) 6 else 5, if (sz == 5) 6 else 5)
                 }
-                MapRenderer.refresh()
+                changed()
                 return true
             }
         }

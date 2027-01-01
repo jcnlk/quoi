@@ -1,5 +1,7 @@
 package quoi.module.impl.misc.customtriggers.actions
 
+import com.google.gson.annotations.JsonAdapter
+import quoi.config.SealedTypeAdapter
 import quoi.config.TypeNamed
 import quoi.module.impl.misc.customtriggers.Abobable
 import quoi.module.impl.misc.customtriggers.TriggerContext
@@ -10,6 +12,7 @@ import quoi.module.impl.misc.customtriggers.triggers.Trigger
  * The engine handles [DelayAction] and waits for [ContainerTaskAction] tasks
  * Other actions run through [execute]
  */
+@JsonAdapter(SealedTypeAdapter::class)
 sealed interface TriggerAction :
     TypeNamed,
     Abobable {

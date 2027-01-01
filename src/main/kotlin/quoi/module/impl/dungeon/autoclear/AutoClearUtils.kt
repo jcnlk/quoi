@@ -3,7 +3,6 @@ package quoi.module.impl.dungeon.autoclear
 import net.minecraft.core.BlockPos
 import net.minecraft.world.phys.Vec3
 import quoi.api.colour.Colour
-import quoi.api.pathfinding.PathConfig
 import quoi.api.pathfinding.TeleportPathNode
 import quoi.api.pathfinding.impl.DungeonMapPathfinder
 import quoi.api.skyblock.dungeon.Dungeon
@@ -193,7 +192,6 @@ fun pathToRoom(room: OdonRoom, tile: RoomTile? = null, type: Int) {
 private fun pathToMapTarget(goal: BlockPos, target: String, onArrival: (() -> Unit)? = null) {
     ClearExecutor.etherPath(
         to = goal,
-        config = PathConfig(feedback = InteractiveMap.pathStats),
         owner = InteractiveMap,
         onAlreadyThere = {
             Notifications.info(

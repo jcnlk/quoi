@@ -4,6 +4,7 @@ package quoi.module.impl.render.clickgui
 import com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.util.Util
+import quoi.QuoiMod
 import quoi.annotations.Internal
 import quoi.api.abobaui.AbobaUI
 import quoi.api.abobaui.constraints.impl.measurements.Animatable
@@ -26,6 +27,8 @@ import quoi.api.animations.Animation
 import quoi.api.colour.Colour
 import quoi.api.colour.colour
 import quoi.api.colour.withAlpha
+import quoi.api.events.ConfigEvent
+import quoi.api.events.core.on
 import quoi.api.input.Keybinds
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.enums.Floor
@@ -34,7 +37,6 @@ import quoi.config.Config
 import quoi.module.Category
 import quoi.module.Module
 import quoi.module.ModuleManager
-import quoi.module.impl.render.clickgui.impl.Data
 import quoi.module.impl.render.clickgui.impl.PathSettings
 import quoi.module.impl.render.clickgui.impl.VisualsSettings
 import quoi.module.settings.UIComponent
@@ -78,9 +80,14 @@ object ClickGui : Module(
     @Suppress("unused")
     private val sett = listOf(
         VisualsSettings,
-        PathSettings,
-        Data
+        PathSettings
     )
+
+    init {
+        command.onExecute { openClickGui() }
+        // the menu also works while the module is off
+        QuoiMod.on<ConfigEvent.Switch> { resetLayout() }
+    }
 
     private fun forceLocation() {
         val floor = dungeonFloor.selected.takeIf { forceDungeons }
@@ -179,7 +186,7 @@ object ClickGui : Module(
 
             row(at(x = Centre), gap = 10.px) {
                 mapOf(
-                    "Hud editor" to { open(HudManager.editor(fromMain = true)) },
+                    "Hud editor" to { open(HudManager.editor(onClose = { openClickGui() })) },
                     "Discord" to { Util.getPlatform().openUri(URI("https://discord.com/invite/QCWgrQ57pN")) }
                 ).forEach { (text, block) ->
                     block(
@@ -375,7 +382,7 @@ object ClickGui : Module(
         openClickGui(parent)
     }
 
-    internal fun resetLayout() {
+    private fun resetLayout() {
         clickGui = clickGui()
     }
 }

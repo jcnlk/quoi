@@ -1,5 +1,6 @@
 package quoi.module.impl.general.actionrings
 
+import com.google.gson.annotations.JsonAdapter
 import net.minecraft.client.player.LocalPlayer
 import net.minecraft.util.Mth
 import net.minecraft.world.phys.AABB
@@ -13,6 +14,7 @@ import java.util.Locale
 /**
  * Stored with Gson, so subclasses need a no-arg constructor and plain fields
  */
+@JsonAdapter(ActionRingAdapter::class)
 abstract class ActionRing :
     TypeNamed,
     Shortcuts {

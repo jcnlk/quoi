@@ -13,9 +13,9 @@ import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
 import quoi.api.events.PacketEvent
 import quoi.api.events.RenderEvent
-import quoi.api.events.SlayerEvent
 import quoi.api.events.core.on
 import quoi.module.impl.misc.slayers.QuestState
+import quoi.module.impl.misc.slayers.SlayerEvent
 import quoi.module.impl.misc.slayers.Slayers
 import quoi.module.settings.group.ToggleableGroup
 import quoi.module.trackEntities

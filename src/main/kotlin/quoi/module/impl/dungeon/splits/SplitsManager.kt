@@ -1,73 +1,30 @@
-package quoi.utils.skyblock
+package quoi.module.impl.dungeon.splits
 
-import quoi.annotations.Init
 import quoi.api.colour.Colour
-import quoi.api.events.AreaEvent
-import quoi.api.events.ChatEvent
-import quoi.api.events.DungeonEvent
-import quoi.api.events.TickEvent
-import quoi.api.events.WorldEvent
-import quoi.api.events.core.EventListener
-import quoi.api.events.core.on
-import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.enums.Floor
 import quoi.api.skyblock.dungeon.enums.Phase
 import quoi.api.skyblock.dungeon.enums.Stage
-import quoi.api.skyblock.location.Island
-import quoi.module.impl.dungeon.Splits
 
 /**
  * modified Odin (BSD-3-Clause)
  * copyright (c) 2025, odtheking
  * original: https://github.com/odtheking/Odin/blob/main/src/main/kotlin/com/odtheking/odin/utils/skyblock/SplitsManager.kt
  */
-@Init
-object SplitsManager : EventListener {
-
-    override val running get() = Splits.enabled
-
+object SplitsManager {
     var currentSplits: List<Split> = emptyList()
+        private set
     private var tickCounter: Long = 0L
 
-    init {
-        on<ChatEvent.Packet> {
-            completeSplit { trigger ->
-                trigger is SplitTrigger.ChatMessage && trigger.regex.matches(unformatted)
-            }
-        }
-
-        on<DungeonEvent.PhaseComplete> {
-            completeSplit { trigger ->
-                trigger is SplitTrigger.PhaseReached && trigger.phase.ordinal == phase.ordinal + 1
-            }
-        }
-
-        on<DungeonEvent.StageComplete.Full> {
-            completeSplit { trigger ->
-                trigger is SplitTrigger.StageReached && trigger.stage.number == stage.number + 1
-            }
-        }
-
-        on<TickEvent.Server> {
-            tickCounter++
-        }
-
-        on<WorldEvent.Change> {
-            currentSplits = emptyList()
-            tickCounter = 0L
-        }
-
-        on<AreaEvent.Main> {
-            currentSplits = emptyList()
-            tickCounter = 0L
-            // a forced floor is known before the dungeon is entered
-            if (area == Island.Dungeon) Dungeon.floor?.let(::startSplits)
-        }
-
-        on<DungeonEvent.Enter> { startSplits(floor) }
+    fun clear() {
+        currentSplits = emptyList()
+        tickCounter = 0L
     }
 
-    private fun startSplits(floor: Floor) {
+    fun tick() {
+        tickCounter++
+    }
+
+    fun start(floor: Floor) {
         val selectedFloor = when (floor) {
             Floor.F7 -> f7Splits
             Floor.M7 -> m7Splits
@@ -138,7 +95,7 @@ object SplitsManager : EventListener {
         )
     }
 
-    private inline fun completeSplit(matches: (SplitTrigger) -> Boolean) {
+    fun complete(matches: (SplitTrigger) -> Boolean) {
         if (currentSplits.isEmpty()) return
 
         val split = currentSplits.firstOrNull {

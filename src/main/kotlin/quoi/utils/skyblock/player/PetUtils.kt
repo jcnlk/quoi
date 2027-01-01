@@ -1,12 +1,10 @@
 package quoi.utils.skyblock.player
 
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.put
 import net.minecraft.ChatFormatting
 import net.minecraft.core.component.DataComponents
 import net.minecraft.network.chat.Component
@@ -20,10 +18,8 @@ import net.minecraft.util.StringDecomposer
 import net.minecraft.world.inventory.ContainerInput
 import net.minecraft.world.item.ItemStack
 import quoi.annotations.Init
-import quoi.annotations.Internal
 import quoi.api.commands.QuoiCommand
 import quoi.api.events.ChatEvent
-import quoi.api.events.GameEvent
 import quoi.api.events.PacketEvent
 import quoi.api.events.PetEvent
 import quoi.api.events.WorldEvent
@@ -33,15 +29,16 @@ import quoi.api.events.core.on
 import quoi.api.skyblock.Pet
 import quoi.api.skyblock.PetRarity
 import quoi.api.skyblock.location.Location
-import quoi.module.impl.render.clickgui.impl.Data
+import quoi.config.ConfigSystem
+import quoi.config.configPath
 import quoi.utils.ChatUtils.modMessage
 import quoi.utils.Shortcuts
 import quoi.utils.StringUtils.noControlCodes
 import quoi.utils.skyblock.item.ItemUtils.extraAttributes
 import quoi.utils.skyblock.item.ItemUtils.loreString
+import java.io.File
 
 @Init
-@OptIn(Internal::class)
 object PetUtils : EventListener, Shortcuts {
     private val summonPattern = Regex("^You (summoned|despawned) your \\[Lvl (\\d+)] (.+?)(?: ✦)?!$")
     private val autopetPattern = Regex("^Autopet equipped your \\[Lvl (\\d+)] (.+?)! VIEW RULE$")
@@ -53,7 +50,10 @@ object PetUtils : EventListener, Shortcuts {
 
     private val knownPets = mutableMapOf<String, Pet>()
     private val menuPets = mutableMapOf<Int, Pet>()
-    private var trackedPet: Pet? = null
+
+    // shared by all config profiles
+    private val file = File(configPath, "pet.json")
+    private var trackedPet: Pet? = ConfigSystem.load(file) { Saved() }.pet
     private var clickedPet: Pet? = null
     private var petMenuContainerId: Int? = null
     private var loadoutMenuContainerId: Int? = null
@@ -77,11 +77,6 @@ object PetUtils : EventListener, Shortcuts {
                 prefix = "",
             )
         }.description("Shows the currently tracked pet data.")
-
-        on<GameEvent.Load> {
-            trackedPet = decodePet(Data.currentPet)
-            persistPet(trackedPet)
-        }
 
         on<ChatEvent.Packet> {
             if (!Location.inSkyblock) return@on
@@ -338,34 +333,10 @@ object PetUtils : EventListener, Shortcuts {
         }
 
     private fun persistPet(pet: Pet?) {
-        Data.currentPet = pet?.let(::encodePet).orEmpty()
+        ConfigSystem.save(file, Saved(pet))
     }
 
-    private fun encodePet(pet: Pet): String = buildJsonObject {
-        put("name", pet.name)
-        pet.level?.let { put("level", it) }
-        put("rarity", pet.rarity.name)
-        pet.uuid?.let { put("uuid", it) }
-        pet.heldItem?.let { put("heldItem", it) }
-    }.toString()
+    private fun JsonObject.string(key: String): String? = this[key]?.jsonPrimitive?.contentOrNull
 
-    private fun decodePet(value: String): Pet? {
-        if (value.isBlank()) return null
-        if (!value.trimStart().startsWith('{')) return Pet(Pet.cleanName(value))
-
-        return runCatching {
-            val json = Json.parseToJsonElement(value).jsonObject
-            val name = json.string("name")?.takeIf(String::isNotBlank) ?: return@runCatching null
-            Pet(
-                name = Pet.cleanName(name),
-                level = json["level"]?.jsonPrimitive?.intOrNull,
-                rarity = PetRarity.fromName(json.string("rarity")),
-                uuid = json.string("uuid"),
-                heldItem = json.string("heldItem"),
-            )
-        }.getOrNull()
-    }
-
-    private fun kotlinx.serialization.json.JsonObject.string(key: String): String? =
-        this[key]?.jsonPrimitive?.contentOrNull
+    private class Saved(val pet: Pet? = null)
 }

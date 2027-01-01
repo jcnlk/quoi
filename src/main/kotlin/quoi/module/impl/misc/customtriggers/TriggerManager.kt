@@ -1,20 +1,7 @@
 package quoi.module.impl.misc.customtriggers
 
-import net.minecraft.network.chat.Component
-import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket
-import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket
-import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket
-import net.minecraft.network.protocol.game.ClientboundSoundPacket
-import net.minecraft.world.entity.Entity
-import net.minecraft.world.entity.projectile.FishingHook
 import quoi.QuoiMod.logger
 import quoi.QuoiMod.mc
-import quoi.api.events.*
-import quoi.api.events.core.EventListener
-import quoi.api.events.core.on
-import quoi.api.input.Keyboard
-import quoi.api.skyblock.Pet
-import quoi.api.skyblock.SkyblockPlayer
 import quoi.api.skyblock.location.Location
 import quoi.config.ConfigChange
 import quoi.config.ConfigMap
@@ -24,24 +11,22 @@ import quoi.config.profileConfigPath
 import quoi.config.typedEntries
 import quoi.module.impl.misc.customtriggers.actions.TriggerAction
 import quoi.module.impl.misc.customtriggers.conditions.TriggerCondition
-import quoi.module.impl.misc.customtriggers.triggers.DungeonSecretTrigger
 import quoi.module.impl.misc.customtriggers.triggers.Trigger
 import quoi.utils.ChatUtils.modMessage
-import quoi.utils.StringUtils.noControlCodes
 import quoi.utils.inGame
-import quoi.utils.skyblock.item.ItemUtils.cleanName
-import quoi.utils.skyblock.item.ItemUtils.skyblockId
 import java.io.File
 import kotlin.math.roundToInt
 
 /**
- * Connects game events to [TriggerEngine] and manages saved rules and editor previews.
+ * Manages saved rules and editor previews. [CustomTriggers] passes the game events to it.
  */
-object TriggerManager : EventListener {
-    private var store = createStore(profileConfigPath)
+object TriggerManager {
+    private const val FILE_NAME = "custom_triggers.json"
 
-    private fun createStore(directory: File, strict: Boolean = false) =
-        TriggerStore(File(directory, "custom_triggers.json"), ConfigSystem.gson, strict) { message, error ->
+    private var store = createStore(File(profileConfigPath, FILE_NAME))
+
+    private fun createStore(file: File, strict: Boolean = false) =
+        TriggerStore(file, ConfigSystem.gson, strict) { message, error ->
             logger.warn(message, error)
         }
     val triggers: ConfigMap<String, MutableList<TriggerRule>> get() = store.triggers
@@ -51,7 +36,7 @@ object TriggerManager : EventListener {
 
     private val engine = TriggerEngine(
         triggers = { triggers.values.flatten() },
-        isActive = { canRun },
+        isActive = { canRun && !editing },
         failureCooldownTicks = { (CustomTriggers.failureCooldownSeconds * 20).roundToInt() },
         onError = { trigger, error ->
             logger.error("Custom trigger '${trigger.name}' run failed", error)
@@ -77,7 +62,7 @@ object TriggerManager : EventListener {
     private var previewTrigger: TriggerRule? = null
     private val previewEngine = TriggerEngine(
         triggers = { listOfNotNull(previewTrigger) },
-        isActive = { editing && canRunInWorld },
+        isActive = { canRun && editing },
         onError = { _, error ->
             logger.error("Custom trigger preview failed", error)
             modMessage("&cTrigger preview failed: ${error.message ?: "Unexpected error"}")
@@ -86,164 +71,26 @@ object TriggerManager : EventListener {
             modMessage("&cTrigger preview failed: $message")
         }
     )
-    private var initialized = false
     var editing = false
         set(value) {
             field = value
             reset()
         }
 
-    private val canRunInWorld get() = CustomTriggers.enabled && Location.inSkyblock && inGame
-    private val canRun get() = canRunInWorld && !editing
+    private val canRun get() = CustomTriggers.running && inGame
 
-    fun init() {
-        if (initialized) return
-        initialized = true
+    fun load() {
         if (triggers.isEmpty()) triggers["General"] = mutableListOf()
-        configProfiles.registerReload { directory ->
+        configProfiles.registerFile(FILE_NAME) { file ->
             val previous = store
-            val target = createStore(directory, strict = true)
+            val target = createStore(file, strict = true)
             ConfigChange(apply = { store = target }, rollback = { store = previous })
         }
-
-        on<TickEvent.End> {
-            if (editing) previewEngine.tick()
-            else if (!canRun) reset()
-            else engine.tick()
-        }
-        on<TickEvent.Server> {
-            if (editing) previewEngine.tick(server = true)
-            else if (canRun) engine.tick(server = true)
-        }
-        on<ChatEvent.Receive> {
-            if (!canRun) return@on
-            val context = TriggerContext.Chat(message.noControlCodes)
-            engine.handle(context)
-            if (context.cancelled) cancel()
-        }
-        on<ChatEvent.Sent> {
-            if (!canRun || !isCommand) return@on
-            val context = TriggerContext.Command(message.removePrefix("/"))
-            engine.handle(context)
-            if (context.cancelled) cancel()
-        }
-        on<KeyEvent.Press> {
-            if (canRun && mc.gui.screen() == null) engine.handle(TriggerContext.Key(Keyboard.key(key)))
-        }
-        on<MouseEvent.Click> {
-            if (canRun && mc.gui.screen() == null && state) engine.handle(TriggerContext.Key(key))
-        }
-        on<PacketEvent.ReceivedPost, ClientboundSoundPacket> {
-            if (canRun) engine.handle(TriggerContext.Sound(packet.sound.registeredName, packet.volume, packet.pitch))
-        }
-        on<PacketEvent.ReceivedPost, ClientboundSoundEntityPacket> {
-            if (canRun) engine.handle(TriggerContext.Sound(packet.sound.registeredName, packet.volume, packet.pitch))
-        }
-        on<PacketEvent.ReceivedPost, ClientboundSetTitleTextPacket> { handleTitle(packet.text, subtitle = false) }
-        on<PacketEvent.ReceivedPost, ClientboundSetSubtitleTextPacket> { handleTitle(packet.text, subtitle = true) }
-        on<AreaEvent.Main> {
-            if (canRun) engine.handle(TriggerContext.Area(area, Location.subarea))
-        }
-        on<AreaEvent.Sub> {
-            if (canRun) engine.handle(TriggerContext.Area(Location.currentArea, subarea))
-        }
-        on<DungeonEvent.Enter> {
-            if (canRun) engine.handle(TriggerContext.Dungeon(TriggerContext.Dungeon.Event.ENTER, floor = floor))
-        }
-        on<DungeonEvent.Start> {
-            if (canRun) engine.handle(
-                TriggerContext.Dungeon(
-                    TriggerContext.Dungeon.Event.START,
-                    floor = quoi.api.skyblock.dungeon.Dungeon.floor
-                )
-            )
-        }
-        on<DungeonEvent.PhaseComplete> {
-            if (canRun) engine.handle(
-                TriggerContext.Dungeon(
-                    TriggerContext.Dungeon.Event.PHASE_COMPLETE,
-                    phase = phase
-                )
-            )
-        }
-        on<DungeonEvent.StageComplete> {
-            if (canRun) engine.handle(
-                TriggerContext.Dungeon(
-                    TriggerContext.Dungeon.Event.STAGE_COMPLETE,
-                    stage = stage
-                )
-            )
-        }
-        on<DungeonEvent.DoorOpen> {
-            if (canRun) engine.handle(TriggerContext.Dungeon(TriggerContext.Dungeon.Event.DOOR_OPEN, detail = opener))
-        }
-        on<DungeonEvent.Secret.Interact> { handleSecret(DungeonSecretTrigger.SecretType.BLOCK) }
-        on<DungeonEvent.Secret.Item> { handleSecret(DungeonSecretTrigger.SecretType.ITEM) }
-        on<DungeonEvent.Secret.Bat> { handleSecret(DungeonSecretTrigger.SecretType.BAT) }
-        on<DungeonEvent.Dragon.Spawn> {
-            if (canRun) engine.handle(TriggerContext.Dragon(spawned = true, dragon = dragon))
-        }
-        on<DungeonEvent.Dragon.Death> {
-            if (canRun) engine.handle(TriggerContext.Dragon(spawned = false, dragon = dragon))
-        }
-        on<TerminalEvent.Open> {
-            if (canRun) engine.handle(TriggerContext.Terminal(opened = true, type = terminal.type))
-        }
-        on<TerminalEvent.Close> {
-            if (canRun) engine.handle(TriggerContext.Terminal(opened = false, type = terminal.type))
-        }
-        on<SkyblockPlayerEvent.Leap> {
-            if (canRun) engine.handle(TriggerContext.Leap(target.name, target.clazz))
-        }
-        on<SkyblockPlayerEvent.HealthChange> {
-            if (canRun && health < previous) {
-                engine.handle(TriggerContext.Health(previous - health, health, SkyblockPlayer.effectiveMaxHealth))
-            }
-        }
-        on<SkyblockPlayerEvent.Invincibility.Proc> {
-            if (canRun) engine.handle(TriggerContext.Invincibility(type))
-        }
-        on<PetEvent.Change> {
-            if (canRun) engine.handle(TriggerContext.Pet(pet?.name?.let(Pet::cleanName), cause))
-        }
-        on<PartyEvent.Member.Join> {
-            if (canRun) engine.handle(TriggerContext.Party(name, clazz))
-        }
-        on<PartyEvent.Disband> {
-            if (canRun) engine.handle(TriggerContext.Party(null, null))
-        }
-        on<PlayerEvent.Interact.RightClick> {
-            if (!canRun || item.isEmpty) return@on
-            engine.handle(TriggerContext.ItemUse(item.cleanName, item.skyblockId.orEmpty()))
-        }
-        on<EntityEvent.Spawn> {
-            if (canRun && entity.isOwnFishingHook()) engine.handle(TriggerContext.Fishing(cast = true))
-        }
-        on<EntityEvent.Despawn> {
-            // chunk unloads and world changes are not reels
-            if (canRun && entity.isOwnFishingHook() && entity.removalReason?.shouldDestroy() == true) {
-                engine.handle(TriggerContext.Fishing(cast = false))
-            }
-        }
-        on<PartyEvent.Message> {
-            if (canRun) engine.handle(TriggerContext.PartyMessage(sender, content))
-        }
-        on<ContainerEvent.Open> {
-            if (canRun) engine.handle(TriggerContext.Container(container.title))
-        }
-        on<WorldEvent.Change> { reset() }
-        on<ServerEvent.Disconnect> { reset() }
     }
 
-    private fun Entity.isOwnFishingHook() = this is FishingHook && mc.player != null && playerOwner == mc.player
+    fun handle(context: TriggerContext) = engine.handle(context)
 
-    private fun handleSecret(type: DungeonSecretTrigger.SecretType) {
-        if (canRun) engine.handle(TriggerContext.Dungeon(TriggerContext.Dungeon.Event.SECRET, detail = type.name))
-    }
-
-    private fun handleTitle(text: Component, subtitle: Boolean) {
-        if (canRun) engine.handle(TriggerContext.Title(text.string.noControlCodes, subtitle))
-    }
+    fun tick(server: Boolean = false) = (if (editing) previewEngine else engine).tick(server)
 
     fun reset() {
         engine.reset()

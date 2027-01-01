@@ -5,11 +5,13 @@ import quoi.api.abobaui.dsl.px
 import quoi.api.colour.Colour
 import quoi.api.colour.colour
 import quoi.api.colour.toHSB
-import quoi.module.impl.render.clickgui.impl.VisualsSettings
 import quoi.utils.ui.rendering.UIRenderer.image
 
 // https://m3.material.io/styles/color
 object ThemeManager {
+    // every theme colour is generated from this
+    var accent: Colour = Colour.CYAN
+    var selected = "Dark"
 
     class TonalPalette(
         private val hueOverride: Double? = null,
@@ -22,7 +24,7 @@ object ThemeManager {
             var cache: Int = -1
 
             return colour {
-                val seed = VisualsSettings.colour.rgb
+                val seed = accent.rgb
 
                 if (seed != lastSeed) {
                     val cam = Cam16.fromInt(seed)
@@ -47,7 +49,7 @@ object ThemeManager {
     private val errorPalette = TonalPalette(hueOverride = 25.0, chromaOverride = 84.0)
 
     val theme
-        get() = when (VisualsSettings.selectedTheme) {
+        get() = when (selected) {
             "Dark" -> DarkTheme
             "Light" -> LightTheme
             else -> OnyxTheme

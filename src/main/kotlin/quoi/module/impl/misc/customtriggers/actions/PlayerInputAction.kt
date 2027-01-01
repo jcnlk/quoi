@@ -10,7 +10,6 @@ import quoi.api.events.core.await
 import quoi.api.events.core.on
 import quoi.config.TypeName
 import quoi.module.impl.misc.customtriggers.*
-import quoi.module.impl.misc.customtriggers.TriggerManager
 import quoi.utils.skyblock.player.PlayerUtils.leftClick
 
 @TypeName("player_input")
@@ -30,16 +29,16 @@ class PlayerInputAction(
     override fun start(ctx: TriggerContext): ActionHandle {
         val player = checkNotNull(mc.player) { "Join a world to press keys" }
         val hold = when (input) {
-            Input.JUMP -> TriggerManager.on<KeyEvent.Input> { input.jump = true }
-            Input.SNEAK -> TriggerManager.on<KeyEvent.Input> { input.shift = true }
+            Input.JUMP -> CustomTriggers.on<KeyEvent.Input> { input.jump = true }
+            Input.SNEAK -> CustomTriggers.on<KeyEvent.Input> { input.shift = true }
             Input.LEFT_CLICK -> {
                 player.leftClick()
-                TriggerManager.on<KeyEvent.Hold> { attack = true }
+                CustomTriggers.on<KeyEvent.Hold> { attack = true }
             }
         }
-        val job = TriggerManager.asyncScope.launch {
-            // before the engine looks at it in the same tick
-            repeat(ticks) { TriggerManager.await<TickEvent.End>(Priority.HIGH) }
+        val job = CustomTriggers.asyncScope.launch {
+            // has to finish before the engine ticks
+            repeat(ticks) { CustomTriggers.await<TickEvent.End>(Priority.HIGH) }
         }
         job.invokeOnCompletion { hold.unregister() }
         return object : ActionHandle {

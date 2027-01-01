@@ -83,6 +83,8 @@ object ActionRings : Module(
         get() = worldKey?.let { ringConfigs[it] }?.active?.rings.orEmpty()
 
     init {
+        TimerCommands.addTo(command)
+
         on<TickEvent.Start> {
             if (!inGame) return@on
             val key = WorldKey.current()

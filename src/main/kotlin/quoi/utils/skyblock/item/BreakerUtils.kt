@@ -5,13 +5,13 @@ import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.level.block.Blocks
 import quoi.annotations.Init
+import quoi.api.events.BlockEvent
 import quoi.api.events.PacketEvent
 import quoi.api.events.WorldEvent
 import quoi.api.events.core.EventListener
 import quoi.api.events.core.Priority
 import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.Dungeon
-import quoi.module.impl.dungeon.DungeonBreaker
 import quoi.utils.Shortcuts
 import quoi.utils.equalsOneOf
 import quoi.utils.skyblock.item.ItemUtils.skyblockId
@@ -54,7 +54,7 @@ object BreakerUtils : EventListener, Shortcuts {
             if (!consumesCharge(packet.pos) || charges <= 0) return@on
             trackedCharges--
 
-            if (packet.sequence > 0) DungeonBreaker.predictBreak(packet.pos)
+            if (packet.sequence > 0) BlockEvent.Destroy.Breaker(packet.pos).post()
         }
     }
 

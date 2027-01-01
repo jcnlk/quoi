@@ -21,13 +21,13 @@ import quoi.api.abobaui.elements.impl.popup
 import quoi.api.animations.Animation
 import quoi.api.colour.Colour
 import quoi.api.colour.withAlpha
+import quoi.api.events.ConfigEvent
 import quoi.api.events.GuiEvent
 import quoi.api.events.WorldEvent
 import quoi.api.events.core.EventListener
 import quoi.api.events.core.on
 import quoi.api.input.Keybinds
 import quoi.config.Config
-import quoi.module.impl.render.clickgui.ClickGui
 import quoi.module.settings.UIComponent
 import quoi.module.settings.impl.ColourPickerComponent
 import quoi.utils.StringUtils.toFixed
@@ -73,6 +73,12 @@ object HudManager : EventListener {
             }
 
             container?.open()
+        }
+
+        on<ConfigEvent.Switch> {
+            container?.close()
+            container = null
+            reinit()
         }
 
         on<WorldEvent.Load.Start> {
@@ -124,15 +130,9 @@ object HudManager : EventListener {
         }
     }
 
-    internal fun reloadLayout() {
-        container?.close()
-        container = null
-        reinit()
-    }
-
     var hudSettings: Popup? = null
 
-    fun editor(fromMain: Boolean = false) = aboba("Quoi! hud editor") {
+    fun editor(onClose: () -> Unit = {}) = aboba("Quoi! hud editor") {
         var hoverInfo: Popup? = null
 
         object : Element(copies()) {
@@ -149,7 +149,7 @@ object HudManager : EventListener {
         onRemove {
             mc.schedule { Config.save() }
             reinit()
-            if (fromMain) ClickGui.openClickGui()
+            onClose()
         }
 
         onClick {

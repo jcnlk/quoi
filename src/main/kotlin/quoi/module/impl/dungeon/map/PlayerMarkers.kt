@@ -1,6 +1,6 @@
 //~ gui_pipeline
 
-package quoi.api.skyblock.dungeon.odonscanning
+package quoi.module.impl.dungeon.map
 
 import net.minecraft.client.gui.components.PlayerFaceExtractor
 import net.minecraft.client.renderer.RenderPipelines
@@ -14,6 +14,7 @@ import quoi.api.abobaui.dsl.withOrigin
 import quoi.api.abobaui.elements.Element
 import quoi.api.colour.Colour
 import quoi.api.skyblock.dungeon.Dungeon
+import quoi.api.skyblock.dungeon.odonscanning.MapScan
 import quoi.utils.equalsOneOf
 import quoi.utils.render.DrawContextUtils.withMatrix
 import quoi.utils.skyblock.item.ItemUtils.skyblockId

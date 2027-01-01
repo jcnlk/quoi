@@ -9,8 +9,6 @@ import quoi.QuoiMod.scope
 import quoi.api.skyblock.dungeon.enums.Floor
 import quoi.api.skyblock.dungeon.enums.PuzzleStatus
 import quoi.api.skyblock.dungeon.odonscanning.ScanUtils
-import quoi.module.impl.dungeon.DungeonMap
-import quoi.module.impl.dungeon.ScoreCalculator
 import quoi.utils.WebUtils
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -31,11 +29,10 @@ object ScoreCalculation {
     private var lastElectionCheck = 0L
 
     val isPaul: Boolean
-        get() = when (ScoreCalculator.forcePaul.selected) {
-            "Always on" -> true
-            "Always off" -> false
-            else -> paul
-        }
+        get() = forcedPaul ?: paul
+
+    // overrides the mayor api
+    var forcedPaul: Boolean? = null
 
     fun updateMayor() {
         val now = System.currentTimeMillis()
@@ -116,16 +113,15 @@ object ScoreCalculation {
             return 60 + (100 - failedPuzzlePenalty - deathPenalty).coerceIn(20, 100)
         }
 
-    private fun assumedGain(current: Score): Int {
-        val assume = DungeonMap.secretAssumptions
+    private fun assumedGain(current: Score, isAssumed: (String) -> Boolean): Int {
         val floorNumber = Dungeon.floor?.floorNumber ?: 0
         var gain = 0
 
-        if ("Full clear" in assume) gain += fullClearScore - (current.rooms + current.skill)
-        if ("Crypts" in assume) gain += 5 - Dungeon.cryptCount.coerceIn(0, 5)
-        if ("Mimic" in assume && !Dungeon.mimicKilled && floorNumber >= 6) gain += 2
-        if ("Prince" in assume && !Dungeon.princeKilled) gain++
-        if ("Bats" in assume) {
+        if (isAssumed("Full clear")) gain += fullClearScore - (current.rooms + current.skill)
+        if (isAssumed("Crypts")) gain += 5 - Dungeon.cryptCount.coerceIn(0, 5)
+        if (isAssumed("Mimic") && !Dungeon.mimicKilled && floorNumber >= 6) gain += 2
+        if (isAssumed("Prince") && !Dungeon.princeKilled) gain++
+        if (isAssumed("Bats")) {
             val maxBats = Dungeon.dungeonTeammates.size.coerceAtMost(5)
             gain += (maxBats - Dungeon.batCount).coerceAtLeast(0)
         }
@@ -133,18 +129,20 @@ object ScoreCalculation {
         return gain
     }
 
-    val secretsUntil300: Int
-        get() {
-            val current = score
-            if (current.total >= 300) return 0
-            val total = totalSecrets
-            val dungeonFloor = Dungeon.floor ?: return total
-            val otherScore = current.total - current.secrets + assumedGain(current)
-            if (total == 0 || otherScore + 40 < 300) return total
-            val requiredSecrets = ceil(total * dungeonFloor.secretPercentage).toInt()
-            val requiredPoints = 300 - otherScore
-            return (ceil(requiredPoints / 40.0 * requiredSecrets).toInt() - Dungeon.secretCount).coerceAtLeast(0)
-        }
+    /**
+     * @param isAssumed whether a score source already counts as done
+     */
+    fun secretsUntil300(isAssumed: (String) -> Boolean): Int {
+        val current = score
+        if (current.total >= 300) return 0
+        val total = totalSecrets
+        val dungeonFloor = Dungeon.floor ?: return total
+        val otherScore = current.total - current.secrets + assumedGain(current, isAssumed)
+        if (total == 0 || otherScore + 40 < 300) return total
+        val requiredSecrets = ceil(total * dungeonFloor.secretPercentage).toInt()
+        val requiredPoints = 300 - otherScore
+        return (ceil(requiredPoints / 40.0 * requiredSecrets).toInt() - Dungeon.secretCount).coerceAtLeast(0)
+    }
 
     private fun speedScore(dungeonFloor: Floor, seconds: Int): Int {
         val limit = when (dungeonFloor) {

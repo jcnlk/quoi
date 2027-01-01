@@ -12,9 +12,11 @@ class ConfigProfilesTest {
     @TempDir
     lateinit var directory: File
 
+    private val files = listOf("custom_triggers.json", "action_rings.json")
+
     private fun profiles() = ConfigProfiles(File(directory, "game"), File(directory, "legacy")) { message, error ->
         throw AssertionError(message, error)
-    }
+    }.also { profiles -> files.forEach { profiles.registerFile(it) { ConfigChange({}, {}) } } }
 
     @Test
     fun `profiles snapshot current settings and keep writes isolated after selection`() {
@@ -25,12 +27,6 @@ class ConfigProfilesTest {
         }
         assertEquals(File(directory, "game/quoi-config.json"), originalModules)
 
-        val files = listOf(
-            "custom_triggers.json",
-            "leap_presets.json",
-            "route_nodes.json",
-            "dungeonbreaker_blocks.json"
-        )
         val originalSettings = original.active.settingsDirectory
         assertEquals(File(directory, "legacy"), originalSettings)
         originalSettings.mkdirs()

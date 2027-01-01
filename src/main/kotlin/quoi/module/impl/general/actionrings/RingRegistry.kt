@@ -1,7 +1,8 @@
 package quoi.module.impl.general.actionrings
 
 import quoi.config.ConfigSystem
-import quoi.config.TypeName
+import quoi.config.TypeNameAdapter
+import quoi.config.typedEntries
 import quoi.module.impl.general.actionrings.rings.AlignRing
 import quoi.module.impl.general.actionrings.rings.CommandRing
 import quoi.module.impl.general.actionrings.rings.EdgeJumpRing
@@ -15,8 +16,6 @@ import quoi.module.impl.general.actionrings.rings.SwapRing
 import quoi.module.impl.general.actionrings.rings.TimerRing
 import quoi.module.impl.general.actionrings.rings.UseItemRing
 import quoi.module.impl.general.actionrings.rings.WalkRing
-import kotlin.reflect.full.createInstance
-import kotlin.reflect.full.findAnnotation
 
 object RingRegistry {
     val ringClasses = listOf(
@@ -35,12 +34,7 @@ object RingRegistry {
         TimerRing::class,
     )
 
-    val entries: List<Pair<String, () -> ActionRing>> by lazy {
-        ringClasses.map { kClass ->
-            val name = kClass.findAnnotation<TypeName>()?.value ?: error("${kClass.simpleName} needs @TypeName")
-            name to { kClass.createInstance() }
-        }
-    }
+    val entries by lazy { typedEntries<ActionRing>(ringClasses) }
 
     val types: List<String> by lazy { entries.map { it.first } }
 
@@ -49,3 +43,5 @@ object RingRegistry {
     fun copy(ring: ActionRing): ActionRing =
         ConfigSystem.gson.fromJson(ConfigSystem.gson.toJson(ring, ActionRing::class.java), ActionRing::class.java)
 }
+
+class ActionRingAdapter : TypeNameAdapter({ RingRegistry.ringClasses })

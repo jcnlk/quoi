@@ -1,7 +1,6 @@
 package quoi.api.skyblock.dungeon.enums
 
 import quoi.api.colour.Colour
-import quoi.module.impl.render.clickgui.impl.VisualsSettings.classColors
 
 /*
  * from Odin (BSD-3-Clause)
@@ -35,15 +34,20 @@ enum class DungeonClass(
 
     val colour: Colour
         get() = when {
-            classColors.selected == "Noamm Style" && this == Archer -> Berserk.hypixelColour
-            classColors.selected == "Noamm Style" && this == Berserk -> Archer.hypixelColour
+            swapColours && this == Archer -> Berserk.hypixelColour
+            swapColours && this == Berserk -> Archer.hypixelColour
             else -> hypixelColour
         }
 
     val colourCode: Char
         get() = when {
-            classColors.selected == "Noamm Style" && this == Archer -> Berserk.hypixelColourCode
-            classColors.selected == "Noamm Style" && this == Berserk -> Archer.hypixelColourCode
+            swapColours && this == Archer -> Berserk.hypixelColourCode
+            swapColours && this == Berserk -> Archer.hypixelColourCode
             else -> hypixelColourCode
         }
+
+    companion object {
+        // swaps the archer and berserk colours
+        var swapColours = false
+    }
 }

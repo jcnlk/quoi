@@ -16,7 +16,6 @@ import quoi.module.settings.Saving
 import quoi.module.settings.UIComponent
 import quoi.utils.ThemeManager.theme
 import quoi.utils.ui.cursor
-import quoi.utils.ui.elements.colourPicker
 import quoi.utils.ui.popupX
 import quoi.utils.ui.popupY
 

@@ -207,6 +207,8 @@ object DungeonBreaker : Module(
             if (BreakerUtils.charges <= 0) cancel()
         }
 
+        on<BlockEvent.Destroy.Breaker> { predictBreak(pos) }
+
         on<RenderEvent.World> {
             if (!highlightBlocks) return@on
             for (pos in dbBlocks) {
@@ -252,8 +254,8 @@ object DungeonBreaker : Module(
 
     private fun disableInGUI() = disableInInventory && mc.gui.screen() != null
 
-    internal fun predictBreak(pos: BlockPos) {
-        if (!active || disableInGUI()) return
+    private fun predictBreak(pos: BlockPos) {
+        if (disableInGUI()) return
         if (currentRoom?.data?.type.equalsOneOf(RoomType.PUZZLE, RoomType.FAIRY)) return
         if (level.getBlockEntity(pos) != null) return
 

@@ -11,5 +11,10 @@ abstract class BlockEvent {
 
     abstract class Destroy {
         class Start(val pos: BlockPos, val direction: Direction) : CancellableEvent()
+
+        /**
+         * Posted when a Dungeonbreaker charge is used on the block at [pos]
+         */
+        class Breaker(val pos: BlockPos) : Event()
     }
 }

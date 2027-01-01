@@ -1,29 +1,15 @@
 package quoi.config
 
 import com.google.gson.*
-import com.google.gson.internal.Streams
 import com.google.gson.reflect.TypeToken
-import com.google.gson.stream.JsonReader
-import com.google.gson.stream.JsonWriter
 import net.minecraft.core.BlockPos
 import net.minecraft.world.phys.Vec3
 import quoi.QuoiMod.logger
-import quoi.module.impl.dungeon.autoroutes.RouteAwait
-import quoi.module.impl.dungeon.autoroutes.RouteNode
-import quoi.module.impl.dungeon.autoroutes.RouteRegistry
-import quoi.module.impl.general.actionrings.ActionRing
-import quoi.module.impl.misc.customtriggers.actions.TriggerAction
-import quoi.module.impl.misc.customtriggers.conditions.TriggerCondition
-import quoi.module.impl.misc.customtriggers.triggers.Trigger
 import quoi.utils.ChatUtils
 import quoi.utils.ChatUtils.modMessage
 import java.io.File
 import java.lang.reflect.Type
 import kotlin.properties.ReadOnlyProperty
-import kotlin.reflect.KClass
-import kotlin.reflect.full.createInstance
-import kotlin.reflect.full.findAnnotation
-import quoi.module.impl.general.actionrings.RingRegistry as ActionRingRegistry
 
 /**
  * based on CatgirlAddons (Unlicense)
@@ -42,12 +28,6 @@ object ConfigSystem {
     val gson: Gson = GsonBuilder()
         .registerTypeHierarchyAdapter(Vec3::class.java, Vec3Adapter())
         .registerTypeHierarchyAdapter(BlockPos::class.java, BlockPosAdapter())
-        .registerTypeAdapterFactory(typeAdapter<TriggerAction>())
-        .registerTypeAdapterFactory(typeAdapter<TriggerCondition>())
-        .registerTypeAdapterFactory(typeAdapter<Trigger>())
-        .registerTypeAdapterFactory(routeNodeAdapter<RouteNode>(RouteRegistry.registeredNodeTypes))
-        .registerTypeAdapterFactory(routeNodeAdapter<RouteAwait>(RouteRegistry.awaitTypes))
-        .registerTypeAdapterFactory(routeNodeAdapter<ActionRing>(ActionRingRegistry.ringClasses))
         .setPrettyPrinting()
         .create()
 
@@ -63,7 +43,7 @@ object ConfigSystem {
             file.parentFile.mkdirs()
             val initial = default()
             failedLoads.remove(key)
-            save(file, initial)
+            save(file, initial, type)
             return initial
         }
         return try {
@@ -83,11 +63,17 @@ object ConfigSystem {
     internal fun <T : Any> read(file: File, type: Type): T = file.reader().use { gson.fromJson<T>(it, type) }
         ?: throw JsonParseException("Config ${file.name} is empty or null.")
 
-    fun save(file: File, data: Any) = runCatching {
+    inline fun <reified T : Any> save(file: File, data: T) = save(file, data, object : TypeToken<T>() {}.type)
+
+    /**
+     * @param type declared type of [data], without it list entries lose their [TypeName]
+     */
+    @PublishedApi
+    internal fun save(file: File, data: Any, type: Type) = runCatching {
         check(file.absoluteFile.normalize() !in failedLoads) {
             "Saving ${file.absolutePath} is blocked because loading failed. Fix the config and reload it first."
         }
-        writeConfigAtomically(file) { gson.toJson(data, it) }
+        writeConfigAtomically(file) { gson.toJson(data, type, it) }
     }.onFailure {
         modMessage(
             ChatUtils.button(
@@ -221,8 +207,7 @@ internal class CollectionConfig<T : Any>(
     val data = ConfigSystem.load(file, type, empty)
 
     init {
-        if (directory == null) configProfiles.registerReload { targetDirectory ->
-            val target = File(targetDirectory, name)
+        if (directory == null) configProfiles.registerFile(name) { target ->
             val replacement = if (target.exists()) ConfigSystem.read<T>(target, type) else empty()
             val previousFile = file
             val previousData = copy(data)
@@ -241,113 +226,11 @@ internal class CollectionConfig<T : Any>(
     }
 
     fun save() {
-        ConfigSystem.save(file, data)
+        ConfigSystem.save(file, data, type)
     }
 
     fun reload() {
         data.replace(ConfigSystem.load(file, type) { copy(data) })
-    }
-}
-
-interface TypeNamed
-
-@Target(AnnotationTarget.CLASS)
-@Retention(AnnotationRetention.RUNTIME)
-annotation class TypeName(val value: String)
-
-inline fun <reified T> typeAdapter(discriminator: String = "type"): TypeAdapterFactory where T : Any, T : TypeNamed {
-    if (!T::class.isSealed) {
-        return object : TypeAdapterFactory {
-            override fun <R> create(gson: Gson, type: TypeToken<R>): TypeAdapter<R>? = null
-        }
-    }
-
-    val subtypesByName = T::class.sealedSubclasses.associate { subclass ->
-        val typeName = subclass.java.getAnnotation(TypeName::class.java)?.value
-            ?: error("seally subclass ${subclass.simpleName} gotta be annotated with @TypeName")
-        typeName to subclass.java
-    }
-
-    return object : TypeAdapterFactory {
-        override fun <R> create(gson: Gson, type: TypeToken<R>): TypeAdapter<R>? {
-            if (type.rawType != T::class.java) return null
-
-            return object : TypeAdapter<R>() {
-                override fun write(out: JsonWriter, value: R) {
-                    val json = gson.toJsonTree(value).asJsonObject
-                    json.addProperty(discriminator, (value as TypeNamed).typeName)
-                    Streams.write(json, out)
-                }
-
-                override fun read(reader: JsonReader): R {
-                    val json = Streams.parse(reader).asJsonObject
-                    val label = json.get(discriminator)?.asString
-                        ?: error("no discriminator '$discriminator'")
-                    val javaType = subtypesByName[label]
-                        ?: error("unknow type label: $label")
-                    @Suppress("UNCHECKED_CAST")
-                    return gson.fromJson(json, javaType) as R
-                }
-            }.nullSafe()
-        }
-    }
-}
-
-inline fun <reified T> typedEntries(): List<Pair<String, () -> T>> where T : Any, T : TypeNamed {
-    return T::class.sealedSubclasses
-        .filter { !it.isAbstract }
-        .map { kClass ->
-            val name = kClass.findAnnotation<TypeName>()?.value ?: error("this should never happen")
-
-            val instance = {
-                runCatching {
-                    kClass.createInstance()
-                }.getOrNull() ?: error("no good. ensure all constructors have default params (x: Int = 0, etc)")
-            }
-
-            name to instance
-        }
-}
-
-val TypeNamed.typeName: String
-    get() = this::class.java.getAnnotation(TypeName::class.java)?.value
-        ?: error("class ${this::class.simpleName} must be annotated with @TypeName")
-
-inline fun <reified T : TypeNamed> routeNodeAdapter(subclasses: List<KClass<out T>>): TypeAdapterFactory {
-    val subtypesByName = subclasses.associate { subclass ->
-        val typeName = subclass.findAnnotation<TypeName>()?.value ?: error("No @TypeName")
-        typeName to subclass.java
-    }
-
-    return object : TypeAdapterFactory {
-        override fun <R> create(gson: Gson, type: TypeToken<R>): TypeAdapter<R>? {
-            if (!T::class.java.isAssignableFrom(type.rawType)) return null
-
-            val factory = this
-
-            return object : TypeAdapter<R>() {
-                override fun write(out: JsonWriter, value: R) {
-                    if (value == null) error("stupid")
-                    val delegate = gson.getDelegateAdapter(factory, TypeToken.get(value.javaClass))
-                    val delegateJson = delegate.toJsonTree(value).asJsonObject
-                    val json = JsonObject()
-                    json.addProperty("type", (value as TypeNamed).typeName)
-                    for (entry in delegateJson.entrySet()) {
-                        json.add(entry.key, entry.value)
-                    }
-                    Streams.write(json, out)
-                }
-
-                override fun read(reader: JsonReader): R {
-                    val json = Streams.parse(reader).asJsonObject
-                    val label = json.get("type")?.asString
-                    val javaType = subtypesByName[label] ?: error("unknow type: $label")
-                    val delegate = gson.getDelegateAdapter(factory, TypeToken.get(javaType))
-                    @Suppress("UNCHECKED_CAST")
-                    return delegate.fromJsonTree(json) as R
-                }
-            }.nullSafe()
-        }
     }
 }
 

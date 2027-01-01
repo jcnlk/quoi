@@ -1,7 +1,6 @@
 package quoi.api.colour
 
 import quoi.api.animations.Animation
-import quoi.module.impl.render.clickgui.impl.VisualsSettings.rainbowSpeed
 import kotlin.math.roundToInt
 import java.awt.Color as JavaColour
 
@@ -237,6 +236,9 @@ interface Colour {
         val PINK: RGB = RGB(242, 127, 165)
         val LIME: RGB = RGB(50, 205, 50)
         val BROWN: RGB = RGB(102, 76, 51)
+
+        // turns per second
+        var rainbowSpeed = 0.5f
 
         val RAINBOW: Colour = colour {
             val hue = ((System.nanoTime() * 1e-9 * rainbowSpeed) % 1.0).toFloat()

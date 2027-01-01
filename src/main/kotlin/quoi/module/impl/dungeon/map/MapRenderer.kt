@@ -1,4 +1,4 @@
-package quoi.api.skyblock.dungeon.odonscanning
+package quoi.module.impl.dungeon.map
 
 import com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT
 import quoi.QuoiMod.mc
@@ -14,9 +14,10 @@ import quoi.api.animations.Animation
 import quoi.api.colour.*
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.api.skyblock.dungeon.ScoreCalculation
+import quoi.api.skyblock.dungeon.odonscanning.MapScan
+import quoi.api.skyblock.dungeon.odonscanning.ScanUtils
 import quoi.api.skyblock.dungeon.odonscanning.tiles.*
 import quoi.api.vec.Vec2i
-import quoi.module.impl.dungeon.DungeonMap
 import quoi.module.impl.dungeon.autoclear.impl.InteractiveMap
 import quoi.module.impl.dungeon.autoclear.pathToDoor
 import quoi.module.impl.dungeon.autoclear.pathToRoom
@@ -29,13 +30,7 @@ import quoi.utils.ui.watch
 
 object MapRenderer {
 
-    val mapSize: Vec2i get() = MapScan.mapSize
-    var layoutRevision = 0
-        private set
-
-    fun refresh() {
-        layoutRevision++
-    }
+    private val mapSize: Vec2i get() = MapScan.mapSize
 
     fun ElementScope<*>.renderMap(config: MapConfig): ElementScope<*> {
         val (scale, radius) = config
@@ -63,7 +58,7 @@ object MapRenderer {
 
             if (DungeonMap.showInfo) renderInfo(config, mapHeight)
 
-            watch({ layoutRevision to OverlaySettings() }, immediate = true) { (_, overlay) ->
+            watch({ MapScan.revision to OverlaySettings() }, immediate = true) { (_, overlay) ->
                 val overlayChanged = previousOverlay != overlay
                 previousOverlay = overlay
                 val baseW = (mapSize.x * 16 + (mapSize.x - 1) * 4).toFloat().coerceAtLeast(1f)
@@ -179,8 +174,9 @@ object MapRenderer {
         else UIRenderer.textWidth(line.noControlCodes, size, font)
 
     private fun infoLines(): List<String> {
+        val secretsUntil300 = ScoreCalculation.secretsUntil300 { it in DungeonMap.secretAssumptions }
         val secrets =
-            "§6Secrets: §b${Dungeon.secretCount}§f/§b${ScoreCalculation.secretsUntil300}§f/§e${ScoreCalculation.totalSecrets}"
+            "§6Secrets: §b${Dungeon.secretCount}§f/§b$secretsUntil300§f/§e${ScoreCalculation.totalSecrets}"
         val crypts = "${if (Dungeon.cryptCount >= 5) "§a" else "§c"}C${Dungeon.cryptCount}"
         val bats = "${if (Dungeon.batKilled) "§a" else "§c"}B${Dungeon.batCount}"
         val score = Dungeon.score

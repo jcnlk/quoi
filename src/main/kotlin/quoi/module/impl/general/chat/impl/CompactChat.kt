@@ -3,6 +3,7 @@ package quoi.module.impl.general.chat.impl
 import net.minecraft.network.chat.Component
 import net.minecraft.util.Util
 import quoi.QuoiMod
+import quoi.api.commands.internal.BaseCommand
 import quoi.api.events.ChatEvent
 import quoi.api.events.ServerEvent
 import quoi.api.events.TickEvent
@@ -12,6 +13,7 @@ import quoi.module.impl.general.chat.Chat
 import quoi.module.settings.group.ToggleableGroup
 import quoi.utils.ChatUtils
 import quoi.utils.ChatUtils.literal
+import quoi.utils.ChatUtils.modMessage
 
 object CompactChat : ToggleableGroup(
     Chat,
@@ -31,11 +33,17 @@ object CompactChat : ToggleableGroup(
 
     internal class RecentMessage(val count: Int, val lastTime: Long, var line: Component)
 
-    internal val chatList = linkedMapOf<String, RecentMessage>()
+    private val chatList = linkedMapOf<String, RecentMessage>()
 
     @JvmField val insertingLine = ScopedValue.newInstance<Component>()
 
     init {
+        BaseCommand("clearchat") {
+            mc.gui.hud.chat.clearMessages(false)
+            chatList.clear()
+            modMessage("Cleared chat.")
+        }.register()
+
         QuoiMod.on<TickEvent.End>(Priority.LOWEST) {
             if (chatList.isEmpty()) return@on
 
