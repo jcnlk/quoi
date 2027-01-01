@@ -152,30 +152,24 @@ object SecretAura : ToggleableGroup(
             if (Dungeon.isSecretChestMenu(packet)) blocksDone.add(pos)
         }
 
-        on<PacketEvent.Received> {
-            when (packet) {
-                is ClientboundBlockUpdatePacket -> {
-                    handleChangedBlock(packet.blockState, packet.pos.immutable())
-                }
+        on<PacketEvent.Received, ClientboundBlockUpdatePacket> {
+            handleChangedBlock(packet.blockState, packet.pos.immutable())
+        }
 
-                is ClientboundSectionBlocksUpdatePacket -> {
-                    packet.runUpdates { pos, state ->
-                        handleChangedBlock(state, pos.immutable())
-                    }
-                }
+        on<PacketEvent.Received, ClientboundSectionBlocksUpdatePacket> {
+            packet.runUpdates { pos, state -> handleChangedBlock(state, pos.immutable()) }
+        }
 
-                is ClientboundSetEquipmentPacket -> {
-                    val entity = level.getEntity(packet.entity) as? ArmorStand ?: return@on
+        on<PacketEvent.Received, ClientboundSetEquipmentPacket> {
+            val entity = level.getEntity(packet.entity) as? ArmorStand ?: return@on
 
-                    packet.slots.forEach { pair ->
-                        if (pair.first != EquipmentSlot.HEAD) return@forEach
-                        val itemStack = pair.second
-                        val profile = itemStack.get(DataComponents.PROFILE)
+            packet.slots.forEach { pair ->
+                if (pair.first != EquipmentSlot.HEAD) return@forEach
+                val itemStack = pair.second
+                val profile = itemStack.get(DataComponents.PROFILE)
 
-                        if (Dungeon.isWitherEssence(profile?.partialProfile()?.id)) {
-                            blocksDone.add(entity.blockPosition().offset(0, 2, 0).immutable().asLong())
-                        }
-                    }
+                if (Dungeon.isWitherEssence(profile?.partialProfile()?.id)) {
+                    blocksDone.add(entity.blockPosition().offset(0, 2, 0).immutable().asLong())
                 }
             }
         }

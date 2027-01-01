@@ -8,11 +8,15 @@ import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import quoi.api.events.AreaEvent
 import quoi.api.events.PacketEvent
+import quoi.api.events.ScoreboardEvent
+import quoi.api.events.TabListEvent
 import quoi.api.events.WorldEvent
 import quoi.api.events.core.EventListener
+import quoi.api.events.core.Priority
 import quoi.api.events.core.Subscription
 import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.enums.Floor
+import quoi.utils.ScoreboardUtils
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
@@ -23,8 +27,11 @@ class LocationTest {
     private val events = mutableListOf<String>()
     private lateinit var subscriptions: List<Subscription<*>>
 
+    @Suppress("UNUSED_EXPRESSION")
     @BeforeEach
     fun listen() {
+        // in the game everything with @Init is loaded at the start
+        ScoreboardUtils
         Location.force(skyblock = false, floor = null)
         subscriptions = listOf(
             listener.on<AreaEvent.Update> { events += "update ${Location.inSkyblock} ${Location.subarea}" },
@@ -39,10 +46,12 @@ class LocationTest {
         WorldEvent.Change().post()
     }
 
-    private fun subarea(name: String) {
-        val team = Scoreboard().addPlayerTeam("team_5")
-        team.setPlayerPrefix(Component.literal(" \uE067 "))
-        team.setPlayerSuffix(Component.literal(name))
+    private fun subarea(name: String) = line("team_5", " \uE067 ", name)
+
+    private fun line(name: String, prefix: String, suffix: String = "") {
+        val team = Scoreboard().addPlayerTeam(name)
+        team.setPlayerPrefix(Component.literal(prefix))
+        team.setPlayerSuffix(Component.literal(suffix))
         PacketEvent.ReceivedPost(ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(team, true)).post()
     }
 
@@ -80,6 +89,32 @@ class LocationTest {
 
         val text = " \uE067 Dojo Arena"
         assertEquals(listOf("update false $text", "sub $text $text"), events)
+    }
+
+    @Test
+    fun `a line is only passed on once the location knows it`() {
+        val seen = mutableListOf<Any?>()
+        subscriptions = subscriptions + listOf(
+            listener.on<TabListEvent.Update>(Priority.HIGH) { seen += Location.currentArea },
+            listener.on<ScoreboardEvent.Line>(Priority.HIGH) { seen += Location.subarea },
+        )
+
+        TabListEvent.Update(listOf(Component.literal("Area: Dwarven Mines"))).post()
+        subarea("Dojo Arena")
+
+        assertEquals(listOf<Any?>(Island.DwarvenMines, " \uE067 Dojo Arena"), seen)
+    }
+
+    @Test
+    fun `the server is found no matter whether the area is known already`() {
+        line("team_1", "01/01/27 ", "m12AB")
+        TabListEvent.Update(listOf(Component.literal("Area: Hub"))).post()
+        WorldEvent.Change().post()
+        TabListEvent.Update(listOf(Component.literal("Area: Hub"))).post()
+        line("team_1", "01/01/27 ", "m34CD")
+
+        assertEquals("m34CD", Location.currentServer)
+        assertEquals("m12AB", Location.previousServer)
     }
 
     @Test

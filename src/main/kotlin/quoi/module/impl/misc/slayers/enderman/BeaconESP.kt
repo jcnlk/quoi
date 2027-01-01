@@ -14,6 +14,7 @@ import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
 import quoi.api.events.PacketEvent
 import quoi.api.events.RenderEvent
+import quoi.api.events.SlayerEvent
 import quoi.api.events.core.on
 import quoi.module.impl.misc.slayers.QuestState
 import quoi.module.impl.misc.slayers.Slayers
@@ -33,13 +34,15 @@ object BeaconESP : ToggleableGroup(
     private val placedBeacons = mutableMapOf<BlockPos, Long>()
 
     init {
-        on<PacketEvent.Received> {
-            when (val packet = packet) {
-                is ClientboundBlockUpdatePacket -> updateBeacon(packet.pos, packet.blockState.block == Blocks.BEACON)
-                is ClientboundSectionBlocksUpdatePacket -> packet.runUpdates { pos, state ->
-                    updateBeacon(pos, state.block == Blocks.BEACON)
-                }
-            }
+        // only received when a new boss spawns
+        on<SlayerEvent.State> { placedBeacons.clear() }
+
+        on<PacketEvent.Received, ClientboundBlockUpdatePacket> {
+            updateBeacon(packet.pos, packet.blockState.block == Blocks.BEACON)
+        }
+
+        on<PacketEvent.Received, ClientboundSectionBlocksUpdatePacket> {
+            packet.runUpdates { pos, state -> updateBeacon(pos, state.block == Blocks.BEACON) }
         }
 
         on<RenderEvent.World> {

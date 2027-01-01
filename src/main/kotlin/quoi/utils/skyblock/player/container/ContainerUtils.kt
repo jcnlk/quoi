@@ -50,22 +50,16 @@ object ContainerUtils : EventListener, Shortcuts {
         private set
 
     init {
-        on<PacketEvent.Received>(Priority.HIGHEST + 1) {
-            when (packet) {
-                is ClientboundOpenScreenPacket -> {
-                    containerId = packet.containerId
-                    lastStateId = 0
-                    containerServerSide = false
-                }
-
-                is ClientboundContainerSetSlotPacket -> {
-                    if (packet.containerId == containerId) lastStateId = packet.stateId
-                }
-
-                is ClientboundContainerSetContentPacket -> {
-                    if (packet.containerId == containerId) lastStateId = packet.stateId
-                }
-            }
+        on<PacketEvent.Received, ClientboundOpenScreenPacket>(Priority.HIGHEST + 1) {
+            containerId = packet.containerId
+            lastStateId = 0
+            containerServerSide = false
+        }
+        on<PacketEvent.Received, ClientboundContainerSetSlotPacket>(Priority.HIGHEST + 1) {
+            if (packet.containerId == containerId) lastStateId = packet.stateId
+        }
+        on<PacketEvent.Received, ClientboundContainerSetContentPacket>(Priority.HIGHEST + 1) {
+            if (packet.containerId == containerId) lastStateId = packet.stateId
         }
         on<PacketEvent.Received, ClientboundOpenScreenPacket>(Priority.LOWEST - 1) {
             // close caught reopens before creating a silent menu
@@ -87,27 +81,24 @@ object ContainerUtils : EventListener, Shortcuts {
             owner.ownedMenu = menu
             opened(packet, menu)
         }
-        on<PacketEvent.ReceivedPost>(Priority.LOWEST) {
-            when (val p = packet) {
-                is ClientboundOpenScreenPacket -> mc.player?.containerMenu?.let { menu ->
-                    if (menu.containerId == p.containerId) opened(p, menu)
-                }
-
-                is ClientboundContainerSetContentPacket -> loaded(p.containerId)
-                is ClientboundContainerSetSlotPacket -> {
-                    val container = current ?: return@on
-                    // servers that send slots individually finish with the last container slot
-                    val lastMenuSlot = container.menu.slots.indexOfLast { it.container !== mc.player?.inventory }
-                    if (p.slot == lastMenuSlot) loaded(p.containerId)
-                }
-
-                is ClientboundContainerClosePacket -> {
-                    containerId = 0
-                    lastStateId = 0
-                    containerServerSide = false
-                    current = null
-                }
-            }
+        on<PacketEvent.ReceivedPost, ClientboundOpenScreenPacket>(Priority.LOWEST) {
+            val menu = mc.player?.containerMenu ?: return@on
+            if (menu.containerId == packet.containerId) opened(packet, menu)
+        }
+        on<PacketEvent.ReceivedPost, ClientboundContainerSetContentPacket>(Priority.LOWEST) {
+            loaded(packet.containerId)
+        }
+        on<PacketEvent.ReceivedPost, ClientboundContainerSetSlotPacket>(Priority.LOWEST) {
+            val container = current ?: return@on
+            // servers that send slots individually finish with the last container slot
+            val lastMenuSlot = container.menu.slots.indexOfLast { it.container !== mc.player?.inventory }
+            if (packet.slot == lastMenuSlot) loaded(packet.containerId)
+        }
+        on<PacketEvent.ReceivedPost, ClientboundContainerClosePacket>(Priority.LOWEST) {
+            containerId = 0
+            lastStateId = 0
+            containerServerSide = false
+            current = null
         }
         on<PacketEvent.Sent, ServerboundContainerClosePacket>(Priority.HIGHEST + 1) {
             if (current?.menu?.containerId == packet.containerId) current = null

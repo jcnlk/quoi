@@ -42,10 +42,8 @@ object AuraManager : EventListener, Shortcuts {
             if (interactEntityCd > 0) interactEntityCd--
         }
 
-        on<PacketEvent.Sent> {
-            if (packet is ServerboundUseItemOnPacket) interactBlockCd = 1
-            if (packet is ServerboundInteractPacket) interactEntityCd = 1
-        }
+        on<PacketEvent.Sent, ServerboundUseItemOnPacket> { interactBlockCd = 1 }
+        on<PacketEvent.Sent, ServerboundInteractPacket> { interactEntityCd = 1 }
     }
 
     fun interactBlock(pos: BlockPos, force: Boolean = false) {

@@ -11,9 +11,12 @@ import net.minecraft.world.scores.PlayerTeam
 import quoi.QuoiMod.mc
 import quoi.annotations.Init
 import quoi.api.events.PacketEvent
+import quoi.api.events.ScoreboardEvent
+import quoi.api.events.WorldEvent
 import quoi.api.events.core.EventListener
 import quoi.api.events.core.Priority
 import quoi.api.events.core.on
+import quoi.utils.StringUtils.noControlCodes
 
 /**
  * modified NoammAddons (CC0-1.0)
@@ -24,15 +27,23 @@ import quoi.api.events.core.on
 object ScoreboardUtils : EventListener {
     private var cachedLines: List<Component> = emptyList()
     private var listDirty = true
+    private val texts = mutableMapOf<String, String>()
 
     init {
-        on<PacketEvent.ReceivedPost>(Priority.HIGHEST) {
-            when (packet) {
-                is ClientboundSetScorePacket, is ClientboundSetObjectivePacket,
-                is ClientboundSetDisplayObjectivePacket, is ClientboundResetScorePacket,
-                is ClientboundSetPlayerTeamPacket -> listDirty = true
-            }
+        on<PacketEvent.ReceivedPost, ClientboundSetScorePacket>(Priority.HIGHEST) { listDirty = true }
+        on<PacketEvent.ReceivedPost, ClientboundResetScorePacket>(Priority.HIGHEST) { listDirty = true }
+        on<PacketEvent.ReceivedPost, ClientboundSetObjectivePacket>(Priority.HIGHEST) { listDirty = true }
+        on<PacketEvent.ReceivedPost, ClientboundSetDisplayObjectivePacket>(Priority.HIGHEST) { listDirty = true }
+
+        on<PacketEvent.ReceivedPost, ClientboundSetPlayerTeamPacket>(Priority.HIGHEST) {
+            listDirty = true
+            if (packet.teamAction == ClientboundSetPlayerTeamPacket.Action.REMOVE) texts.remove(packet.name)
+            val team = packet.parameters.orElse(null) ?: return@on
+            val text = (team.playerPrefix.string + team.playerSuffix.string).noControlCodes
+            if (texts.put(packet.name, text) != text) ScoreboardEvent.Line(packet.name, text).post()
         }
+
+        on<WorldEvent.Change>(Priority.HIGHEST) { texts.clear() }
     }
 
     fun getLines(): List<Component> {

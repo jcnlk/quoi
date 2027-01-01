@@ -3,6 +3,7 @@ package quoi.utils.skyblock.player
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import net.minecraft.network.protocol.game.*
+import net.minecraft.world.InteractionHand
 import net.minecraft.world.inventory.ContainerInput
 import net.minecraft.world.item.ItemStack
 import quoi.annotations.Init
@@ -60,16 +61,8 @@ object LeapManager : EventListener, Shortcuts {
     private val leapMenu get() = ContainerUtils.current?.takeIf { it.title == LEAP_MENU_TITLE }
 
     init {
-        on<PacketEvent.Sent>(Priority.LOWEST) {
-            val hand = when (val sent = packet) {
-                is ServerboundUseItemPacket -> sent.hand
-                is ServerboundUseItemOnPacket -> sent.hand
-                else -> return@on
-            }
-            if (!inDungeons) return@on
-            val itemId = player.getItemInHand(hand).skyblockId ?: return@on
-            if (itemId in baseCooldownTicks) menuUse = MenuUse(itemId, totalTicks + MENU_TIMEOUT_TICKS)
-        }
+        on<PacketEvent.Sent, ServerboundUseItemPacket>(Priority.LOWEST) { itemUsed(packet.hand) }
+        on<PacketEvent.Sent, ServerboundUseItemOnPacket>(Priority.LOWEST) { itemUsed(packet.hand) }
 
         on<ContainerEvent.Open> {
             val use = menuUse
@@ -82,17 +75,14 @@ object LeapManager : EventListener, Shortcuts {
             menuItemId = itemId?.takeIf(baseCooldownTicks::containsKey)
         }
 
-        on<PacketEvent.ReceivedPost>(Priority.HIGH) {
-            val menuId = leapMenu?.menu?.containerId ?: return@on
-            when (val update = packet) {
-                is ClientboundContainerSetContentPacket -> if (update.containerId == menuId) {
-                    for (slot in 11..15) cacheLeapTarget(slot, update.items.getOrNull(slot))
-                }
+        on<PacketEvent.ReceivedPost, ClientboundContainerSetContentPacket>(Priority.HIGH) {
+            if (packet.containerId != leapMenu?.menu?.containerId) return@on
+            for (slot in 11..15) cacheLeapTarget(slot, packet.items.getOrNull(slot))
+        }
 
-                is ClientboundContainerSetSlotPacket -> if (update.containerId == menuId && update.slot in 11..15) {
-                    cacheLeapTarget(update.slot, update.item)
-                }
-            }
+        on<PacketEvent.ReceivedPost, ClientboundContainerSetSlotPacket>(Priority.HIGH) {
+            if (packet.containerId != leapMenu?.menu?.containerId || packet.slot !in 11..15) return@on
+            cacheLeapTarget(packet.slot, packet.item)
         }
 
         on<PacketEvent.Sent, ServerboundContainerClickPacket>(Priority.LOWEST) {
@@ -162,6 +152,12 @@ object LeapManager : EventListener, Shortcuts {
             pendingLeap = null
             doLeap(pending)
         }
+    }
+
+    private fun itemUsed(hand: InteractionHand) {
+        if (!inDungeons) return
+        val itemId = player.getItemInHand(hand).skyblockId ?: return
+        if (itemId in baseCooldownTicks) menuUse = MenuUse(itemId, totalTicks + MENU_TIMEOUT_TICKS)
     }
 
     private fun remainingCooldown(itemId: String?): Long {

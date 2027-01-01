@@ -1,6 +1,7 @@
 package quoi.api.skyblock.dungeon
 
 import net.minecraft.core.BlockPos
+import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.game.*
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.entity.monster.zombie.Zombie
@@ -14,8 +15,12 @@ import quoi.annotations.Init
 import quoi.api.colour.Colour
 import quoi.api.colour.withAlpha
 import quoi.api.events.AreaEvent
+import quoi.api.events.ChatEvent
 import quoi.api.events.DungeonEvent
 import quoi.api.events.PacketEvent
+import quoi.api.events.PartyEvent
+import quoi.api.events.ScoreboardEvent
+import quoi.api.events.TabListEvent
 import quoi.api.events.TickEvent
 import quoi.api.events.WorldEvent
 import quoi.api.events.core.EventListener
@@ -103,8 +108,7 @@ object Dungeon : EventListener, Shortcuts {
         get() = dungeonTeammates.find { it.name == player.name.string } ?: DungeonPlayer(
             player.name.string,
             DungeonClass.Unknown,
-            0,
-            null
+            0
         )
 
     inline val isDead: Boolean
@@ -193,115 +197,102 @@ object Dungeon : EventListener, Shortcuts {
             deathTick--
         }
 
-        on<PacketEvent.ReceivedPost, ClientboundPlayerInfoUpdatePacket> {
+        on<TabListEvent.Update> { if (inDungeons) readTabList(lines) }
+        // most lines can arrive before the area
+        on<AreaEvent.Main> { if (inDungeons) readTabList(TabListUtils.lines) }
+
+        on<PacketEvent.ReceivedPost, ClientboundTabListPacket> {
+            val footer = packet.footer.string
+            Blessing.entries.forEach { blessing ->
+                blessing.regex.find(footer)
+                    ?.let { romanToInt(it.groupValues[1]) }
+                    ?.let { blessing.current = it }
+            }
+        }
+
+        on<ScoreboardEvent.Line> {
+            floorRegex.find(text)?.groupValues?.get(1)?.let {
+                val detectedFloor = Floor.valueOf(it)
+                if (floor != detectedFloor) {
+                    setFloor(detectedFloor)
+                    DungeonEvent.Enter(detectedFloor).post()
+                }
+            }
+
+            clearedRegex.find(text)?.groupValues?.get(1)?.toIntOrNull()?.let {
+                if (dungeonStats.percentCleared != it && expectingBloodUpdate) dungeonStats.bloodDone = true
+                dungeonStats.percentCleared = it
+            }
+            if (inDungeons) updateElapsedTime(text)
+            dungeonTeammates.find { it.name == player.name.string }?.apply {
+                isDead = player.inventory.getItem(0).displayName.string.contains("Haunt")
+            }
+        }
+
+        // hidden messages still count
+        on<ChatEvent.Packet>(Priority.LOWEST, acceptCancelled = true) {
+            if (expectingBloodRegex.matches(unformatted)) expectingBloodUpdate = true
+            if (enterRegex.matches(unformatted) && warpCooldown == 0L) enterTime =
+                System.currentTimeMillis() + if (onAlpha) 5_000L else 30_000L
+            doorOpenRegex.matchEntire(unformatted)?.let { match ->
+                val opener = match.groupValues[1]
+                dungeonStats.doorOpener = opener
+                DungeonEvent.DoorOpen(opener).post()
+            }
+            deathRegex.matchEntire(unformatted)?.let { match ->
+                if (!inDungeons || "reconnected" in unformatted) return@let
+                chatDeaths++
+                dungeonStats.deaths = maxOf(dungeonStats.deaths, chatDeaths)
+                dungeonTeammates.find { teammate ->
+                    teammate.name == (
+                        match.groupValues[1].takeUnless { it.isEmpty() || it == "You" }
+                            ?: player.name.string
+                        )
+                }?.let { it.deaths++ }
+            }
+
+            if (inDungeons) updateBonusScore(unformatted)
+
+            when (unformatted) {
+                "[NPC] Mort: Here, I found this map when I first entered the dungeon." ->
+                    if (!hasStarted) DungeonEvent.Start().post()
+
+                "The BLOOD DOOR has been opened!" -> dungeonStats.bloodOpen = true
+            }
+        }
+
+        on<PartyEvent.Message> {
+            val text = content.lowercase().trim().trimEnd('!', '.')
+            if (text in blazeMessages) puzzles.find { it == Puzzle.BLAZE }?.status = PuzzleStatus.Completed
+
             if (!inDungeons) return@on
-            if (packet.actions().none {
-                    it.equalsOneOf(
-                        ClientboundPlayerInfoUpdatePacket.Action.UPDATE_DISPLAY_NAME,
-                        ClientboundPlayerInfoUpdatePacket.Action.ADD_PLAYER
-                    )
-                }
-            ) return@on
-            val tabListEntries = packet.entries()
-                .mapNotNull { it.displayName }
-                .ifEmpty { return@on }
-
-            val stringEntries = tabListEntries.map { it.string.noControlCodes }
-            val colouredEntries = tabListEntries.map {
-                it.string.noControlCodes to Colour.RGB(
-                    it.siblings.lastOrNull()?.style?.color?.value ?: Colour.WHITE.rgb
-                ).withAlpha(1.0f)
-            }
-
-            updateDungeonTeammates(colouredEntries)
-            updateDungeonStats(stringEntries)
-            getDungeonPuzzles(stringEntries)
+            if (text in mimicMessages && (floor?.floorNumber ?: 0) >= 6) dungeonStats.mimicKilled = true
+            if (text in princeMessages) dungeonStats.princeKilled = true
+            if (text in batMessages) addBatKill(sender)
         }
 
-        on<PacketEvent.ReceivedPost> {
-            with(packet) {
-                when (this) {
-                    is ClientboundSetPlayerTeamPacket -> {
-                        val team = parameters.orElse(null) ?: return@on
-
-                        val text = team.playerPrefix.string.noControlCodes + team.playerSuffix.string.noControlCodes
-
-                        floorRegex.find(text)?.groupValues?.get(1)?.let {
-                            val detectedFloor = Floor.valueOf(it)
-                            if (floor != detectedFloor) {
-                                setFloor(detectedFloor)
-                                DungeonEvent.Enter(detectedFloor).post()
-                            }
-                        }
-
-                        clearedRegex.find(text)?.groupValues?.get(1)?.toIntOrNull()?.let {
-                            if (dungeonStats.percentCleared != it && expectingBloodUpdate) dungeonStats.bloodDone = true
-                            dungeonStats.percentCleared = it
-                        }
-                        if (inDungeons) updateElapsedTime(text)
-                        dungeonTeammates.find { it.name == player.name.string }?.apply {
-                            isDead = player.inventory.getItem(0).displayName.string.contains("Haunt")
-                        }
-                    }
-
-                    is ClientboundTabListPacket -> {
-                        Blessing.entries.forEach { blessing ->
-                            blessing.regex.find(footer.string)
-                                ?.let { romanToInt(it.groupValues[1]) }
-                                ?.let { blessing.current = it }
-                        }
-                    }
-
-                    is ClientboundSystemChatPacket -> {
-                        if (overlay()) return@on
-                        val message = content.string.noControlCodes
-                        if (expectingBloodRegex.matches(message)) expectingBloodUpdate = true
-                        if (enterRegex.matches(message) && warpCooldown == 0L) enterTime =
-                            System.currentTimeMillis() + if (onAlpha) 5_000L else 30_000L
-                        doorOpenRegex.matchEntire(message)?.let { match ->
-                            val opener = match.groupValues[1]
-                            dungeonStats.doorOpener = opener
-                            DungeonEvent.DoorOpen(opener).post()
-                        }
-                        deathRegex.matchEntire(message)?.let { match ->
-                            if (!inDungeons || "reconnected" in message) return@let
-                            chatDeaths++
-                            dungeonStats.deaths = maxOf(dungeonStats.deaths, chatDeaths)
-                            dungeonTeammates.find { teammate ->
-                                teammate.name == (
-                                    match.groupValues[1].takeUnless { it.isEmpty() || it == "You" }
-                                        ?: player.name.string
-                                    )
-                            }?.let { it.deaths++ }
-                        }
-
-                        if (inDungeons) updateBonusScore(message)
-
-                        when (message) {
-                            "[NPC] Mort: Here, I found this map when I first entered the dungeon." ->
-                                if (!hasStarted) DungeonEvent.Start().post()
-
-                            "The BLOOD DOOR has been opened!" -> dungeonStats.bloodOpen = true
-                        }
-
-                        when (partyMessageRegex.matchEntire(message)?.groups?.get("message")?.value?.lowercase()) {
-                            "blaze done!", "blaze done", "blaze puzzle solved!" ->
-                                puzzles.find { it == Puzzle.BLAZE }.let { it?.status = PuzzleStatus.Completed }
-                        }
-                    }
-
-                    is ClientboundEntityEventPacket -> {
-                        if (inClear && (floor?.floorNumber ?: 0) >= 6 && eventId.toInt() == 3 &&
-                            (getEntity(level) as? Zombie)?.isBaby == true
-                        ) dungeonStats.mimicKilled = true
-                    }
-
-                    is ClientboundSetTimePacket -> {
-                        if (inClear) deathTick = 40 - (gameTime % 40).toInt()
-                    }
-                }
-            }
+        on<PacketEvent.ReceivedPost, ClientboundEntityEventPacket> {
+            if (inClear && (floor?.floorNumber ?: 0) >= 6 && packet.eventId.toInt() == 3 &&
+                (packet.getEntity(level) as? Zombie)?.isBaby == true
+            ) dungeonStats.mimicKilled = true
         }
+
+        on<PacketEvent.ReceivedPost, ClientboundSetTimePacket> {
+            if (inClear) deathTick = 40 - (packet.gameTime % 40).toInt()
+        }
+    }
+
+    private fun readTabList(lines: Collection<Component>) {
+        val texts = lines.map { it.string.noControlCodes }
+        val coloured = lines.map {
+            it.string.noControlCodes to Colour.RGB(
+                it.siblings.lastOrNull()?.style?.color?.value ?: Colour.WHITE.rgb
+            ).withAlpha(1.0f)
+        }
+
+        updateDungeonTeammates(coloured)
+        updateDungeonStats(texts)
+        getDungeonPuzzles(texts)
     }
 
     /**
@@ -331,18 +322,14 @@ object Dungeon : EventListener, Shortcuts {
             val (_, name, clazz, clazzLevel) = tablistRegex.find(line)?.destructured ?: continue
 
             previousTeammates.find { it.name == name }?.let { player -> player.isDead = clazz == "DEAD" }
-                ?: run {
-                    val player = connection.getPlayerInfo(name) ?: continue
-                    previousTeammates.add(
-                        DungeonPlayer(
-                            name = name,
-                            clazz = DungeonClass.entries.find { it.name == clazz } ?: continue,
-                            clazzLvl = romanToInt(clazzLevel) ?: continue,
-                            playerSkin = player.skin,
-                            colour = colour
-                        )
+                ?: previousTeammates.add(
+                    DungeonPlayer(
+                        name = name,
+                        clazz = DungeonClass.entries.find { it.name == clazz } ?: continue,
+                        clazzLvl = romanToInt(clazzLevel) ?: continue,
+                        colour = colour
                     )
-                }
+                )
         }
         return previousTeammates
     }
@@ -491,12 +478,6 @@ object Dungeon : EventListener, Shortcuts {
         if (text == "a prince falls. +1 bonus score") dungeonStats.princeKilled = true
         if (text == "a bat has been slain. +1 bonus score") addBatKill(player.name.string)
         if (inClear && (floor?.floorNumber ?: 0) >= 6 && mimicCharmRegex.matches(text)) dungeonStats.mimicKilled = true
-
-        val party = partyMessageRegex.matchEntire(message) ?: return
-        val partyText = party.groups["message"]!!.value.lowercase().trim().trimEnd('!', '.')
-        if (partyText in mimicMessages && (floor?.floorNumber ?: 0) >= 6) dungeonStats.mimicKilled = true
-        if (partyText in princeMessages) dungeonStats.princeKilled = true
-        if (partyText in batMessages) addBatKill(party.groups["sender"]!!.value)
     }
 
     private fun addBatKill(name: String) {
@@ -583,11 +564,11 @@ object Dungeon : EventListener, Shortcuts {
     private val secretCountRegex = Regex("^ Secrets Found: (\\d+)$")
     private val openedRoomsRegex = Regex("^ Opened Rooms: (\\d+)$")
     private val floorRegex = Regex("The Catacombs \\((\\w+)\\)$")
-    private val partyMessageRegex = Regex("^Party > (?:\\[[^]]+] )*(?<sender>\\w+): (?<message>.+)$")
     private val puzzleCountRegex = Regex("^\\s*Puzzles: \\((\\d+)\\)$")
     private val deathsRegex = Regex("^\\s*Team Deaths: (\\d+)$")
     private val cryptRegex = Regex("^ Crypts: (\\d+)$")
     private val mimicCharmRegex = Regex("charm you charmed a mimic and captured (?:\\d+ shards from it|its shard)\\.")
+    private val blazeMessages = setOf("blaze done", "blaze puzzle solved")
     private val mimicMessages = setOf(
         "mimic dead",
         "mimic killed",

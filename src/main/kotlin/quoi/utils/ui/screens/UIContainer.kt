@@ -89,9 +89,7 @@ class UIContainer(ui: AbobaUI.Instance, viewport: () -> Viewport, val cancelling
             if (screen === ownerScreen) close()
         },
 
-        on<PacketEvent.Received>(register = false) {
-            if (packet is ClientboundContainerClosePacket) close()
-        },
+        on<PacketEvent.Received, ClientboundContainerClosePacket>(register = false) { close() },
 
         on<GuiEvent.DrawBackground>(register = false) {
             if (cancelling) cancel()

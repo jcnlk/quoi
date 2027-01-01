@@ -34,7 +34,7 @@ object PartyUtils : EventListener, Shortcuts {
         )
     private val transferBy =
         Regex("^The party was transferred to ((?:\\[[^]]*?])? ?)?(\\w{1,16}) by ((?:\\[[^]]*?])? ?)?(\\w{1,16})$")
-    private val partyChat = Regex("^Party > ((?:\\[[^]]*?])? ?)?(\\w{1,16}): (.+)$")
+    private val partyChat = Regex("^Party > (?:\\[[^]]*] ?)*(\\w{1,16})(?: [ቾ⚒])?: (.+)$")
     private val leaderDisconnected =
         Regex(
             "^The party leader, ((?:\\[[^]]*?])? ?)?(\\w{1,16}) has disconnected, they have 5 minutes to rejoin before the party is disbanded\\.$"
@@ -75,7 +75,8 @@ object PartyUtils : EventListener, Shortcuts {
     init {
         on<ServerEvent.Disconnect> { disband() }
 
-        on<ChatEvent.Packet> {
+        // hidden messages still count
+        on<ChatEvent.Packet>(acceptCancelled = true) {
             joinedOther.find(unformatted)?.let { return@on addMember(it.groupValues[2]) }
 
             joinedSelf.find(unformatted)?.let {
@@ -118,9 +119,9 @@ object PartyUtils : EventListener, Shortcuts {
             }
 
             partyChat.find(unformatted)?.let { match ->
-                val sender = match.groupValues[2]
+                val (sender, content) = match.destructured
                 addMember(sender)
-                PartyEvent.Message(sender, match.groupValues[3]).post()
+                PartyEvent.Message(sender, content).post()
                 return@on
             }
 

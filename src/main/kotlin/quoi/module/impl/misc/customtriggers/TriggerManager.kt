@@ -1,6 +1,6 @@
 package quoi.module.impl.misc.customtriggers
 
-import net.minecraft.network.protocol.Packet
+import net.minecraft.network.chat.Component
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket
 import net.minecraft.network.protocol.game.ClientboundSoundEntityPacket
@@ -133,20 +133,14 @@ object TriggerManager : EventListener {
         on<MouseEvent.Click> {
             if (canRun && mc.gui.screen() == null && state) engine.handle(TriggerContext.Key(key))
         }
-        on<PacketEvent.ReceivedPost> {
-            if (!canRun) return@on
-            val context = when (val sound = packet) {
-                is ClientboundSoundPacket -> TriggerContext.Sound(sound.sound.registeredName, sound.volume, sound.pitch)
-                is ClientboundSoundEntityPacket -> TriggerContext.Sound(
-                    sound.sound.registeredName,
-                    sound.volume,
-                    sound.pitch
-                )
-
-                else -> titleContext(packet) ?: return@on
-            }
-            engine.handle(context)
+        on<PacketEvent.ReceivedPost, ClientboundSoundPacket> {
+            if (canRun) engine.handle(TriggerContext.Sound(packet.sound.registeredName, packet.volume, packet.pitch))
         }
+        on<PacketEvent.ReceivedPost, ClientboundSoundEntityPacket> {
+            if (canRun) engine.handle(TriggerContext.Sound(packet.sound.registeredName, packet.volume, packet.pitch))
+        }
+        on<PacketEvent.ReceivedPost, ClientboundSetTitleTextPacket> { handleTitle(packet.text, subtitle = false) }
+        on<PacketEvent.ReceivedPost, ClientboundSetSubtitleTextPacket> { handleTitle(packet.text, subtitle = true) }
         on<AreaEvent.Main> {
             if (canRun) engine.handle(TriggerContext.Area(area, Location.subarea))
         }
@@ -247,10 +241,8 @@ object TriggerManager : EventListener {
         if (canRun) engine.handle(TriggerContext.Dungeon(TriggerContext.Dungeon.Event.SECRET, detail = type.name))
     }
 
-    private fun titleContext(packet: Packet<*>) = when (packet) {
-        is ClientboundSetTitleTextPacket -> TriggerContext.Title(packet.text.string.noControlCodes, subtitle = false)
-        is ClientboundSetSubtitleTextPacket -> TriggerContext.Title(packet.text.string.noControlCodes, subtitle = true)
-        else -> null
+    private fun handleTitle(text: Component, subtitle: Boolean) {
+        if (canRun) engine.handle(TriggerContext.Title(text.string.noControlCodes, subtitle))
     }
 
     fun reset() {

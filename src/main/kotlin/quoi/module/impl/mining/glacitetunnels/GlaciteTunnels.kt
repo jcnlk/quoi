@@ -3,7 +3,6 @@ package quoi.module.impl.mining.glacitetunnels
 import com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.network.chat.Component
-import net.minecraft.network.protocol.Packet
 import net.minecraft.network.protocol.game.ClientboundContainerSetContentPacket
 import net.minecraft.network.protocol.game.ClientboundContainerSetSlotPacket
 import net.minecraft.world.level.ClipContext
@@ -106,8 +105,12 @@ object GlaciteTunnels : Module(
             if (player.mainHandItem.skyblockId == "ROYAL_PIGEON") navigator.skipCurrentTarget()
         }
 
-        on<PacketEvent.ReceivedPost> {
-            handleCommissionMenuUpdate(packet)
+        on<PacketEvent.ReceivedPost, ClientboundContainerSetContentPacket> {
+            handleCommissionMenuUpdate(packet.containerId)
+        }
+
+        on<PacketEvent.ReceivedPost, ClientboundContainerSetSlotPacket> {
+            handleCommissionMenuUpdate(packet.containerId, packet.slot)
         }
 
         on<GuiEvent.Slot.Click> {
@@ -136,24 +139,12 @@ object GlaciteTunnels : Module(
         navigator.startCommission(freshCommission)
     }
 
-    private fun handleCommissionMenuUpdate(packet: Packet<*>) {
+    private fun handleCommissionMenuUpdate(containerId: Int, slot: Int? = null) {
         val container = mc.gui.screen() as? AbstractContainerScreen<*> ?: return
         if (!container.title.string.noControlCodes.equals(COMMISSIONS_MENU, ignoreCase = true)) return
         val menu = container.menu
-        val updatedSlot = when (packet) {
-            is ClientboundContainerSetContentPacket -> {
-                if (packet.containerId != menu.containerId) return
-                null
-            }
-
-            is ClientboundContainerSetSlotPacket -> {
-                if (packet.containerId != menu.containerId || packet.slot !in menu.slots.indices) return
-                packet.slot
-            }
-
-            else -> return
-        }
-        val preferredSlot = updatedSlot.takeIf { awaitingClaim }
+        if (containerId != menu.containerId || (slot != null && slot !in menu.slots.indices)) return
+        val preferredSlot = slot.takeIf { awaitingClaim }
         val activeCommission = menu.slots.map { it.item }
             .selectActiveGlaciteCommission(graph, preferredSlot)
             ?: return

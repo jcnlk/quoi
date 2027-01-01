@@ -44,7 +44,13 @@ object TerminalUtils : EventListener {
         on<PacketEvent.ReceivedPost, ClientboundContainerClosePacket>(Priority.HIGH) {
             if (inTerminal) once<TickEvent.End> { reset() }
         }
-        on<PacketEvent.Sent>(Priority.LOWEST) { sent(this) }
+        on<PacketEvent.Sent, ServerboundContainerClosePacket>(Priority.LOWEST) { if (inTerminal) reset() }
+        on<PacketEvent.Sent, ServerboundInteractPacket>(Priority.LOWEST) {
+            if (blocksInteract(packet.entityId)) cancel()
+        }
+        on<PacketEvent.Sent, ServerboundAttackPacket>(Priority.LOWEST) {
+            if (blocksInteract(packet.entityId)) cancel()
+        }
         on<TickEvent.Server> { if (interactCooldown > 0) interactCooldown-- }
         on<WorldEvent.Change>(Priority.HIGH) { reset() }
     }
@@ -68,17 +74,9 @@ object TerminalUtils : EventListener {
         TerminalEvent.Open.Full(terminal).post()
     }
 
-    internal fun sent(event: PacketEvent.Sent) {
-        when (val packet = event.packet) {
-            is ServerboundContainerClosePacket -> if (inTerminal) reset()
-            is ServerboundInteractPacket -> interactEntity(packet.entityId, event)
-            is ServerboundAttackPacket -> interactEntity(packet.entityId, event)
-        }
-    }
-
-    private fun interactEntity(id: Int, event: PacketEvent.Sent) {
-        val entity = mc.level?.getEntity(id) as? ArmorStand ?: return
-        if (interact(entity.displayName.string.noControlCodes)) event.cancel()
+    private fun blocksInteract(id: Int): Boolean {
+        val entity = mc.level?.getEntity(id) as? ArmorStand ?: return false
+        return interact(entity.displayName.string.noControlCodes)
     }
 
     internal fun interact(name: String): Boolean {

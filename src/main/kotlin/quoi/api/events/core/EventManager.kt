@@ -1,6 +1,7 @@
 package quoi.api.events.core
 
 import quoi.QuoiMod.logger
+import quoi.api.events.PacketEvent
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -19,8 +20,8 @@ object EventManager {
     }
 
     /**
-     * Dispatches [event] to its [Subscription]s in [Subscription.priority] order skipping any whose
-     * listener doesn't want it. Stops early if a [CancellableEvent] gets cancelled.
+     * Dispatches [event] to its [Subscription]s in [Subscription.priority] order skipping any that aren't
+     * eligible. Stops early if a [CancellableEvent] gets cancelled.
      *
      * A listener started by [event] still receives it, but a [Subscription] created by it doesn't.
      *
@@ -32,7 +33,9 @@ object EventManager {
         event.completed = false
 
         val latestId = Subscription.latestId
-        var subs = registry.dispatchSnapshot
+        val packet = (event as? PacketEvent)?.packet?.javaClass
+        var all = registry.dispatchSnapshot
+        var subs = registry.snapshotFor(packet)
         var i = 0
         while (i < subs.size) {
             val sub = subs[i++]
@@ -42,8 +45,9 @@ object EventManager {
 
             deliver(event, sub)
 
-            if (registry.dispatchSnapshot !== subs) {
-                subs = registry.dispatchSnapshot
+            if (registry.dispatchSnapshot !== all) {
+                all = registry.dispatchSnapshot
+                subs = registry.snapshotFor(packet)
                 i = subs.indexOfFirst(sub::comesBefore)
                 if (i == -1) break
             }

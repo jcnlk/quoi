@@ -1,6 +1,5 @@
 package quoi.module.impl.mining
 
-import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.item.ItemStack
 import quoi.api.abobaui.dsl.px
@@ -10,7 +9,7 @@ import quoi.api.colour.Colour
 import quoi.api.colour.withAlpha
 import quoi.api.events.ChatEvent
 import quoi.api.events.GuiEvent
-import quoi.api.events.PacketEvent
+import quoi.api.events.TabListEvent
 import quoi.api.events.core.on
 import quoi.api.skyblock.location.Island
 import quoi.api.skyblock.location.Location.currentArea
@@ -74,15 +73,7 @@ object CommissionDisplay : Module(
     override fun onEnable() = refreshCommissions()
 
     init {
-        on<PacketEvent.ReceivedPost, ClientboundPlayerInfoUpdatePacket> {
-            if (packet.actions().none {
-                    it == ClientboundPlayerInfoUpdatePacket.Action.ADD_PLAYER ||
-                        it == ClientboundPlayerInfoUpdatePacket.Action.UPDATE_DISPLAY_NAME
-                }
-            ) return@on
-
-            refreshCommissions()
-        }
+        on<TabListEvent.Update> { refreshCommissions() }
 
         on<ChatEvent.Packet> {
             if (!completionTitle || !inCommissionArea()) return@on

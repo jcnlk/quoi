@@ -25,10 +25,12 @@ import quoi.api.skyblock.dungeon.odonscanning.tiles.OdonRoom
 import quoi.api.skyblock.location.Area
 import quoi.module.settings.group.SettingGroup
 import quoi.module.settings.group.ToggleableGroup
+import quoi.module.settings.impl.KeybindComponent
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class FeatureTest {
@@ -224,6 +226,27 @@ class FeatureTest {
         assertEquals(listOf("module change"), callsOf { WorldEvent.Change().post() })
         module.toggle()
         assertEquals(listOf("module change"), callsOf { WorldEvent.Change().post() })
+    }
+
+    @Test
+    fun `every start tells in which room it is`() {
+        start()
+        assertEquals(listOf<OdonRoom?>(null), rooms)
+
+        outer.move(false)
+        outer.move(true)
+        assertEquals(listOf<OdonRoom?>(null, null), rooms)
+    }
+
+    @Test
+    fun `keys belong to what registers them`() {
+        val own = KeybindComponent("Own")
+        val grouped = KeybindComponent("Grouped")
+        module.register(own)
+        group.register(grouped)
+
+        assertSame(module, own.owner)
+        assertSame(group, grouped.owner)
     }
 
     @Test

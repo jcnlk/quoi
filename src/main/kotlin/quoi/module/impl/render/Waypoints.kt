@@ -8,6 +8,7 @@ import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
 import quoi.api.colour.Colour
 import quoi.api.events.ChatEvent
+import quoi.api.events.PartyEvent
 import quoi.api.events.RenderEvent
 import quoi.api.events.WorldEvent
 import quoi.api.events.core.on
@@ -56,21 +57,23 @@ object Waypoints : Module(
         desc = "Creates a waypoint when your own coordinates message appears in party or public chat."
     )
 
-    private val partyRegex =
-        Regex("^Party > (?:\\[[^]]*])? ?(\\w{1,16})(?: [ቾ⚒])?: x: (-?\\d+),? y: (-?\\d+),? z: (-?\\d+).*")
+    private val partyRegex = Regex("^x: (-?\\d+),? y: (-?\\d+),? z: (-?\\d+).*")
     private val allRegex =
         Regex("^(?!Party >|To ).*?(?:\\[[^]]*])? ?(\\w{1,16})(?: [ቾ⚒])?: x: (-?\\d+),? y: (-?\\d+),? z: (-?\\d+).*")
 
     private val waypoints = mutableListOf<Waypoint>()
 
     init {
+        on<PartyEvent.Message> {
+            if (!fromParty) return@on
+            val (x, y, z) = partyRegex.matchEntire(content)?.destructured ?: return@on
+            fromChat(sender, x, y, z, WaypointType.PARTY)
+        }
+
         on<ChatEvent.Packet> {
-            val partyMatch = if (fromParty) partyRegex.matchEntire(unformatted) else null
-            val match = partyMatch ?: if (fromAll) allRegex.matchEntire(unformatted) else null
-            val (sender, x, y, z) = match?.destructured ?: return@on
-            if (!personalWaypoints && sender == player.name.string) return@on
-            val type = if (partyMatch != null) WaypointType.PARTY else WaypointType.ALL
-            add(sender, x.toInt(), y.toInt(), z.toInt(), type)
+            if (!fromAll) return@on
+            val (sender, x, y, z) = allRegex.matchEntire(unformatted)?.destructured ?: return@on
+            fromChat(sender, x, y, z, WaypointType.ALL)
         }
 
         on<RenderEvent.World> {
@@ -88,6 +91,11 @@ object Waypoints : Module(
     }
 
     override fun onDisable() = waypoints.clear()
+
+    private fun fromChat(sender: String, x: String, y: String, z: String, type: WaypointType) {
+        if (!personalWaypoints && sender == player.name.string) return
+        add(sender, x.toInt(), y.toInt(), z.toInt(), type)
+    }
 
     private fun RenderEvent.World.renderWaypoint(waypoint: Waypoint, distance: Double) {
         val box = AABB(waypoint.pos)

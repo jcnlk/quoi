@@ -1,8 +1,10 @@
 package quoi.api.skyblock.dungeon.enums
 
+import net.minecraft.client.multiplayer.PlayerInfo
 import net.minecraft.util.Mth
 import net.minecraft.world.entity.player.Player
 import net.minecraft.world.entity.player.PlayerSkin
+import quoi.QuoiMod.mc
 import quoi.api.colour.Colour
 import quoi.api.skyblock.dungeon.odonscanning.MapScan
 import quoi.api.vec.Vec2i
@@ -19,14 +21,12 @@ import quoi.utils.EntityUtils.playerEntities
  *
  * @property name The name of the player.
  * @property clazz The player's class, defined by the [DungeonClass] enum.
- * @property playerSkin The resource location of the player's skin.
  * @property isDead The player's death status. Defaults to `false`.
  */
 data class DungeonPlayer(
     val name: String,
     val clazz: DungeonClass,
     val clazzLvl: Int,
-    val playerSkin: PlayerSkin?,
     var isDead: Boolean = false,
     var deaths: Int = 0,
     val colour: Colour = Colour.WHITE,
@@ -35,6 +35,14 @@ data class DungeonPlayer(
     var yaw: Float = 0f,
 ) {
     private var cachedEntity: Player? = null
+    private var info: PlayerInfo? = null
+
+    // null until the server has sent the player
+    val skin: PlayerSkin?
+        get() {
+            if (info == null) info = mc.connection?.getPlayerInfo(name)
+            return info?.skin
+        }
 
     fun position(partialTick: Float): Pair<Float, Float>? = entity?.let {
         val pos = it.getPosition(partialTick)

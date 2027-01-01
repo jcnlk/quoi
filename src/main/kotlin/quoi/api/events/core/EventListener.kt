@@ -49,7 +49,7 @@ inline fun <reified T : Event> EventListener.on(
     register: Boolean = true,
     noinline block: T.() -> Unit
 ): Subscription<T> {
-    val sub = Subscription(this, T::class.java, priority, acceptCancelled, block)
+    val sub = Subscription(this, T::class.java, priority, acceptCancelled, callback = block)
     if (register) sub.register()
     return sub
 }
@@ -107,15 +107,20 @@ fun EventListener.every(ticks: Int, block: () -> Unit): Subscription<TickEvent.E
 }
 
 /**
- * [on] filtered to packets
+ * [on] for a single packet type
  */
 @JvmName("onPacket")
 inline fun <reified E, reified P : Packet<*>> EventListener.on(
     priority: Int = 0,
     acceptCancelled: Boolean = false,
+    register: Boolean = true,
     noinline block: PacketScope<E, P>.() -> Unit
-): Subscription<E> where E : Event, E : PacketEvent = on<E>(priority, acceptCancelled) {
-    if (packet is P) block(PacketScope(this, packet as P))
+): Subscription<E> where E : Event, E : PacketEvent {
+    val sub = Subscription<E>(this, E::class.java, priority, acceptCancelled, P::class.java) {
+        block(PacketScope(this, packet as P))
+    }
+    if (register) sub.register()
+    return sub
 }
 
 /**
@@ -126,9 +131,8 @@ inline fun <reified E, reified P : Packet<*>> EventListener.until(
     priority: Int = 0,
     acceptCancelled: Boolean = false,
     noinline block: PacketScope<E, P>.() -> Boolean
-): Subscription<E> where E : Event, E : PacketEvent = until<E>(priority, acceptCancelled) {
-    if (packet is P) block(PacketScope(this, packet as P))
-    else false
+): Subscription<E> where E : Event, E : PacketEvent = on<E, P>(priority, acceptCancelled) {
+    if (block(this)) unregister()
 }
 
 /**

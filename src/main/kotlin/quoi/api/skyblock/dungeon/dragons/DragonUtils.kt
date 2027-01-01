@@ -52,14 +52,9 @@ object DragonUtils : EventListener {
     init {
         on<WorldEvent.Change> { reset() }
 
-        on<PacketEvent.Received> {
-            if (!active) return@on
-            when (val packet = packet) {
-                is ClientboundLevelParticlesPacket -> spawning(packet)
-                is ClientboundAddEntityPacket -> spawned(packet)
-                is ClientboundSetEntityDataPacket -> update(packet)
-            }
-        }
+        on<PacketEvent.Received, ClientboundLevelParticlesPacket> { if (active) spawning(packet) }
+        on<PacketEvent.Received, ClientboundAddEntityPacket> { if (active) spawned(packet) }
+        on<PacketEvent.Received, ClientboundSetEntityDataPacket> { if (active) update(packet) }
 
         on<EntityEvent.Despawn> {
             if (!active || entity !is EnderDragon) return@on

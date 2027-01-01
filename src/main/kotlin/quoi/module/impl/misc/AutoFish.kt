@@ -8,6 +8,7 @@ import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket
 import net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket
 import net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket
+import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.entity.projectile.FishingHook
 import net.minecraft.world.item.FishingRodItem
@@ -126,26 +127,10 @@ object AutoFish : Module(
     private inline val activeHook get() = player.fishing?.takeIf { it.isAlive }
 
     init {
-        on<PacketEvent.ReceivedPost> {
-            val stand = when (packet) {
-                is ClientboundSetEntityDataPacket -> getEntity(packet.id)
-                is ClientboundMoveEntityPacket -> mc.level?.let(packet::getEntity)
-                is ClientboundEntityPositionSyncPacket -> getEntity(packet.id)
-                is ClientboundTeleportEntityPacket -> getEntity(packet.id)
-                else -> null
-            } as? ArmorStand ?: return@on
-            if (reelJob?.isActive == true || stand.id == lastBiteId) return@on
-            if (!stand.isInvisible || !stand.isMarker || stand.customName?.string.noControlCodes != "!!!") return@on
-
-            val hook = activeHook ?: return@on
-            if (hook.tickCount < minCatchTime * 20) return@on
-            //~ if >=26.3 'interpolation.position()' -> 'interpolation.target()?.position() ?: stand.position()'
-            if (!canFish() || !isOwnedBite(stand.interpolation.position(), hook)) return@on
-
-            lastBiteId = stand.id
-            val slot = player.inventory.selectedSlot
-            reelJob = asyncScope.launch { reelAndRecast(hook.id, slot) }
-        }
+        on<PacketEvent.ReceivedPost, ClientboundSetEntityDataPacket> { checkBite(getEntity(packet.id)) }
+        on<PacketEvent.ReceivedPost, ClientboundMoveEntityPacket> { checkBite(mc.level?.let(packet::getEntity)) }
+        on<PacketEvent.ReceivedPost, ClientboundEntityPositionSyncPacket> { checkBite(getEntity(packet.id)) }
+        on<PacketEvent.ReceivedPost, ClientboundTeleportEntityPacket> { checkBite(getEntity(packet.id)) }
 
         on<PacketEvent.Sent, ServerboundSetCarriedItemPacket> { cancelReel() }
         on<PacketEvent.ReceivedPost, ClientboundSetHeldSlotPacket> { cancelReel() }
@@ -155,10 +140,28 @@ object AutoFish : Module(
             petJob = asyncScope.launch { swapPets(entity) }
         }
         on<EntityEvent.Despawn> { if (entity.id == lastBiteId) lastBiteId = -1 }
-        on<WorldEvent.Change> { reset() }
+        on<WorldEvent.Change> { lastBiteId = -1 }
     }
 
-    override fun onDisable() = reset()
+    // toggling allows the same bite again
+    override fun onDisable() {
+        lastBiteId = -1
+    }
+
+    private fun checkBite(stand: Entity?) {
+        if (stand !is ArmorStand) return
+        if (reelJob?.isActive == true || stand.id == lastBiteId) return
+        if (!stand.isInvisible || !stand.isMarker || stand.customName?.string.noControlCodes != "!!!") return
+
+        val hook = activeHook ?: return
+        if (hook.tickCount < minCatchTime * 20) return
+        //~ if >=26.3 'interpolation.position()' -> 'interpolation.target()?.position() ?: stand.position()'
+        if (!canFish() || !isOwnedBite(stand.interpolation.position(), hook)) return
+
+        lastBiteId = stand.id
+        val slot = player.inventory.selectedSlot
+        reelJob = asyncScope.launch { reelAndRecast(hook.id, slot) }
+    }
 
     private suspend fun reelAndRecast(hookId: Int, slot: Int) {
         wait(reelDelay.millis())
@@ -198,7 +201,7 @@ object AutoFish : Module(
         player.mainHandItem.item is FishingRodItem &&
         player.mainHandItem.skyblockId !in nonFishingRods
 
-    private fun canAct(slot: Int): Boolean = running && canFish() && player.inventory.selectedSlot == slot
+    private fun canAct(slot: Int): Boolean = canFish() && player.inventory.selectedSlot == slot
 
     private fun isOwnedBite(pos: Vec3, hook: FishingHook): Boolean {
         if (abs(pos.y - hook.y) > 1.0) return false
@@ -221,11 +224,5 @@ object AutoFish : Module(
     private fun cancelReel() {
         reelJob?.cancel()
         reelJob = null
-    }
-
-    private fun reset() {
-        cancelReel()
-        lastBiteId = -1
-        petJob?.cancel()
     }
 }

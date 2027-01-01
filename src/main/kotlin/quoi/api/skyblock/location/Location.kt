@@ -1,21 +1,19 @@
 package quoi.api.skyblock.location
 
-import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket
 import net.minecraft.network.protocol.game.ClientboundSetObjectivePacket
-import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket
 import quoi.QuoiMod.mc
 import quoi.annotations.Init
 import quoi.api.events.AreaEvent
 import quoi.api.events.PacketEvent
+import quoi.api.events.ScoreboardEvent
 import quoi.api.events.ServerEvent
+import quoi.api.events.TabListEvent
 import quoi.api.events.WorldEvent
 import quoi.api.events.core.EventListener
 import quoi.api.events.core.Priority
 import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.enums.Floor
-import quoi.utils.StringUtils.noControlCodes
 import quoi.utils.StringUtils.startsWithOneOf
-import quoi.utils.equalsOneOf
 
 /**
  * modified Odin (BSD-3-Clause)
@@ -60,40 +58,29 @@ object Location : EventListener {
     private val serverIdRegex = Regex("\\d\\d/\\d\\d/\\d\\d (\\w{0,6}) *")
 
     init {
-        on<PacketEvent.ReceivedPost> {
-            when (packet) {
-                is ClientboundPlayerInfoUpdatePacket -> {
-                    if (!currentArea.isArea(Island.Unknown) || packet.actions()
-                            .none { it.equalsOneOf(ClientboundPlayerInfoUpdatePacket.Action.UPDATE_DISPLAY_NAME) }
-                    ) return@on
-                    val area = packet.entries().find {
-                        it.displayName?.string?.startsWithOneOf("Area: ", "Dungeon: ") == true
-                    }?.displayName?.string ?: return@on
-                    update {
-                        currentArea = Island.entries
-                            .filter { area.contains(it.displayName, true) }
-                            .maxByOrNull { it.displayName.length }
-                            ?: Island.Unknown
-                    }
-                }
+        // has to be set before anyone else reads the same lines
+        on<TabListEvent.Update>(Priority.HIGHEST) {
+            if (currentArea != Island.Unknown) return@on
+            val area = lines.map { it.string }.find { it.startsWithOneOf("Area: ", "Dungeon: ") } ?: return@on
+            update {
+                currentArea = Island.entries
+                    .filter { area.contains(it.displayName, true) }
+                    .maxByOrNull { it.displayName.length }
+                    ?: Island.Unknown
+            }
+        }
 
-                is ClientboundSetObjectivePacket ->
-                    if ((onHypixel && packet.objectiveName == "SBScoreboard") || onP3Sim) {
-                        update { skyblockDetected = true }
-                    }
+        on<PacketEvent.ReceivedPost, ClientboundSetObjectivePacket> {
+            if ((onHypixel && packet.objectiveName == "SBScoreboard") || onP3Sim) update { skyblockDetected = true }
+        }
 
-                is ClientboundSetPlayerTeamPacket -> {
-                    val team = packet.parameters.orElse(null) ?: return@on
-                    val text = (team.playerPrefix.string + team.playerSuffix.string).noControlCodes
+        on<ScoreboardEvent.Line>(Priority.HIGHEST) {
+            if (team.matches(teamRegex) && text.matches(subAreaRegex)) update { subarea = text }
 
-                    if (packet.name.matches(teamRegex) && text.matches(subAreaRegex)) update { subarea = text }
-
-                    if (currentArea == Island.Unknown) serverIdRegex.find(text)?.groupValues?.getOrNull(1)?.let {
-                        if (currentServer == it) return@let
-                        previousServer = currentServer
-                        currentServer = it
-                    }
-                }
+            serverIdRegex.find(text)?.groupValues?.getOrNull(1)?.let {
+                if (currentServer == it) return@let
+                previousServer = currentServer
+                currentServer = it
             }
         }
 

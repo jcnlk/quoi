@@ -1,8 +1,6 @@
 package quoi.module.impl.misc.slayers
 
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext
-import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket
-import net.minecraft.network.protocol.game.ClientboundSystemChatPacket
 import net.minecraft.sounds.SoundEvents
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.Mob
@@ -91,37 +89,28 @@ object Slayers : Module(
     }.setting()
 
     init {
-        on<PacketEvent.ReceivedPost> {
-            val new = when (val packet = packet) {
-                is ClientboundSystemChatPacket -> {
-                    if (packet.overlay) return@on
-                    when (packet.content.string.noControlCodes.trim()) {
-                        "YOU COCOONED YOUR SLAYER BOSS", "SLAYER QUEST COMPLETE!" -> QuestState.SLAIN
-                        "SLAYER QUEST STARTED!" -> if (currentBoss?.isAlive == true) questState else QuestState.SPAWNING
-                        "SLAYER QUEST FAILED!" -> QuestState.FAILED
-                        else -> return@on
-                    }
+        on<ScoreboardEvent.Line> {
+            if (currentBoss?.isAlive == true) return@on
+            val line = text.trim()
+            updateQuestState(
+                when {
+                    "Combat" in line || "Kills" in line -> QuestState.SPAWNING
+                    line == "Slay the boss!" -> QuestState.KILLING
+                    line == "Boss slain!" -> QuestState.SLAIN
+                    else -> return@on
                 }
-
-                is ClientboundSetPlayerTeamPacket -> {
-                    if (currentBoss?.isAlive == true) return@on
-                    val params = packet.parameters.orElse(null) ?: return@on
-                    val text = (params.playerPrefix.string + params.playerSuffix.string).noControlCodes.trim()
-                    when {
-                        text.contains("Combat") || text.contains("Kills") -> QuestState.SPAWNING
-                        text == "Slay the boss!" -> QuestState.KILLING
-                        text == "Boss slain!" -> QuestState.SLAIN
-                        else -> return@on
-                    }
-                }
-
-                else -> return@on
-            }
-            updateQuestState(new)
+            )
         }
 
-        on<ChatEvent.Packet> {
-            if (unformatted == "You ate a Re-heated Gummy Polar Bear!") gummyRemaining = 3_600_000L
+        // hidden messages still count
+        on<ChatEvent.Packet>(acceptCancelled = true) {
+            when (unformatted.trim()) {
+                "YOU COCOONED YOUR SLAYER BOSS", "SLAYER QUEST COMPLETE!" -> updateQuestState(QuestState.SLAIN)
+                "SLAYER QUEST STARTED!" -> if (currentBoss?.isAlive != true) updateQuestState(QuestState.SPAWNING)
+                "SLAYER QUEST FAILED!" -> updateQuestState(QuestState.FAILED)
+                "Your Slayer Quest has been cancelled!" -> updateQuestState(QuestState.NONE)
+                "You ate a Re-heated Gummy Polar Bear!" -> gummyRemaining = 3_600_000L
+            }
         }
 
         // the effect continues while the module is off

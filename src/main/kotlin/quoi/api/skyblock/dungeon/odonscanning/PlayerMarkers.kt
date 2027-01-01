@@ -44,7 +44,7 @@ internal class PlayerMarkers(var config: MapRenderer.MapConfig) : Element(size(C
             drawMarker(
                 position,
                 player.yaw(partialTick),
-                player.playerSkin,
+                player.skin,
                 player.clazz.colour,
                 if (showNames) player.name else null,
                 config.icon.heads

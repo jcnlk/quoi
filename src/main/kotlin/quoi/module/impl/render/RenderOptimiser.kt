@@ -75,25 +75,22 @@ object RenderOptimiser : Module(
     private val HEALER_ORB_NAMES = listOf("ABILITY DAMAGE", "DAMAGE", "DEFENSE")
 
     init {
-        on<PacketEvent.Received> {
-            when (packet) {
-                is ClientboundAddEntityPacket -> {
-                    val entityPath = getKey(packet.type).path
-                    if (
-                        (hideFallingBlocks && entityPath == "falling_block") ||
-                        (hideLightning && entityPath == "lightning_bolt")
-                    ) cancel()
-                }
+        on<PacketEvent.Received, ClientboundAddEntityPacket> {
+            val entityPath = getKey(packet.type).path
+            if (
+                (hideFallingBlocks && entityPath == "falling_block") ||
+                (hideLightning && entityPath == "lightning_bolt")
+            ) cancel()
+        }
 
-                is ClientboundUpdateMobEffectPacket -> {
-                    if (hideBlindness && packet.entityId == player.id && packet.effect == MobEffects.BLINDNESS) cancel()
-                }
+        on<PacketEvent.Received, ClientboundUpdateMobEffectPacket> {
+            if (hideBlindness && packet.entityId == player.id && packet.effect == MobEffects.BLINDNESS) cancel()
+        }
 
-                is ClientboundLevelParticlesPacket -> { // TODO: only visually cancel particles?
-                    if (hideParticles && !currentArea.isArea(Island.Garden) && !Floor7.inPhaseAt(Phase.P5)) cancel()
-                    else if (hidePotionBubbles && packet.particle.type == ParticleTypes.ENTITY_EFFECT) cancel()
-                }
-            }
+        on<PacketEvent.Received, ClientboundLevelParticlesPacket> {
+            // TODO: only visually cancel particles?
+            if (hideParticles && !currentArea.isArea(Island.Garden) && !Floor7.inPhaseAt(Phase.P5)) cancel()
+            else if (hidePotionBubbles && packet.particle.type == ParticleTypes.ENTITY_EFFECT) cancel()
         }
 
         on<RenderEvent.Entity> {
