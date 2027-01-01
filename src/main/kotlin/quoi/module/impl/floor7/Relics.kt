@@ -121,8 +121,7 @@ object Relics : Module(
             }
 
             if (relicAura) {
-                val stands = getEntities<ArmorStand>().filter { isRelicStand(it) }.toList()
-                stands.firstOrNull { canPickUp(it, auraRange) }?.let {
+                getEntities<ArmorStand>(auraRange) { isRelicStand(it) && canPickUp(it, auraRange) }.firstOrNull()?.let {
                     AuraManager.interactEntity(it, AuraAction.INTERACT_AT)
                     player.swingHand()
                     lastRelicClick = System.currentTimeMillis()

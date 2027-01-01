@@ -274,27 +274,21 @@ object SimonSays : Module(
             }
         }
 
+        on<TickEvent.End> {
+            if (!doingSS || player.distanceToSqr(startButton.center) > 1600) return@on
+
+            val names = EntityUtils.getEntities<ArmorStand>(standBox) { it.distanceTo(player) < 6 }
+                .mapNotNull { it.displayName?.string }
+            if (names.any { "Device Active" in it }) {
+                val time = StringUtils.formatTime(System.currentTimeMillis() - startTime)
+                modMessage("Simon Says took $time")
+                if (announceTime) ChatUtils.command("pc Simon Says took $time")
+                fullReset()
+            } else if (names.none { "Device" in it }) fullReset()
+        }
+
         on<RenderEvent.World> {
-            if (player.distanceToSqr(startButton.center) > 1600) return@on
-
-            if (doingSS) {
-                var finished = false
-                var active = false
-                EntityUtils.getEntities<ArmorStand>(standBox) { it.distanceTo(player) < 6 }.forEach {
-                    val name = it.displayName?.string ?: return@forEach
-                    if ("Device Active" in name) finished = true
-                    if ("Device" in name) active = true
-                }
-
-                if (finished) {
-                    val time = StringUtils.formatTime(System.currentTimeMillis() - startTime)
-                    modMessage("Simon Says took $time")
-                    if (announceTime) ChatUtils.command("pc Simon Says took $time")
-                    fullReset()
-                } else if (!active) fullReset()
-            }
-
-            if (!solver || !doingSS) return@on
+            if (!solver || !doingSS || player.distanceToSqr(startButton.center) > 1600) return@on
 
             for (i in progress until clicks.size) {
                 val pos = clicks[i]

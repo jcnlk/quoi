@@ -1,5 +1,6 @@
 package quoi.module.impl.mining
 
+import net.minecraft.client.player.RemotePlayer
 import net.minecraft.core.BlockPos
 import net.minecraft.world.entity.Entity
 import net.minecraft.world.entity.EntityType
@@ -19,8 +20,8 @@ import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.module.settings.UIComponent.Companion.visibleIf
 import quoi.module.settings.group.SettingGroup.Companion.childOf
 import quoi.module.settings.group.SettingGroup.Companion.json
+import quoi.module.trackEntities
 import quoi.utils.ChatUtils.literal
-import quoi.utils.EntityUtils.getEntities
 import quoi.utils.EntityUtils.interpolatedBox
 import quoi.utils.StringUtils.noControlCodes
 import quoi.utils.aabb
@@ -177,6 +178,8 @@ object MineshaftESP : Module(
         "Fill color for Glacite Mutts."
     ).json("Glacite Mutt fill colour").childOf(::mobFillColors)
 
+    // names can come from a team, which the tracker doesn't notice
+    private val mobs = trackEntities<Entity> { it is RemotePlayer || it.espType != null }
     private val waypoints = hashMapOf<BlockPos, CorpseType>()
     private val fossilBlocks = hashSetOf<BlockPos>()
 
@@ -240,7 +243,7 @@ object MineshaftESP : Module(
             }
 
             if (mobEsp) {
-                getEntities().forEach { entity ->
+                mobs.forEach { entity ->
                     val type = entity.espType ?: return@forEach
                     mobHighlight.draw(
                         ctx,

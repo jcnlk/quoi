@@ -24,8 +24,8 @@ import quoi.module.impl.dungeon.autoclear.executor.ClearExecutor
 import quoi.module.impl.dungeon.puzzlesolvers.EtherwarpSolver
 import quoi.module.impl.dungeon.puzzlesolvers.PuzzleSolvers
 import quoi.module.settings.UIComponent.Companion.childOf
+import quoi.module.trackEntities
 import quoi.utils.*
-import quoi.utils.EntityUtils.getEntities
 import quoi.utils.EntityUtils.getEntity
 import quoi.utils.EntityUtils.renderPos
 import quoi.utils.render.drawFilledBox
@@ -96,6 +96,7 @@ object BlazeSolver : EtherwarpSolver("Blaze", room = "Blaze") {
         desc = "Fires when your aim will hit the next blaze without hitting a wrong blaze."
     ).asParent()
 
+    private val blazeStands = trackEntities<ArmorStand> { BLAZE_HEALTH_REGEX.containsMatchIn(it.name.string) }
     private var blazes = mutableListOf<ArmorStand>()
 
     private var lastShotTime = 0L
@@ -219,9 +220,7 @@ object BlazeSolver : EtherwarpSolver("Blaze", room = "Blaze") {
         pruneBlazes()
         val hpMap = mutableMapOf<ArmorStand, Int>()
         blazes.clear()
-        getEntities<ArmorStand>().forEach { entity ->
-            if (entity.isRemoved) return@forEach
-            if (entity in blazes) return@forEach
+        blazeStands.forEach { entity ->
             val hp = BLAZE_HEALTH_REGEX.find(entity.name.string)?.groups?.get(1)?.value?.replace(",", "")?.toIntOrNull()
                 ?: return@forEach
             hpMap[entity] = hp

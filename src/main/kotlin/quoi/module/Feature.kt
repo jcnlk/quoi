@@ -66,6 +66,7 @@ abstract class Feature(val parent: Feature?, val area: Area?, val subarea: Strin
     private val children = mutableListOf<Feature>()
     private val permanent = mutableListOf<Subscription<*>>()
     private val temporary = mutableListOf<Subscription<*>>()
+    private val trackers = mutableListOf<EntityTracker<*>>()
     private var scope: CoroutineScope? = null
     private var started = false
 
@@ -154,6 +155,7 @@ abstract class Feature(val parent: Feature?, val area: Area?, val subarea: Strin
         permanent.forEach { if (!it.unfiltered) EventManager.unregister(it) }
         temporary.forEach(EventManager::unregister)
         temporary.clear()
+        trackers.forEach { it.clear() }
         cancelJobs()
     }
 
@@ -167,6 +169,11 @@ abstract class Feature(val parent: Feature?, val area: Area?, val subarea: Strin
 
     private val Subscription<*>.always: Boolean
         get() = eventClass == WorldEvent.Change::class.java
+
+    @PublishedApi
+    internal fun addTracker(tracker: EntityTracker<*>) {
+        trackers += tracker
+    }
 
     override fun subscribe(subscription: Subscription<*>) {
         if (started) temporary.add(subscription) else permanent.add(subscription)

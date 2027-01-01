@@ -22,6 +22,7 @@ import quoi.module.impl.misc.slayers.enderman.EndermanSlayer
 import quoi.module.settings.Setting.Companion.json
 import quoi.module.settings.group.SettingGroup.Companion.childOf
 import quoi.module.settings.group.SettingGroup.Companion.json
+import quoi.module.trackEntities
 import quoi.utils.ChatUtils.modMessage
 import quoi.utils.EntityUtils.getEntities
 import quoi.utils.EntityUtils.getEntity
@@ -216,6 +217,10 @@ object Slayers : Module(
         killStartedAt = 0L
     }
 
+    private val ownerStands = trackEntities<ArmorStand> {
+        it.customName?.string.noControlCodes.trim() == "${player.gameProfile.name}'s SLAYER BOSS"
+    }
+
     var currentBoss: LivingEntity? by trackedBy<TickEvent.End, LivingEntity?>(null) { boss ->
         if (boss?.isAlive == true && !boss.isRemoved) return@trackedBy boss
         if (boss?.isDeadOrDying == true) updateQuestState(QuestState.SLAIN)
@@ -223,8 +228,7 @@ object Slayers : Module(
         questTier = 0
         if (questState == QuestState.FAILED) return@trackedBy null
 
-        for (owner in getEntities<ArmorStand>()) {
-            if (owner.customName?.string.noControlCodes.trim() != "${player.gameProfile.name}'s SLAYER BOSS") continue
+        for (owner in ownerStands) {
             val bossStand = findBossStand(owner) ?: continue
             val name = bossStand.customName?.string.noControlCodes
             val tier = tierRegex.find(name)?.groupValues?.get(1)?.let(::romanToInt) ?: continue

@@ -116,10 +116,10 @@ object ThreeWeirdosSolver : SettingGroup(
                 val hit = mc.hitResult as? EntityHitResult
                 val entity = hit?.entity
                 val clickStand = entity?.let { target ->
-                    getEntities<ArmorStand>().firstOrNull {
+                    getEntities<ArmorStand>(target.position(), radius = 1.0) {
                         "CLICK" in it.name.string && abs(it.x - target.x) < 0.1 &&
                             abs(it.y - target.y) < 0.5 && abs(it.z - target.z) < 0.1
-                    }
+                    }.firstOrNull()
                 }
                 if (entity != null && clickStand != null && clickStand.id !in clickedNPCs) {
                     val range = player.entityInteractionRange()

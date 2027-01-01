@@ -5,7 +5,6 @@ package quoi.module.impl.misc.slayers.enderman
 import net.minecraft.core.BlockPos
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket
 import net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket
-import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.decoration.ArmorStand
 import net.minecraft.world.entity.monster.EnderMan
 import net.minecraft.world.item.Items
@@ -19,7 +18,8 @@ import quoi.api.events.core.on
 import quoi.module.impl.misc.slayers.QuestState
 import quoi.module.impl.misc.slayers.Slayers
 import quoi.module.settings.group.ToggleableGroup
-import quoi.utils.EntityUtils.getEntities
+import quoi.module.trackEntities
+import quoi.utils.EntityUtils.helmet
 import quoi.utils.EntityUtils.interpolatedBox
 
 object BeaconESP : ToggleableGroup(
@@ -31,6 +31,8 @@ object BeaconESP : ToggleableGroup(
     private val highlight get() = Slayers.beaconHighlight
     private val tracer get() = Slayers.beaconTracer
 
+    private val carriers = trackEntities<EnderMan> { it.carriedBlock?.block == Blocks.BEACON }
+    private val thrownBeacons = trackEntities<ArmorStand> { it.helmet.item == Items.BEACON }
     private val placedBeacons = mutableMapOf<BlockPos, Long>()
 
     init {
@@ -49,19 +51,10 @@ object BeaconESP : ToggleableGroup(
             val now = System.currentTimeMillis()
             placedBeacons.entries.removeIf { now - it.value > 7_000L }
 
-            getEntities<EnderMan>()
-                .filter { it.carriedBlock?.block == Blocks.BEACON }
-                .forEach { entity ->
-                    highlight.draw(ctx, entity.interpolatedBox)
-                    tracer.draw(ctx, entity)
-                }
-
-            getEntities<ArmorStand>()
-                .filter { it.getItemBySlot(EquipmentSlot.HEAD).item == Items.BEACON }
-                .forEach { entity ->
-                    highlight.draw(ctx, entity.interpolatedBox)
-                    tracer.draw(ctx, entity)
-                }
+            for (entity in carriers + thrownBeacons) {
+                highlight.draw(ctx, entity.interpolatedBox)
+                tracer.draw(ctx, entity)
+            }
 
             placedBeacons.keys.forEach { pos ->
                 highlight.draw(ctx, AABB(pos))

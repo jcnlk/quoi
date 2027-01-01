@@ -66,8 +66,8 @@ object Crystals : Module(
         val triggerHit = if (mode.selected == "Triggerbot") {
             mc.hitResult as? EntityHitResult ?: return null
         } else null
-        val crystals = if (triggerHit != null) sequenceOf(triggerHit.entity).filterIsInstance<EndCrystal>()
-        else getEntities<EndCrystal>()
+        val crystals = if (triggerHit != null) listOfNotNull(triggerHit.entity as? EndCrystal)
+        else getEntities<EndCrystal>(eyePosition, radius = 5.0)
 
         val entities = crystals.filter { crystal ->
             CRYSTAL_POSITIONS.any { pos ->
