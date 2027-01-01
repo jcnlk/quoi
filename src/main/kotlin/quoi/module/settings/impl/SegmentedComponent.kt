@@ -3,6 +3,7 @@ package quoi.module.settings.impl
 import com.google.gson.JsonElement
 import com.google.gson.JsonPrimitive
 import com.mojang.blaze3d.platform.cursor.CursorTypes
+import quoi.QuoiMod.mc
 import quoi.api.abobaui.constraints.impl.positions.Centre
 import quoi.api.abobaui.constraints.impl.size.Bounding
 import quoi.api.abobaui.constraints.impl.size.Copying
@@ -14,7 +15,6 @@ import quoi.api.colour.Colour
 import quoi.api.colour.colour
 import quoi.module.settings.Saving
 import quoi.module.settings.UIComponent
-import quoi.utils.Scheduler.scheduleTask
 import quoi.utils.ThemeManager.theme
 import quoi.utils.ui.cursor
 import java.util.Objects
@@ -122,7 +122,7 @@ class SegmentedComponent<T>(name: String, val defaultSelected: T, val options: L
                     )
 
                     onAdd {
-                        scheduleTask {
+                        mc.schedule {
                             if (originalIndex == index) {
                                 element.moveToTop()
                             }

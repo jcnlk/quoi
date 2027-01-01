@@ -169,12 +169,7 @@ object CreeperBeamsSolver : EtherwarpSolver("Creeper beams", room = "Creeper Bea
             val start = room.getRealCoords(BlockPos(16, 74, 14))
             if (start.state.isAir) return@on
 
-            repositionTicker?.let {
-                if (it.tick()) Scheduler.scheduleTask {
-                    repositionTicker = null
-                }
-                return@on
-            }
+            if (repositioning) return@on
 
             if (player.y != 75.0) return@on reposition(start)
 

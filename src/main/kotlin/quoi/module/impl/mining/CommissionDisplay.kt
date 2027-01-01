@@ -115,7 +115,7 @@ object CommissionDisplay : Module(
         val lines = parseCommissions().map(::formatCommissionLine)
         val layoutChanged = lines.size != commissionLines.size
         commissionLines = lines
-        if (layoutChanged) HudManager.reinit(immediately = false)
+        if (layoutChanged) HudManager.reinit()
     }
 
     private fun parseCommissions(): List<CommissionEntry> {

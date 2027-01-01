@@ -1,6 +1,7 @@
 package quoi
 
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.SupervisorJob
 import net.fabricmc.api.ClientModInitializer
 import net.minecraft.client.Minecraft
 import org.apache.logging.log4j.LogManager
@@ -13,14 +14,13 @@ import quoi.api.events.core.once
 import quoi.config.Config
 import quoi.module.ModuleManager
 import quoi.utils.ui.hud.HudManager
-import kotlin.coroutines.EmptyCoroutineContext
 
 // todo add docs to some utils and apis
 object QuoiMod : ClientModInitializer, EventListener {
 
     const val MOD_ID = "quoi"
     val mc: Minecraft get() = Minecraft.getInstance()
-    val scope = CoroutineScope(EmptyCoroutineContext)
+    val scope = CoroutineScope(SupervisorJob())
     val logger: Logger = LogManager.getLogger("quoi")
 
     override fun onInitializeClient() {

@@ -6,12 +6,12 @@ import quoi.api.abobaui.elements.impl.refreshableGroup
 import quoi.api.colour.Colour
 import quoi.api.colour.colour
 import quoi.api.events.AreaEvent
+import quoi.api.events.DungeonEvent
 import quoi.api.events.core.Priority
 import quoi.api.events.core.on
 import quoi.api.skyblock.dungeon.enums.Stage
 import quoi.api.skyblock.location.Island
 import quoi.module.Module
-import quoi.utils.Scheduler.scheduleTask
 import quoi.utils.StringUtils.formatTime
 import quoi.utils.StringUtils.toFixed
 import quoi.utils.skyblock.SplitsManager
@@ -176,10 +176,12 @@ object Splits : Module( // todo section split info hud, task (terms, levers, dev
     )
 
     init {
-        on<AreaEvent.Main>(Priority.LOW) {
-            scheduleTask(21) {
-                if (::refreshable.isInitialized) refreshable.refresh()
-            }
-        }
+        // after SplitsManager
+        on<AreaEvent.Main>(Priority.LOW) { refresh() }
+        on<DungeonEvent.Enter>(Priority.LOW) { refresh() }
+    }
+
+    private fun refresh() {
+        if (::refreshable.isInitialized) refreshable.refresh()
     }
 }

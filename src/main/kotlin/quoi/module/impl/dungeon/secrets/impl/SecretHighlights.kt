@@ -1,5 +1,7 @@
 package quoi.module.impl.dungeon.secrets.impl
 
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.launch
 import net.minecraft.core.BlockPos
 import net.minecraft.world.entity.item.ItemEntity
 import quoi.api.colour.Colour
@@ -9,6 +11,7 @@ import quoi.api.events.DungeonEvent
 import quoi.api.events.RenderEvent
 import quoi.api.events.WorldEvent
 import quoi.api.events.core.on
+import quoi.api.events.core.wait
 import quoi.api.skyblock.dungeon.Dungeon.dungeonItemDrops
 import quoi.api.skyblock.location.Island
 import quoi.module.impl.dungeon.secrets.Secrets
@@ -16,7 +19,6 @@ import quoi.module.settings.Setting.Companion.json
 import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.module.settings.group.ToggleableGroup
 import quoi.utils.EntityUtils.interpolatedBox
-import quoi.utils.Scheduler.scheduleTask
 import quoi.utils.StringUtils.containsOneOf
 import quoi.utils.aabb
 import quoi.utils.render.drawFilledBox
@@ -137,7 +139,14 @@ object SecretHighlights : ToggleableGroup(
 
     private fun secretHighlight(blockPos: BlockPos) {
         if (!secretClicks || clickedSecrets.any { it.blockPos == blockPos }) return
-        clickedSecrets.add(Secret(blockPos))
-        scheduleTask(20) { clickedSecrets.removeFirstOrNull() }
+        val secret = Secret(blockPos)
+        asyncScope.launch(start = CoroutineStart.UNDISPATCHED) {
+            clickedSecrets.add(secret)
+            try {
+                wait(20)
+            } finally {
+                clickedSecrets.remove(secret)
+            }
+        }
     }
 }

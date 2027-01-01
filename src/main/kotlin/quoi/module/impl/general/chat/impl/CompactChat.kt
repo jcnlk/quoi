@@ -12,7 +12,6 @@ import quoi.module.impl.general.chat.Chat
 import quoi.module.settings.group.ToggleableGroup
 import quoi.utils.ChatUtils
 import quoi.utils.ChatUtils.literal
-import quoi.utils.Scheduler
 
 object CompactChat : ToggleableGroup(
     Chat,
@@ -62,8 +61,8 @@ object CompactChat : ToggleableGroup(
             if (previous == null) return@on
 
             cancel()
-            Scheduler.scheduleTask {
-                if (chatList[msg] !== entry) return@scheduleTask
+            mc.schedule {
+                if (chatList[msg] !== entry) return@schedule
                 val scrollBefore = mc.gui.hud.chat.chatScrollbarPos
                 ChatUtils.removeLines { it.content() === entry.line }
                 entry.line = text.copy().append(literal(" &7(${entry.count})"))

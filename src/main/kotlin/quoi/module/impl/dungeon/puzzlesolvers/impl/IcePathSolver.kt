@@ -18,7 +18,6 @@ import quoi.module.impl.dungeon.puzzlesolvers.EtherwarpSolver
 import quoi.module.impl.dungeon.puzzlesolvers.PuzzleSolvers
 import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.utils.*
-import quoi.utils.Scheduler.scheduleTask
 import quoi.utils.WorldUtils.state
 import quoi.utils.render.drawLine
 import quoi.utils.render.drawWireFrameBox
@@ -168,10 +167,7 @@ object IcePathSolver : EtherwarpSolver("Ice path", room = "Ice Path") {
         if (PuzzleSolvers.screenBlocksAuto) return
         if (silverfishPath.size < 2) return stopRepositioning()
 
-        repositionTicker?.let {
-            if (it.tick()) scheduleTask { repositionTicker = null }
-            return
-        }
+        if (repositioning) return
 
         val currentTime = System.currentTimeMillis()
         val nextSpot = silverfishPath[1].blockPos

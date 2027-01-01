@@ -8,8 +8,8 @@ import quoi.api.events.PacketEvent
 import quoi.api.events.TickEvent
 import quoi.api.events.WorldEvent
 import quoi.api.events.core.EventListener
+import quoi.api.events.core.every
 import quoi.api.events.core.on
-import quoi.utils.Scheduler.scheduleLoop
 import quoi.utils.connection
 import java.util.TreeSet
 
@@ -95,7 +95,7 @@ object ServerInfo : EventListener {
             addSample(p, 1, t)
         }
 
-        scheduleLoop {
+        every(10) {
             val t = System.currentTimeMillis()
             var deltaPing = 0.0
             var deltaWeight = 0

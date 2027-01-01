@@ -62,7 +62,6 @@ object Mastery : ToggleableGroup(Dojo, "Mastery", area = DojoType.MASTERY, subar
         }
 
         on<TickEvent.End> {
-            // maybe use ticker
             val currentTime = System.currentTimeMillis()
             blocks.entries.removeIf { it.value < currentTime }
             if (!auto) return@on

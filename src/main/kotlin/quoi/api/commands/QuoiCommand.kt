@@ -1,5 +1,6 @@
 package quoi.api.commands
 
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket
@@ -14,6 +15,7 @@ import quoi.api.events.TickEvent
 import quoi.api.events.WorldEvent
 import quoi.api.events.core.EventDispatcher
 import quoi.api.events.core.EventListener
+import quoi.api.events.core.asyncLoop
 import quoi.api.events.core.on
 import quoi.api.events.core.once
 import quoi.api.events.core.until
@@ -38,7 +40,6 @@ import quoi.utils.ChatUtils.command
 import quoi.utils.ChatUtils.literal
 import quoi.utils.ChatUtils.modMessage
 import quoi.utils.LegacyIdMapper
-import quoi.utils.Scheduler.scheduleLoop
 import quoi.utils.WorldUtils
 import quoi.utils.WorldUtils.day
 import quoi.utils.addVec
@@ -47,7 +48,6 @@ import quoi.utils.skyblock.PartyUtils
 import quoi.utils.skyblock.player.MovementUtils.isMoving
 import quoi.utils.skyblock.player.PetUtils
 import quoi.utils.skyblock.player.RotationUtils.rotate
-import quoi.utils.ticker
 import quoi.utils.ui.hud.HudManager
 import quoi.utils.ui.notifications.Notifications
 import quoi.utils.ui.screens.UIScreen.Companion.open
@@ -62,12 +62,6 @@ object QuoiCommand : EventListener {
 
     private var worldChangeId = 0L
     private var transferCooldownEnd = Long.MIN_VALUE
-
-    private fun antiAfkTicker(delay: Int) = ticker {
-        action { once<KeyEvent.Input> { input.left = true } }
-        action(delay) { once<KeyEvent.Input> { input.right = true } }
-        delay(delay)
-    }
 
     init {
         on<WorldEvent.Change> {
@@ -258,17 +252,15 @@ object QuoiCommand : EventListener {
 
             modMessage("Starting to look for $criteria $value")
 
-            scheduleLoop {
+            asyncLoop {
                 if (mc.player!!.isMoving) {
                     modMessage("Cancelling, you moved!")
-                    it.cancel()
-                    return@scheduleLoop
+                    return@asyncLoop cancel()
                 }
 
                 if (isMet() && currentArea.isArea(island)) {
                     modMessage("Found")
-                    it.cancel()
-                    return@scheduleLoop
+                    return@asyncLoop cancel()
                 }
 
                 val now = System.currentTimeMillis()
@@ -278,14 +270,14 @@ object QuoiCommand : EventListener {
                         attemptedInWorld = null
                         failedWarps = 0
                     } else if (now < retryAt) {
-                        return@scheduleLoop
+                        return@asyncLoop
                     } else if (++failedWarps == 5) {
                         modMessage("&cCancelling, warping failed 5 times!")
-                        return@scheduleLoop it.cancel()
+                        return@asyncLoop cancel()
                     }
                 }
 
-                if (now < transferCooldownEnd) return@scheduleLoop
+                if (now < transferCooldownEnd) return@asyncLoop
 
                 command("warp ${if (warpToTarget) targetWarp else leaveWarp}")
                 attemptedInWorld = worldChangeId
@@ -301,15 +293,21 @@ object QuoiCommand : EventListener {
             val headRot = mc.player!!.yHeadRot
             modMessage("Starting. Move your camera to cancel")
 
-            var ticker = antiAfkTicker(delay)
-            until<TickEvent.End> {
-                if (mc.player!!.yHeadRot != headRot) {
-                    modMessage("Cancelling, you moved your camera!")
-                    true
-                } else {
-                    if (ticker.tick()) ticker = antiAfkTicker(delay)
-                    false
+            val job = asyncScope.launch {
+                while (true) {
+                    once<KeyEvent.Input> { input.left = true }
+                    wait(delay)
+                    once<KeyEvent.Input> { input.right = true }
+                    wait(delay)
                 }
+            }
+            until<TickEvent.End> {
+                val moved = mc.player!!.yHeadRot != headRot
+                if (moved) {
+                    modMessage("Cancelling, you moved your camera!")
+                    job.cancel()
+                }
+                moved
             }
         }.description("Prevents afk kick.").aliases("afk").suggests("delay", "40")
     }

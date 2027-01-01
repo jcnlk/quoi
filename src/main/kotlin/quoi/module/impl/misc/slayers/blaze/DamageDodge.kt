@@ -14,12 +14,12 @@ import quoi.api.events.KeyEvent
 import quoi.api.events.TickEvent
 import quoi.api.events.core.Priority
 import quoi.api.events.core.on
+import quoi.api.events.core.wait
 import quoi.module.impl.misc.slayers.QuestState
 import quoi.module.impl.misc.slayers.Slayers
 import quoi.module.impl.misc.slayers.blaze.BlazeSlayer.blazeBoss
 import quoi.module.settings.group.ToggleableGroup
 import quoi.utils.ChatUtils.modMessage
-import quoi.utils.Scheduler.scheduleTask
 import quoi.utils.StringUtils.containsOneOf
 import quoi.utils.WorldUtils.blocksAtFeet
 import quoi.utils.WorldUtils.nearbyBlocks
@@ -65,7 +65,9 @@ object DamageDodge : ToggleableGroup(
             if (!old.isFire && updated.isFire) fireBlocks.add(pos)
 
             if (pos in ddrBlocks && old.isTerra && !updated.isTerra) {
-                scheduleTask {
+                // wait for the rest of the pit to change
+                asyncScope.launch {
+                    wait(1)
                     val ddr = pos.nearbyBlocks(3f) { it in ddrBlocks }
                     if (ddr.size > 3) ddrBlocks.removeAll(ddr)
                 }
@@ -73,7 +75,8 @@ object DamageDodge : ToggleableGroup(
             }
 
             if (!old.isTerra && updated.isTerra) {
-                scheduleTask {
+                asyncScope.launch {
+                    wait(1)
                     val ddr = pos.nearbyBlocks(3f) { it.state.isTerra }
                     if (ddr.size > 3) ddrBlocks.addAll(ddr)
                 }

@@ -15,7 +15,6 @@ import quoi.api.skyblock.dungeon.enums.Phase
 import quoi.api.skyblock.dungeon.enums.Stage
 import quoi.api.skyblock.location.Island
 import quoi.module.impl.dungeon.Splits
-import quoi.utils.Scheduler.scheduleTask
 
 /**
  * modified Odin (BSD-3-Clause)
@@ -59,30 +58,30 @@ object SplitsManager : EventListener {
         }
 
         on<AreaEvent.Main> {
-            if (area != Island.Dungeon) {
-                currentSplits = emptyList()
-                tickCounter = 0L
-                return@on
-            }
-            scheduleTask(20) {
-                val floor = Dungeon.floor ?: return@scheduleTask
-
-                val selectedFloor = when (floor) {
-                    Floor.F7 -> f7Splits
-                    Floor.M7 -> m7Splits
-                    else -> floorSplits.getOrNull(floor.floorNumber) ?: return@scheduleTask
-                }
-
-                tickCounter = 0L
-
-                val fullList = ArrayList<Split>(startSplits.size + selectedFloor.size + 1)
-                fullList.addAll(startSplits.map { it.copy() })
-                fullList.addAll(selectedFloor.map { it.copy() })
-                fullList.add(Split(TOTAL_REGEX, "Time Elapsed", Colour.MINECRAFT_GREEN))
-
-                currentSplits = fullList
-            }
+            currentSplits = emptyList()
+            tickCounter = 0L
+            // a forced floor is known before the dungeon is entered
+            if (area == Island.Dungeon) Dungeon.floor?.let(::startSplits)
         }
+
+        on<DungeonEvent.Enter> { startSplits(floor) }
+    }
+
+    private fun startSplits(floor: Floor) {
+        val selectedFloor = when (floor) {
+            Floor.F7 -> f7Splits
+            Floor.M7 -> m7Splits
+            else -> floorSplits.getOrNull(floor.floorNumber) ?: return
+        }
+
+        tickCounter = 0L
+
+        val fullList = ArrayList<Split>(startSplits.size + selectedFloor.size + 1)
+        fullList.addAll(startSplits.map { it.copy() })
+        fullList.addAll(selectedFloor.map { it.copy() })
+        fullList.add(Split(TOTAL_REGEX, "Time Elapsed", Colour.MINECRAFT_GREEN))
+
+        currentSplits = fullList
     }
 
     fun getAndUpdateSplitsTimes(splits: List<Split>): Pair<List<Long>, List<Long>> { // times, tickTimes
@@ -148,15 +147,6 @@ object SplitsManager : EventListener {
 
         split.time = System.currentTimeMillis()
         split.ticks = tickCounter
-
-        if (currentSplits.last() === split) {
-            val capturedSplit = currentSplits.map { it.copy() }
-
-            scheduleTask(10) {
-                if (capturedSplit.isEmpty()) return@scheduleTask
-                // send split here
-            }
-        }
     }
 
     private val entryRegexes = listOf(

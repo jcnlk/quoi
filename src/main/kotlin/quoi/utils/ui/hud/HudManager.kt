@@ -30,7 +30,6 @@ import quoi.config.Config
 import quoi.module.impl.render.clickgui.ClickGui
 import quoi.module.settings.UIComponent
 import quoi.module.settings.impl.ColourPickerComponent
-import quoi.utils.Scheduler.scheduleTask
 import quoi.utils.StringUtils.toFixed
 import quoi.utils.ThemeManager.theme
 import quoi.utils.inGame
@@ -87,13 +86,8 @@ object HudManager : EventListener {
         }
     }
 
-    @Suppress("SENSELESS_COMPARISON") // Minecraft can leave font unset during startup.
     fun init() {
         stupid = true
-        if (mc.font == null) {
-            scheduleTask { init() }
-            return
-        }
         if (!mc.isSameThread) {
             mc.execute { init() }
             return
@@ -120,17 +114,15 @@ object HudManager : EventListener {
         ).apply { open() }
     }
 
-    fun reinit(immediately: Boolean = true) {
+    /**
+     * Rebuilds every hud once in the next frame
+     */
+    fun reinit() {
         val generation = ++reinitGeneration
         overlay?.close()
         overlay = null
-        if (immediately) mc.execute {
+        mc.schedule {
             if (generation == reinitGeneration) init()
-        }
-        else scheduleTask {
-            mc.execute {
-                if (generation == reinitGeneration) init()
-            }
         }
     }
 
@@ -157,7 +149,7 @@ object HudManager : EventListener {
         }
 
         onRemove {
-            scheduleTask { Config.save() }
+            mc.schedule { Config.save() }
             reinit()
             if (fromMain) ClickGui.openClickGui()
         }
@@ -597,7 +589,7 @@ object HudManager : EventListener {
                                 }
                                 onValue()
                                 thickness.animate(0.25.seconds, style = Animation.Style.EaseInOutQuint)?.onFinish {
-                                    scheduleTask {
+                                    mc.schedule {
                                         thickness.animate(
                                             0.25.seconds,
                                             style = Animation.Style.EaseInOutQuint

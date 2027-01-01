@@ -96,42 +96,13 @@ object TicTacToeSolver : EtherwarpSolver("Tic tac toe", room = "Tic Tac Toe") {
 
             if (auto && autoReposition && shouldReposition) {
                 val spots = repositionSpots(room) ?: return@on
-                repositionTicker?.let { if (it.tick()) repositionTicker = null }
-                if (repositionTicker != null) return@on
+                if (repositioning) return@on
+                val spot = room.getRealCoords(spots.getOrNull(repositionStep) ?: return@on)
 
-                when (repositionStep) {
-                    0 -> {
-                        val spot = room.getRealCoords(spots[0])
-                        if (player.at(spot)) repositionStep = 2
-                        else {
-                            reposition(spot, bow = false)
-                            if (repositionTicker != null) repositionStep = 1
-                        }
-                    }
-
-                    1 -> repositionStep = if (player.at(room.getRealCoords(spots[0]))) 2 else 0
-
-                    2 -> if (chestOpened(room)) {
-                        val spot = room.getRealCoords(spots[1])
-                        if (player.at(spot)) repositionStep = 4
-                        else {
-                            reposition(spot, bow = false)
-                            if (repositionTicker != null) repositionStep = 3
-                        }
-                    }
-
-                    3 -> repositionStep = if (player.at(room.getRealCoords(spots[1]))) 4 else 2
-
-                    4 -> if (spots.size > 2) {
-                        val spot = room.getRealCoords(spots[2])
-                        if (player.at(spot)) repositionStep = 6
-                        else {
-                            reposition(spot, bow = false)
-                            if (repositionTicker != null) repositionStep = 5
-                        }
-                    }
-
-                    5 -> repositionStep = if (player.at(room.getRealCoords(spots[2]))) 6 else 4
+                when {
+                    player.at(spot) -> repositionStep++
+                    // wait for secret aura to open the chest at the first spot
+                    repositionStep != 1 || chestOpened(room) -> reposition(spot, bow = false)
                 }
                 return@on
             }

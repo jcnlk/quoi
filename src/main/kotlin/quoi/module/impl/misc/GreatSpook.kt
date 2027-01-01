@@ -1,16 +1,17 @@
 package quoi.module.impl.misc
 
+import kotlinx.coroutines.launch
 import net.minecraft.network.chat.ClickEvent
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.Style
 import quoi.api.events.ChatEvent
 import quoi.api.events.core.on
+import quoi.api.events.core.wait
 import quoi.api.skyblock.dungeon.Dungeon
 import quoi.module.Module
 import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.module.settings.UIComponent.Companion.visibleIf
 import quoi.utils.ChatUtils
-import quoi.utils.Scheduler.scheduleTask
 import quoi.utils.StringUtils.noControlCodes
 import quoi.utils.skyblock.player.PlayerUtils
 import java.util.Optional
@@ -75,9 +76,9 @@ object GreatSpook : Module(
         }
     }
 
-    private fun answer(command: String) {
-        if (responseDelay == 0) ChatUtils.command(command)
-        else scheduleTask(responseDelay) { ChatUtils.command(command) }
+    private fun answer(command: String) = asyncScope.launch {
+        wait(responseDelay)
+        ChatUtils.command(command)
     }
 
     private fun getCommand(text: Component): String? {

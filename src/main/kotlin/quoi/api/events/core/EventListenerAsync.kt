@@ -77,9 +77,9 @@ suspend fun EventListener.wait(ticks: Int, server: Boolean = false) {
 }
 
 /**
- * Runs [block] at the end of every client tick, starting with the next one, until the job is cancelled
+ * Runs [block] at the end of every client tick until the job is cancelled, including everything launched in it
  */
-fun EventListener.asyncLoop(block: () -> Unit): Job = asyncScope.launch {
+fun EventListener.asyncLoop(block: CoroutineScope.() -> Unit): Job = asyncScope.launch {
     while (true) {
         await<TickEvent.End>()
         block()

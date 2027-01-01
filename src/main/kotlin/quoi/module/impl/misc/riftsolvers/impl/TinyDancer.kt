@@ -1,6 +1,8 @@
 package quoi.module.impl.misc.riftsolvers.impl
 
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket
 import net.minecraft.network.protocol.game.ClientboundSoundPacket
 import net.minecraft.sounds.SoundEvents
@@ -8,14 +10,15 @@ import quoi.api.events.GuiEvent
 import quoi.api.events.KeyEvent
 import quoi.api.events.MouseEvent
 import quoi.api.events.PacketEvent
+import quoi.api.events.TickEvent
 import quoi.api.events.core.asyncLoop
+import quoi.api.events.core.await
 import quoi.api.events.core.on
 import quoi.api.events.core.wait
 import quoi.api.input.MutableInput
 import quoi.module.impl.misc.riftsolvers.MirrorverseSolvers
 import quoi.module.settings.group.ToggleableGroup
 import quoi.utils.ChatUtils.modMessage
-import quoi.utils.Scheduler.scheduleTask
 import quoi.utils.skyblock.player.MovementUtils.isMovement
 import quoi.utils.skyblock.player.PlayerUtils.leftClick
 import quoi.utils.skyblock.player.RotationUtils.rotate
@@ -81,7 +84,7 @@ object TinyDancer : ToggleableGroup(MirrorverseSolvers, "Tiny dancer") {
         }
     }
 
-    private fun step() {
+    private fun CoroutineScope.step() {
         if (!walking) return
         val segment = segments[currentSegment]
         val playerPos = if (segment.axis == "x") player.x else player.z
@@ -103,23 +106,28 @@ object TinyDancer : ToggleableGroup(MirrorverseSolvers, "Tiny dancer") {
         segments[currentSegment].press(keys)
     }
 
-    private fun doAction(action: String) {
+    private fun CoroutineScope.doAction(action: String) {
         if ("sneak" in action) {
-            scheduleTask(sneakDelay) {
+            launch {
+                delayed(sneakDelay)
                 keys.shift = true
-                scheduleTask(10) { keys.shift = false }
+                repeat(10) { await<TickEvent.End>() }
+                keys.shift = false
             }
         }
 
         if ("jump" in action) {
-            scheduleTask(jumpDelay) {
+            launch {
+                delayed(jumpDelay)
                 keys.jump = true
-                scheduleTask(2) { keys.jump = false }
+                repeat(2) { await<TickEvent.End>() }
+                keys.jump = false
             }
         }
 
         if ("punch" in action) {
-            scheduleTask(punchDelay) {
+            launch {
+                delayed(punchDelay)
                 player.leftClick()
             }
         }

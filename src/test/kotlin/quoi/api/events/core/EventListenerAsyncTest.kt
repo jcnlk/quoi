@@ -1,5 +1,6 @@
 package quoi.api.events.core
 
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -213,5 +214,32 @@ class EventListenerAsyncTest {
             wait.cancelAndJoin()
         }
         assertEquals(before, registry.dispatchSnapshot.toList())
+    }
+
+    @Test
+    fun `a loop starts with the next tick and ends together with everything it launched`() {
+        val listener = object : EventListener {
+            override val asyncScope = CoroutineScope(Dispatchers.Unconfined)
+        }
+        var steps = 0
+        var launched = 0
+        val job = listener.asyncLoop {
+            steps++
+            launch {
+                listener.wait(1)
+                launched++
+            }
+        }
+        assertEquals(0, steps)
+
+        TickEvent.End().post()
+        TickEvent.Start().post()
+        TickEvent.End().post()
+        assertEquals(2 to 1, steps to launched)
+
+        job.cancel()
+        TickEvent.Start().post()
+        TickEvent.End().post()
+        assertEquals(2 to 1, steps to launched)
     }
 }

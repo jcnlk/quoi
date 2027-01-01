@@ -18,7 +18,6 @@ import quoi.module.impl.dungeon.puzzlesolvers.EtherwarpSolver
 import quoi.module.impl.dungeon.puzzlesolvers.PuzzleSolvers
 import quoi.module.settings.UIComponent.Companion.childOf
 import quoi.utils.ChatUtils
-import quoi.utils.Scheduler
 import quoi.utils.StringUtils.toFixed
 import quoi.utils.WorldUtils.state
 import quoi.utils.render.drawLine
@@ -129,12 +128,7 @@ object WaterBoardSolver : EtherwarpSolver("Water board", room = "Water Board") {
             if (patternIdentifier == -1 || solutions.isEmpty()) return@on
             if (player.y != 59.0 || PuzzleSolvers.screenBlocksAuto || atChest) return@on
 
-            repositionTicker?.let {
-                if (it.tick()) Scheduler.scheduleTask {
-                    repositionTicker = null
-                }
-                return@on
-            }
+            if (repositioning) return@on
 
             val first = solutionList.firstOrNull() ?: return@on chest(player, room)
 

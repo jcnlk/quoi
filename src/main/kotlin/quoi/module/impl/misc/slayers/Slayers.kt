@@ -7,10 +7,12 @@ import net.minecraft.sounds.SoundEvents
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.entity.Mob
 import net.minecraft.world.entity.decoration.ArmorStand
+import quoi.QuoiMod
 import quoi.api.colour.Colour
 import quoi.api.colour.alpha
 import quoi.api.colour.withAlpha
 import quoi.api.events.*
+import quoi.api.events.core.every
 import quoi.api.events.core.on
 import quoi.api.events.core.trackedBy
 import quoi.api.skyblock.location.Island
@@ -26,7 +28,6 @@ import quoi.utils.ChatUtils.modMessage
 import quoi.utils.EntityUtils.getEntities
 import quoi.utils.EntityUtils.getEntity
 import quoi.utils.EntityUtils.interpolatedBox
-import quoi.utils.Scheduler.scheduleLoop
 import quoi.utils.StringUtils.formatTime
 import quoi.utils.StringUtils.noControlCodes
 import quoi.utils.romanToInt
@@ -123,9 +124,10 @@ object Slayers : Module(
             if (unformatted == "You ate a Re-heated Gummy Polar Bear!") gummyRemaining = 3_600_000L
         }
 
-        scheduleLoop {
+        // the effect continues while the module is off
+        QuoiMod.every(20) {
             if (Location.inSkyblock && gummyRemaining > 0) {
-                gummyRemaining = (gummyRemaining - 50).coerceAtLeast(0)
+                gummyRemaining = (gummyRemaining - 1000).coerceAtLeast(0)
             }
         }
 

@@ -1,13 +1,16 @@
 package quoi.module.impl.misc.customtriggers.actions
 
+import kotlinx.coroutines.launch
 import quoi.QuoiMod.mc
 import quoi.api.abobaui.elements.ElementScope
 import quoi.api.events.KeyEvent
+import quoi.api.events.TickEvent
+import quoi.api.events.core.Priority
+import quoi.api.events.core.await
 import quoi.api.events.core.on
 import quoi.config.TypeName
 import quoi.module.impl.misc.customtriggers.*
 import quoi.module.impl.misc.customtriggers.TriggerManager
-import quoi.utils.Scheduler.scheduleTask
 import quoi.utils.skyblock.player.PlayerUtils.leftClick
 
 @TypeName("player_input")
@@ -34,15 +37,15 @@ class PlayerInputAction(
                 TriggerManager.on<KeyEvent.Hold> { attack = true }
             }
         }
-        val handle = object : ActionHandle {
-            override var done = false
-            override fun cancel() {
-                done = true
-                hold.unregister()
-            }
+        val job = TriggerManager.asyncScope.launch {
+            // before the engine looks at it in the same tick
+            repeat(ticks) { TriggerManager.await<TickEvent.End>(Priority.HIGH) }
         }
-        scheduleTask(ticks) { handle.cancel() }
-        return handle
+        job.invokeOnCompletion { hold.unregister() }
+        return object : ActionHandle {
+            override val done get() = job.isCompleted
+            override fun cancel() = job.cancel()
+        }
     }
 
     override fun displayString() = "${input.label} for $ticks ticks"

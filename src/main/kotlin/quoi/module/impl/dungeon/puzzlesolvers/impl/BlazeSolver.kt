@@ -155,10 +155,7 @@ object BlazeSolver : EtherwarpSolver("Blaze", room = "Blaze") {
             if (!auto && mc.gui.screen() != null) return@on
             val room = Dungeon.currentRoom ?: return@on
 
-            if (auto) repositionTicker?.let {
-                if (it.tick()) Scheduler.scheduleTask { repositionTicker = null }
-            }
-            if (auto && repositionTicker != null) return@on
+            if (auto && repositioning) return@on
 
             if (auto && room.name == "Higher Blaze" && player.y <= 75) {
                 if (reposition) cyclePosition(player, room)
@@ -357,7 +354,7 @@ object BlazeSolver : EtherwarpSolver("Blaze", room = "Blaze") {
     }
 
     private fun cyclePosition(player: LocalPlayer, room: OdonRoom) {
-        if (repositionTicker != null) return
+        if (repositioning) return
         val blaze = blazes.firstOrNull() ?: return
         val spots = if (room.name == "Higher Blaze") HIGHER_SPOTS else LOWER_SPOTS
         val hitboxes = blazes.map { BlazeHitbox(getAABB(it, it == blaze), it == blaze) }

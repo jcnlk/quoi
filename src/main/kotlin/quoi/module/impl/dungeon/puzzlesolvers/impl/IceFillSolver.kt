@@ -95,10 +95,7 @@ object IceFillSolver : EtherwarpSolver("Ice fill", room = "Ice Fill") {
                 if (!auto || ClearExecutor.active || PuzzleSolvers.screenBlocksAuto) return@onAsync
                 if (room.getRealCoords(BlockPos(15, 71, 26)).state.block == Blocks.PACKED_ICE) return@onAsync
 
-                repositionTicker?.let {
-                    if (it.tick()) repositionTicker = null
-                    return@onAsync
-                }
+                if (repositioning) return@onAsync
 
                 if (reposition && player.y !in (69.5..72.5)) { // untested
                     if (player.isMoving) return@onAsync
