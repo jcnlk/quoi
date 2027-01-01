@@ -34,18 +34,15 @@ class TextHud(
     private val alignment: TextAlignment get() = alignmentSetting?.selected ?: TextAlignment.Left
     private val font: Font get() = (fontSetting?.selected ?: HudFont.Minecraft).get()
 
-    private var alignmentParent: AbobaElement? = null
-
     class Scope(parent: Hud.Scope, val font: Font, private val colourSupplier: () -> Colour, val shadow: Boolean) :
-        Hud.Scope(parent.element, parent.preview) {
+        Hud.Scope(parent.element) {
         val colour: Colour get() = colourSupplier()
     }
 
     override fun createScope(base: Hud.Scope): Scope {
         val element = base.element
 
-        if (alignmentSetting != null && alignmentParent != element) {
-            alignmentParent = element
+        if (alignmentSetting != null) {
             base.operation {
                 if (align(element, alignment)) element.redraw()
                 false

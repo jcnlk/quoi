@@ -12,6 +12,7 @@ import quoi.api.abobaui.elements.impl.PopupGroup
 import quoi.api.abobaui.events.EventManager
 import quoi.api.abobaui.events.Lifetime
 import quoi.api.abobaui.operations.Operation
+import quoi.api.abobaui.operations.OperationHost
 import quoi.utils.render.DrawContextUtils.withMatrix
 import quoi.utils.ui.layout.Viewport
 import quoi.utils.ui.layout.Viewports
@@ -53,6 +54,9 @@ class AbobaUI(val title: String) {
 
     private class RegisteredOperation(val operation: Operation, val scope: ElementScope<*>?) {
         private val attachment = scope?.element?.operationAttachment ?: 0
+        private val host = generateSequence(scope?.element) { it.parent }.firstNotNullOfOrNull { it as? OperationHost }
+
+        val paused: Boolean get() = host?.runsOperations == false
 
         fun isCurrent() = scope == null || (attachment == scope.element.operationAttachment && scope.isCurrent())
     }
@@ -78,6 +82,7 @@ class AbobaUI(val title: String) {
 
     fun prepareFrame() {
         operations.toList().forEach {
+            if (it.paused) return@forEach
             // an earlier operation can retire entries that are still in this frame's snapshot
             if (it.isCurrent() && it.operation.run()) operations.remove(it)
         }

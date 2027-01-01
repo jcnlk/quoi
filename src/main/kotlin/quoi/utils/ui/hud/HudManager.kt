@@ -40,6 +40,7 @@ import quoi.utils.ui.rendering.UIRenderer
 import quoi.utils.ui.screens.UIContainer
 import quoi.utils.ui.screens.UIOverlay
 import quoi.utils.ui.screens.UIScreen.Companion.open
+import quoi.utils.ui.watch
 import kotlin.math.abs
 
 object HudManager : EventListener {
@@ -63,13 +64,7 @@ object HudManager : EventListener {
                 container = UIContainer(
                     aloba {
                         huds.forEach { hud ->
-                            if (!hud.inContainer) return@forEach
-                            val element = hud.Element()
-                            hud.element = element
-                            element.add()
-                            val scope = Hud.Scope(element, preview = false)
-                            hud.scope = scope
-                            hud.build(scope)
+                            if (hud.inContainer) hud.element = add(hud)
                         }
                     },
                     viewport = Viewports::hud,
@@ -101,17 +96,20 @@ object HudManager : EventListener {
         overlay = UIOverlay(
             aloba {
                 huds.forEach { hud ->
-                    if (hud.inContainer) return@forEach
-                    val element = hud.Element()
-                    hud.element = element
-                    element.add()
-                    val scope = Hud.Scope(element, preview = false)
-                    hud.scope = scope
-                    hud.build(scope)
+                    if (!hud.inContainer) hud.element = add(hud)
                 }
             },
             viewport = Viewports::hud
         ).apply { open() }
+    }
+
+    private fun ElementScope<*>.add(hud: Hud, preview: Boolean = false): Hud.Element {
+        val element = hud.Element(preview)
+        element.add()
+        // not an operation of the hud itself, those pause while it is hidden
+        watch({ element.enabled }) { element.redraw() }
+        element.rebuild()
+        return element
     }
 
     /**
@@ -164,12 +162,9 @@ object HudManager : EventListener {
         dragSelection()
 
         huds.forEach { hud ->
-            val element = hud.Element()
-            element.add()
+            val element = add(hud, preview = true)
 
-            Hud.Scope(element, preview = true).apply {
-                hud.build(this)
-
+            ElementScope(element).apply {
                 var dragging = false
                 var clickedX = 0f
                 var clickedY = 0f
@@ -245,7 +240,7 @@ object HudManager : EventListener {
                     hudSettings?.closePopup()
                     element.moveToTop()
                     hudSettings = settings(at(popupX(), popupY()), hud, { hudSettings = null }, element) {
-                        rebuildHuds()
+                        element.rebuild()
                     }
                     true
                 }

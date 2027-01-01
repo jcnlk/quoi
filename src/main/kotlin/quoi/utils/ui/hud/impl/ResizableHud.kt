@@ -28,7 +28,7 @@ class ResizableHud(
         val colour: Colour,
         val outline: Colour,
         val thickness: Pixel
-    ) : Hud.Scope(parent.element, parent.preview)
+    ) : Hud.Scope(parent.element)
 
     override fun createScope(base: Hud.Scope): Scope {
         return Scope(

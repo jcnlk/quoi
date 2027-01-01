@@ -8,6 +8,7 @@ import quoi.api.abobaui.dsl.constrain
 import quoi.api.abobaui.elements.Element
 import quoi.api.abobaui.elements.ElementScope
 import quoi.api.abobaui.elements.impl.Group
+import quoi.api.abobaui.operations.OperationHost
 import quoi.api.abobaui.transforms.impl.Scale
 import quoi.module.Module
 import quoi.module.settings.Setting
@@ -21,7 +22,6 @@ import quoi.utils.ui.inHudEditor
 import quoi.utils.ui.layout.Viewport
 import quoi.utils.ui.layout.Viewports
 import quoi.utils.ui.settingFromK0
-import quoi.utils.ui.watch
 import kotlin.reflect.KProperty0
 
 open class Hud(val name: String, val module: Module, val toggleable: Boolean, open val builder: Scope.() -> Unit = {}) {
@@ -52,7 +52,6 @@ open class Hud(val name: String, val module: Module, val toggleable: Boolean, op
         private set
 
     var element: Element? = null
-    var scope: Scope? = null
 
     init {
         check(!HudManager.stupid) { "ABOBA | too late $name" }
@@ -60,13 +59,13 @@ open class Hud(val name: String, val module: Module, val toggleable: Boolean, op
     }
 
     fun rebuild() {
-        scope?.let { element?.rebuild(it) }
+        element?.rebuild()
     }
 
     /**
      * Runs [builder], a failing hud stays empty instead of breaking the other huds.
      */
-    fun build(scope: Scope) {
+    private fun build(scope: Scope) {
         // a failing hud shouldn't break the other huds
         @Suppress("TooGenericExceptionCaught")
         try {
@@ -126,13 +125,25 @@ open class Hud(val name: String, val module: Module, val toggleable: Boolean, op
         settings.add(setting)
     }
 
-    inner class Element : Group(constrain(Position, Position, IsolatedBounding, IsolatedBounding)) {
+    /**
+     * @param preview whether to show example values for the editor
+     */
+    inner class Element(val preview: Boolean) :
+        Group(constrain(Position, Position, IsolatedBounding, IsolatedBounding)),
+        OperationHost {
+
+        // increased with every rebuild, scopes of older content are retired
+        internal var content = 0
+            private set
+
+        // hidden huds don't have to check anything
+        override val runsOperations: Boolean
+            get() =
+                (if (inHudEditor) this@Hud.module.enabled else this@Hud.module.active) &&
+                    (this@Hud.enabled || !this@Hud.toggleable)
 
         override var enabled: Boolean = true
-            get() =
-                field &&
-                    (if (inHudEditor) this@Hud.module.enabled else this@Hud.module.active) &&
-                    (this@Hud.enabled || !this@Hud.toggleable)
+            get() = field && runsOperations
 
         // text changes here should not relayout other HUDs
         override val isLayoutBoundary: Boolean get() = true
@@ -180,9 +191,10 @@ open class Hud(val name: String, val module: Module, val toggleable: Boolean, op
             super.postPosition()
         }
 
-        fun rebuild(scope: Scope) {
-            removeAll()
-            build(scope)
+        fun rebuild() {
+            content++
+            if (children.isNullOrEmpty()) ui.removeRetiredOperations() else removeAll()
+            build(Scope(this))
             redraw = true
         }
 
@@ -236,13 +248,11 @@ open class Hud(val name: String, val module: Module, val toggleable: Boolean, op
         }
     }
 
-    open class Scope(element: Element, val preview: Boolean) : ElementScope<Element>(element) {
+    open class Scope(element: Element) : ElementScope<Element>(element) {
+        private val content = element.content
+        val preview: Boolean get() = element.preview
 
-        init {
-            watch({ element.enabled }) {
-                element.redraw()
-            }
-        }
+        override fun isCurrent() = content == element.content
 
         inline fun ElementScope<*>.visibleIf(crossinline block: () -> Boolean) {
             if (!preview) {
@@ -254,7 +264,7 @@ open class Hud(val name: String, val module: Module, val toggleable: Boolean, op
         }
 
         fun rebuildHuds() {
-            element.rebuild(this)
+            element.rebuild()
         }
     }
 }

@@ -1,5 +1,6 @@
 package quoi.api.abobaui.elements.impl
 
+import net.minecraft.network.chat.Component
 import quoi.QuoiMod.mc
 import quoi.api.abobaui.constraints.Constraint
 import quoi.api.abobaui.constraints.Positions
@@ -9,6 +10,7 @@ import quoi.api.abobaui.dsl.px
 import quoi.api.abobaui.elements.Element
 import quoi.api.abobaui.elements.ElementScope
 import quoi.api.colour.Colour
+import quoi.utils.ChatUtils.literal
 import quoi.utils.StringUtils.FORMATTING_CODE_PATTERN
 import quoi.utils.StringUtils.noControlCodes
 import quoi.utils.StringUtils.width
@@ -71,8 +73,7 @@ open class Text(string: String, val font: Font, colour: Colour, constraints: Pos
     protected fun drawText(string: String, x: Float = this.x, y: Float = this.y, colour: Int) {
         if (font.name == "Minecraft" && !ui.customPass) {
             val fontScale = height / mc.font.lineHeight
-            val string = string.replace(FORMATTING_CODE_PATTERN) { "§${it.value[1]}" }
-            ctx.drawText(string, x, y, colour, fontScale, shadow)
+            ctx.drawText(formatted(string), x, y, colour, fontScale, shadow)
         } else if (font.name != "Minecraft" && ui.customPass) {
             if (shadow) {
                 val offset = height / 25f
@@ -80,6 +81,18 @@ open class Text(string: String, val font: Font, colour: Colour, constraints: Pos
             }
             UIRenderer.formattedText(string, x, y, height, colour, font)
         }
+    }
+
+    private var formattedString: String? = null
+    private var formattedText: Component = Component.empty()
+
+    // minecraft caches the characters per component, so keep it while the text stays the same
+    private fun formatted(string: String): Component {
+        if (string != formattedString) {
+            formattedString = string
+            formattedText = literal(string.replace(FORMATTING_CODE_PATTERN) { "§${it.value[1]}" })
+        }
+        return formattedText
     }
 
     open fun getTextWidth(): Float = textWidth(text)

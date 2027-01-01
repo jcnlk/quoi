@@ -148,8 +148,8 @@ object MapRenderer {
     private fun ElementScope<*>.renderInfo(config: MapConfig, y: Float) {
         val textSize = 6.3f * config.scale
         val maxWidth = 116f * config.scale
-        for (index in 0..1) {
-            val label = text(
+        val labels = List(2) { index ->
+            text(
                 "",
                 font = config.font,
                 pos = at(Centre, (y + config.scale * (-2f + index * 7f)).px),
@@ -157,7 +157,11 @@ object MapRenderer {
             ) {
                 shadow = config.shadow
             }
-            watch({ infoLines()[index] }, immediate = true) { line ->
+        }
+        // the score is expensive and only changes on ticks
+        watch({ mc.player?.tickCount }, immediate = true) {
+            infoLines().zip(labels).forEach { (line, label) ->
+                if (line == label.string) return@forEach
                 val size = MapTextLayout.fitSize(listOf(line), textSize, maxWidth, textSize) { text, size ->
                     textWidth(text, size, config.font)
                 }

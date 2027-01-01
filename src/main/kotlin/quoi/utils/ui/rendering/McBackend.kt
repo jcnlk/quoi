@@ -83,6 +83,9 @@ class McBackend : RendererBackend {
 
     private val tmpVec = Vector2f()
 
+    private val shapes = ShapeCache()
+    private val shapeKey = ShapeCache.Key(IntArray(18))
+
     override fun frame(ctx: GuiGraphicsExtractor, content: () -> Unit) {
         check(this.ctx == null) { "[McBackend] frame() reentered" }
         this.ctx = ctx
@@ -95,6 +98,7 @@ class McBackend : RendererBackend {
         state.alpha = 1f
         scissorStack.clear()
         resetBatch()
+        shapes.age(System.nanoTime() / 1_000_000)
 
         try {
             content()
@@ -173,6 +177,7 @@ class McBackend : RendererBackend {
     }
 
     override fun rect(x: Float, y: Float, w: Float, h: Float, color: Int, tl: Float, bl: Float, br: Float, tr: Float) {
+        if (isInvisible(color)) return
         val (x, y, w, h) = snapToPixels(x, y, w, h, minOf(tl, bl, br, tr))
         // Axis-aligned sharp rectangles already land exactly on the pixel grid. Keep
         // them exactly inside their element bounds; scissor conversion rounds outwards
@@ -184,12 +189,14 @@ class McBackend : RendererBackend {
             emitQuads(UIGeometry.fanToQuads(outline), color)
             return
         }
-        // one window pixel at any scale, otherwise the background shines through where boxes touch
-        val fringe = AA_FRINGE / averageTransformScale()
-        val inner = roundedRectContour(x, y, w, h, tl, bl, br, tr, -fringe * 0.5f)
-        val outer = roundedRectContour(x, y, w, h, tl, bl, br, tr, fringe * 0.5f)
-        emitQuads(UIGeometry.fanToQuads(inner), color)
-        emitBandFade(inner, outer, color, color and 0xFFFFFF)
+        shape(RECT, x, y, w, h, 0f, color, tl, bl, br, tr) {
+            // one window pixel at any scale, otherwise the background shines through where boxes touch
+            val fringe = AA_FRINGE / averageTransformScale()
+            val inner = roundedRectContour(x, y, w, h, tl, bl, br, tr, -fringe * 0.5f)
+            val outer = roundedRectContour(x, y, w, h, tl, bl, br, tr, fringe * 0.5f)
+            emitQuads(UIGeometry.fanToQuads(inner), color)
+            emitBandFade(inner, outer, color, color and 0xFFFFFF)
+        }
     }
 
     override fun hollowRect(
@@ -204,30 +211,33 @@ class McBackend : RendererBackend {
         br: Float,
         tr: Float
     ) {
+        if (isInvisible(color)) return
         val (x, y, w, h) = snapToPixels(x, y, w, h, minOf(tl, bl, br, tr))
-        val fringe = AA_FRINGE / averageTransformScale()
-        // whole pixels, an odd one goes outside
-        val pixels = max(1f, round(thickness / fringe))
-        val outside = ceil(pixels * 0.5f) * fringe
-        val inside = pixels * fringe - outside
-        val transparent = color and 0xFFFFFF
-        val outerCore = roundedRectContour(x, y, w, h, tl, bl, br, tr, outside - fringe * 0.5f)
-        val innerCore = roundedRectContour(x, y, w, h, tl, bl, br, tr, fringe * 0.5f - inside)
-        emitQuads(UIGeometry.bandToQuads(innerCore, outerCore), color)
-        emitBandFade(
-            outerCore,
-            roundedRectContour(x, y, w, h, tl, bl, br, tr, outside + fringe * 0.5f),
-            color,
-            transparent,
-        )
-        // The inner fringe runs towards the shape interior. Swap both contours and
-        // colours so bandToQuads keeps its outward winding and survives GUI backface culling.
-        emitBandFade(
-            roundedRectContour(x, y, w, h, tl, bl, br, tr, -inside - fringe * 0.5f),
-            innerCore,
-            transparent,
-            color,
-        )
+        shape(HOLLOW_RECT, x, y, w, h, thickness, color, tl, bl, br, tr) {
+            val fringe = AA_FRINGE / averageTransformScale()
+            // whole pixels, an odd one goes outside
+            val pixels = max(1f, round(thickness / fringe))
+            val outside = ceil(pixels * 0.5f) * fringe
+            val inside = pixels * fringe - outside
+            val transparent = color and 0xFFFFFF
+            val outerCore = roundedRectContour(x, y, w, h, tl, bl, br, tr, outside - fringe * 0.5f)
+            val innerCore = roundedRectContour(x, y, w, h, tl, bl, br, tr, fringe * 0.5f - inside)
+            emitQuads(UIGeometry.bandToQuads(innerCore, outerCore), color)
+            emitBandFade(
+                outerCore,
+                roundedRectContour(x, y, w, h, tl, bl, br, tr, outside + fringe * 0.5f),
+                color,
+                transparent,
+            )
+            // The inner fringe runs towards the shape interior. Swap both contours and
+            // colours so bandToQuads keeps its outward winding and survives GUI backface culling.
+            emitBandFade(
+                roundedRectContour(x, y, w, h, tl, bl, br, tr, -inside - fringe * 0.5f),
+                innerCore,
+                transparent,
+                color,
+            )
+        }
     }
 
     override fun gradientRect(
@@ -440,6 +450,86 @@ class McBackend : RendererBackend {
         emit(UIGeometry.bandToQuads(inner, outer), true)
     }
 
+    private fun isInvisible(color: Int) = multiplyAlpha(color) ushr 24 == 0
+
+    /**
+     * Draws what [tessellate] emits and reuses it while nothing changes. Only for untextured GUI shapes.
+     */
+    private inline fun shape(
+        kind: Int,
+        x: Float,
+        y: Float,
+        w: Float,
+        h: Float,
+        thickness: Float,
+        color: Int,
+        tl: Float,
+        bl: Float,
+        br: Float,
+        tr: Float,
+        tessellate: () -> Unit
+    ) {
+        beginBatch(RenderPipelines.GUI, null, scissorStack.lastOrNull())
+        val pose = state.pose
+        shapeKey.set(0, kind)
+        shapeKey.set(1, x)
+        shapeKey.set(2, y)
+        shapeKey.set(3, w)
+        shapeKey.set(4, h)
+        shapeKey.set(5, thickness)
+        shapeKey.set(6, color)
+        shapeKey.set(7, tl)
+        shapeKey.set(8, bl)
+        shapeKey.set(9, br)
+        shapeKey.set(10, tr)
+        shapeKey.set(11, pose.m00)
+        shapeKey.set(12, pose.m01)
+        shapeKey.set(13, pose.m10)
+        shapeKey.set(14, pose.m11)
+        shapeKey.set(15, pose.m20)
+        shapeKey.set(16, pose.m21)
+        shapeKey.set(17, state.alpha)
+
+        val known = shapes.find(shapeKey)
+        if (known != null) return addShape(known)
+
+        val start = pendingCols.size
+        tessellate()
+        if (shapes.isWorthKeeping(shapeKey)) shapes.keep(shapeKey, pendingShape(start))
+    }
+
+    private fun addShape(shape: ShapeCache.Shape) {
+        pendingVerts.addElements(pendingVerts.size, shape.vertices)
+        pendingCols.addElements(pendingCols.size, shape.colours)
+        includeBounds(shape.minX, shape.minY, shape.maxX, shape.maxY)
+    }
+
+    // unlike min and max, comparing ignores NaN vertices
+    private fun includeBounds(minX: Float, minY: Float, maxX: Float = minX, maxY: Float = minY) {
+        if (minX < pendingMinX) pendingMinX = minX
+        if (minY < pendingMinY) pendingMinY = minY
+        if (maxX > pendingMaxX) pendingMaxX = maxX
+        if (maxY > pendingMaxY) pendingMaxY = maxY
+    }
+
+    private fun pendingShape(start: Int): ShapeCache.Shape {
+        val vertices = pendingVerts.elements().copyOfRange(start * 4, pendingVerts.size)
+        var minX = Float.MAX_VALUE
+        var minY = Float.MAX_VALUE
+        var maxX = -Float.MAX_VALUE
+        var maxY = -Float.MAX_VALUE
+        for (i in vertices.indices step 4) {
+            val x = vertices[i]
+            val y = vertices[i + 1]
+            if (x < minX) minX = x
+            if (y < minY) minY = y
+            if (x > maxX) maxX = x
+            if (y > maxY) maxY = y
+        }
+        val colours = pendingCols.elements().copyOfRange(start, pendingCols.size)
+        return ShapeCache.Shape(vertices, colours, minX, minY, maxX, maxY)
+    }
+
     override fun registerImage(image: Image) = images.register(image)
 
     override fun deleteImage(image: Image): Boolean = images.delete(image)
@@ -562,10 +652,7 @@ class McBackend : RendererBackend {
         pendingVerts.add(u)
         pendingVerts.add(v)
         pendingCols.add(color)
-        if (tmpVec.x < pendingMinX) pendingMinX = tmpVec.x
-        if (tmpVec.y < pendingMinY) pendingMinY = tmpVec.y
-        if (tmpVec.x > pendingMaxX) pendingMaxX = tmpVec.x
-        if (tmpVec.y > pendingMaxY) pendingMaxY = tmpVec.y
+        includeBounds(tmpVec.x, tmpVec.y)
     }
 
     private fun flush() {
@@ -739,6 +826,9 @@ class McBackend : RendererBackend {
 
     private companion object {
         const val AA_FRINGE = 1f
+
+        const val RECT = 0
+        const val HOLLOW_RECT = 1
 
         /** Fully clipped: 0-sized scissors still need an object so content stays hidden. */
         val EMPTY_SCISSOR = ScreenRectangle(0, 0, 0, 0)
