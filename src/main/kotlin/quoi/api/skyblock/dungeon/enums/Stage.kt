@@ -50,6 +50,11 @@ enum class Stage(val number: Int, val reqTerminals: Int) {
 
     fun process(message: String): Stage {
         REGEX_TERM_COMPLETED.find(message)?.destructured?.let { (playerName, _, type, currentStr, totalStr) ->
+            // hypixel can announce the same device twice
+            val progress = currentStr to totalStr
+            if (progress == lastProgress) return this
+            lastProgress = progress
+
             current = currentStr.toIntOrNull() ?: 0
             total = totalStr.toIntOrNull() ?: 0
 
@@ -143,7 +148,10 @@ enum class Stage(val number: Int, val reqTerminals: Int) {
         private val REGEX_TERM_COMPLETED =
             Regex("^(.{1,16}) (activated|completed) a (terminal|lever|device)! \\((\\d)/(\\d)\\)$")
 
+        private var lastProgress: Pair<String, String>? = null
+
         fun resetAll() {
+            lastProgress = null
             entries.forEach(Stage::reset)
             Dungeon.dungeonTeammates.forEach { it.p3Stats.reset() }
         }
