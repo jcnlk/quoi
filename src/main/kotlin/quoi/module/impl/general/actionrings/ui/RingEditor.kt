@@ -513,6 +513,11 @@ object RingEditor : Shortcuts {
                     mainArgs.forEach { field(ring, it) }
                     fieldError?.takeIf { it.key == "capture" }?.let { errorText(it.message) }
                 }
+                card("Position") {
+                    field(ring, "pos_x")
+                    field(ring, "pos_y")
+                    field(ring, "pos_z")
+                }
                 card("Size") {
                     field(ring, "radius")
                     field(ring, "height")
@@ -642,7 +647,8 @@ object RingEditor : Shortcuts {
                 }
                 Kind.CHOICE -> choicePicker(ring, key, def.options)
                 Kind.STEPPER -> stepper(ring, key, def)
-                Kind.TEXT -> textField(ring, key, def, constrain(0.px.alignOpposite, Centre, CONTROL_W.px, 30.px))
+                Kind.TEXT, Kind.COORDINATE ->
+                    textField(ring, key, def, constrain(0.px.alignOpposite, Centre, CONTROL_W.px, 30.px))
             }
         }
         fieldError?.takeIf { it.key == key }?.let { errorText(it.message) }
@@ -760,10 +766,14 @@ object RingEditor : Shortcuts {
 
     private fun shown(ring: ActionRing, key: String, def: Field): String {
         val text = value(ring, key)
-        if (def.kind != Kind.STEPPER) return text
+        val digits = when (def.kind) {
+            Kind.STEPPER -> 2
+            Kind.COORDINATE -> 3
+            else -> return text
+        }
         val number = text.toDoubleOrNull() ?: return text
         if (number == 0.0 && def.empty.isNotEmpty()) return ""
-        return String.format(Locale.ROOT, "%.2f", number).trimEnd('0').trimEnd('.')
+        return number.fmt(digits).trimEnd('0').trimEnd('.')
     }
 
     private fun commit(ring: ActionRing, key: String, text: String) {
@@ -880,7 +890,7 @@ object RingEditor : Shortcuts {
             set(v) = write(v)
     }
 
-    private enum class Kind { TEXT, STEPPER, CHOICE, SWITCH }
+    private enum class Kind { TEXT, COORDINATE, STEPPER, CHOICE, SWITCH }
 
     private class Field(
         val label: String,
@@ -902,6 +912,9 @@ object RingEditor : Shortcuts {
     private val MILLIS = listOf(0, 50, 100, 150, 200, 250, 300, 400, 500, 750, 1000, 1500, 2000).map { it.toDouble() }
 
     private val FIELDS = mapOf(
+        "pos_x" to Field("X", Kind.COORDINATE),
+        "pos_y" to Field("Y", Kind.COORDINATE),
+        "pos_z" to Field("Z", Kind.COORDINATE),
         "radius" to stepper("Radius", "blocks", BLOCKS),
         "height" to stepper("Height", "blocks", BLOCKS),
         "delay" to stepper("Delay", "ticks", TICKS),

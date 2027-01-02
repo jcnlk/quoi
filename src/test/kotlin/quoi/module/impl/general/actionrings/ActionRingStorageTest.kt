@@ -108,6 +108,20 @@ class ActionRingStorageTest {
     }
 
     @Test
+    fun `position can be edited per axis`() {
+        val ring = StopRing().apply { moveTo(Vec3(10.5, 64.0, 20.5)) }
+        // caches the old bounds
+        assertFalse(ring.contains(Vec3(-3.0, 64.0, 21.0)))
+
+        assertNull(ring.applyArg(arg("pos_x:-3")))
+        assertNull(ring.applyArg(arg("pos_z:21")))
+        assertNotNull(ring.applyArg(arg("pos_y:")))
+        assertNotNull(ring.applyArg(arg("pos_y:abc")))
+        assertEquals(Vec3(-3.0, 64.0, 21.0), ring.pos)
+        assertTrue(ring.contains(Vec3(-3.0, 64.0, 21.0)))
+    }
+
+    @Test
     fun `arguments are validated`() {
         val stop = StopRing()
         assertNull(stop.applyArg(arg("hold:5")))

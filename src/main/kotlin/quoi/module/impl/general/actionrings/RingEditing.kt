@@ -1,9 +1,7 @@
 package quoi.module.impl.general.actionrings
 
 import net.minecraft.client.player.LocalPlayer
-import net.minecraft.world.phys.Vec3
 import quoi.module.impl.general.actionrings.ActionRings.ringConfigs
-import kotlin.math.floor
 
 object RingEditing {
     /**
@@ -50,7 +48,7 @@ object RingEditing {
      */
     fun place(world: RingConfigs, type: String, player: LocalPlayer): Pair<ActionRing, String?> {
         val ring = RingRegistry.create(type) ?: error("unknown ring type $type")
-        ring.moveTo(feet(player))
+        ring.moveTo(player.position())
         val error = ring.capture(player)
         add(world, ring, player)
         return ring to error
@@ -63,7 +61,7 @@ object RingEditing {
     }
 
     fun moveToPlayer(ring: ActionRing, player: LocalPlayer) {
-        ring.moveTo(feet(player))
+        ring.moveTo(player.position())
         // the player stands in it now and must not run it right away
         ring.triggered = true
         ringConfigs.save()
@@ -71,7 +69,7 @@ object RingEditing {
 
     fun duplicate(world: RingConfigs, ring: ActionRing, player: LocalPlayer): ActionRing {
         val copy = RingRegistry.copy(ring)
-        copy.moveTo(feet(player))
+        copy.moveTo(player.position())
         add(world, copy, player)
         return copy
     }
@@ -102,10 +100,5 @@ object RingEditing {
         ring.triggered = ring.contains(player.position())
         world.active.rings.add(ring)
         ringConfigs.save()
-    }
-
-    private fun feet(player: LocalPlayer): Vec3 {
-        val pos = player.position()
-        return Vec3(floor(pos.x) + 0.5, pos.y, floor(pos.z) + 0.5)
     }
 }

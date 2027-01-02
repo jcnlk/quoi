@@ -2,6 +2,7 @@ package quoi.module.impl.general.actionrings
 
 import com.google.gson.annotations.JsonAdapter
 import net.minecraft.client.player.LocalPlayer
+import net.minecraft.core.Direction.Axis
 import net.minecraft.util.Mth
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
@@ -70,6 +71,9 @@ abstract class ActionRing :
     protected open fun ownArgValue(key: String): String? = null
 
     fun argValue(key: String): String? = when (key) {
+        "pos_x" -> pos.x.plain()
+        "pos_y" -> pos.y.plain()
+        "pos_z" -> pos.z.plain()
         "radius" -> radius.plain()
         "height" -> height.plain()
         "delay" -> delay.toString()
@@ -78,6 +82,9 @@ abstract class ActionRing :
     }
 
     fun applyArg(arg: RingArgs.Arg): String? = when (arg.key) {
+        "pos_x" -> posArg(arg, Axis.X)
+        "pos_y" -> posArg(arg, Axis.Y)
+        "pos_z" -> posArg(arg, Axis.Z)
         "radius" -> sizeArg(arg) { radius = it }
         "height" -> sizeArg(arg) { height = it }
         "delay" -> ticksArg(arg, 0) { delay = it }
@@ -120,6 +127,9 @@ abstract class ActionRing :
         return null
     }
 
+    private fun posArg(arg: RingArgs.Arg, axis: Axis) =
+        assign(RingArgs.double(arg.value), "a coordinate") { moveTo(pos.with(axis, it)) }
+
     private inline fun sizeArg(arg: RingArgs.Arg, store: (Float) -> Unit) =
         assign(RingArgs.float(arg.value, 0.1f, MAX_SIZE), "a size from 0.1 to $MAX_SIZE") {
             store(it)
@@ -151,6 +161,6 @@ abstract class ActionRing :
         const val MAX_TICKS = 1200
         private const val MAX_SWEEP = 3.0
 
-        val COMMON_ARGS = listOf("radius", "height", "delay", "ground")
+        val COMMON_ARGS = listOf("pos_x", "pos_y", "pos_z", "radius", "height", "delay", "ground")
     }
 }
